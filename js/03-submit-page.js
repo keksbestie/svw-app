@@ -27,6 +27,8 @@ async function _applyProfile(userId){
   REVIEWER_SPORTS=profile?.reviewer_sports||[];
   document.body.classList.toggle('admin',IS_ADMIN);
   document.body.classList.toggle('reviewer',IS_REVIEWER);
+  // Verein (Zuordnung, Farbe, Schwerpunkte) mitladen, sonst fehlt er nach dem Anmelden bis zum Neuladen der Seite
+  if(typeof loadClubData==='function') await loadClubData(userId);
 }
 
 async function loadSubmissions(){
@@ -317,10 +319,12 @@ async function doLogout(){
   if(typeof resetPlanPlayerNames==='function') resetPlanPlayerNames();
   if(typeof blockLibrary!=='undefined') blockLibrary=blockLibrary.filter(b=>!b._dbId); // nur lokal noch nicht gesicherte Einträge behalten
   currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[];
+  if(typeof _clearClubState==='function') _clearClubState(); // Verein, Vereinsfarbe und Schwerpunkte zurücksetzen
   if(typeof renderSavedPlans==='function') renderSavedPlans();
   if(typeof renderLtp==='function') renderLtp();
   if(typeof renderLibrary==='function'&&typeof activeLtpTab!=='undefined'&&activeLtpTab===1) renderLibrary();
   document.body.classList.remove('admin');
+  document.body.classList.remove('reviewer');
   if(typeof refreshSportAvailability==='function') refreshSportAvailability();
   submitUser=null; submitTags=[]; submitCanvasData=null; submitCanvasObjs=null; submitCopyOf=null;
   renderSubmitPage();
@@ -360,6 +364,7 @@ function renderSubmitChecklist_init(){
 
 // ── Übung aus dem Katalog kopieren und erweitern ─────
 function copyExToSubmit(id){
+  if(isGuest()){showLoginRequired('Das Kopieren von Übungen');return;}
   const e=exercises.find(x=>x.id===id); if(!e) return;
   if(typeof closeMod==='function') closeMod('exDetailMod');
   submitCopyOf={id:e.id,name:e.name||'',desc:e.desc||'',objs:JSON.parse(JSON.stringify(e.canvasObjects||[])),
@@ -854,6 +859,15 @@ function renderAccountPage(){
   if(!currentUser) return;
   const usersTab=document.getElementById('accTabUsers');
   if(usersTab) usersTab.style.display=IS_ADMIN?'':'none';
+  const revCard=document.getElementById('accReviewerCard');
+  if(revCard){
+    revCard.style.display=IS_REVIEWER?'':'none';
+    const sp=document.getElementById('accReviewerSports');
+    if(sp){
+      const t=TRANSLATIONS[currentLang]||TRANSLATIONS.de;
+      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):(t.rev_none||TRANSLATIONS.de.rev_none);
+    }
+  }
   const name=currentUser.user_metadata?.username||'';
   document.getElementById('accUsernameIn').value=name;
   document.getElementById('accEmailIn').value=currentUser.email||'';
