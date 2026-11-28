@@ -5,7 +5,7 @@ const fs=require('fs'), path=require('path');
 const {EX}=require('./spec.js');
 const OUT=path.join(__dirname,'..','..','data'); fs.mkdirSync(path.join(OUT,'tpd'),{recursive:true});
 (async()=>{
-  const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2});
+  const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
   await pg.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
   await pg.goto('http://localhost:3000/',{waitUntil:'domcontentloaded'}); await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{document.getElementById('ls')?.remove(); openFieldOverlay('edit');}); await pg.waitForTimeout(400);
