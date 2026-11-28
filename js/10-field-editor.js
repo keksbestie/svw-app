@@ -412,7 +412,7 @@ function _updateFieldTypeOptions(){
   // Show/hide options based on sport
   const vbOpts=['vb-full','vb-half','vb-beach','vb-beach-half'];
   const tnOpts=['tn-full','tn-half','tn-service'];
-  const fbOpts=['full','half','small','neutral','penalty','sprint'];
+  const fbOpts=['full','half','small','neutral','blank','penalty','sprint'];
   Array.from(sel.options).forEach(opt=>{
     if(isVb)       opt.hidden=fbOpts.includes(opt.value)||tnOpts.includes(opt.value);
     else if(isTn)  opt.hidden=fbOpts.includes(opt.value)||vbOpts.includes(opt.value);
@@ -971,6 +971,7 @@ function drawField(){
   else if(ft==='small')drawSmall(W,H,p);
   else if(ft==='penalty')drawPenaltyBox(W,H,p);
   else if(ft==='sprint')drawSprintLane(W,H,p);
+  else if(ft==='blank'){/* Freies Feld: nur Rasen, Spielfeld wird mit Hütchen/Toren markiert */}
   else if(ft==='vb-full')drawVbFull(W,H,p);
   else if(ft==='vb-half')drawVbHalf(W,H,p);
   else if(ft==='vb-beach')drawVbBeach(W,H,p);
