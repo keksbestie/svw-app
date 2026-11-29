@@ -222,6 +222,7 @@
       b.querySelector('.rb-lbl').textContent = (window.currentSport.label || sp);
     }
   }
+  window._ensureRingBall = function () { if (isMix()) ensureBall(); };
   /* Im Mix-Look keine Emoji vor Schlagwörtern und keine freistehenden Emoji-Symbole; beim Verlassen kommen sie zurück */
   var EMO = /^(?:[\u2600-\u2605\u2607-\u2712\u2719-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF])+\s*/;
   var EMO_ONLY = /^(?:[\u2600-\u2605\u2607-\u2712\u2719-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF]|\s)+$/;

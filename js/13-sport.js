@@ -105,8 +105,104 @@ function selectSport(id) {
     if (typeof showToast === 'function') showToast(sport.label + ' ist bald verfügbar', '');
     return;
   }
+  // Mit Animation: Ball fällt aus der Karte und rollt zum Ball der Sportart-Startseite
+  const card = document.querySelector('.home-sport-card[data-sport="' + id + '"]');
+  if (card && _canRollBall() && _rollBall(card, sport)) return;
   saveSport(sport);
   renderHomeSportState();
+}
+
+// Animation nur im Mix-Look mit "Bewegung: an" (am Handy und bei "Bewegung reduzieren" ist sie aus)
+function _canRollBall() {
+  const h = document.documentElement;
+  return !!(h.hasAttribute('data-mix') && h.getAttribute('data-anim') === 'on' && h.getAttribute('data-stil') &&
+    typeof Element !== 'undefined' && Element.prototype.animate &&
+    !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+}
+
+let _ballRolling = false;
+function _rollBall(card, sport) {
+  const src = card.querySelector('.home-sport-img');
+  if (!src) return false;
+  if (_ballRolling) return true;
+  const r0 = src.getBoundingClientRect();
+  if (!r0.width) return false;
+  _ballRolling = true;
+  const size = r0.width;
+  const ball = document.createElement('img');
+  ball.src = 'icons/sport-' + sport.id + '-w.png';
+  ball.alt = '';
+  ball.style.cssText = 'position:fixed;left:' + r0.left + 'px;top:' + r0.top + 'px;width:' + size + 'px;height:' + size +
+    'px;z-index:99999;pointer-events:none;will-change:transform;transition:filter .9s ease;';
+  const f0 = getComputedStyle(src).filter;
+  ball.style.filter = (f0 && f0 !== 'none') ? f0 : 'drop-shadow(0 10px 18px rgba(0,0,0,.45))';
+  document.body.appendChild(ball);
+  src.style.visibility = 'hidden';
+
+  // Rest der Seite blendet sanft aus, während der Ball fällt
+  const grid = document.getElementById('homeSportGrid');
+  const heroEls = [grid, document.getElementById('homeHeroSub'), document.getElementById('homeHeroBtns')].filter(Boolean);
+  heroEls.forEach(el => { el.style.transition = 'opacity .55s ease'; });
+  card.parentElement && Array.from(card.parentElement.children).forEach(c => { c.style.transition = 'opacity .55s ease, transform .55s ease'; c.style.opacity = '0'; });
+  const resetFade = () => {
+    heroEls.forEach(el => { el.style.transition = ''; el.style.opacity = ''; });
+    if (card.parentElement) Array.from(card.parentElement.children).forEach(c => { c.style.transition = ''; c.style.opacity = ''; c.style.transform = ''; });
+  };
+
+  const floor = Math.max(60, Math.min(window.innerHeight - r0.bottom - 10, 150)); // Fallhöhe
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    ball.remove(); src.style.visibility = '';
+    const rb = document.getElementById('ringBall');
+    if (rb) { rb.style.transition = 'opacity .25s'; rb.style.opacity = ''; setTimeout(() => { rb.style.transition = ''; }, 300); }
+    _ballRolling = false;
+  };
+  const fail = () => { finish(); resetFade(); saveSport(sport); renderHomeSportState(); };
+
+  // Phase 1: Ball fällt aus der Karte und springt zweimal auf
+  const fall = ball.animate([
+    { transform: 'translate(0,0) rotate(0deg)', easing: 'cubic-bezier(.5,0,1,.6)' },
+    { transform: 'translate(8px,' + floor + 'px) rotate(70deg)', offset: .5, easing: 'cubic-bezier(0,.4,.5,1)' },
+    { transform: 'translate(16px,' + (floor * .5) + 'px) rotate(120deg)', offset: .72, easing: 'cubic-bezier(.5,0,1,.6)' },
+    { transform: 'translate(22px,' + floor + 'px) rotate(160deg)', offset: .88, easing: 'ease-out' },
+    { transform: 'translate(26px,' + (floor * .82) + 'px) rotate(180deg)', offset: .94, easing: 'ease-in' },
+    { transform: 'translate(30px,' + floor + 'px) rotate(200deg)' }
+  ], { duration: 800, fill: 'forwards' });
+
+  fall.onfinish = () => {
+    // Umschalten auf die Sportart-Startseite; der echte Ball bleibt bis zur Ankunft unsichtbar
+    saveSport(sport);
+    renderHomeSportState();
+    resetFade();
+    // Neue Startseite blendet weich ein
+    const hc = document.getElementById('homeCards');
+    if (hc) { hc.style.opacity = '0'; hc.getBoundingClientRect(); hc.style.transition = 'opacity .7s ease'; hc.style.opacity = '1'; setTimeout(() => { hc.style.transition = ''; hc.style.opacity = ''; }, 800); }
+    let tries = 0;
+    const go = () => {
+      if (typeof window._ensureRingBall === 'function') window._ensureRingBall();
+      const rb = document.getElementById('ringBall');
+      const img = rb && rb.querySelector('img');
+      const rect = img && img.getBoundingClientRect();
+      if (!rect || !rect.width) { if (++tries < 15) return setTimeout(go, 60); return fail(); }
+      rb.style.opacity = '0';
+      ball.style.filter = getComputedStyle(img).filter; // Schatten/Farbe gleitet zum Ziel-Ball über
+      const dx = rect.left - r0.left, dy = rect.top - r0.top, k = rect.width / size;
+      const sx = 30, sy = floor;
+      const dist = Math.abs(dx - sx) + Math.abs(dy - sy);
+      const turns = Math.max(1, Math.round(dist / (Math.PI * size)));
+      // Phase 2: Ball rollt zum Ball der Sportart-Startseite (dabei wird er grösser und dreht sich)
+      const roll = ball.animate([
+        { transform: 'translate(' + sx + 'px,' + sy + 'px) rotate(200deg) scale(1)' },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (200 + turns * 360) + 'deg) scale(' + k + ')' }
+      ], { duration: 900, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
+      roll.onfinish = finish;
+      roll.oncancel = finish;
+    };
+    go();
+  };
+  fall.oncancel = fail;
+  return true;
 }
 
 function changeSport() {
