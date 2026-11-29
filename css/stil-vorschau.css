@@ -551,3 +551,14 @@ html[data-mix] .bnav-item.active .bnav-icon{transform:translateY(-5px) scale(1.2
 html[data-mix] body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){html[data-mix] .gs-wrap:focus-within::before,html[data-mix] .hbtn.pri:hover,html[data-mix] .bpl.gr:hover{animation:none!important}}
+
+/* Kalender: Leuchtfeld, Glas und Verlauf für den gewählten Tag */
+html[data-mix] .cal-day,html[data-mix] .cal-entry{overflow:hidden}
+html[data-mix] .cal-day::before,html[data-mix] .cal-entry::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(130px circle at var(--mx,50%) var(--my,50%),rgba(47,208,143,.22),transparent 65%)}
+html[data-mix] .cal-entry{position:relative}
+html[data-mix] .cal-day:hover::before,html[data-mix] .cal-entry:hover::before,html[data-mix] .cal-day.spot-on::before,html[data-mix] .cal-entry.spot-on::before{opacity:1}
+html[data-mix]:not([data-theme="light"]) .cal-day,html[data-mix]:not([data-theme="light"]) .cal-entry,html[data-mix]:not([data-theme="light"]) .cal-nav{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html[data-mix] .cal-today{border-color:var(--accent);box-shadow:0 0 14px rgba(47,208,143,.25)}
+html[data-mix] .cal-sel,html[data-mix]:not([data-theme="light"]) .cal-sel{background:linear-gradient(110deg,#17814f,#2fd08f,#17814f);background-size:200% 100%;border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(47,208,143,.3)}
+html[data-mix] .cal-sel:hover{animation:ideeSweep 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){html[data-mix] .cal-sel:hover{animation:none!important}}

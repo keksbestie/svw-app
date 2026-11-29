@@ -270,7 +270,7 @@
 /* Leuchtkarten: Position von Maus oder Finger für den Glanz auf der Karte merken */
 (function () {
   function set(e) {
-    var c = e.target.closest && e.target.closest('.card'); if (!c) return;
+    var c = e.target.closest && e.target.closest('.card,.cal-day,.cal-entry'); if (!c) return;
     var r = c.getBoundingClientRect();
     c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
     c.style.setProperty('--my', (e.clientY - r.top) + 'px');
@@ -278,7 +278,7 @@
   }
   document.addEventListener('pointermove', set, { passive: true });
   document.addEventListener('pointerdown', set, { passive: true });
-  function off() { document.querySelectorAll('.card.spot-on').forEach(function (c) { c.classList.remove('spot-on'); }); }
+  function off() { document.querySelectorAll('.spot-on').forEach(function (c) { c.classList.remove('spot-on'); }); }
   document.addEventListener('pointerup', off, { passive: true });
   document.addEventListener('pointercancel', off, { passive: true });
 })();
