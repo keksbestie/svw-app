@@ -504,3 +504,12 @@ html[data-mix][data-anim="off"] #clubMark{animation:none}
 html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #clubMark{position:relative;left:auto;top:auto;margin:0;width:120px;height:120px;opacity:1;grid-column:1/-1;grid-row:1;justify-self:center;align-self:start;transform:translateX(75px)!important}
 html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #ringBall{grid-row:1;justify-self:center;transform:translateX(-75px)!important}
 
+/* Mit Bewegung: Vereinslogo steht neben dem Ball (gleiche Größe, gleiche Höhe), damit die Mitte-Karte es nicht verdeckt */
+@media (min-width:701px){
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark) #ringBall{margin-left:-190px}
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{top:44px;width:170px;height:170px;margin-left:20px;z-index:19;opacity:1;transform:translate3d(0,0,-200px);animation:ballBob 6s ease-in-out infinite}
+}
+@media (max-width:700px){
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark) #ringBall{margin-left:-148px}
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{top:78px;width:140px;height:140px;margin-left:8px;z-index:19;opacity:1;transform:translate3d(0,0,-200px);animation:ballBob 6s ease-in-out infinite}
+}

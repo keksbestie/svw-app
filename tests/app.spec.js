@@ -284,3 +284,19 @@ test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', asyn
   expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
   expect(errors).toEqual([]);
 });
+
+test('Vereinslogo steht neben dem Ball und wird nicht von der Karte verdeckt (Bewegung an)', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { document.documentElement.removeAttribute('data-anim'); currentClub = { id: 'c1', name: 'Test' }; clubLogoUrl = 'icons/logo.svg'; selectSport && selectSport('fussball'); });
+  const box = await page.evaluate(async () => {
+    await new Promise(r => setTimeout(r, 1800));
+    const b = document.getElementById('ringBall'), m = document.getElementById('clubMark');
+    if (!b || !m) return null;
+    const rb = b.getBoundingClientRect(), rm = m.getBoundingClientRect();
+    return { ballRight: rb.right, markLeft: rm.left, markTop: rm.top, ballTop: rb.top };
+  });
+  expect(box).not.toBeNull();
+  expect(box.markLeft).toBeGreaterThanOrEqual(box.ballRight - 5);
+  expect(Math.abs(box.markTop - box.ballTop)).toBeLessThan(40);
+  expect(errors).toEqual([]);
+});
