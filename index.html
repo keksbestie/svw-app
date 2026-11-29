@@ -17,6 +17,10 @@
 <script>document.documentElement.setAttribute("data-stil","nacht");document.documentElement.setAttribute("data-mix","1")</script>
 <link rel="stylesheet" href="css/stil-vorschau.css">
 <link rel="stylesheet" href="css/angebote-vorschau.css">
+<!-- Vercel Web Analytics und Speed Insights: ohne Cookies, keine IP-Speicherung (siehe Datenschutzerklaerung, Weitere Dienste) -->
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
 </head>
 <body class="on-home">
 
@@ -360,7 +364,7 @@
           <input class="fc" id="loginUsername" type="text" placeholder="Anzeigename (z.B. Max Müller)" data-i18n-placeholder="submit.anzeigename_z_b_max_muller" autocomplete="off" style="display:none;margin-top:8px;">
           <label id="agbWrap" style="display:none;align-items:flex-start;gap:8px;margin-top:12px;font-size:12px;color:var(--gd2);line-height:1.5;cursor:pointer;">
             <input type="checkbox" id="agbCheck" style="margin-top:2px;flex-shrink:0;accent-color:var(--accent);">
-            Ich habe die <button type="button" onclick="goPage('agb')" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;" data-i18n="home.agb">AGB</button> und die <button type="button" onclick="goPage('datenschutz')" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;" data-i18n="submit.datenschutzerklarung">Datenschutzerklärung</button> gelesen und stimme ihnen zu.
+            Ich habe die <button type="button" onclick="goPage('agb')" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;" data-i18n="home.agb">AGB</button> (inkl. Auftragsverarbeitungsvertrag) und die <button type="button" onclick="goPage('datenschutz')" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;" data-i18n="submit.datenschutzerklarung">Datenschutzerklärung</button> gelesen und stimme ihnen zu.
           </label>
           <button class="bpr" id="loginBtn" onclick="doLogin()" style="width:100%;padding:11px;font-size:13px;margin-top:10px;">Anmelden</button>
           <button class="bsc" id="registerBtn" onclick="toggleRegisterMode()" style="width:100%;padding:11px;font-size:13px;margin-top:6px;">Neu registrieren</button>
@@ -872,40 +876,35 @@
   <div class="inner" style="max-width:680px;padding-bottom:60px;">
     <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">← Zurück</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Impressum</h1>
-    <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">Angaben gemäß § 5 TMG</p>
+    <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">Angaben gem&auml;&szlig; &sect; 5 DDG</p>
 
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">Anbieter</div>
-      <p style="margin:0 0 4px;font-weight:600;">Niklas Boenisch</p>
-      <p style="margin:0;color:var(--gd2);font-size:14px;">PLACEHOLDER_ADDR<br>[PLZ Stadt]<br>Deutschland</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Niklas Boenisch<br><span class="ac-addr">Hansaring 111-113, 50670 K&ouml;ln</span><br>Deutschland</p>
     </div>
-
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">Kontakt</div>
-      <table style="border-collapse:collapse;font-size:14px;width:100%;">
-        <tr><td style="padding:3px 14px 3px 0;color:var(--gd2);white-space:nowrap;">E-Mail</td><td>assistcoach2026@gmail.com</td></tr>
-        
-      </table>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">E-Mail: assistcoach2026@gmail.com<br>Kontaktformular: &bdquo;Feedback&ldquo; in der App</p>
     </div>
-
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">Verantwortlich für den Inhalt (§ 18 Abs. 2 MStV)</div>
-      <p style="margin:0;font-size:14px;">Niklas Boenisch<br>Hansaring 111-113, 50670 Köln</p>
+      <div class="fsec" style="margin-top:0;">Verantwortlich f&uuml;r den Inhalt (&sect; 18 Abs. 2 MStV)</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Niklas Boenisch<br><span class="ac-addr">Hansaring 111-113, 50670 K&ouml;ln</span></p>
     </div>
-
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">Haftungsausschluss</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Inhalte dieser Anwendung wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Als Diensteanbieter sind wir gemäß § 7 Abs. 1 TMG für eigene Inhalte nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen.</p>
+      <div class="fsec" style="margin-top:0;">Verbraucherstreitbeilegung</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
     </div>
-
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">Haftung f&uuml;r Inhalte</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Inhalte dieser Anwendung wurden mit gr&ouml;&szlig;ter Sorgfalt erstellt. F&uuml;r die Richtigkeit, Vollst&auml;ndigkeit und Aktualit&auml;t der Inhalte kann jedoch keine Gew&auml;hr &uuml;bernommen werden.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Als Diensteanbieter sind wir gem&auml;&szlig; &sect; 7 Abs. 1 DDG f&uuml;r eigene Inhalte nach den allgemeinen Gesetzen verantwortlich. Nach &sect;&sect; 8 bis 10 DDG sind wir als Diensteanbieter jedoch nicht verpflichtet, &uuml;bermittelte oder gespeicherte fremde Informationen zu &uuml;berwachen. Sobald uns Rechtsverletzungen bekannt werden, entfernen wir die betreffenden Inhalte umgehend.</p>
+    </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">Urheberrecht</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Die durch die Betreiber erstellten Inhalte und Werke in dieser Anwendung unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die durch die Betreiber erstellten Inhalte und Werke in dieser Anwendung unterliegen dem deutschen Urheberrecht. Die Vervielf&auml;ltigung, Bearbeitung, Verbreitung und jede Art der Verwertung au&szlig;erhalb der Grenzen des Urheberrechts bed&uuml;rfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.</p>
     </div>
 
-    <p style="font-size:11px;color:var(--gd2);text-align:center;margin-top:24px;">Stand: <span id="impressumDate"></span></p>
-    <script>document.getElementById('impressumDate').textContent=new Date().toLocaleDateString('de-DE',{month:'long',year:'numeric'});</script>
+    <p style="font-size:11px;color:var(--gd2);text-align:center;margin-top:24px;">Stand: November 2026</p>
   </div>
 </div>
 
@@ -1094,94 +1093,90 @@
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">Gem&auml;&szlig; DSGVO und TDDDG</p>
 
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">1. Datenschutz auf einen Blick</div>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Allgemeine Hinweise</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 14px;">Die folgenden Hinweise geben einen einfachen &Uuml;berblick dar&uuml;ber, was mit Ihren personenbezogenen Daten passiert, wenn Sie diese Website besuchen. Personenbezogene Daten sind alle Daten, mit denen Sie pers&ouml;nlich identifiziert werden k&ouml;nnen. Ausf&uuml;hrliche Informationen zum Thema Datenschutz entnehmen Sie unserer unter diesem Text aufgef&uuml;hrten Datenschutzerkl&auml;rung.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Datenerfassung auf dieser Website</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 4px;color:var(--gd2);">Wer ist verantwortlich f&uuml;r die Datenerfassung auf dieser Website?</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Datenverarbeitung auf dieser Website erfolgt durch den Websitebetreiber. Dessen Kontaktdaten k&ouml;nnen Sie dem Abschnitt &bdquo;Hinweis zur verantwortlichen Stelle&ldquo; in dieser Datenschutzerkl&auml;rung entnehmen.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 4px;color:var(--gd2);">Wie erfassen wir Ihre Daten?</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Ihre Daten werden zum einen dadurch erhoben, dass Sie uns diese mitteilen. Hierbei kann es sich z.&nbsp;B. um Daten handeln, die Sie in ein Kontaktformular eingeben.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Andere Daten werden automatisch oder nach Ihrer Einwilligung beim Besuch der Website durch unsere IT-Systeme erfasst. Das sind vor allem technische Daten (z.&nbsp;B. Internetbrowser, Betriebssystem oder Uhrzeit des Seitenaufrufs). Die Erfassung dieser Daten erfolgt automatisch, sobald Sie diese Website betreten.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 4px;color:var(--gd2);">Wof&uuml;r nutzen wir Ihre Daten?</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Ein Teil der Daten wird erhoben, um eine fehlerfreie Bereitstellung der Website zu gew&auml;hrleisten. Au&szlig;erdem verarbeiten wir Daten, um die Funktionen der App bereitzustellen (Nutzerkonto, Kader, Trainingspl&auml;ne, Einreichung und Bewertung von &Uuml;bungen, Vereinsverwaltung). Eine Analyse Ihres Nutzerverhaltens durch Tracking- oder Analysedienste findet nicht statt.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 4px;color:var(--gd2);">Welche Rechte haben Sie bez&uuml;glich Ihrer Daten?</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Sie haben jederzeit das Recht, unentgeltlich Auskunft &uuml;ber Herkunft, Empf&auml;nger und Zweck Ihrer gespeicherten personenbezogenen Daten zu erhalten. Sie haben au&szlig;erdem ein Recht, die Berichtigung oder L&ouml;schung dieser Daten zu verlangen. Wenn Sie eine Einwilligung zur Datenverarbeitung erteilt haben, k&ouml;nnen Sie diese Einwilligung jederzeit f&uuml;r die Zukunft widerrufen. Au&szlig;erdem haben Sie das Recht, unter bestimmten Umst&auml;nden die Einschr&auml;nkung der Verarbeitung Ihrer personenbezogenen Daten zu verlangen. Des Weiteren steht Ihnen ein Beschwerderecht bei der zust&auml;ndigen Aufsichtsbeh&ouml;rde zu.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Hierzu sowie zu weiteren Fragen zum Thema Datenschutz k&ouml;nnen Sie sich jederzeit an uns wenden.</p>
-    </div>
-
-    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">2. Hosting</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 12px;">Wir hosten die Inhalte unserer Website bei folgendem Anbieter:</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Externes Hosting</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Diese Website wird extern gehostet. Die personenbezogenen Daten, die auf dieser Website erfasst werden, werden auf den Servern des Hosters / der Hoster gespeichert. Hierbei kann es sich v.&nbsp;a. um IP-Adressen, Kontaktanfragen, Meta- und Kommunikationsdaten, Vertragsdaten, Kontaktdaten, Namen, Websitezugriffe und sonstige Daten, die &uuml;ber eine Website generiert werden, handeln.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Das externe Hosting erfolgt zum Zwecke der Vertragserf&uuml;llung gegen&uuml;ber unseren potenziellen und bestehenden Kunden (Art. 6 Abs. 1 lit. b DSGVO) und im Interesse einer sicheren, schnellen und effizienten Bereitstellung unseres Online-Angebots durch einen professionellen Anbieter (Art. 6 Abs. 1 lit. f DSGVO).</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 4px;">Wir setzen folgende(n) Hoster ein:</p>
-      <p style="font-size:13px;color:var(--gd2);margin:0 0 12px;">Vercel Inc., 340 Pine Street, Suite 701, San Francisco, CA 94104, USA<br>Grundlage: EU-Standardvertragsklauseln (Standard Contractual Clauses)</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Auftragsverarbeitung</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 18px;">Wir haben einen Vertrag &uuml;ber Auftragsverarbeitung (AVV) zur Nutzung des oben genannten Dienstes geschlossen.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Backend-Dienste (Supabase)</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">F&uuml;r Authentifizierung, Datenspeicherung und Datenbankfunktionen nutzen wir den Dienst Supabase der Supabase Inc., 970 Toa Payoh North, #07-04, Singapur 318992. Dabei werden personenbezogene Daten (z.&nbsp;B. E-Mail-Adresse, Nutzungsdaten) auf Servern in der Europ&auml;ischen Union (Frankfurt, Deutschland) gespeichert und verarbeitet.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Rechtsgrundlage der Verarbeitung ist Art. 6 Abs. 1 lit. b DSGVO sowie Art. 6 Abs. 1 lit. f DSGVO. Weitere Informationen: <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">supabase.com/privacy</a>.</p>
-    </div>
-
-    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">3. Nutzerkonto, Kader und App-Funktionen</div>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Registrierung und Nutzerkonto</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wenn Sie ein Konto anlegen, verarbeiten wir Ihre E-Mail-Adresse, Ihren Benutzernamen und Ihr Passwort (nur in verschl&uuml;sselter Form). Rechtsgrundlage ist die Vertragserf&uuml;llung (Art. 6 Abs. 1 lit. b DSGVO). Die Daten werden gespeichert, bis Sie Ihr Konto l&ouml;schen lassen.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Eingereichte Inhalte, Pl&auml;ne und Bewertungen</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">&Uuml;bungen, Trainingspl&auml;ne und Bewertungen, die Sie einreichen, werden Ihrem Konto zugeordnet. Ihr Benutzername wird im &ouml;ffentlichen Katalog nur angezeigt, wenn Sie dies in &bdquo;Mein Account&ldquo; ausdr&uuml;cklich aktivieren (Art. 6 Abs. 1 lit. a DSGVO). Sie k&ouml;nnen diese Einwilligung jederzeit mit Wirkung f&uuml;r die Zukunft widerrufen.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Kader (Spielerdaten)</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Angemeldete Trainer:innen k&ouml;nnen Spieler:innen mit Name, R&uuml;ckennummer, Position und Altersgruppe in einem Kader speichern. Der Kader ist nur f&uuml;r das Konto sichtbar, das ihn angelegt hat. Zus&auml;tzlich wird er als Zwischenspeicher im Browser abgelegt. Die Eintr&auml;ge k&ouml;nnen jederzeit in der App ge&auml;ndert oder gel&ouml;scht werden.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">F&uuml;r die Rechtm&auml;&szlig;igkeit dieser Daten &ndash; insbesondere bei Minderj&auml;hrigen &ndash; ist die nutzende Trainerin bzw. der nutzende Trainer verantwortlich (z. B. Information und Einwilligung der Spieler:innen bzw. Erziehungsberechtigten, Vorgaben des Vereins). Wir empfehlen, nur Vornamen oder K&uuml;rzel zu verwenden.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Kartei und Notizen zu Spieler:innen</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Zu jeder Spielerin und jedem Spieler im Kader können Trainer:innen Notizen mit Datum und Text anlegen. Diese Notizen sind ausschließlich für das Konto sichtbar, das sie angelegt hat; weder andere Nutzer:innen noch Administrator:innen der App sehen sie in der App. Sie werden nur in der Datenbank gespeichert (nicht im Zwischenspeicher des Browsers), können jederzeit gelöscht werden und werden mit dem Spieler-Eintrag bzw. dem Konto gelöscht. Bitte tragen Sie keine Gesundheitsdaten, Diagnosen oder andere besonders sensible Angaben ein. Verantwortlich für die Zulässigkeit der Notizen ist die nutzende Trainerin bzw. der nutzende Trainer.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Trainerteam</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Trainer:innen können weitere Trainer:innen und Co-Trainer:innen mit Name und Rolle in einer Liste anlegen und diese einzelnen Übungen in ihren Trainingsplänen zuordnen. Die Liste ist nur für das anlegende Konto sichtbar und ein Zwischenspeicher davon liegt im Browser. Verantwortlich für die Zulässigkeit der Angaben ist die nutzende Person.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Trainingspläne, Notizen zu Übungen und Kalender</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Gespeicherte Trainingspläne, Notizen zu einzelnen Übungen im Plan und Langzeitplanungsblöcke werden Ihrem Konto zugeordnet und sind nur für Sie sichtbar. Wenn Sie einen Plan im Kalender ablegen, wird eine Kopie des Plans (inklusive Ihrer Notizen und der zugeordneten Trainer:innen) mit Datum in der Datenbank gespeichert; auch sie ist nur für Ihr Konto sichtbar. Beim Veröffentlichen eines Plans werden Ihre Notizen nicht mitübertragen. Die Kalendereinträge können Sie jederzeit löschen. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Blöcke einreichen und Kalender</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wenn Sie einen Langzeitplanungs-Block einreichen, wird nicht der Block selbst, sondern eine anonymisierte Fassung übertragen: Aufbau aus Wochen, Tagen und Zeitfenstern sowie die verknüpften Trainingspläne. Notizen, Namen, Gegnerbezeichnungen, Zuordnungen von Trainer:innen und Datumsangaben werden vor der Übertragung entfernt; Sie sehen vorab eine Vorschau. Nach Prüfung wird der Block anderen angemeldeten Nutzer:innen in der Block-Bibliothek angezeigt. Ihr Benutzername wird nur angezeigt, wenn Sie dies in „Mein Account“ aktiviert haben. Wenn Sie einen Block im Kalender speichern, werden die Tage (inklusive Ihrer Notizen) mit Datum in der Datenbank gespeichert und sind nur für Ihr Konto sichtbar. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, für die Namensanzeige Art. 6 Abs. 1 lit. a DSGVO.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Angebote und Nutzungsstufen</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die App bietet verschiedene Nutzungsstufen mit unterschiedlichem Funktionsumfang an (Gäste, Basic, Basic +, Advanced, Pro, Verein). Gäste und Basic sind dauerhaft kostenlos, Basic +, Advanced und Verein sind bis zum 30.06.2027 kostenlos nutzbar; die Stufe Pro befindet sich in Entwicklung. Zur Bereitstellung der Stufen wird die dem Konto zugeordnete Stufe gespeichert. Aktuell werden keine Zahlungsdaten verarbeitet. Bevor kostenpflichtige Stufen angeboten werden, ergänzen wir diese Datenschutzerklärung um die dann eingesetzten Zahlungsdienstleister und die betroffenen Daten.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Verein und Vereinslogo</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Im Vereinsbereich werden Vereinsname, Logo, Sportarten sowie die E-Mail-Adressen der Vereinsmitglieder f&uuml;r den Vereinsadmin sichtbar verarbeitet. Ein Vereinslogo wird auf der Startseite &ouml;ffentlich &ndash; auch ohne Anmeldung &ndash; nur angezeigt, wenn der Vereinsadmin dem ausdr&uuml;cklich zugestimmt hat (Art. 6 Abs. 1 lit. a DSGVO). Die Zustimmung ist jederzeit widerrufbar.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Speicherdauer und L&ouml;schung</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 0px;">Sie k&ouml;nnen Ihr Konto jederzeit selbst unter &bdquo;Mein Account&ldquo; &rarr; &bdquo;Konto l&ouml;schen&ldquo; dauerhaft l&ouml;schen. Dabei werden Ihr Login, Ihr Kader samt Notizen zu Spieler:innen, Ihr Trainerteam, Ihr Kalender, Ihre privat gespeicherten Trainingspl&auml;ne, Langzeitplanungsbl&ouml;cke und Bewertungen entfernt. Von Ihnen eingereichte &Uuml;bungen und Trainingspl&auml;ne bleiben ohne Namensangabe erhalten und werden nur auf manuelle L&ouml;schung entfernt. Alternativ gen&uuml;gt eine E-Mail an assistcoach2026@gmail.com.</p>
+      <div class="fsec" style="margin-top:0;">1. Wer ist verantwortlich?</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Verantwortlich f&uuml;r die Datenverarbeitung in der App AssistCoach (assistcoach.app) ist:</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Niklas Boenisch<br><span class="ac-addr">Hansaring 111-113, 50670 K&ouml;ln</span><br>Deutschland<br>E-Mail: assistcoach2026@gmail.com</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Einen Datenschutzbeauftragten haben wir nicht, weil wir dazu gesetzlich nicht verpflichtet sind. Fragen zum Datenschutz schicken Sie bitte an die E-Mail-Adresse oben.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">4. Weitere Dienste und lokale Speicherung</div>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Feedback-Formular (EmailJS)</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wenn Sie &uuml;ber das Feedback-Formular der App eine Nachricht senden, werden Name, optional Ihre E-Mail-Adresse und Ihre Nachricht &uuml;ber den Dienst EmailJS an uns versendet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b bzw. lit. f DSGVO. Dabei kann eine &Uuml;bermittlung in Drittl&auml;nder erfolgen; die Grundlage hierf&uuml;r sind EU-Standardvertragsklauseln bzw. ein Angemessenheitsbeschluss.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Content Delivery Network (jsDelivr)</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Zur Bereitstellung der App laden wir Programmbibliotheken (z. B. f&uuml;r Datenbankanbindung und E-Mail-Versand) &uuml;ber das Content Delivery Network jsDelivr. Dabei wird Ihre IP-Adresse an den Betreiber &uuml;bermittelt. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und schnellen Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO).</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Lokale Speicherung im Browser</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 0px;">Die App speichert technisch erforderliche Informationen im Browser (localStorage und Service-Worker-Cache), z. B. Spracheinstellung, Farbdesign, Onboarding-Status, Trainingspl&auml;ne sowie einen Zwischenspeicher von Kader und Trainerteam, damit die App schnell l&auml;dt und auch bei schlechter Verbindung funktioniert. Notizen zu Spieler:innen und Kalendereintr&auml;ge werden nicht im Browser zwischengespeichert. Es werden keine Tracking-Cookies eingesetzt. Rechtsgrundlage ist &sect; 25 Abs. 2 Nr. 2 TDDDG. Sie k&ouml;nnen diese Daten jederzeit in den Browsereinstellungen l&ouml;schen.</p>
+      <div class="fsec" style="margin-top:0;">2. AssistCoach als Softwareanbieter: Wer ist wof&uuml;r verantwortlich?</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">AssistCoach stellt Trainer:innen und Vereinen eine Software zur Verf&uuml;gung. F&uuml;r die Daten, die Sie selbst in die App eintragen, insbesondere Kader, Notizen zu Spieler:innen, Trainerteam und Kalender, sind Sie als Trainer:in (bzw. Ihr Verein) datenschutzrechtlich verantwortlich. Sie entscheiden, ob und welche Daten Sie eintragen, und m&uuml;ssen daf&uuml;r eine Rechtsgrundlage haben, bei Minderj&auml;hrigen in der Regel die Einwilligung der Erziehungsberechtigten.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">F&uuml;r diese Daten handelt AssistCoach nur als technischer Dienstleister (Auftragsverarbeiter nach Art. 28 DSGVO): Wir speichern sie f&uuml;r Sie, sehen sie nicht ein und nutzen sie f&uuml;r keine eigenen Zwecke. Die Einzelheiten regelt der Auftragsverarbeitungsvertrag in der Anlage zu den AGB.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">F&uuml;r Ihr eigenes Nutzerkonto, Ihre Einreichungen, die &ouml;ffentlichen &Uuml;bungsseiten, das Feedback-Formular und den technischen Betrieb der App sind wir selbst verantwortlich. Darum geht es in den folgenden Abschnitten.</p>
     </div>
-
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">5. Allgemeine Hinweise und Pflichtinformationen</div>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Hinweis zur verantwortlichen Stelle</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 6px;">Die verantwortliche Stelle f&uuml;r die Datenverarbeitung auf dieser Website ist:</p>
-      <p style="font-size:13px;color:var(--gd2);margin:0 0 12px;">Niklas Boenisch<br>Hansaring 111-113<br>50670 K&ouml;ln<br>Deutschland<br>E-Mail: assistcoach2026@gmail.com</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Speicherdauer</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 16px;">Soweit innerhalb dieser Datenschutzerkl&auml;rung keine speziellere Speicherdauer genannt wurde, verbleiben Ihre personenbezogenen Daten bei uns, bis der Zweck f&uuml;r die Datenverarbeitung entf&auml;llt.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">SSL- bzw. TLS-Verschl&uuml;sselung</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 16px;">Diese Seite nutzt aus Sicherheitsgr&uuml;nden eine SSL- bzw. TLS-Verschl&uuml;sselung. Eine verschl&uuml;sselte Verbindung erkennen Sie daran, dass die Adresszeile des Browsers von &bdquo;http://&ldquo; auf &bdquo;https://&ldquo; wechselt.</p>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Ihre Rechte</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Sie haben jederzeit das Recht auf Auskunft, Berichtigung, L&ouml;schung, Einschr&auml;nkung der Verarbeitung sowie Daten&uuml;bertragbarkeit Ihrer gespeicherten personenbezogenen Daten. Au&szlig;erdem k&ouml;nnen Sie eine erteilte Einwilligung jederzeit widerrufen und haben ein Beschwerderecht bei der zust&auml;ndigen Datenschutzaufsichtsbeh&ouml;rde.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Zur Aus&uuml;bung Ihrer Rechte wenden Sie sich an: assistcoach2026@gmail.com</p>
+      <div class="fsec" style="margin-top:0;">3. Das Wichtigste in K&uuml;rze</div>
+      <ul style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;padding-left:20px;"><li>Wir verarbeiten nur Daten, die f&uuml;r die App n&ouml;tig sind: Ihr Konto, Ihre Pl&auml;ne, Ihren Kader und Ihre Einreichungen.</li><li>Es gibt kein Tracking &uuml;ber Cookies, keine Werbung und kein Nutzerprofil. Wir messen nur anonym, wie oft Seiten aufgerufen werden und wie schnell sie laden (Abschnitt 5). Wir verkaufen keine Daten.</li><li>Ihre Daten liegen auf Servern in der EU. Unsere Dienstleister sitzen teilweise au&szlig;erhalb der EU, daf&uuml;r gibt es vertragliche Schutzma&szlig;nahmen (Abschnitt 12).</li><li>Sie k&ouml;nnen Ihr Konto jederzeit selbst l&ouml;schen.</li></ul>
     </div>
-
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">6. Datenerfassung auf dieser Website</div>
-      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">Anfrage per E-Mail</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wenn Sie uns per E-Mail kontaktieren, wird Ihre Anfrage inklusive aller daraus hervorgehenden personenbezogenen Daten zum Zwecke der Bearbeitung Ihres Anliegens bei uns gespeichert und verarbeitet. Diese Daten geben wir nicht ohne Ihre Einwilligung weiter.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Rechtsgrundlage: Art. 6 Abs. 1 lit. b und f DSGVO.</p>
+      <div class="fsec" style="margin-top:0;">4. Aufruf der App und Hosting (Vercel)</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die App wird bei Vercel Inc. (USA) gehostet. Beim Aufruf verarbeitet Vercel automatisch technische Daten, die Ihr Browser sendet: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browser und Betriebssystem. Das ist n&ouml;tig, um die App auszuliefern und vor Angriffen zu sch&uuml;tzen. Diese Server-Protokolle werden von Vercel nach kurzer Zeit automatisch gel&ouml;scht.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und stabilen Bereitstellung (Art. 6 Abs. 1 lit. f DSGVO). Mit Vercel besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO).</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">5. Reichweiten- und Leistungsmessung (Vercel Web Analytics und Speed Insights)</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Um zu verstehen, wie die App und die &ouml;ffentlichen &Uuml;bungsseiten genutzt werden und wie schnell sie laden, nutzen wir Vercel Web Analytics und Vercel Speed Insights unseres Hosters Vercel Inc. Erfasst werden aufgerufene Seiten, Herkunftsseite, ungef&auml;hres Land, Ger&auml;tetyp, Betriebssystem, Browser und Ladezeiten. Es werden keine Cookies gesetzt und keine Daten auf Ihrem Ger&auml;t gespeichert. Ihre IP-Adresse wird nicht gespeichert; zur Unterscheidung von Besuchen bildet Vercel einen Pr&uuml;fwert, der nach 24 Stunden verf&auml;llt. Ein Wiedererkennen &uuml;ber mehrere Tage oder Webseiten hinweg ist damit nicht m&ouml;glich.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wir sehen nur zusammengefasste Zahlen und k&ouml;nnen keine einzelne Person erkennen. Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung des Angebots (Art. 6 Abs. 1 lit. f DSGVO). Sie k&ouml;nnen dem jederzeit widersprechen (Abschnitt 15) oder die Messung mit einem Tracking-Blocker im Browser verhindern.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">6. Nutzerkonto und Datenbank (Supabase)</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">F&uuml;r Anmeldung, Datenbank und Bildspeicher nutzen wir Supabase (Supabase Inc., 970 Toa Payoh North #07-04, Singapur 318992). Die Daten liegen auf Servern in Irland (EU).</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Bei der Registrierung verarbeiten wir E-Mail-Adresse, Benutzername und Passwort. Das Passwort wird nur verschl&uuml;sselt (als Hash) gespeichert, wir k&ouml;nnen es nicht lesen. Au&szlig;erdem speichern wir Ihre Nutzungsstufe, den Zeitpunkt der Registrierung sowie, wann Sie welcher Fassung der AGB und dieser Datenschutzerkl&auml;rung zugestimmt haben. Rechtsgrundlage ist die Erf&uuml;llung des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO), f&uuml;r den Zustimmungsnachweis unser berechtigtes Interesse, die Zustimmung belegen zu k&ouml;nnen (lit. f). Mit Supabase besteht ein Vertrag zur Auftragsverarbeitung; er ist Bestandteil der Supabase-Nutzungsbedingungen.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">7. Was Sie in der App anlegen</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Trainingspl&auml;ne, Notizen, Kalender und Langzeitplanung</strong> sind Ihrem Konto zugeordnet und nur f&uuml;r Sie sichtbar. Legen Sie einen Plan im Kalender ab, wird eine Kopie mit Datum, Notizen und zugeordneten Trainer:innen gespeichert. Beim Ver&ouml;ffentlichen eines Plans werden Ihre Notizen nicht mit&uuml;bertragen.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Kader und Notizen zu Spieler:innen:</strong> Sie k&ouml;nnen Spieler:innen mit Name, R&uuml;ckennummer, Position und Altersgruppe speichern und Notizen zu ihnen anlegen. Das ist nur f&uuml;r Ihr Konto sichtbar, auch wir sehen es in der App nicht. Notizen zu Spieler:innen werden nur in der Datenbank gespeichert, nicht im Browser. Bitte tragen Sie keine Gesundheitsdaten, Diagnosen oder andere besonders sensible Angaben ein. Wir empfehlen Vornamen oder K&uuml;rzel. F&uuml;r die Zul&auml;ssigkeit dieser Daten sind Sie als Trainer:in verantwortlich (siehe Abschnitt 2).</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Trainerteam:</strong> Namen und Rollen weiterer Trainer:innen sind nur f&uuml;r Ihr Konto sichtbar.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Nutzungsstufen:</strong> Zur Bereitstellung der Stufen (Gast, Basic, Basic +, Advanced, Pro, Verein) speichern wir die Ihrem Konto zugeordnete Stufe. Zahlungsdaten verarbeiten wir derzeit nicht.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Rechtsgrundlage ist jeweils Art. 6 Abs. 1 lit. b DSGVO.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">8. Einreichungen, &ouml;ffentliche &Uuml;bungsseiten und Block-Bibliothek</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Eingereichte &Uuml;bungen, Trainingspl&auml;ne und Bl&ouml;cke werden vor der Ver&ouml;ffentlichung gepr&uuml;ft. Nach Freigabe sind sie f&uuml;r andere Nutzer:innen sichtbar. &Uuml;bungen aus dem Katalog werden nach der Freigabe au&szlig;erdem automatisch als eigene &ouml;ffentliche Seite unter assistcoach.app/uebungen ver&ouml;ffentlicht und in einer Sitemap f&uuml;r Suchmaschinen gelistet; diese Seiten sind ohne Anmeldung abrufbar und &uuml;ber Suchmaschinen auffindbar. Auf diesen Seiten wird kein Name und kein Benutzername der Ersteller:innen genannt.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Bei Bl&ouml;cken &uuml;bertragen wir nur eine anonymisierte Fassung: Notizen, Namen, Gegner, Trainer-Zuordnungen und Daten werden vorher entfernt, Sie sehen eine Vorschau.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Ihr Benutzername erscheint bei Einreichungen in der App nur, wenn Sie das unter &bdquo;Mein Account&ldquo; einschalten. Diese Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) k&ouml;nnen Sie dort jederzeit widerrufen. Im &Uuml;brigen ist Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Bilder:</strong> Bilder zu &Uuml;bungen und Vereinslogos werden in einem &ouml;ffentlichen Speicher bei Supabase abgelegt. Wer die genaue Adresse eines Bildes kennt, kann es ohne Anmeldung &ouml;ffnen. Laden Sie deshalb keine Fotos hoch, auf denen Personen erkennbar sind, au&szlig;er Sie haben deren Einwilligung.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">9. Vereinsbereich</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Im Vereinsbereich verarbeiten wir Vereinsname, Logo, Sportarten und die E-Mail-Adressen der Mitglieder. Die E-Mail-Adressen sieht der Vereinsadmin. Wer &uuml;ber einen Einladungslink beitritt, f&uuml;r den speichern wir den Einladungscode kurz im Browser, bis der Beitritt abgeschlossen ist. Das Vereinslogo erscheint auf der Startseite nur, wenn der Vereinsadmin dem zugestimmt hat (Art. 6 Abs. 1 lit. a DSGVO); die Zustimmung ist jederzeit widerrufbar.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">10. Feedback-Formular und E-Mail</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wenn Sie das Feedback-Formular nutzen, werden Name, optional Ihre E-Mail-Adresse und Ihre Nachricht &uuml;ber den Dienst EmailJS (EmailJS Pte. Ltd., Singapur; Server bei Amazon Web Services in den USA) an unser Postfach gesendet. Unser Postfach liegt bei Gmail (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Das gilt auch, wenn Sie uns direkt per E-Mail schreiben. Mit EmailJS besteht ein Vertrag zur Auftragsverarbeitung, der Bestandteil der EmailJS-Nutzungsbedingungen ist.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wir nutzen die Angaben nur, um Ihr Anliegen zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn es um Ihr Konto geht, sonst unser berechtigtes Interesse an der Beantwortung (lit. f). Wir l&ouml;schen Nachrichten, wenn das Anliegen erledigt ist, sp&auml;testens nach 12 Monaten.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">11. Programmbibliotheken (jsDelivr)</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Einige Programmbibliotheken (Datenbankanbindung, E-Mail-Versand) l&auml;dt die App &uuml;ber das Content Delivery Network jsDelivr. Dabei wird Ihre IP-Adresse an den Betreiber &uuml;bermittelt. Rechtsgrundlage ist unser berechtigtes Interesse an schneller und zuverl&auml;ssiger Auslieferung (Art. 6 Abs. 1 lit. f DSGVO). Schriftarten laden wir nicht von Google, sie liegen direkt auf unserem Server.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">12. &Uuml;bermittlung in Drittl&auml;nder</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Vercel, Supabase und EmailJS sind Unternehmen mit Sitz au&szlig;erhalb der EU (USA bzw. Singapur). Auch wenn Ihre Daten auf EU-Servern liegen, ist ein Zugriff von dort, z. B. f&uuml;r Wartung, nicht ausgeschlossen. Grundlage sind die EU-Standardvertragsklauseln (Art. 46 DSGVO) und, soweit ein Unternehmen zertifiziert ist, das EU-US Data Privacy Framework (Art. 45 DSGVO).</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">13. Speicherung im Browser</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Damit die App schnell l&auml;dt und auch offline funktioniert, speichert sie Informationen im Browser (localStorage und Service-Worker-Cache): Ihre Anmeldung (Login-Token), Sprache, Farbdesign, Onboarding-Status, Ansichtseinstellungen, Trainingspl&auml;ne sowie einen Zwischenspeicher von Kader und Trainerteam. Notizen zu Spieler:innen und Kalendereintr&auml;ge werden nicht im Browser gespeichert.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Das ist technisch erforderlich, deshalb ist keine Einwilligung n&ouml;tig (&sect; 25 Abs. 2 Nr. 2 TDDDG). Wir setzen keine Cookies zu Tracking- oder Werbezwecken ein. Beim Abmelden wird das Login-Token entfernt. Sie k&ouml;nnen alles &uuml;ber die Browsereinstellungen l&ouml;schen.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">14. Wie lange wir Daten speichern</div>
+      <ul style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;padding-left:20px;"><li><strong>Konto und private Inhalte:</strong> bis Sie das Konto l&ouml;schen. Unter &bdquo;Mein Account&ldquo; &#8594; &bdquo;Konto l&ouml;schen&ldquo; entfernen wir Login, Kader samt Notizen, Trainerteam, Kalender, private Pl&auml;ne, Bl&ouml;cke und Bewertungen. Alternativ reicht eine E-Mail.</li><li><strong>Eingereichte &Uuml;bungen und Pl&auml;ne:</strong> bleiben nach der Kontol&ouml;schung ohne Namen erhalten, weil andere sie in ihre Pl&auml;ne &uuml;bernommen haben. Auf Wunsch l&ouml;schen wir sie.</li><li><strong>Feedback und E-Mails:</strong> siehe Abschnitt 10.</li><li><strong>Server-Protokolle:</strong> siehe Abschnitt 4.</li><li><strong>Sp&auml;ter bei bezahlten Stufen:</strong> Rechnungen und Buchungsbelege m&uuml;ssen wir aus steuerlichen Gr&uuml;nden bis zu 10 Jahre aufbewahren.</li></ul>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">15. Ihre Rechte</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), L&ouml;schung (Art. 17), Einschr&auml;nkung der Verarbeitung (Art. 18) und Daten&uuml;bertragbarkeit (Art. 20). Eine Einwilligung k&ouml;nnen Sie jederzeit f&uuml;r die Zukunft widerrufen (Art. 7 Abs. 3). Eine E-Mail an assistcoach2026@gmail.com gen&uuml;gt. Wir antworten innerhalb eines Monats; bei vielen oder komplexen Anfragen kann sich die Frist um bis zu zwei Monate verl&auml;ngern, dar&uuml;ber informieren wir Sie. Bei Zweifeln an Ihrer Identit&auml;t k&ouml;nnen wir einen Nachweis verlangen; in der Regel reicht eine E-Mail von der Adresse Ihres Kontos.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Widerspruchsrecht (Art. 21 DSGVO):</strong> Soweit wir Daten auf Grundlage unseres berechtigten Interesses verarbeiten (Art. 6 Abs. 1 lit. f DSGVO), k&ouml;nnen Sie aus Gr&uuml;nden, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen. Wir verarbeiten die Daten dann nicht mehr, au&szlig;er wir k&ouml;nnen zwingende schutzw&uuml;rdige Gr&uuml;nde nachweisen oder die Verarbeitung dient der Geltendmachung oder Abwehr von Rechtsanspr&uuml;chen.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Beschwerderecht:</strong> Sie k&ouml;nnen sich bei einer Datenschutz-Aufsichtsbeh&ouml;rde beschweren. F&uuml;r uns zust&auml;ndig ist die Landesbeauftragte f&uuml;r Datenschutz und Informationsfreiheit Nordrhein-Westfalen, Kavalleriestra&szlig;e 2-4, 40213 D&uuml;sseldorf, www.ldi.nrw.de.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">16. Sonstiges</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Bereitstellung Ihrer Daten ist freiwillig. Ohne E-Mail-Adresse und Passwort k&ouml;nnen Sie aber kein Konto anlegen und die App nur als Gast nutzen. Eine automatisierte Entscheidungsfindung oder Profilbildung findet nicht statt. Die Verbindung zur App ist per TLS (https) verschl&uuml;sselt.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Bevor kostenpflichtige Stufen starten, erg&auml;nzen wir diese Erkl&auml;rung um den Zahlungsdienstleister. &Uuml;ber wesentliche &Auml;nderungen informieren wir angemeldete Nutzer:innen in der App.</p>
     </div>
 
-    <p style="font-size:11px;color:var(--gd2);text-align:center;margin-top:24px;">Quelle: <a href="https://www.e-recht24.de" target="_blank" rel="noopener noreferrer" style="color:var(--gd2);">e-recht24.de</a> &nbsp;&middot;&nbsp; Stand: <span id="datenschutzDate"></span></p>
-    <script>document.getElementById('datenschutzDate').textContent='November 2026';</script>
+    <p style="font-size:11px;color:var(--gd2);text-align:center;margin-top:24px;">Stand: November 2026</p>
   </div>
 </div>
 
@@ -1191,62 +1186,96 @@
     <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Allgemeine Gesch&auml;ftsbedingungen (AGB)</h1>
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">AssistCoach &ndash; assistcoach.app</p>
+
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 1 Geltungsbereich</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Diese AGB gelten f&uuml;r die Nutzung der Web-App AssistCoach (assistcoach.app), betrieben von Niklas Boenisch, Hansaring 111-113, 50670 K&ouml;ln. Mit der Registrierung oder Nutzung der App erkennen Sie diese AGB an.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 1 Geltungsbereich und Anbieter</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Diese Allgemeinen Gesch&auml;ftsbedingungen gelten f&uuml;r die Nutzung der Web-App AssistCoach unter assistcoach.app. Anbieter ist Niklas Boenisch, <span class="ac-addr">Hansaring 111-113, 50670 K&ouml;ln</span> (&bdquo;Anbieter&ldquo;).</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Mit der Registrierung und dem Best&auml;tigen dieser AGB kommt ein Nutzungsvertrag zustande. F&uuml;r die Nutzung ohne Konto (Gastzugang) gelten die AGB entsprechend, soweit sie darauf anwendbar sind.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Abweichende Bedingungen der Nutzer:innen gelten nicht.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 2 Leistungsbeschreibung</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">AssistCoach stellt Trainern und Sportinteressierten eine digitale Plattform zur Erstellung, Verwaltung und Planung von Trainingseinheiten und &Uuml;bungen zur Verf&uuml;gung.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Die Basisfunktionen sind kostenlos nutzbar. Erweiterte Funktionen k&ouml;nnen zuk&uuml;nftig kostenpflichtig angeboten werden.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 2 Leistungen und Nutzungsstufen</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) AssistCoach ist eine digitale Plattform, mit der Trainer:innen &Uuml;bungen und Trainingseinheiten finden, erstellen, planen und verwalten k&ouml;nnen.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Es gibt die Stufen Gast, Basic, Basic +, Advanced, Pro und Verein mit unterschiedlichem Funktionsumfang. Gast und Basic sind dauerhaft kostenlos. Basic +, Advanced und Verein sind bis zum 30.06.2027 kostenlos. Die Stufe Pro ist in Entwicklung.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Rechtzeitig vor Ablauf der kostenlosen Phase informiert der Anbieter per E-Mail, ob und zu welchen Preisen die Stufe weiter angeboten wird. Eine kostenpflichtige Nutzung entsteht nur, wenn die Nutzer:in sie ausdr&uuml;cklich bestellt. Ohne Bestellung wird das Konto auf eine kostenlose Stufe umgestellt; Inhalte bleiben erhalten.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(4) Die App befindet sich in der Beta-Phase. Der Anbieter kann Funktionen weiterentwickeln, &auml;ndern oder einstellen, soweit das f&uuml;r die Nutzer:innen zumutbar ist. Ein Anspruch auf eine bestimmte Verf&uuml;gbarkeit besteht nicht.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 3 Registrierung und Nutzerkonto</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Nutzung bestimmter Funktionen setzt eine Registrierung voraus. Nutzer m&uuml;ssen bei der Registrierung wahrheitsgem&auml;&szlig;e Angaben machen und ihr Konto vor unbefugtem Zugriff sch&uuml;tzen.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Der Anbieter beh&auml;lt sich vor, Konten bei Versto&szlig; gegen diese AGB zu sperren oder zu l&ouml;schen.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 0px;">Die Registrierung ist ab 16 Jahren zul&auml;ssig. Nutzer k&ouml;nnen ihr Konto jederzeit selbst unter &bdquo;Mein Account&ldquo; l&ouml;schen oder die L&ouml;schung per E-Mail an assistcoach2026@gmail.com verlangen.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 3 AssistCoach als Softwareanbieter</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) AssistCoach ist ausschlie&szlig;lich Anbieter der Software. Der Anbieter stellt die technischen Funktionen bereit, nimmt aber keinen Einfluss darauf, welche Daten Nutzer:innen in die App eintragen, und pr&uuml;ft diese Daten nicht.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Jede Nutzer:in ist allein daf&uuml;r verantwortlich, welche Daten sie in die App eintr&auml;gt, insbesondere Daten von Spieler:innen, Minderj&auml;hrigen, weiteren Trainer:innen und anderen Dritten. Sie muss sicherstellen, dass sie dazu berechtigt ist und die n&ouml;tigen Informationen und Einwilligungen eingeholt hat, bei Minderj&auml;hrigen in der Regel die der Erziehungsberechtigten. Es sollten nur Vornamen oder K&uuml;rzel und keine Gesundheitsdaten gespeichert werden.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Soweit der Anbieter solche Daten im Auftrag der Nutzer:in speichert, handelt er als Auftragsverarbeiter nach Art. 28 DSGVO. Die Einzelheiten regelt der Auftragsverarbeitungsvertrag in der Anlage zu diesen AGB, dem die Nutzer:in mit der Registrierung zustimmt.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(4) Wird der Anbieter von Dritten in Anspruch genommen, weil eine Nutzer:in unzul&auml;ssig Daten eingetragen hat, stellt die Nutzer:in den Anbieter von diesen Anspr&uuml;chen frei, soweit sie die Pflichtverletzung zu vertreten hat.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 4 Einreichung von Inhalten</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Mit der Einreichung von &Uuml;bungen oder Trainingspl&auml;nen r&auml;umt der Nutzer dem Anbieter das nicht-exklusive, r&auml;umlich unbeschr&auml;nkte, unentgeltliche Recht ein, diese Inhalte zu speichern, zu ver&ouml;ffentlichen, zu vervielf&auml;ltigen und redaktionell zu bearbeiten (z. B. zu k&uuml;rzen oder zu formatieren) sowie anderen Nutzern im Rahmen der Plattform zug&auml;nglich zu machen. Dies umfasst die &Uuml;bernahme in deren Trainingspl&auml;ne, die Bewertung sowie den Ausdruck und die Speicherung als PDF zur eigenen Nutzung. Das Recht besteht bis zur L&ouml;schung des jeweiligen Inhalts fort, auch nach Beendigung oder L&ouml;schung des Nutzerkontos; eingereichte &Uuml;bungen und Trainingspl&auml;ne werden dann ohne Namensangabe weitergef&uuml;hrt; bereits erstellte Pl&auml;ne und Ausdrucke anderer Nutzer bleiben unber&uuml;hrt. Der Name des Nutzers wird nur angezeigt, wenn er die &ouml;ffentliche Namensanzeige aktiviert hat.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Der Nutzer versichert, dass eingereichte Inhalte keine Rechte Dritter verletzen.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 0px;">Der Anbieter pr&uuml;ft eingereichte Inhalte vor der Ver&ouml;ffentlichung, ist zur Ver&ouml;ffentlichung aber nicht verpflichtet und kann Inhalte jederzeit ablehnen oder entfernen. Rechtswidrige Inhalte k&ouml;nnen per E-Mail an assistcoach2026@gmail.com gemeldet werden.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 4 Registrierung und Nutzerkonto</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Die Registrierung ist ab 16 Jahren zul&auml;ssig. Die Angaben m&uuml;ssen wahr sein. Zugangsdaten sind geheim zu halten.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Nutzer:innen k&ouml;nnen ihr Konto jederzeit unter &bdquo;Mein Account&ldquo; l&ouml;schen oder die L&ouml;schung per E-Mail an assistcoach2026@gmail.com verlangen. Damit endet der Vertrag.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Der Anbieter kann den Vertrag &uuml;ber kostenlose Stufen mit einer Frist von vier Wochen per E-Mail k&uuml;ndigen. Das Recht zur fristlosen K&uuml;ndigung aus wichtigem Grund bleibt unber&uuml;hrt (siehe &sect; 6 Abs. 4).</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(4) Nutzer:innen sollten wichtige Pl&auml;ne zus&auml;tzlich selbst sichern, z. B. als PDF.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 5 Vereinszugang und Logonutzung</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Mit dem Hochladen eines Logos versichert der Nutzer, zur Nutzung und Ver&ouml;ffentlichung berechtigt zu sein.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Sofern der Nutzer der optionalen Anzeige des Logos auf der AssistCoach-Startseite zustimmt, erteilt er dem Anbieter ausdr&uuml;cklich die Erlaubnis, das Vereinslogo zu Referenzzwecken auf der Startseite zu verwenden. Diese Zustimmung kann jederzeit widerrufen werden.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 5 Eingereichte Inhalte und Nutzungsrechte</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Nutzer:innen k&ouml;nnen &Uuml;bungen, Trainingspl&auml;ne, Bl&ouml;cke, Bilder und Bewertungen einreichen (&bdquo;Inhalte&ldquo;). Die Rechte an den Inhalten bleiben bei ihnen.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Mit der Einreichung r&auml;umen Nutzer:innen dem Anbieter ein einfaches, unentgeltliches, zeitlich und r&auml;umlich unbeschr&auml;nktes Recht ein, die Inhalte zu speichern, zu vervielf&auml;ltigen, redaktionell anzupassen (z. B. k&uuml;rzen, formatieren, &uuml;bersetzen, als Grafik aufbereiten) und &ouml;ffentlich zug&auml;nglich zu machen, und zwar:</p>
+      <ul style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;padding-left:20px;"><li>in der App, einschlie&szlig;lich &Uuml;bernahme in Pl&auml;ne anderer Nutzer:innen, Bewertung und Ausdruck oder PDF zur eigenen Nutzung,</li><li>nach der Freigabe automatisch auf einer eigenen, &ouml;ffentlich und ohne Anmeldung abrufbaren Seite unter assistcoach.app/uebungen, die &uuml;ber Suchmaschinen gefunden werden kann (ohne Namensnennung, siehe Abs. 3),</li><li>in Beitr&auml;gen auf den Social-Media-Kan&auml;len von AssistCoach (z. B. Instagram), um die App vorzustellen.</li></ul>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Auf den &ouml;ffentlichen &Uuml;bungsseiten werden keine Namen oder Benutzernamen der Ersteller:innen genannt. In der App werden Inhalte nur mit Benutzernamen gezeigt, wenn die Nutzer:in die Namensanzeige in &bdquo;Mein Account&ldquo; eingeschaltet hat. Auf Social Media werden Inhalte nur nach vorheriger Zustimmung namentlich genannt.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(4) Das Recht gilt fort, bis der Inhalt gel&ouml;scht wird, auch nach L&ouml;schung des Kontos. Nutzer:innen k&ouml;nnen die L&ouml;schung eigener eingereichter Inhalte jederzeit per E-Mail verlangen; Kopien in Pl&auml;nen anderer Nutzer:innen, Ausdrucke und bereits ver&ouml;ffentlichte Social-Media-Beitr&auml;ge bleiben davon unber&uuml;hrt.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(5) Nutzer:innen versichern, dass sie die n&ouml;tigen Rechte an den Inhalten haben und diese keine Rechte Dritter verletzen. Auf Bildern d&uuml;rfen Personen nur mit deren Einwilligung erkennbar sein.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 6 Nutzungspflichten</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 8px;">Untersagt sind insbesondere:</p>
-      <ul style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;padding-left:20px;">
-        <li style="margin-bottom:4px;">Das Einreichen rechtswidriger, beleidigender oder irref&uuml;hrender Inhalte</li>
-        <li style="margin-bottom:4px;">Automatisierter Zugriff auf die Plattform (Scraping, Bots)</li>
-        <li>Jede Handlung, die den Betrieb der Plattform beeintr&auml;chtigt</li>
-      </ul>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:10px 0 0;">Wer in der App Daten von Spieler:innen (Kader) speichert, ist daf&uuml;r verantwortlich, dazu berechtigt zu sein. Bei Minderj&auml;hrigen ist die erforderliche Einwilligung der Erziehungsberechtigten bzw. die Zustimmung des Vereins einzuholen. M&ouml;glichst sollten nur Vornamen oder K&uuml;rzel verwendet werden.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 6 Pr&uuml;fung, Meldung und Entfernung von Inhalten</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Der Anbieter pr&uuml;ft eingereichte Inhalte vor der Ver&ouml;ffentlichung von Hand. Es besteht kein Anspruch auf Ver&ouml;ffentlichung.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Zentrale Kontaktstelle f&uuml;r Nutzer:innen und Beh&ouml;rden nach Art. 11 und 12 des Digital Services Act ist assistcoach2026@gmail.com, Sprachen Deutsch und Englisch.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Rechtswidrige Inhalte k&ouml;nnen an diese Adresse gemeldet werden. Die Meldung sollte den Inhalt genau bezeichnen und begr&uuml;nden, warum er rechtswidrig ist. Der Anbieter best&auml;tigt den Eingang und informiert &uuml;ber die Entscheidung.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(4) Der Anbieter kann Inhalte entfernen und Konten sperren, wenn sie gegen Gesetze oder diese AGB versto&szlig;en. Die betroffene Nutzer:in erh&auml;lt eine kurze Begr&uuml;ndung per E-Mail und kann innerhalb von sechs Monaten widersprechen. Bei schweren oder wiederholten Verst&ouml;&szlig;en kann das Konto gel&ouml;scht werden.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 7 Haftung</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Der Anbieter haftet unbeschr&auml;nkt bei Vorsatz und grober Fahrl&auml;ssigkeit, bei Verletzung von Leben, K&ouml;rper oder Gesundheit sowie nach dem Produkthaftungsgesetz. Bei leicht fahrl&auml;ssiger Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vorhersehbaren, typischerweise eintretenden Schaden begrenzt. Im &Uuml;brigen ist die Haftung bei leichter Fahrl&auml;ssigkeit ausgeschlossen.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">&Uuml;bungen und Trainingspl&auml;ne werden zu einem gro&szlig;en Teil von Nutzern erstellt. Der Anbieter &uuml;bernimmt keine Gew&auml;hr f&uuml;r Richtigkeit, Vollst&auml;ndigkeit, Altersgerechtigkeit oder Sicherheit dieser Inhalte. Die Auswahl, Anpassung und Durchf&uuml;hrung der &Uuml;bungen, die Aufsicht sowie die Absicherung der Trainingsgruppe liegen allein in der Verantwortung der Trainer:innen.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 0px;">Die App befindet sich in der Beta-Phase. Eine bestimmte Verf&uuml;gbarkeit oder Fehlerfreiheit wird nicht zugesichert.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 7 Vereinszugang und Logos</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Wer ein Vereinslogo hochl&auml;dt, versichert, dazu berechtigt zu sein.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Stimmt der Vereinsadmin der Anzeige des Logos auf der AssistCoach-Startseite zu, darf der Anbieter das Logo dort als Referenz zeigen. Die Zustimmung ist jederzeit in der App widerrufbar.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 8 &Auml;nderungen der AGB</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Der Anbieter beh&auml;lt sich vor, diese AGB mit angemessener Vorank&uuml;ndigung (mind. 4 Wochen) zu &auml;ndern. Bei Widerspruch steht dem Nutzer ein Sonderk&uuml;ndigungsrecht zu.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 8 Pflichten bei der Nutzung</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Untersagt sind insbesondere rechtswidrige, beleidigende oder irref&uuml;hrende Inhalte, automatisierter Zugriff (Scraping, Bots) und jede Handlung, die den Betrieb st&ouml;rt.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 9 Anwendbares Recht und Gerichtsstand</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0;">Es gilt das Recht der Bundesrepublik Deutschland. Gerichtsstand f&uuml;r Kaufleute und juristische Personen des &ouml;ffentlichen Rechts ist K&ouml;ln.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 9 Haftung</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Der Anbieter haftet unbeschr&auml;nkt bei Vorsatz und grober Fahrl&auml;ssigkeit, bei Verletzung von Leben, K&ouml;rper oder Gesundheit sowie nach dem Produkthaftungsgesetz. Bei leicht fahrl&auml;ssiger Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vorhersehbaren, typischerweise eintretenden Schaden begrenzt. Im &Uuml;brigen ist die Haftung bei leichter Fahrl&auml;ssigkeit ausgeschlossen.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) &Uuml;bungen und Pl&auml;ne stammen gro&szlig;teils von Nutzer:innen. Der Anbieter &uuml;bernimmt keine Gew&auml;hr f&uuml;r ihre Richtigkeit, Altersgerechtigkeit oder Sicherheit. Auswahl, Anpassung und Durchf&uuml;hrung der &Uuml;bungen sowie die Aufsicht liegen allein bei den Trainer:innen.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="fsec" style="margin-top:0;">&sect; 10 Schlussbestimmungen</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 0px;">Sollten einzelne Bestimmungen dieser AGB unwirksam sein, bleibt die Wirksamkeit der &uuml;brigen Bestimmungen unber&uuml;hrt.</p>
+      <div class="fsec" style="margin-top:0;">&sect; 10 &Auml;nderungen der AGB</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Der Anbieter kann diese AGB f&uuml;r kostenlose Stufen mit einer Ank&uuml;ndigung von mindestens vier Wochen per E-Mail &auml;ndern. Die &Auml;nderungen gelten als angenommen, wenn die Nutzer:in nicht bis zum Inkrafttreten widerspricht; darauf wird in der Ank&uuml;ndigung hingewiesen. Bei Widerspruch k&ouml;nnen beide Seiten den Vertrag zum Inkrafttreten k&uuml;ndigen.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) F&uuml;r kostenpflichtige Stufen gelten &Auml;nderungen nur mit ausdr&uuml;cklicher Zustimmung.</p>
     </div>
-    <p style="font-size:11px;color:var(--gd2);text-align:center;margin-top:24px;">Stand: <span id="agbDate"></span></p>
-    <script>document.getElementById('agbDate').textContent='Oktober 2026';</script>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">&sect; 11 Schlussbestimmungen</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) Es gilt deutsches Recht. Bei Verbraucher:innen gilt diese Rechtswahl nur, soweit ihnen dadurch nicht der Schutz zwingender Vorschriften ihres Aufenthaltsstaates entzogen wird.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Gerichtsstand f&uuml;r Kaufleute und juristische Personen des &ouml;ffentlichen Rechts ist K&ouml;ln.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Der Anbieter ist nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(4) Sollten einzelne Bestimmungen unwirksam sein, bleiben die &uuml;brigen wirksam.</p>
+    </div>
+    <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+      <div class="fsec" style="margin-top:0;">Anlage: Auftragsverarbeitungsvertrag (Art. 28 DSGVO)</div>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Diese Anlage gilt zwischen der Nutzer:in als Verantwortlicher und dem Anbieter als Auftragsverarbeiter, soweit der Anbieter personenbezogene Daten Dritter verarbeitet, die die Nutzer:in in die App eintr&auml;gt (&sect; 3).</p>
+      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">1. Gegenstand und Dauer</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Der Anbieter speichert die von der Nutzer:in eingetragenen Daten, damit die Nutzer:in die Funktionen der App nutzen kann (insbesondere Kader, Notizen zu Spieler:innen, Trainerteam, Trainingspl&auml;ne und Kalender). Die Verarbeitung dauert so lange wie der Nutzungsvertrag.</p>
+      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">2. Art der Daten und Betroffene</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Namen oder K&uuml;rzel, R&uuml;ckennummer, Position, Altersgruppe, Notizen sowie Namen und Rollen von Trainer:innen. Betroffen sind Spieler:innen (auch Minderj&auml;hrige) und Trainer:innen der Nutzer:in. Besondere Kategorien von Daten (z. B. Gesundheitsdaten) d&uuml;rfen nicht eingetragen werden.</p>
+      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">3. Weisungen und Vertraulichkeit</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Der Anbieter verarbeitet die Daten nur nach Weisung der Nutzer:in. Die Weisung besteht in der Nutzung der App-Funktionen (Anlegen, &Auml;ndern, L&ouml;schen); weitere Weisungen k&ouml;nnen per E-Mail erteilt werden. Der Anbieter nutzt die Daten f&uuml;r keine eigenen Zwecke und gibt sie nicht weiter, au&szlig;er an die unten genannten Unterauftragsverarbeiter oder wenn er gesetzlich dazu verpflichtet ist. Personen, die Zugriff haben k&ouml;nnten, sind zur Vertraulichkeit verpflichtet.</p>
+      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">4. Technische und organisatorische Ma&szlig;nahmen</p>
+      <ul style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;padding-left:20px;"><li>Verschl&uuml;sselte &Uuml;bertragung (TLS/https) zwischen App und Servern.</li><li>Zugriffsschutz in der Datenbank: Jedes Konto sieht nur die eigenen Kader-, Notiz- und Trainerdaten.</li><li>Passw&ouml;rter werden nur als Hash gespeichert.</li><li>Hosting bei professionellen Anbietern mit eigenen Sicherheitsma&szlig;nahmen.</li><li>Zugang zur Verwaltung der Datenbank nur f&uuml;r den Anbieter, gesch&uuml;tzt durch pers&ouml;nliche Zugangsdaten.</li></ul>
+      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">5. Unterauftragsverarbeiter</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Nutzer:in stimmt dem Einsatz folgender Unterauftragsverarbeiter zu: Supabase Inc. (Datenbank und Anmeldung, Server in Irland) und Vercel Inc. (Hosting). Mit beiden bestehen Vertr&auml;ge nach Art. 28 DSGVO; f&uuml;r &Uuml;bermittlungen in Drittl&auml;nder gelten die EU-Standardvertragsklauseln. Neue oder ge&auml;nderte Unterauftragsverarbeiter k&uuml;ndigt der Anbieter mindestens vier Wochen vorher in der App oder per E-Mail an. Die Nutzer:in kann widersprechen und den Vertrag in diesem Fall k&uuml;ndigen.</p>
+      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">6. Unterst&uuml;tzung, Meldepflichten und Kontrolle</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Der Anbieter unterst&uuml;tzt die Nutzer:in im Rahmen des Zumutbaren bei Anfragen Betroffener (z. B. Auskunft oder L&ouml;schung), die die Nutzer:in aber in der Regel selbst in der App erledigen kann. Verletzungen des Schutzes dieser Daten meldet der Anbieter unverz&uuml;glich per E-Mail. Auf Anfrage stellt der Anbieter die Informationen zur Verf&uuml;gung, die zum Nachweis der Pflichten aus Art. 28 DSGVO n&ouml;tig sind.</p>
+      <p style="font-size:13px;font-weight:600;margin:0 0 6px;">7. L&ouml;schung bei Vertragsende</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Mit der L&ouml;schung des Kontos werden die Daten gel&ouml;scht. Einzelne Eintr&auml;ge kann die Nutzer:in jederzeit selbst l&ouml;schen. Bei den Hosting-Anbietern k&ouml;nnen Sicherungskopien noch f&uuml;r deren &uuml;bliche Aufbewahrungsfrist bestehen und werden dann &uuml;berschrieben.</p>
+    </div>
+
+    <p style="font-size:11px;color:var(--gd2);text-align:center;margin-top:24px;">Stand: November 2026</p>
   </div>
 </div>
 <!-- ONBOARDING OVERLAY -->
@@ -2004,6 +2033,12 @@
       <div style="margin-bottom:18px;">
         <label class="flbl" for="loginModPass" data-i18n="helpOverlay.passwort">Passwort</label>
         <input class="fin" id="loginModPass" name="password" type="password" autocomplete="current-password" placeholder="Passwort" data-i18n-placeholder="helpOverlay.passwort">
+      </div>
+      <div id="loginModAgbWrap" style="display:none;margin:-8px 0 16px;">
+          <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--gd2);line-height:1.5;cursor:pointer;">
+          <input type="checkbox" id="loginModAgbCheck" style="margin-top:2px;flex-shrink:0;accent-color:var(--accent);">
+          <span>Ich habe die <button type="button" onclick="closeMod('loginMod');goPage('agb')" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;" data-i18n="home.agb">AGB</button> (inkl. Auftragsverarbeitungsvertrag) und die <button type="button" onclick="closeMod('loginMod');goPage('datenschutz')" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0;text-decoration:underline;" data-i18n="submit.datenschutzerklarung">Datenschutzerkl&auml;rung</button> gelesen und stimme ihnen zu.</span>
+        </label>
       </div>
       <button class="sbtn" id="loginModBtn" type="submit" style="width:100%;margin-bottom:10px;">Anmelden</button>
       <button class="gbtn" id="loginModToggle" type="button" onclick="toggleLoginModMode()" style="width:100%;">Neu registrieren</button>

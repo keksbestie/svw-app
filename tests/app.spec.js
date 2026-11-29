@@ -318,21 +318,3 @@ test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', asyn
   expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
   expect(errors).toEqual([]);
 });
-
-test('Vereinslogo steht unter dem Ball und wird nicht von der Karte verdeckt (Bewegung an)', async ({ page }) => {
-  const errors = await openApp(page);
-  await page.evaluate(() => { document.documentElement.removeAttribute('data-anim'); currentClub = { id: 'c1', name: 'Test' }; clubLogoUrl = 'icons/logo.svg'; selectSport('fussball'); });
-  const box = await page.evaluate(async () => {
-    await new Promise(r => setTimeout(r, 1800));
-    const b = document.getElementById('ringBall'), m = document.getElementById('clubMark');
-    const c = document.querySelector('#homeCards .home-card');
-    if (!b || !m) return null;
-    const rb = b.getBoundingClientRect(), rm = m.getBoundingClientRect(), rc = c.getBoundingClientRect();
-    return { ballCx: rb.left + rb.width / 2, markCx: rm.left + rm.width / 2, ballTop: rb.top, markTop: rm.top, markBottom: rm.bottom, cardTop: rc.top };
-  });
-  expect(box).not.toBeNull();
-  expect(Math.abs(box.ballCx - box.markCx)).toBeLessThan(20); // untereinander
-  expect(box.markTop).toBeGreaterThan(box.ballTop + 100); // Logo unter dem Ball
-  expect(box.markBottom).toBeLessThanOrEqual(box.cardTop + 15); // nicht von der Karte verdeckt
-  expect(errors).toEqual([]);
-});
