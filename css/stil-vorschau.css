@@ -564,3 +564,7 @@ html[data-mix] .cal-sel,html[data-mix]:not([data-theme="light"]) .cal-sel{backgr
 html[data-mix] .cal-sel:hover{animation:ideeSweep 2.2s linear infinite}
 @media (prefers-reduced-motion:reduce){html[data-mix] .cal-sel:hover,html[data-mix] .card:hover::before,html[data-mix] .cal-day:hover::before,html[data-mix] .cal-entry:hover::before{animation:none!important}}
 html[data-mix]:not([data-theme="light"]) .card:hover,html[data-mix]:not([data-theme="light"]) .card.spot-on,html[data-mix]:not([data-theme="light"]) .cal-day:hover,html[data-mix]:not([data-theme="light"]) .cal-entry:hover,html[data-mix]:not([data-theme="light"]) .cal-day.spot-on,html[data-mix]:not([data-theme="light"]) .cal-entry.spot-on{background:linear-gradient(160deg,rgba(47,208,143,.18),rgba(47,208,143,.06))}
+
+/* 5b  Alle weiteren Suchfelder: Lichtring um das Feld, sobald man hineintippt */
+html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{border:1.5px solid transparent!important;outline:none;background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,conic-gradient(from var(--ga),rgba(61,214,198,.12) 0 52%,#3dd6c6,#2fd08f,rgba(61,214,198,.12) 95%) border-box!important;animation:ideeRing 3.2s linear infinite}
+@media (prefers-reduced-motion:reduce){html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{animation:none!important}}
