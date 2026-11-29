@@ -266,7 +266,7 @@ function _rollBall(card, sport) {
 
   const startT = performance.now();
   let tumble = 0;
-  const step = now => {
+  const stepInner = now => {
     if (done) return;
     const t = now - startT;
     if (!phaseB) {
@@ -340,6 +340,16 @@ function _rollBall(card, sport) {
     }
     requestAnimationFrame(step);
   };
+  // Sicherheitsnetz: bei einem Fehler oder Hängen Ball entfernen und normal zur Sportart wechseln
+  const step = now => {
+    try { stepInner(now); } catch (e) { bail(); }
+  };
+  const bail = () => {
+    const wasDone = done;
+    cleanup();
+    if (!phaseB && !wasDone) { try { saveSport(sport); renderHomeSportState(); } catch (e) {} }
+  };
+  setTimeout(() => { if (!done) bail(); }, 6000);
   requestAnimationFrame(step);
   return true;
 }
