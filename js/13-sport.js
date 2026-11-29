@@ -170,6 +170,7 @@ function _rollBall(card, sport) {
     { transform: 'translate(30px,' + floor + 'px) rotate(200deg)' }
   ], { duration: 800, fill: 'forwards' });
 
+  const sx0 = 30, sy0 = floor;
   fall.onfinish = () => {
     // Umschalten auf die Sportart-Startseite; der echte Ball bleibt bis zur Ankunft unsichtbar
     saveSport(sport);
@@ -186,18 +187,36 @@ function _rollBall(card, sport) {
       const rect = img && img.getBoundingClientRect();
       if (!rect || !rect.width) { if (++tries < 15) return setTimeout(go, 60); return fail(); }
       rb.style.opacity = '0';
-      ball.style.filter = getComputedStyle(img).filter; // Schatten/Farbe gleitet zum Ziel-Ball über
-      const dx = rect.left - r0.left, dy = rect.top - r0.top, k = rect.width / size;
-      const sx = 30, sy = floor;
-      const dist = Math.abs(dx - sx) + Math.abs(dy - sy);
-      const turns = Math.max(1, Math.round(dist / (Math.PI * size)));
-      // Phase 2: Ball rollt zum Ball der Sportart-Startseite (dabei wird er grösser und dreht sich)
-      const roll = ball.animate([
-        { transform: 'translate(' + sx + 'px,' + sy + 'px) rotate(200deg) scale(1)' },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (200 + turns * 360) + 'deg) scale(' + k + ')' }
-      ], { duration: 900, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' });
-      roll.onfinish = finish;
-      roll.oncancel = finish;
+      // Phase 2: Ball rollt zum Ball der Sportart-Startseite. Das Ziel wird in jedem Bild neu gemessen
+      // (der echte Ball schwebt und dreht sich leicht), so landet der Ball ohne Sprung genau darauf.
+      const disc = rb.querySelector('.rb-disc') || img;
+      const c0x = r0.left + size / 2 + sx0, c0y = r0.top + size / 2 + sy0, rot0 = 200;
+      const ccx = r0.left + size / 2, ccy = r0.top + size / 2;
+      const t0 = performance.now(), DUR = 1100;
+      const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const angleOf = el => { const m = getComputedStyle(el).transform; if (!m || m === 'none') return 0; const v = m.match(/matrix\(([^)]+)\)/); if (!v) return 0; const a = v[1].split(',').map(parseFloat); return Math.atan2(a[1], a[0]) * 180 / Math.PI; };
+      const tr = disc.getBoundingClientRect();
+      const turns = Math.max(1, Math.round((Math.abs(tr.left - c0x) + Math.abs(tr.top - c0y)) / (Math.PI * size)));
+      ball.style.transition = 'filter .9s ease, opacity .25s ease';
+      const step = now => {
+        const t = Math.min(1, (now - t0) / DUR), e = ease(t);
+        const r = disc.getBoundingClientRect();
+        const tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+        const cx = c0x + (tx - c0x) * e, cy = c0y + (ty - c0y) * e;
+        const k = 1 + (r.width / size - 1) * e;
+        let fin = angleOf(img); while (fin < rot0 + turns * 360 - 180) fin += 360;
+        const rot = rot0 + (fin - rot0) * e;
+        ball.style.transform = 'translate(' + (cx - ccx) + 'px,' + (cy - ccy) + 'px) rotate(' + rot + 'deg) scale(' + k + ')';
+        if (t < 1) return requestAnimationFrame(step);
+        // Weiche Übergabe: echter Ball blendet ein, der fliegende Ball aus
+        rb.style.transition = 'opacity .25s ease'; rb.style.opacity = '1';
+        ball.style.opacity = '0';
+        setTimeout(finish, 280);
+      };
+      ball.style.transform = 'translate(' + sx0 + 'px,' + sy0 + 'px) rotate(200deg)';
+      fall.oncancel = null; fall.onfinish = null;
+      ball.getAnimations().forEach(a => a.cancel());
+      requestAnimationFrame(step);
     };
     go();
   };
