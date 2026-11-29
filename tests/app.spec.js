@@ -141,3 +141,146 @@ test('Gast: nur 3 Übungen pro Abschnitt, Planer und Sondertraining gesperrt', a
   expect(r).toEqual({ guestTotal: 15, tabs: 5, locked: 2, prompt: true, onPlanner: false });
   expect(errors).toEqual([]);
 });
+
+// ── Vereinsfarbe: Palette, Kontrast, Anwenden ──
+test('Vereinsfarben: Kontrast im hellen und dunklen Design reicht für Text', async ({ page }) => {
+  await openApp(page);
+  const res = await page.evaluate(() => {
+    const lum = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); };
+    const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    return CLUB_COLORS.filter(c => c.id !== 'gruen').map(c => ({
+      id: c.id,
+      whiteOnLight: cr('#ffffff', c.light), lightOnBg: cr(c.light, '#f6f7f6'), lightOnMix: cr(c.light, '#f5f7f7'), lightOnMix2: cr(c.light, '#eef2f1'),
+      darkOnSurface: cr(c.dark, '#1c221c'), darkOnBg: cr(c.dark, '#111612'), darkOnNight: cr(c.dark, '#050d12'), darkOnMixSurface: cr(c.dark, '#0e161c'), darkOnMixSurface2: cr(c.dark, '#1a2831'), darkOnMixBg: cr(c.dark, '#05090d'),
+      textOnDark: cr(CLUB_COLOR_ON_DARK, c.dark),
+    }));
+  });
+  expect(res.length).toBeGreaterThanOrEqual(8);
+  for (const r of res) for (const [k, v] of Object.entries(r)) if (k !== 'id') expect(v, `${r.id} ${k}`).toBeGreaterThanOrEqual(4.5);
+});
+
+test('Vereinsfarbe wird gesetzt, wieder entfernt und Unbekanntes bleibt Standard', async ({ page }) => {
+  const errors = await openApp(page);
+  const get = () => page.evaluate(() => ({ accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), on: getComputedStyle(document.documentElement).getPropertyValue('--accent-on').trim(), attr: document.documentElement.getAttribute('data-club-color') }));
+  expect((await get()).accent).toMatch(/^#(2fd08f|0f8a5a|1a7f4b)$/); // Standard-Grün im jeweiligen Design
+  await page.evaluate(() => { applyTheme('light'); applyClubColor('rot'); });
+  expect(await get()).toMatchObject({ accent: '#c62828', on: '#ffffff', attr: 'rot' });
+  await page.evaluate(() => applyTheme('dark'));
+  expect(await get()).toMatchObject({ accent: '#ff6b6b', on: '#0b0f0c' });
+  await page.evaluate(() => { applyTheme('dark'); applyClubColor('schwarz'); });
+  expect((await get()).accent).toBe('#e5e7eb'); // Schwarz: im dunklen Design helle Variante
+  await page.evaluate(() => applyClubColor('gibtsnicht'));
+  expect(await get()).toMatchObject({ attr: null });
+  expect((await get()).accent).toBe('#2fd08f');
+  expect(errors).toEqual([]);
+});
+
+test('Vereins-Schwerpunkte erscheinen im Planer und sind gegen HTML geschützt', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { currentClub = { id: 'c1', name: 'Test', focus_points: [{ title: 'Defensivverhalten', text: 'Kompakt <b>stehen</b>' }, { title: '' }] }; renderClubFocusPlanner(); goPage('planner'); });
+  const card = page.locator('#clubFocusPlanner');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Defensivverhalten');
+  await expect(card).toContainText('<b>stehen</b>'); // als Text, nicht als HTML
+  await page.evaluate(() => { currentClub = null; renderClubFocusPlanner(); });
+  await expect(card).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('planner'));
+  await page.addStyleTag({ content: '*{transition:none!important}' }); // sonst liest der Test Zwischenfarben
+  const toRgb = h => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+  const ids = await page.evaluate(() => CLUB_COLORS.filter(c => c.id !== 'gruen').map(c => ({ id: c.id, light: c.light, dark: c.dark })));
+  for (const theme of ['dark', 'light']) for (const c of ids) {
+    await page.evaluate(([t, id]) => { applyTheme(t); applyClubColor(id, false); }, [theme, c.id]);
+    const col = await page.evaluate(() => getComputedStyle(document.getElementById('hcnt')).color);
+    expect(col, `${c.id} ${theme}`).toBe(toRgb(theme === 'dark' ? c.dark : c.light));
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Anmelden lädt den Verein (Zuordnung, Rolle, Farbe) ohne Neuladen der Seite', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    currentClub = null; currentClubRole = null;
+    const rows = { profiles: { role: 'admin', reviewer_sports: [], club_id: 'c1', club_role: 'club_admin' }, clubs: { id: 'c1', name: 'Testihausen 09', logo_url: null, slot_count: 0, logo_public_consent: false, sports: ['fussball'], primary_color: 'blau', focus_points: [] } };
+    const mk = t => { const q = { select() { return q; }, eq() { return q; }, single() { return Promise.resolve({ data: rows[t], error: null }); } }; return q; };
+    _supabase = { from: mk };
+    await _applyProfile('u1');
+    return { club: currentClub && currentClub.name, role: currentClubRole, admin: IS_ADMIN, color: document.documentElement.getAttribute('data-club-color') };
+  });
+  expect(r).toEqual({ club: 'Testihausen 09', role: 'club_admin', admin: true, color: 'blau' });
+  expect(errors).toEqual([]);
+});
+
+test('Vereinszustand zurücksetzen: keine Endlosschleife, Farbe zurück auf Standard, Abmelden läuft durch', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'Test', focus_points: [{ title: 'A', text: 'b' }] }; currentClubRole = 'club_admin'; clubLogoUrl = 'x.png';
+    applyClubColor('rot');
+    const before = document.documentElement.getAttribute('data-club-color');
+    let err = null; try { _clearClubState(); } catch (e) { err = e.message; }
+    const clubBtnHidden = document.getElementById('navClubBtn').style.display === 'none';
+    // Abmelden: ein Verein im Speicher darf danach nicht mehr da sein, und doLogout darf nicht abbrechen
+    currentClub = { id: 'c1', name: 'Test' }; currentClubRole = 'club_admin'; applyClubColor('blau');
+    _supabase = { auth: { signOut: async () => ({}) } };
+    let logoutErr = null; try { await doLogout(); } catch (e) { logoutErr = e.message; }
+    return { before, err, club: currentClub, role: currentClubRole, logo: clubLogoUrl, after: document.documentElement.getAttribute('data-club-color'), clubBtnHidden, logoutErr, afterLogout: document.documentElement.getAttribute('data-club-color'), clubAfterLogout: currentClub };
+  });
+  expect(r.before).toBe('rot');
+  expect(r.err).toBeNull();
+  expect(r.club).toBeNull(); expect(r.role).toBeNull(); expect(r.logo).toBeNull();
+  expect(r.after).toBeNull();
+  expect(r.clubBtnHidden).toBe(true);
+  expect(r.logoutErr).toBeNull();
+  expect(r.afterLogout).toBeNull(); expect(r.clubAfterLogout).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('Angebote: Vereins-Karte nennt die eigene Vereinsfarbe', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('angebote'));
+  await expect(page.locator('.offer-card--club')).toContainText('Vereinsfarbe');
+  await expect(page.locator('.offer-card--club')).toContainText('Spielphilosophie');
+  expect(errors).toEqual([]);
+});
+
+test('Felddiagramm: Dribbelweg kann als Kurve gezeichnet werden, alte gerade Dribbelwege bleiben', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  // Ein altes Diagramm (ohne Kurvenfelder) wird wie bisher gezeichnet
+  await page.evaluate(() => { canvasObjects = [{ type: 'dribble', x1: 100, y1: 100, x2: 300, y2: 100, label: '' }]; redraw(); });
+  // Neuer Dribbelweg als Kurve: Werkzeug, Kurven-Modus, Start → Kurvenpunkt → Ende
+  await page.evaluate(() => { setTool('dribble'); setDrawCurveMode(true); });
+  const box = await page.locator('#fieldCanvas').boundingBox();
+  for (const [x, y] of [[100, 200], [200, 140], [320, 200]]) {
+    await page.mouse.click(box.x + x, box.y + y);
+  }
+  const objs = await page.evaluate(() => canvasObjects);
+  expect(objs.length).toBe(2);
+  expect(objs[0].curved).toBeUndefined();
+  expect(objs[1]).toMatchObject({ type: 'dribble', curved: true });
+  expect(typeof objs[1].cx).toBe('number');
+  expect(errors).toEqual([]);
+});
+
+test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  const objs = [
+    { type: 'player', x: 120, y: 140, label: '1', color: '#fff' },
+    { type: 'run', x1: 120, y1: 140, x2: 300, y2: 220, label: 'A' },
+    { type: 'dribble', x1: 100, y1: 300, x2: 320, y2: 300, curved: true, cx: 200, cy: 250, label: '' },
+  ];
+  await page.evaluate(o => { canvasObjects = JSON.parse(JSON.stringify(o)); redraw(); }, objs);
+  await page.selectOption('#fieldType', 'half');
+  await page.selectOption('#fieldType', 'blank');
+  expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
+  expect(errors).toEqual([]);
+});

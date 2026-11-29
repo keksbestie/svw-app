@@ -27,6 +27,8 @@ async function _applyProfile(userId){
   REVIEWER_SPORTS=profile?.reviewer_sports||[];
   document.body.classList.toggle('admin',IS_ADMIN);
   document.body.classList.toggle('reviewer',IS_REVIEWER);
+  // Verein (Zuordnung, Farbe, Schwerpunkte) mitladen, sonst fehlt er nach dem Anmelden bis zum Neuladen der Seite
+  if(typeof loadClubData==='function') await loadClubData(userId);
 }
 
 async function loadSubmissions(){
@@ -109,6 +111,7 @@ async function renderSubmitPage(){
     document.getElementById('adminQueueWrap').style.display = canReview ? 'block' : 'none';
     document.getElementById('adminPlanQueueWrap').style.display = canReview ? 'block' : 'none';
     { const bw=document.getElementById('adminBlockQueueWrap'); if(bw) bw.style.display = canReview ? 'block' : 'none'; }
+    { const tw=document.getElementById('tpdImportWrap'); if(tw) tw.style.display = IS_ADMIN ? 'block' : 'none'; }
     // Canvas wird per Button im fieldOverlay geöffnet
   }
   if(typeof _updateFieldTypeOptions==='function') _updateFieldTypeOptions();
@@ -156,13 +159,17 @@ function toggleRegisterMode(){
   }
 }
 
+// Fassung von AGB und Datenschutzerklärung, der bei der Registrierung zugestimmt wird.
+// Bei jeder inhaltlichen Änderung der Texte hochsetzen.
+const LEGAL_VERSION='2026-11';
+
 async function doRegister(){
   const email=(document.getElementById('loginEmail').value||'').trim();
   const pass=document.getElementById('loginPass').value||'';
   const username=(document.getElementById('loginUsername').value||'').trim();
   if(!email||!pass||!username){showToast('Alle Felder ausfüllen','err');return;}
   if(!document.getElementById('agbCheck')?.checked){showToast('Bitte AGB und Datenschutzerklärung bestätigen','err');return;}
-  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username}}});
+  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
   if(error){showToast('Registrierung fehlgeschlagen: '+error.message,'err');return;}
   // Show confirmation pending screen instead of toast
   document.getElementById('loginForm').style.display='none';
@@ -317,10 +324,12 @@ async function doLogout(){
   if(typeof resetPlanPlayerNames==='function') resetPlanPlayerNames();
   if(typeof blockLibrary!=='undefined') blockLibrary=blockLibrary.filter(b=>!b._dbId); // nur lokal noch nicht gesicherte Einträge behalten
   currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[];
+  if(typeof _clearClubState==='function') _clearClubState(); // Verein, Vereinsfarbe und Schwerpunkte zurücksetzen
   if(typeof renderSavedPlans==='function') renderSavedPlans();
   if(typeof renderLtp==='function') renderLtp();
   if(typeof renderLibrary==='function'&&typeof activeLtpTab!=='undefined'&&activeLtpTab===1) renderLibrary();
   document.body.classList.remove('admin');
+  document.body.classList.remove('reviewer');
   if(typeof refreshSportAvailability==='function') refreshSportAvailability();
   submitUser=null; submitTags=[]; submitCanvasData=null; submitCanvasObjs=null; submitCopyOf=null;
   renderSubmitPage();
@@ -855,6 +864,15 @@ function renderAccountPage(){
   if(!currentUser) return;
   const usersTab=document.getElementById('accTabUsers');
   if(usersTab) usersTab.style.display=IS_ADMIN?'':'none';
+  const revCard=document.getElementById('accReviewerCard');
+  if(revCard){
+    revCard.style.display=IS_REVIEWER?'':'none';
+    const sp=document.getElementById('accReviewerSports');
+    if(sp){
+      const t=TRANSLATIONS[currentLang]||TRANSLATIONS.de;
+      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):(t.rev_none||TRANSLATIONS.de.rev_none);
+    }
+  }
   const name=currentUser.user_metadata?.username||'';
   document.getElementById('accUsernameIn').value=name;
   document.getElementById('accEmailIn').value=currentUser.email||'';
@@ -955,7 +973,9 @@ function openLoginMod(){
   document.getElementById('loginModEmail').value='';
   document.getElementById('loginModPass').value='';
   document.getElementById('loginModUsername').value='';
+  const _agbM=document.getElementById('loginModAgbCheck'); if(_agbM) _agbM.checked=false;
   document.getElementById('loginModUsernameWrap').style.display='none';
+  document.getElementById('loginModAgbWrap').style.display='none';
   document.getElementById('loginModBtn').textContent='Anmelden';
   window._loginModAct=doLoginMod;
   document.getElementById('loginModPass').autocomplete='current-password';
@@ -992,8 +1012,9 @@ async function doRegisterMod(){
   const errEl=document.getElementById('loginModErr');
   const btn=document.getElementById('loginModBtn');
   if(!email||!pass||!username){errEl.textContent='Alle Felder ausfüllen.';errEl.style.display='block';return;}
+  if(!document.getElementById('loginModAgbCheck')?.checked){errEl.style.color='';errEl.textContent='Bitte AGB und Datenschutzerklärung bestätigen.';errEl.style.display='block';return;}
   btn.disabled=true;btn.textContent='Registrieren…';
-  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username}}});
+  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
   btn.disabled=false;btn.textContent='Registrieren';
   if(error){errEl.textContent=error.message;errEl.style.display='block';return;}
   errEl.style.color='#a5d6a7';errEl.textContent='Bestätigungs-E-Mail gesendet. Bitte E-Mail-Adresse bestätigen.';errEl.style.display='block';
@@ -1005,10 +1026,10 @@ function toggleLoginModMode(){
   const title=document.getElementById('loginModTitle');
   const isReg=wrap.style.display!=='none';
   if(isReg){
-    wrap.style.display='none';btn.textContent='Anmelden';window._loginModAct=doLoginMod;document.getElementById('loginModPass').autocomplete='current-password';
+    wrap.style.display='none';document.getElementById('loginModAgbWrap').style.display='none';btn.textContent='Anmelden';window._loginModAct=doLoginMod;document.getElementById('loginModPass').autocomplete='current-password';
     toggle.textContent='Neu registrieren';title.textContent='Anmelden';
   } else {
-    wrap.style.display='block';btn.textContent='Registrieren';window._loginModAct=doRegisterMod;document.getElementById('loginModPass').autocomplete='new-password';
+    wrap.style.display='block';document.getElementById('loginModAgbWrap').style.display='block';btn.textContent='Registrieren';window._loginModAct=doRegisterMod;document.getElementById('loginModPass').autocomplete='new-password';
     toggle.textContent='Zurück zum Login';title.textContent='Registrieren';
   }
   document.getElementById('loginModErr').style.display='none';

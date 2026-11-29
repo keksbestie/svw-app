@@ -135,7 +135,7 @@ function _updatePlayerEdit(){
     const inp=document.getElementById('lineLabelInput');
     if(inp) inp.value=o.label||'';
     const cs=document.getElementById('lineCurveSel');
-    if(cs) cs.style.display=o.type==='dribble'?'none':'flex';
+    if(cs) cs.style.display='flex';
     _setCurveBtns('curveSel',!!o.curved);
   }
 }
@@ -154,10 +154,9 @@ function setDrawCurveMode(curved){
 function _syncCurveUI(){
   _setCurveBtns('drawCurve',_lineCurveMode);
   const h=document.getElementById('lineHint');
-  const isDr=currentTool==='dribble';
-  if(h) h.textContent=(_lineCurveMode&&!isDr)?'1. Startpunkt \u2192 2. Kurvenpunkt (zieht die Linie an) \u2192 3. Endpunkt':'1. Startpunkt klicken \u2192 2. Endpunkt klicken';
+  if(h) h.textContent=_lineCurveMode?'1. Startpunkt \u2192 2. Kurvenpunkt (zieht die Linie an) \u2192 3. Endpunkt':'1. Startpunkt klicken \u2192 2. Endpunkt klicken';
   const w=document.getElementById('drawCurveWrap');
-  if(w) w.style.display=isDr?'none':'flex';
+  if(w) w.style.display='flex';
   _renderLineLegend();
 }
 
@@ -182,7 +181,7 @@ function setSelLineCurve(curved){
   const idx=selectedIndices.length===1?selectedIndices[0]:selectedObjIdx;
   if(idx===null||idx<0) return;
   const o=canvasObjects[idx];
-  if(!o||!_LINE_TYPES.includes(o.type)||o.type==='dribble') return;
+  if(!o||!_LINE_TYPES.includes(o.type)) return;
   if(!!o.curved===curved) return;
   pushUndo();
   if(curved){
@@ -412,7 +411,7 @@ function _updateFieldTypeOptions(){
   // Show/hide options based on sport
   const vbOpts=['vb-full','vb-half','vb-beach','vb-beach-half'];
   const tnOpts=['tn-full','tn-half','tn-service'];
-  const fbOpts=['full','half','small','neutral','penalty','sprint'];
+  const fbOpts=['full','half','small','neutral','blank','penalty','sprint'];
   Array.from(sel.options).forEach(opt=>{
     if(isVb)       opt.hidden=fbOpts.includes(opt.value)||tnOpts.includes(opt.value);
     else if(isTn)  opt.hidden=fbOpts.includes(opt.value)||vbOpts.includes(opt.value);
@@ -616,12 +615,7 @@ function cvDown({x,y}){
     redraw(); updateRotCtrl(); return;
   }
   if(t==='erase'){pushUndo();const i=hitAt(x,y);if(i>=0){canvasObjects.splice(i,1);renumberPlayers();redraw();} return;}
-  if(t==='dribble'){
-    if(!linePhase){pushUndo();linePhase=1;lineStart={x,y};}
-    else{canvasObjects.push({type:'dribble',x1:lineStart.x,y1:lineStart.y,x2:x,y2:y,label:''});linePhase=0;lineStart=null;redraw();}
-    return;
-  }
-  if(t==='pass'||t==='run'||t==='shot'){
+  if(t==='pass'||t==='run'||t==='shot'||t==='dribble'){
     if(!linePhase){pushUndo();linePhase=1;lineStart={x,y};}
     else if(_lineCurveMode&&linePhase===1){lineCtrl={x,y};linePhase=2;redraw();}
     else{
@@ -675,12 +669,7 @@ function cvMove({x,y}){
     }
     redraw(); return;
   }
-  if(currentTool==='dribble'&&linePhase&&lineStart){
-    redraw();
-    drawSinePreview(lineStart.x,lineStart.y,x,y,'rgba(129,199,132,.5)');
-    return;
-  }
-  if((currentTool==='pass'||currentTool==='run'||currentTool==='shot')&&linePhase&&lineStart){
+  if((currentTool==='pass'||currentTool==='run'||currentTool==='shot'||currentTool==='dribble')&&linePhase&&lineStart){
     redraw();
     if(_lineCurveMode&&linePhase===1){
       ctx.save();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
@@ -690,7 +679,8 @@ function cvMove({x,y}){
     }
     const cc=(_lineCurveMode&&lineCtrl)?lineCtrl:null;
     ctx.save(); ctx.globalAlpha=0.6;
-    if(currentTool==='shot') drawDoubleArrowLine(lineStart.x,lineStart.y,x,y,false,cc?cc.x:undefined,cc?cc.y:undefined);
+    if(currentTool==='dribble') drawSnakeLine(lineStart.x,lineStart.y,x,y,false,cc?cc.x:undefined,cc?cc.y:undefined);
+    else if(currentTool==='shot') drawDoubleArrowLine(lineStart.x,lineStart.y,x,y,false,cc?cc.x:undefined,cc?cc.y:undefined);
     else drawArrowLine(lineStart.x,lineStart.y,x,y,currentTool,false,cc?cc.x:undefined,cc?cc.y:undefined);
     ctx.restore();
   }
@@ -971,6 +961,7 @@ function drawField(){
   else if(ft==='small')drawSmall(W,H,p);
   else if(ft==='penalty')drawPenaltyBox(W,H,p);
   else if(ft==='sprint')drawSprintLane(W,H,p);
+  else if(ft==='blank'){/* Freies Feld: nur Rasen, Spielfeld wird mit Hütchen/Toren markiert */}
   else if(ft==='vb-full')drawVbFull(W,H,p);
   else if(ft==='vb-half')drawVbHalf(W,H,p);
   else if(ft==='vb-beach')drawVbBeach(W,H,p);
@@ -1280,7 +1271,7 @@ function drawObj(o,sel){
   const _c=_ctrlOf(o), _cx=_c?_c.x:undefined, _cy=_c?_c.y:undefined;
   if(o.type==='pass')     {drawArrowLine(o.x1,o.y1,o.x2,o.y2,'pass',sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
   else if(o.type==='run') {drawArrowLine(o.x1,o.y1,o.x2,o.y2,'run',sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
-  else if(o.type==='dribble') {drawSnakeLine(o.x1,o.y1,o.x2,o.y2,sel);_drawLineLabel(o.x1,o.y1,o.x2,o.y2,o.label);}
+  else if(o.type==='dribble') {drawSnakeLine(o.x1,o.y1,o.x2,o.y2,sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
   else if(o.type==='shot')    {drawDoubleArrowLine(o.x1,o.y1,o.x2,o.y2,sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
   else if(o.type==='player')  drawPlayer(o.x,o.y,o.label,o.color,sel,o.angle||0,o.name||'');
   else if(o.type==='coach')   drawCoach(o.x,o.y,sel);
@@ -1371,8 +1362,42 @@ function drawDoubleArrowLine(x1,y1,x2,y2,sel,cx,cy){
 }
 
 // ── Dribble / sine wave line ──
-function drawSnakeLine(x1,y1,x2,y2,sel){
-  _drawSine(x1,y1,x2,y2,sel?'#555':'#111',1);
+function drawSnakeLine(x1,y1,x2,y2,sel,cx,cy){
+  if(cx!==undefined) _drawSineCurve(x1,y1,cx,cy,x2,y2,sel?'#555':'#111');
+  else _drawSine(x1,y1,x2,y2,sel?'#555':'#111',1);
+}
+// Dribbelweg als Kurve: Schlangenlinie entlang der Bezier-Kurve (gleiche Welle wie bei der geraden Linie)
+function _drawSineCurve(x1,y1,cx,cy,x2,y2,col){
+  const base=_curvePts(x1,y1,cx,cy,x2,y2,160);
+  const cum=[0];
+  for(let i=1;i<base.length;i++) cum.push(cum[i-1]+Math.hypot(base[i].x-base[i-1].x,base[i].y-base[i-1].y));
+  const len=cum[cum.length-1]; if(len<4) return;
+  const waves=Math.max(2,Math.round(len/28)), amp=4, aw=13, ah=0.35;
+  const endS=Math.max(0,len-aw*0.6);
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.2)'; ctx.shadowBlur=2; ctx.shadowOffsetY=1;
+  ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath();
+  let started=false;
+  for(let i=0;i<base.length;i++){
+    if(cum[i]>endS) break;
+    const q=base[Math.min(i+1,base.length-1)], r0=base[Math.max(i-1,0)];
+    const ta=Math.atan2(q.y-r0.y,q.x-r0.x);
+    const off=amp*Math.sin(cum[i]/len*waves*Math.PI*2);
+    const px=base[i].x-Math.sin(ta)*off, py=base[i].y+Math.cos(ta)*off;
+    if(!started){ctx.moveTo(px,py);started=true;} else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x1,y1,3,0,Math.PI*2); ctx.fill();
+  const a=Math.atan2(y2-cy,x2-cx);
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-aw*Math.cos(a-ah), y2-aw*Math.sin(a-ah));
+  ctx.lineTo(x2-aw*0.4*Math.cos(a), y2-aw*0.4*Math.sin(a));
+  ctx.lineTo(x2-aw*Math.cos(a+ah), y2-aw*Math.sin(a+ah));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
 }
 function drawSinePreview(x1,y1,x2,y2,col){
   _drawSine(x1,y1,x2,y2,'#111',0);
@@ -2366,3 +2391,10 @@ document.addEventListener('click', e => {
 //   });
 //   const data = await res.json();
 //   return data.translations?.[0]?.text || text;
+
+// Spielfeld wechseln: nur der Hintergrund wird neu gezeichnet, die Zeichnung (Positionen, Wege, Beschriftungen) bleibt unverändert
+function onFieldTypeChange(){
+  linePhase=0; lineStart=null; lineCtrl=null;
+  initCanvas(false);
+  updateFormationBtn();
+}

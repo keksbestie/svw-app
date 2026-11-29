@@ -38,33 +38,33 @@ html[data-stil] .home-card::before{display:none}
 /* ══════════ 1  NACHT: dunkel, Glas, Leuchtverläufe ══════════ */
 html[data-stil="nacht"] #page-home{background:#050d12}
 html[data-stil="nacht"] #page-home::after{inset:-20%;background:
-  radial-gradient(40% 36% at 22% 8%,rgba(34,211,140,.40),transparent 70%),
+  radial-gradient(40% 36% at 22% 8%,color-mix(in srgb,var(--ac-glow) 40%,transparent),transparent 70%),
   radial-gradient(38% 34% at 82% 30%,rgba(56,120,255,.30),transparent 70%),
-  radial-gradient(46% 40% at 50% 108%,rgba(34,211,140,.22),transparent 70%);animation:stilGlow 16s ease-in-out infinite}
+  radial-gradient(46% 40% at 50% 108%,color-mix(in srgb,var(--ac-glow) 22%,transparent),transparent 70%);animation:stilGlow 16s ease-in-out infinite}
 html[data-stil="nacht"] .home-motto{color:rgba(255,255,255,.4)!important}
-html[data-stil="nacht"] .home-hero-eyebrow{color:#7ff0bf}
-html[data-stil="nacht"] .home-hero-eyebrow::before,html[data-stil="nacht"] .home-hero-eyebrow::after{background:#7ff0bf}
-html[data-stil="nacht"] .home-hero-title{font-weight:800;letter-spacing:.02em;background:linear-gradient(180deg,#fff 30%,#9fe9c6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-html[data-stil="nacht"] .home-hero-tagline{color:#bfe7d3;opacity:1;font-weight:500;letter-spacing:.2em;font-size:clamp(13px,1.4vw,16px)}
+html[data-stil="nacht"] .home-hero-eyebrow{color:var(--ac-soft)}
+html[data-stil="nacht"] .home-hero-eyebrow::before,html[data-stil="nacht"] .home-hero-eyebrow::after{background:var(--ac-soft)}
+html[data-stil="nacht"] .home-hero-title{font-weight:800;letter-spacing:.02em;background:linear-gradient(180deg,#fff 30%,var(--ac-soft));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+html[data-stil="nacht"] .home-hero-tagline{color:var(--ac-soft);opacity:1;font-weight:500;letter-spacing:.2em;font-size:clamp(13px,1.4vw,16px)}
 html[data-stil="nacht"] .home-hero-sub{color:rgba(255,255,255,.7)}
 html[data-stil="nacht"] #homeSportBadge{color:#fff}
 html[data-stil="nacht"] .home-hero-btn,html[data-stil="nacht"] #page-home .home-hero-btn{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;backdrop-filter:blur(8px)}
 html[data-stil="nacht"] .home-hero-btn:hover{background:rgba(255,255,255,.18)!important}
 html[data-stil="nacht"] .home-sport-card{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden}
-html[data-stil="nacht"] .home-sport-card::before{content:"";position:absolute;inset:auto -30% -45% -30%;height:70%;background:radial-gradient(closest-side,rgba(34,211,140,.40),transparent);opacity:.0;transition:opacity .3s}
-html[data-stil="nacht"] .home-sport-card:hover{border-color:rgba(127,240,191,.7);transform:translateY(-5px);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:0 16px 48px rgba(34,211,140,.22)}
+html[data-stil="nacht"] .home-sport-card::before{content:"";position:absolute;inset:auto -30% -45% -30%;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac-glow) 40%,transparent),transparent);opacity:.0;transition:opacity .3s}
+html[data-stil="nacht"] .home-sport-card:hover{border-color:rgba(127,240,191,.7);transform:translateY(-5px);background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));box-shadow:0 16px 48px color-mix(in srgb,var(--ac-glow) 22%,transparent)}
 html[data-stil="nacht"] .home-sport-card:hover::before{opacity:1}
 html[data-stil] .home-sport-img{mix-blend-mode:normal;width:80px;height:80px;object-fit:contain}
 html[data-stil] .home-sport-card[data-sport="fussball"] .home-sport-img{content:url(../icons/sport-fussball-w.png)}
 html[data-stil] .home-sport-card[data-sport="volleyball"] .home-sport-img{content:url(../icons/sport-volleyball-w.png)}
 html[data-stil] .home-sport-card[data-sport="tennis"] .home-sport-img{content:url(../icons/sport-tennis-w.png)}
-html[data-stil="nacht"] .home-sport-img{filter:drop-shadow(0 0 10px rgba(34,211,140,.55)) !important}
+html[data-stil="nacht"] .home-sport-img{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ac-glow) 55%,transparent)) !important}
 html[data-stil="nacht"] .home-sport-label{color:#fff;letter-spacing:.14em}
 html[data-stil="nacht"] .home-card{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 44px rgba(0,0,0,.35);overflow:hidden}
 html[data-stil="nacht"] .home-card::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(closest-side,var(--c,#22d38c),transparent);opacity:.28;transition:opacity .3s,transform .5s}
 html[data-stil="nacht"] .home-card:hover{border-color:rgba(255,255,255,.34);box-shadow:0 18px 56px rgba(0,0,0,.45)}
 html[data-stil="nacht"] .home-card:hover::after{opacity:.55;transform:scale(1.25)}
-html[data-stil="nacht"] .home-card--catalog{--c:#22d38c}
+html[data-stil="nacht"] .home-card--catalog{--c:var(--ac-glow)}
 html[data-stil="nacht"] .home-card--plan{--c:#4f8bff}
 html[data-stil="nacht"] .home-card--blocks{--c:#a874ff}
 html[data-stil="nacht"] .home-card--templates{--c:#ffb020}
@@ -85,7 +85,7 @@ html[data-stil="nacht"] #homeSignInBtn{background:#fff!important;color:#06121a!i
 html[data-stil="nacht"][data-mix] #page-home{background:#04090d}
 html[data-stil="nacht"][data-mix] .home-hero{padding-top:56px;max-width:860px}
 html[data-stil="nacht"][data-mix] .home-hero-eyebrow{font-weight:600;letter-spacing:.42em;font-size:11px}
-html[data-stil="nacht"][data-mix] .home-hero-title{font-family:'Barlow',sans-serif;font-weight:500;letter-spacing:.32em;margin-right:-.32em;font-size:clamp(28px,5vw,62px);background:linear-gradient(180deg,#fff 40%,#8fe9c0);-webkit-background-clip:text;background-clip:text}
+html[data-stil="nacht"][data-mix] .home-hero-title{font-family:'Barlow',sans-serif;font-weight:500;letter-spacing:.32em;margin-right:-.32em;font-size:clamp(28px,5vw,62px);background:linear-gradient(180deg,#fff 40%,var(--ac-soft));-webkit-background-clip:text;background-clip:text}
 html[data-stil="nacht"][data-mix] .home-hero-tagline{font-family:'Barlow',sans-serif;font-weight:500;letter-spacing:.32em;font-size:12px;color:#b9c9c1}
 html[data-stil="nacht"][data-mix] .home-hero-sub{color:#93a39b;max-width:420px}
 html[data-stil="nacht"][data-mix] .home-hero-btn,html[data-stil="nacht"][data-mix] #page-home .home-hero-btn{border-radius:2px!important;letter-spacing:.2em!important;font-size:11px!important;font-weight:600!important;font-family:'Barlow',sans-serif!important;text-transform:uppercase}
@@ -97,7 +97,7 @@ html[data-stil="nacht"][data-mix] .home-sport-label{font-family:'Barlow',sans-se
 html[data-stil="nacht"][data-mix] #homeCards{display:block!important;position:relative;max-width:none;width:100%;height:520px;flex:none;overflow:visible;padding:0;margin:8px auto 0;perspective:1600px;perspective-origin:50% 30%;touch-action:pan-y;cursor:grab;--Rx:390px;--Rz:230px;--lift:110px;--cw:236px}
 html[data-stil="nacht"][data-mix] #homeCards:active{cursor:grabbing}
 html[data-stil="nacht"][data-mix] #homeCards[style*="display: none"]{display:none!important}
-html[data-stil="nacht"][data-mix] #homeCards .home-card{position:absolute;left:50%;top:196px;width:var(--cw);height:290px;margin-left:calc(var(--cw) / -2);filter:brightness(calc(.4 + .6 * var(--d,1)));animation:stilFade .8s both;padding:22px 20px 18px;border-radius:10px;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 50px color-mix(in srgb,var(--c,#22d38c) 16%,transparent);user-select:none;-webkit-user-select:none;will-change:transform}
+html[data-stil="nacht"][data-mix] #homeCards .home-card{position:absolute;left:50%;top:196px;width:var(--cw);height:290px;margin-left:calc(var(--cw) / -2);filter:brightness(calc(.4 + .6 * var(--d,1)));animation:stilFade .8s both;padding:22px 20px 18px;border-radius:10px;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),var(--surface,#0e161c);backdrop-filter:none;-webkit-backdrop-filter:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 50px color-mix(in srgb,var(--c,#22d38c) 16%,transparent);user-select:none;-webkit-user-select:none;will-change:transform,filter}
 html[data-stil="nacht"][data-mix] #homeCards .home-card:hover{box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--c,#22d38c) 30%,transparent)}
 html[data-stil="nacht"][data-mix] #homeCards .home-card::before{display:block;content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.9}
 html[data-stil="nacht"][data-mix] .home-card-num{color:var(--c);font-family:'Barlow',sans-serif;font-weight:600;letter-spacing:.3em;margin-bottom:30px}
@@ -112,16 +112,16 @@ html[data-stil="nacht"][data-mix] #ringUi{display:block;position:relative;z-inde
 #ringUi .rg-row{display:flex;justify-content:center;align-items:center;gap:18px}
 #ringUi .rg-btn{width:42px;height:42px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);color:#fff;border-radius:2px;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
 #ringUi .rg-btn:hover{background:#fff;color:#04090d}
-#ringUi .rg-btn:focus-visible,#ringUi .rg-dot:focus-visible,#ringUi .rg-open:focus-visible{outline:2px solid #8fe9c0;outline-offset:3px}
+#ringUi .rg-btn:focus-visible,#ringUi .rg-dot:focus-visible,#ringUi .rg-open:focus-visible{outline:2px solid var(--ac-soft);outline-offset:3px}
 #ringUi .rg-dots{display:flex;gap:10px}
 #ringUi .rg-dot{width:28px;height:3px;border:0;padding:0;background:rgba(255,255,255,.22);cursor:pointer;transition:background .3s,width .3s}
-#ringUi .rg-dot[aria-current="true"]{background:var(--c,#8fe9c0);width:44px}
+#ringUi .rg-dot[aria-current="true"]{background:var(--c,var(--ac-soft));width:44px}
 #ringUi .rg-detail{display:grid;grid-template-rows:1fr;margin-top:22px}
 #ringUi .rg-detail>div{overflow:hidden}
-#ringUi .rg-title{font:600 12px 'Barlow',sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--c,#8fe9c0);margin-bottom:8px}
+#ringUi .rg-title{font:600 12px 'Barlow',sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--c,var(--ac-soft));margin-bottom:8px}
 #ringUi .rg-text{font:400 15px/1.6 'Barlow',sans-serif;color:#aab8b1;margin:0 auto 18px;max-width:46ch}
 #ringUi .rg-open{font:600 11px 'Barlow',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#04090d;background:#fff;border:0;border-radius:2px;padding:13px 26px;cursor:pointer;transition:transform .2s,box-shadow .2s}
-#ringUi .rg-open:hover{box-shadow:0 8px 28px color-mix(in srgb,var(--c,#8fe9c0) 50%,transparent);transform:translateY(-2px)}
+#ringUi .rg-open:hover{box-shadow:0 8px 28px color-mix(in srgb,var(--c,var(--ac-soft)) 50%,transparent);transform:translateY(-2px)}
 #ringUi .rg-fade{animation:stilUp .45s cubic-bezier(.2,.7,.2,1) both}
 @media (max-width:700px){html[data-stil="nacht"][data-mix] #homeCards{height:470px;--Rx:215px;--Rz:160px;--lift:90px;--cw:220px;perspective:1100px}html[data-stil="nacht"][data-mix] #homeCards .home-card{height:270px;top:160px;padding:20px 18px 16px}}
 @media (prefers-reduced-motion:reduce){#ringUi .rg-fade{animation:none}}
@@ -144,13 +144,13 @@ html[data-mix]{
   --shadow:0 10px 36px rgba(0,0,0,.40);--shadow-lg:0 18px 54px rgba(0,0,0,.55);
   --radius-sm:5px;--radius-md:9px;--radius-lg:12px;color-scheme:dark}
 html[data-mix][data-theme="light"]{
-  --accent:#0f8a5a;--accent-d:#0b6e48;--accent-l:#e3f4ec;--accent-mid:#14a06b;
+  --accent:var(--ac-lt,#0f8a5a);--accent-d:#0b6e48;--accent-l:#e3f4ec;--accent-mid:#14a06b;
   --bg:#f5f7f7;--surface:#ffffff;--surface-2:#eef2f1;--border:#e0e6e4;--border-s:#c8d1ce;
   --text-1:#0d1613;--text-2:#46544e;--text-3:#7a8883;
   --shadow:0 1px 3px rgba(15,35,28,.05),0 8px 28px rgba(15,35,28,.06);--shadow-lg:0 18px 48px rgba(15,35,28,.13);color-scheme:light}
 html[data-mix] body{background:var(--bg)}
 html[data-mix] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  radial-gradient(42% 30% at 15% 0%,rgba(34,211,140,.16),transparent 70%),radial-gradient(38% 30% at 90% 8%,rgba(56,120,255,.14),transparent 70%)}
+  radial-gradient(42% 30% at 15% 0%,color-mix(in srgb,var(--ac-glow) 16%,transparent),transparent 70%),radial-gradient(38% 30% at 90% 8%,rgba(56,120,255,.14),transparent 70%)}
 html[data-mix][data-theme="light"] body::before{background:
   radial-gradient(42% 30% at 12% 0%,rgba(52,211,153,.18),transparent 70%),radial-gradient(38% 30% at 92% 6%,rgba(96,165,250,.16),transparent 70%)}
 /* Kopfzeile und Hauptnavigation */
@@ -187,9 +187,9 @@ html[data-stil="nacht"][data-mix][data-theme="light"] #page-home::after{backgrou
   radial-gradient(38% 34% at 84% 24%,rgba(96,165,250,.26),transparent 70%),
   radial-gradient(46% 40% at 50% 108%,rgba(52,211,153,.16),transparent 70%)}
 html[data-stil="nacht"][data-mix][data-theme="light"] .home-motto{color:#7a8883!important}
-html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-eyebrow{color:#0f8a5a}
-html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-eyebrow::before,html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-eyebrow::after{background:#0f8a5a}
-html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-title{background:linear-gradient(180deg,#0d1613 45%,#0f8a5a);-webkit-background-clip:text;background-clip:text}
+html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-eyebrow{color:var(--ac-lt,#0f8a5a)}
+html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-eyebrow::before,html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-eyebrow::after{background:var(--ac-lt,#0f8a5a)}
+html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-title{background:linear-gradient(180deg,#0d1613 45%,var(--ac-lt,#0f8a5a));-webkit-background-clip:text;background-clip:text}
 html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-tagline{color:#46544e}
 html[data-stil="nacht"][data-mix][data-theme="light"] .home-hero-sub{color:#5b6963}
 html[data-stil="nacht"][data-mix][data-theme="light"] #homeSportBadge{color:#0d1613}
@@ -224,7 +224,7 @@ html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards[style*="display: n
 html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards .home-card{position:relative;left:auto;top:auto;margin:0;width:auto;height:auto;transform:none!important;filter:none;z-index:auto!important}
 html[data-stil="nacht"][data-mix][data-anim="off"] #ringUi{display:none}
 html[data-stil="nacht"][data-mix][data-anim="off"] .home-card:hover{transform:none}
-html[data-mix][data-theme="light"] #homeCards .home-card{filter:none!important;opacity:calc(.5 + .5 * var(--d,1))}
+html[data-mix][data-theme="light"] #homeCards .home-card{filter:none!important;opacity:calc(.8 + .2 * var(--d,1))}
 html[data-mix][data-theme="light"][data-anim="off"] #homeCards .home-card{opacity:1}
 #stilSwitch{flex-wrap:wrap;justify-content:center;border-radius:22px}
 @media (max-width:520px){#stilSwitch{width:calc(100vw - 20px)}#stilSwitch span{display:none}#stilSwitch button{padding:7px 9px;font-size:12px}}
@@ -460,15 +460,15 @@ html[data-mix] #page-angebote .offer-more{align-self:flex-start;background:none;
 html[data-mix] #page-angebote .offer-more:hover{color:var(--text-1)}
 html[data-mix] #page-angebote .offer-btn{border-radius:2px;font:600 11px 'Barlow',sans-serif;letter-spacing:.2em;padding:14px 18px;background:transparent;color:var(--text-1);border:1px solid var(--border-s);transition:background .25s,color .25s,box-shadow .25s}
 html[data-mix] #page-angebote .offer-btn:hover{background:var(--text-1);color:var(--bg)}
-html[data-mix] #page-angebote .offer-card--hero .offer-btn{background:linear-gradient(90deg,#2fd08f,#4f8bff);color:#04130c;border:0;padding:16px 18px}
-html[data-mix] #page-angebote .offer-card--hero .offer-btn:hover{box-shadow:0 12px 36px -8px rgba(79,139,255,.7);color:#04130c;background:linear-gradient(90deg,#2fd08f,#4f8bff)}
+html[data-mix] #page-angebote .offer-card--hero .offer-btn{background:linear-gradient(90deg,var(--ac-glow),#4f8bff);color:#04130c;border:0;padding:16px 18px}
+html[data-mix] #page-angebote .offer-card--hero .offer-btn:hover{box-shadow:0 12px 36px -8px rgba(79,139,255,.7);color:#04130c;background:linear-gradient(90deg,var(--ac-glow),#4f8bff)}
 @media (max-width:900px){
 html[data-mix] #page-angebote .offer-grid{grid-template-columns:1fr}
 html[data-mix] #page-angebote .offer-card--hero{margin-top:10px;order:0!important}
 }
 
 /* Vereinslogos auf der Startseite: kleine Glas-Kacheln statt grosser Bilder */
-.club-chip{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px -8px rgba(0,0,0,.6);overflow:hidden;transition:opacity .3s,box-shadow .3s}
+.club-chip{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5px;border-radius:12px;background:#121c23;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px -8px rgba(0,0,0,.6);overflow:hidden;transition:opacity .3s,box-shadow .3s}
 .club-chip img{width:100%;height:100%;object-fit:contain;border-radius:7px;filter:grayscale(.25) saturate(.9)}
 .club-chip:hover{opacity:1!important;box-shadow:0 0 0 1px #2fd08f66,0 8px 22px -8px #2fd08f55}
 html[data-theme="light"] .club-chip{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.1);box-shadow:0 6px 16px -8px rgba(0,0,0,.25)}
@@ -493,3 +493,78 @@ html[data-mix] header #authBtn:hover{background:var(--surface-2)!important}
 html[data-mix] header #hcnt{background:transparent!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)!important}
 html[data-mix] header #hcnt:hover{background:var(--accent-l)!important}
 }
+
+/* Eigenes Vereinslogo: gross in der Mitte hinter dem Rad (wie der Ball), ohne Rahmen */
+#clubMark{display:none}
+html[data-stil="nacht"][data-mix] #homeCards #clubMark{display:block;position:absolute;left:50%;top:140px;width:190px;height:190px;margin-left:-95px;z-index:17;opacity:.9;pointer-events:none;transform:translate3d(0,0,-300px);animation:clubFloat 6s ease-in-out infinite}
+#clubMark img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55)) drop-shadow(0 0 26px color-mix(in srgb,var(--accent,#2fd08f) 28%,transparent))}
+@keyframes clubFloat{0%,100%{transform:translate3d(0,0,-300px)}50%{transform:translate3d(0,-10px,-300px)}}
+html[data-mix][data-anim="off"] #clubMark{animation:none}
+/* Ohne Bewegung: Logo gleich gross wie der Ball, daneben */
+html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #clubMark{position:relative;left:auto;top:auto;margin:0;width:120px;height:120px;opacity:1;grid-column:1/-1;grid-row:1;justify-self:center;align-self:start;transform:translateX(75px)!important}
+html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #ringBall{grid-row:1;justify-self:center;transform:translateX(-75px)!important}
+
+/* Mit Bewegung: Vereinslogo steht unter dem Ball. Die Karten rutschen etwas nach unten, damit das Logo nicht verdeckt wird */
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{z-index:20;opacity:1;transform:translate3d(0,0,-200px);animation:ballBob 6s ease-in-out infinite .4s}
+@media (min-width:701px){
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark){height:550px}
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark) .home-card{top:290px}
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{top:190px;width:100px;height:100px;margin-left:-50px}
+}
+@media (max-width:700px){
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark){height:620px}
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark) .home-card{top:310px}
+html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{top:196px;width:84px;height:84px;margin-left:-42px}
+}
+
+/* ══════════ 5  Ideen von 21st.dev, eigene Nachbauten (Leuchtkarten, Glas, Knöpfe, Suche, Handy-Leiste) ══════════ */
+@property --ga{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes ideeRing{to{--ga:360deg}}
+@keyframes ideeSweep{to{background-position:-200% 0}}
+@keyframes ideeShine{to{left:140%}}
+
+/* 2  Karten: ganze Karte hellt leicht auf, ein Lichtring läuft um den Rand */
+html[data-mix] .card::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .3s;background:conic-gradient(from var(--ga),transparent 0 55%,rgba(255,255,255,.2),rgba(255,255,255,.85),transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-mix] .card:hover::before,html[data-mix] .card.spot-on::before{opacity:1;animation:ideeRing 3s linear infinite}
+html[data-mix] .card:hover,html[data-mix] .card.spot-on{background-color:var(--surface-2)}
+
+/* 3  Glas: Karten und ruhige Knöpfe */
+html[data-mix]:not([data-theme="light"]) .card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html[data-mix]:not([data-theme="light"]) .bpl.gy,html[data-mix]:not([data-theme="light"]) .hbtn:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+/* 4  Hauptknöpfe: Verlauf, der beim Drüberfahren wandert, plus Glanz */
+html[data-mix] .hbtn.pri,html[data-mix] .bpl.gr,html[data-mix] .offer-btn{position:relative;overflow:hidden;background:linear-gradient(110deg,#17814f,#2fd08f,#17814f);background-size:200% 100%;border-color:transparent;box-shadow:0 0 18px rgba(47,208,143,.22)}
+html[data-mix] .hbtn.pri:hover,html[data-mix] .bpl.gr:hover,html[data-mix] .offer-btn:hover{animation:ideeSweep 2.2s linear infinite}
+html[data-mix] .hbtn.pri::after,html[data-mix] .bpl.gr::after,html[data-mix] .offer-btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+html[data-mix] .hbtn.pri:hover::after,html[data-mix] .bpl.gr:hover::after,html[data-mix] .offer-btn:hover::after,html[data-mix] .hbtn.pri:focus-visible::after{animation:ideeShine .9s ease-out 1}
+
+/* 5  Suchleiste: Lichtring läuft um das Feld, sobald man hineintippt */
+html[data-mix] .gs-wrap::before{content:"";position:absolute;inset:-2px;z-index:1;border-radius:99px;padding:2px;pointer-events:none;opacity:0;transition:opacity .25s;background:conic-gradient(from var(--ga),transparent 0 58%,#3dd6c6,#2fd08f,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-mix] .gs-wrap:focus-within::before{opacity:1;animation:ideeRing 3.2s linear infinite}
+
+/* 8  Handy: Menü unten als schwebende Glas-Leiste, aktives Symbol hebt sich ab */
+@media (max-width:767px){
+html[data-mix] .bottom-nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding-bottom:0;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+html[data-mix] .bnav-item{transition:transform .18s}
+html[data-mix] .bnav-item:active{transform:scale(.92)}
+html[data-mix] .bnav-icon{transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+html[data-mix] .bnav-item.active .bnav-icon{transform:translateY(-5px) scale(1.28);filter:drop-shadow(0 4px 8px rgba(47,208,143,.5))}
+html[data-mix] body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){html[data-mix] .gs-wrap:focus-within::before,html[data-mix] .hbtn.pri:hover,html[data-mix] .bpl.gr:hover{animation:none!important}}
+
+/* Kalender: gleiche Idee, ganze Fläche hellt auf, Lichtring läuft um den Rand */
+html[data-mix] .cal-day,html[data-mix] .cal-entry{overflow:hidden}
+html[data-mix] .cal-day::before,html[data-mix] .cal-entry::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .3s;background:conic-gradient(from var(--ga),transparent 0 55%,rgba(255,255,255,.2),rgba(255,255,255,.85),transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-mix] .cal-entry{position:relative}
+html[data-mix] .cal-day:hover::before,html[data-mix] .cal-entry:hover::before,html[data-mix] .cal-day.spot-on::before,html[data-mix] .cal-entry.spot-on::before{opacity:1;animation:ideeRing 3s linear infinite}
+html[data-mix] .cal-day:hover,html[data-mix] .cal-entry:hover,html[data-mix] .cal-day.spot-on,html[data-mix] .cal-entry.spot-on{background-color:var(--surface-2)}
+html[data-mix]:not([data-theme="light"]) .cal-day,html[data-mix]:not([data-theme="light"]) .cal-entry,html[data-mix]:not([data-theme="light"]) .cal-nav{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html[data-mix] .cal-sel,html[data-mix]:not([data-theme="light"]) .cal-sel{background:linear-gradient(110deg,#17814f,#2fd08f,#17814f);background-size:200% 100%;border-color:transparent;color:#fff}
+html[data-mix] .cal-sel:hover{animation:ideeSweep 2.2s linear infinite}
+@media (prefers-reduced-motion:reduce){html[data-mix] .cal-sel:hover,html[data-mix] .card:hover::before,html[data-mix] .cal-day:hover::before,html[data-mix] .cal-entry:hover::before{animation:none!important}}
+html[data-mix]:not([data-theme="light"]) .card:hover,html[data-mix]:not([data-theme="light"]) .card.spot-on,html[data-mix]:not([data-theme="light"]) .cal-day:hover,html[data-mix]:not([data-theme="light"]) .cal-entry:hover,html[data-mix]:not([data-theme="light"]) .cal-day.spot-on,html[data-mix]:not([data-theme="light"]) .cal-entry.spot-on{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.06))}
+
+/* 5b  Alle weiteren Suchfelder: Lichtring um das Feld, sobald man hineintippt */
+html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{border:1.5px solid transparent!important;outline:none;background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,conic-gradient(from var(--ga),rgba(61,214,198,.12) 0 52%,#3dd6c6,#2fd08f,rgba(61,214,198,.12) 95%) border-box!important;animation:ideeRing 3.2s linear infinite}
+@media (prefers-reduced-motion:reduce){html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{animation:none!important}}
