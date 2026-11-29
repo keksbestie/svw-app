@@ -246,3 +246,24 @@ test('Angebote: Vereins-Karte nennt die eigene Vereinsfarbe', async ({ page }) =
   await expect(page.locator('.offer-card--club')).toContainText('Spielphilosophie');
   expect(errors).toEqual([]);
 });
+
+test('Felddiagramm: Dribbelweg kann als Kurve gezeichnet werden, alte gerade Dribbelwege bleiben', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  // Ein altes Diagramm (ohne Kurvenfelder) wird wie bisher gezeichnet
+  await page.evaluate(() => { canvasObjects = [{ type: 'dribble', x1: 100, y1: 100, x2: 300, y2: 100, label: '' }]; redraw(); });
+  // Neuer Dribbelweg als Kurve: Werkzeug, Kurven-Modus, Start → Kurvenpunkt → Ende
+  await page.evaluate(() => { setTool('dribble'); setDrawCurveMode(true); });
+  const box = await page.locator('#fieldCanvas').boundingBox();
+  for (const [x, y] of [[100, 200], [200, 140], [320, 200]]) {
+    await page.mouse.click(box.x + x, box.y + y);
+  }
+  const objs = await page.evaluate(() => canvasObjects);
+  expect(objs.length).toBe(2);
+  expect(objs[0].curved).toBeUndefined();
+  expect(objs[1]).toMatchObject({ type: 'dribble', curved: true });
+  expect(typeof objs[1].cx).toBe('number');
+  expect(errors).toEqual([]);
+});
