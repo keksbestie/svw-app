@@ -503,16 +503,3 @@ html[data-mix][data-anim="off"] #clubMark{animation:none}
 /* Ohne Bewegung: Logo gleich gross wie der Ball, daneben */
 html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #clubMark{position:relative;left:auto;top:auto;margin:0;width:120px;height:120px;opacity:1;grid-column:1/-1;grid-row:1;justify-self:center;align-self:start;transform:translateX(75px)!important}
 html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #ringBall{grid-row:1;justify-self:center;transform:translateX(-75px)!important}
-
-/* Mit Bewegung: Vereinslogo steht unter dem Ball. Die Karten rutschen etwas nach unten, damit das Logo nicht verdeckt wird */
-html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{z-index:20;opacity:1;transform:translate3d(0,0,-200px);animation:ballBob 6s ease-in-out infinite .4s}
-@media (min-width:701px){
-html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark){height:550px}
-html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark) .home-card{top:290px}
-html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{top:190px;width:100px;height:100px;margin-left:-50px}
-}
-@media (max-width:700px){
-html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark){height:620px}
-html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards:has(#clubMark) .home-card{top:310px}
-html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{top:196px;width:84px;height:84px;margin-left:-42px}
-}
