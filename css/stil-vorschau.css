@@ -523,9 +523,10 @@ html[data-stil="nacht"][data-mix]:not([data-anim="off"]) #homeCards #clubMark{to
 @keyframes ideeSweep{to{background-position:-200% 0}}
 @keyframes ideeShine{to{left:140%}}
 
-/* 2  Karten mit Leuchteffekt, der Finger oder Maus folgt */
-html[data-mix] .card::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(47,208,143,.2),transparent 65%)}
-html[data-mix] .card:hover::before,html[data-mix] .card.spot-on::before{opacity:1}
+/* 2  Karten: ganze Karte hellt leicht auf, ein Lichtring läuft um den Rand */
+html[data-mix] .card::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .3s;background:conic-gradient(from var(--ga),transparent 0 55%,#3dd6c6,#2fd08f,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html[data-mix] .card:hover::before,html[data-mix] .card.spot-on::before{opacity:1;animation:ideeRing 3s linear infinite}
+html[data-mix] .card:hover,html[data-mix] .card.spot-on{background-color:color-mix(in srgb,var(--surface) 88%,#2fd08f)}
 
 /* 3  Glas: Karten und ruhige Knöpfe */
 html[data-mix]:not([data-theme="light"]) .card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -552,13 +553,14 @@ html[data-mix] body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){html[data-mix] .gs-wrap:focus-within::before,html[data-mix] .hbtn.pri:hover,html[data-mix] .bpl.gr:hover{animation:none!important}}
 
-/* Kalender: Leuchtfeld, Glas und Verlauf für den gewählten Tag */
+/* Kalender: gleiche Idee, ganze Fläche hellt auf, Lichtring läuft um den Rand */
 html[data-mix] .cal-day,html[data-mix] .cal-entry{overflow:hidden}
-html[data-mix] .cal-day::before,html[data-mix] .cal-entry::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(130px circle at var(--mx,50%) var(--my,50%),rgba(47,208,143,.22),transparent 65%)}
+html[data-mix] .cal-day::before,html[data-mix] .cal-entry::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .3s;background:conic-gradient(from var(--ga),transparent 0 55%,#3dd6c6,#2fd08f,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html[data-mix] .cal-entry{position:relative}
-html[data-mix] .cal-day:hover::before,html[data-mix] .cal-entry:hover::before,html[data-mix] .cal-day.spot-on::before,html[data-mix] .cal-entry.spot-on::before{opacity:1}
+html[data-mix] .cal-day:hover::before,html[data-mix] .cal-entry:hover::before,html[data-mix] .cal-day.spot-on::before,html[data-mix] .cal-entry.spot-on::before{opacity:1;animation:ideeRing 3s linear infinite}
+html[data-mix] .cal-day:hover,html[data-mix] .cal-entry:hover,html[data-mix] .cal-day.spot-on,html[data-mix] .cal-entry.spot-on{background-color:color-mix(in srgb,var(--surface) 88%,#2fd08f)}
 html[data-mix]:not([data-theme="light"]) .cal-day,html[data-mix]:not([data-theme="light"]) .cal-entry,html[data-mix]:not([data-theme="light"]) .cal-nav{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-html[data-mix] .cal-today{border-color:var(--accent);box-shadow:0 0 14px rgba(47,208,143,.25)}
-html[data-mix] .cal-sel,html[data-mix]:not([data-theme="light"]) .cal-sel{background:linear-gradient(110deg,#17814f,#2fd08f,#17814f);background-size:200% 100%;border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(47,208,143,.3)}
+html[data-mix] .cal-sel,html[data-mix]:not([data-theme="light"]) .cal-sel{background:linear-gradient(110deg,#17814f,#2fd08f,#17814f);background-size:200% 100%;border-color:transparent;color:#fff}
 html[data-mix] .cal-sel:hover{animation:ideeSweep 2.2s linear infinite}
-@media (prefers-reduced-motion:reduce){html[data-mix] .cal-sel:hover{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html[data-mix] .cal-sel:hover,html[data-mix] .card:hover::before,html[data-mix] .cal-day:hover::before,html[data-mix] .cal-entry:hover::before{animation:none!important}}
+html[data-mix]:not([data-theme="light"]) .card:hover,html[data-mix]:not([data-theme="light"]) .card.spot-on,html[data-mix]:not([data-theme="light"]) .cal-day:hover,html[data-mix]:not([data-theme="light"]) .cal-entry:hover,html[data-mix]:not([data-theme="light"]) .cal-day.spot-on,html[data-mix]:not([data-theme="light"]) .cal-entry.spot-on{background:linear-gradient(160deg,rgba(47,208,143,.18),rgba(47,208,143,.06))}
