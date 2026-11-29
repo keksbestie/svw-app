@@ -177,10 +177,12 @@ const LANG_FILES = {};
 function loadLangFile(lang) {
   if (lang === 'de' || LANG_FILES[lang] !== undefined) return;
   LANG_FILES[lang] = null; // laedt gerade
-  fetch('lang/' + lang + '.json').then(r => r.ok ? r.json() : {}).then(j => {
+  // Bei einem Fehler wird die Datei nach 10 Sekunden erneut versucht (nicht endgueltig leer merken).
+  const fail = () => { LANG_FILES[lang] = {}; setTimeout(() => { delete LANG_FILES[lang]; }, 10000); };
+  fetch('lang/' + lang + '.json').then(r => r.ok ? r.json() : Promise.reject(new Error('lang'))).then(j => {
     LANG_FILES[lang] = j || {};
     if (currentLang === lang) applyI18n();
-  }).catch(() => { LANG_FILES[lang] = {}; });
+  }).catch(fail);
 }
 function i18nText(key, fallback) {
   const f = LANG_FILES[currentLang];
