@@ -122,25 +122,16 @@ function _canRollBall() {
 
 let _ballRolling = false;
 let _ballTex = {};
-// Ball-Textur (das Sport-Symbol) einmal laden und als Pixel merken, damit sie auf eine Kugel gelegt werden kann
-function _ballTexture(sportId) {
-  if (_ballTex[sportId]) return _ballTex[sportId];
-  const N = 256, o = { ready: false, data: null, N };
-  _ballTex[sportId] = o;
-  const im = new Image();
-  im.onload = () => {
-    try {
-      const c = document.createElement('canvas'); c.width = c.height = N;
-      const g = c.getContext('2d'); g.drawImage(im, 0, 0, N, N);
-      o.data = g.getImageData(0, 0, N, N).data; o.ready = true;
-    } catch (e) { o.failed = true; }
-  };
-  im.onerror = () => { o.failed = true; };
-  im.src = 'icons/sport-' + sportId + '-w.png';
-  return o;
-}
 
-// 3x3-Drehmatrix um eine Achse (Rodrigues)
+// ── kleine Vektor-/Matrix-Helfer ──────────────────────────────────
+function _vnorm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+function _vdot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function _vcross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function _vslerp(a, b, t) {
+  const th = Math.acos(Math.min(1, Math.max(-1, _vdot(a, b)))); if (th < 1e-6) return a;
+  const s = Math.sin(th), wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
+  return [a[0] * wa + b[0] * wb, a[1] * wa + b[1] * wb, a[2] * wa + b[2] * wb];
+}
 function _rotAxis(ax, ay, az, ang) {
   const l = Math.hypot(ax, ay, az) || 1; ax /= l; ay /= l; az /= l;
   const c = Math.cos(ang), s = Math.sin(ang), t = 1 - c;
@@ -153,35 +144,147 @@ function _mulM(a, b) {
   for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r.push(a[i*3]*b[j] + a[i*3+1]*b[3+j] + a[i*3+2]*b[6+j]);
   return r;
 }
+function _transM(m) { return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]; }
+const _sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-// Zeichnet den Ball als Kugel: Symbol auf der Kugel, gedreht, mit Licht und Schatten (flach = 0, voll räumlich = 1)
-function _drawBallSphere(ctx, tex, R, depth, ink, N) {
-  const img = ctx.createImageData(N, N), d = img.data, T = tex.N, td = tex.data;
-  const L = [-0.42, -0.5, 0.76];
+// ── Ball-Muster als Kugel-Textur (lückenlos rundherum) ────────────
+// Ausrichtung je Sportart, bei der das Muster dem flachen Symbol der Startseite entspricht
+const _BALL_FIT = {
+  fussball:   [-0.9503, -0.0417, -0.3084, 0.0475, 0.9599, -0.2762, 0.3076, -0.2772, -0.9102],
+  volleyball: [-0.2327, 0.8494, 0.4737, -0.7191, 0.1777, -0.6718, -0.6548, -0.497, 0.5694],
+  tennis:     [-0.9993, -0.0161, 0.0343, 0.0149, -0.9993, -0.0339, 0.0348, -0.0334, 0.9988]
+};
+const _TW = 768, _TH = 384;
+
+function _bakeBall(sportId) {
+  const ink = new Uint8Array(_TW * _TH).fill(255);
+  const texN = (i, j) => {
+    const lon = (i + .5) / _TW * 2 * Math.PI - Math.PI, lat = Math.PI / 2 - (j + .5) / _TH * Math.PI, cl = Math.cos(lat);
+    return [cl * Math.sin(lon), Math.sin(lat), cl * Math.cos(lon)];
+  };
+  // Linie/Naht: kleine Scheiben entlang der Kurve auf die Kugel stempeln
+  const splat = (p, w) => {
+    const lat0 = Math.asin(Math.max(-1, Math.min(1, p[1]))), lon0 = Math.atan2(p[0], p[2]);
+    const m = w + .012, j0 = Math.max(0, Math.floor((Math.PI / 2 - lat0 - m) / Math.PI * _TH)), j1 = Math.min(_TH - 1, Math.ceil((Math.PI / 2 - lat0 + m) / Math.PI * _TH));
+    const dl = Math.min(Math.PI, m / Math.max(.04, Math.cos(lat0)));
+    const cw = Math.cos(w);
+    for (let j = j0; j <= j1; j++) {
+      const i0 = Math.floor((lon0 - dl + Math.PI) / (2 * Math.PI) * _TW), i1 = Math.ceil((lon0 + dl + Math.PI) / (2 * Math.PI) * _TW);
+      for (let ii = i0; ii <= i1; ii++) {
+        const i = ((ii % _TW) + _TW) % _TW, n = texN(i, j), d = _vdot(n, p);
+        if (d < Math.cos(m)) continue;
+        const a = Math.acos(Math.min(1, d)), v = Math.round(255 * _sstep(w * .6, w, a)), k = j * _TW + i;
+        if (v < ink[k]) ink[k] = v;
+      }
+    }
+  };
+  const arc = (a, b, w) => {
+    const th = Math.acos(Math.min(1, Math.max(-1, _vdot(a, b)))), steps = Math.max(2, Math.ceil(th / (w * .6)));
+    for (let k = 0; k <= steps; k++) splat(_vslerp(a, b, k / steps), w);
+  };
+
+  if (sportId === 'fussball') {
+    // Abgeknickter Ikosaeder: 12 dunkle Fünfecke, 20 helle Sechsecke, dazwischen Nähte
+    const phi = (1 + Math.sqrt(5)) / 2;
+    const V = [[0,1,phi],[0,-1,phi],[0,1,-phi],[0,-1,-phi],[1,phi,0],[-1,phi,0],[1,-phi,0],[-1,-phi,0],[phi,0,1],[-phi,0,1],[phi,0,-1],[-phi,0,-1]].map(_vnorm);
+    const nbs = V.map((v, i) => {
+      const n = []; V.forEach((u, k) => { if (k !== i && _vdot(u, v) > .4) n.push(k); });
+      const e1 = _vnorm(V[n[0]].map((c, q) => c - v[q] * _vdot(V[n[0]], v))), e2 = _vcross(v, e1);
+      n.sort((a, b) => Math.atan2(_vdot(V[a], e2), _vdot(V[a], e1)) - Math.atan2(_vdot(V[b], e2), _vdot(V[b], e1)));
+      return n;
+    });
+    const T = (i, k) => _vslerp(V[i], V[k], 1 / 3);
+    const pent = V.map((v, i) => {
+      const P = nbs[i].map(k => T(i, k)), pl = P.map((p, q) => { let n = _vnorm(_vcross(p, P[(q + 1) % 5])); if (_vdot(n, v) < 0) n = n.map(c => -c); return n; });
+      return pl;
+    });
+    for (let i = 0; i < 12; i++) nbs[i].forEach(k => { if (k > i) arc(T(i, k), T(k, i), .034); });
+    for (let j = 0; j < _TH; j++) for (let i = 0; i < _TW; i++) {
+      const n = texN(i, j); let bi = 0, bd = -2;
+      for (let q = 0; q < 12; q++) { const d = _vdot(n, V[q]); if (d > bd) { bd = d; bi = q; } }
+      if (bd < .85) continue;
+      let dmin = 9; for (let q = 0; q < 5; q++) dmin = Math.min(dmin, _vdot(n, pent[bi][q]));
+      const v = Math.round(255 * (1 - _sstep(-.02, .02, dmin))), k = j * _TW + i;
+      if (v < ink[k]) ink[k] = v;
+    }
+  } else if (sportId === 'tennis') {
+    // Klassische Tennisball-Naht: eine durchgehende Kurve, die die Kugel in zwei gleiche Hälften teilt
+    const a = .72, b = .28, c = 2 * Math.sqrt(a * b), pts = [];
+    for (let k = 0; k < 900; k++) { const t = k / 900 * 2 * Math.PI; pts.push(_vnorm([a * Math.cos(t) + b * Math.cos(3 * t), a * Math.sin(t) - b * Math.sin(3 * t), c * Math.sin(2 * t)])); }
+    pts.forEach(p => splat(p, .05));
+  } else {
+    // Volleyball: sechs Felder zu je drei Bahnen, Bahnrichtung wechselt von Feld zu Feld
+    for (let j = 0; j < _TH; j++) for (let i = 0; i < _TW; i++) {
+      const n = texN(i, j), an = [Math.abs(n[0]), Math.abs(n[1]), Math.abs(n[2])];
+      let f = 0; if (an[1] > an[f]) f = 1; if (an[2] > an[f]) f = 2;
+      const u = (f + 1) % 3, w = (f + 2) % 3, sec = Math.max(an[u], an[w]), nf = an[f];
+      const gu = n[u] / nf, gw = n[w] / nf, s = ((f + (n[f] > 0 ? 0 : 1)) % 2 === 0) ? gu : gw;
+      const dStripe = Math.abs(Math.abs(s) - .36), dEdge = (nf - sec) * 1.3;
+      const v = Math.round(255 * Math.min(_sstep(.02, .05, dStripe), _sstep(.025, .06, dEdge))), k = j * _TW + i;
+      if (v < ink[k]) ink[k] = v;
+    }
+  }
+  return ink;
+}
+
+// Ball-Symbol laden (für die Übergabe an den echten Ball) und Kugel-Muster berechnen
+function _ballTexture(sportId) {
+  if (_ballTex[sportId]) return _ballTex[sportId];
+  const N = 256, o = { ready: false, icon: null, proc: null, N, rho: .89 };
+  _ballTex[sportId] = o;
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = N;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, N, N);
+      const d = g.getImageData(0, 0, N, N).data; o.icon = new Uint8Array(N * N);
+      let mr = 0;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = d[(y * N + x) * 4 + 3]; o.icon[y * N + x] = a; if (a > 20 && !((x | y) & 1)) mr = Math.max(mr, Math.hypot(x - N / 2, y - N / 2) / (N / 2)); }
+      o.rho = Math.min(1, Math.max(.6, mr));
+      const go = () => { try { o.proc = _bakeBall(sportId); o.ready = true; } catch (e) { o.failed = true; } };
+      (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 800));
+    } catch (e) { o.failed = true; }
+  };
+  im.onerror = () => { o.failed = true; };
+  im.src = 'icons/sport-' + sportId + '-w.png';
+  return o;
+}
+
+function _lookup(map, W, H, n) {
+  const lon = Math.atan2(n[0], n[2]), lat = Math.asin(Math.max(-1, Math.min(1, n[1])));
+  let fx = (lon + Math.PI) / (2 * Math.PI) * W - .5, fy = (Math.PI / 2 - lat) / Math.PI * H - .5;
+  fy = Math.max(0, Math.min(H - 1.001, fy));
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, xa = ((x0 % W) + W) % W, xb = (xa + 1) % W;
+  const a = map[y0 * W + xa], b = map[y0 * W + xb], c = map[(y0 + 1) * W + xa], d = map[(y0 + 1) * W + xb];
+  return ((a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty) / 255;
+}
+
+// Zeichnet den Ball als Kugel. R dreht das Muster, depth = Licht/Räumlichkeit (0 = flach), blend = Übergang zum flachen Symbol, gam = Drehung des flachen Symbols
+function _drawBallSphere(ctx, tex, R, depth, ink, N, blend, gam) {
+  const img = ctx.createImageData(N, N), d = img.data, T = tex.N, rho = tex.rho;
+  const L = [-0.42, -0.5, 0.76], cg = Math.cos(gam || 0), sg = Math.sin(gam || 0);
   for (let py = 0; py < N; py++) {
-    const y = (py + .5) / N * 2 - 1;
+    const y = ((py + .5) / N * 2 - 1) / rho;
     for (let px = 0; px < N; px++) {
-      const x = (px + .5) / N * 2 - 1, r2 = x*x + y*y;
+      const x = ((px + .5) / N * 2 - 1) / rho, r2 = x*x + y*y;
       if (r2 > 1) continue;
       const z = Math.sqrt(1 - r2);
-      // Punkt der Kugel -> Punkt im Symbol (Gegendrehung)
-      const tx = R[0]*x + R[3]*y + R[6]*z, ty = R[1]*x + R[4]*y + R[7]*z, tz = R[2]*x + R[5]*y + R[8]*z;
-      const u = tz >= 0 ? tx : -tx;
-      const sx = Math.min(T - 1, Math.max(0, ((u * .985 + 1) / 2 * T) | 0));
-      const sy = Math.min(T - 1, Math.max(0, ((ty * .985 + 1) / 2 * T) | 0));
-      const a = td[(sy * T + sx) * 4 + 3] / 255;
+      const t = [R[0]*x + R[3]*y + R[6]*z, R[1]*x + R[4]*y + R[7]*z, R[2]*x + R[5]*y + R[8]*z];
+      let a = _lookup(tex.proc, _TW, _TH, t);
+      if (blend > 0) {
+        const u = x * cg + y * sg, v = -x * sg + y * cg;
+        const sx = Math.min(T - 1, Math.max(0, ((u * rho + 1) / 2 * T) | 0)), sy = Math.min(T - 1, Math.max(0, ((v * rho + 1) / 2 * T) | 0));
+        a = a * (1 - blend) + tex.icon[sy * T + sx] / 255 * blend;
+      }
       const lam = Math.max(0, x*L[0] + y*L[1] + z*L[2]);
-      const shade = 1 - depth * (0.62 - 0.62 * lam);          // Lichtseite hell, Schattenseite dunkel
-      const rim = depth * Math.pow(1 - z, 3) * 0.35;            // heller Rand
-      const i = (py * N + px) * 4;
-      // Körper der Kugel: leicht getönt, damit man die Rundung sieht
-      const body = depth * (0.22 + 0.2 * (1 - lam));
+      const shade = 1 - depth * (0.6 - 0.6 * lam);
+      const rim = depth * Math.pow(1 - z, 3) * 0.3;
+      const body = depth * (0.1 + 0.12 * (1 - lam));
       const ia = a + (1 - a) * body;
       const col = a * (ink * shade + rim * 255) + (1 - a) * body * (ink ? 255 : 30);
-      const v = ia > 0 ? Math.min(255, col / ia) : 0;
-      d[i] = d[i+1] = d[i+2] = v;
-      // Rand der Kugel weich auslaufen lassen
-      const edge = Math.min(1, (1 - Math.sqrt(r2)) * N * .5);
+      const val = ia > 0 ? Math.min(255, col / ia) : 0, i = (py * N + px) * 4;
+      d[i] = d[i+1] = d[i+2] = val;
+      const edge = Math.min(1, (1 - Math.sqrt(r2)) * N * .5 * rho);
       d[i+3] = Math.min(1, ia + rim * .6) * edge * 255;
     }
   }
@@ -194,18 +297,16 @@ function _rollBall(card, sport) {
   if (_ballRolling) return true;
   const r0 = src.getBoundingClientRect();
   if (!r0.width) return false;
-  const tex = _ballTexture(sport.id);
-  if (!tex.ready) return false; // Textur noch nicht da: ohne Animation wechseln
+  const tex = _ballTexture(sport.id), fit = _BALL_FIT[sport.id];
+  if (!tex.ready || !fit) return false; // Ball noch nicht vorbereitet: ohne Animation wechseln
   _ballRolling = true;
 
   const size0 = r0.width;
   const light = document.documentElement.getAttribute('data-theme') === 'light';
   const ink = light ? 0 : 255;
-  const N = 200;                                   // Auflösung der Kugel (wird auf die Ballgröße skaliert)
-  const PAD = 1.0;                                 // Platz für Schatten rund um den Ball (Faktor der Ballgröße)
-  const cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const ctx = cv.getContext('2d');
-  const ball = cv;
+  const N = 200;
+  const ball = document.createElement('canvas'); ball.width = ball.height = N;
+  const ctx = ball.getContext('2d');
   ball.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;pointer-events:none;will-change:transform;transform-origin:50% 50%;';
   const f0 = getComputedStyle(src).filter;
   ball.style.filter = (f0 && f0 !== 'none') ? f0 : 'drop-shadow(0 10px 18px rgba(0,0,0,.45))';
@@ -213,68 +314,78 @@ function _rollBall(card, sport) {
   // Bodenschatten
   const sh = document.createElement('div');
   sh.style.cssText = 'position:fixed;left:0;top:0;z-index:99998;pointer-events:none;border-radius:50%;will-change:transform,opacity;' +
-    'background:radial-gradient(closest-side,rgba(' + (light ? '0,0,0,.45' : '0,0,0,.7') + '),rgba(0,0,0,0));';
+    'background:radial-gradient(closest-side,rgba(0,0,0,' + (light ? '.5' : '.75') + '),rgba(0,0,0,0));';
   document.body.appendChild(sh);
+  // Tiefe: der Hintergrund wird beim Fallen weich unscharf und zum Ankommen wieder scharf
+  const dof = document.createElement('div');
+  dof.style.cssText = 'position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:0;transition:opacity .5s ease;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);';
+  document.body.appendChild(dof);
+  requestAnimationFrame(() => { dof.style.opacity = '1'; });
   src.style.visibility = 'hidden';
 
-  // Hilfswerte
   const cx0 = r0.left + size0 / 2, cy0 = r0.top + size0 / 2;
-  const floor = Math.max(70, Math.min(window.innerHeight - r0.bottom - 20, 170)); // Fallhöhe
-  const VX = 55;                                   // Ball driftet beim Fallen leicht nach rechts (px/s*10)
-  const heightsA = [{ t: 380 }, { t: 300, h: .34 }, { t: 220, h: .13 }, { t: 160, h: .04 }];
-  const TA = heightsA.reduce((s, p) => s + p.t, 0);
-  let phaseB = false, tB = 0, DB = 1250;
-  let tgt = null, bx0 = 0, by0 = 0, bs0 = 0, bvx = 0, bRoll = 0, axis = [0, 0, 1], rollLen = 1;
-  let rb = null, disc = null, realImg = null;
+  const floor = Math.max(70, Math.min(window.innerHeight - r0.bottom - 20, 170));
+  const VX = 55;
+  const hA = [{ t: 380 }, { t: 300, h: .34 }, { t: 220, h: .13 }, { t: 160, h: .04 }];
+  const TA = hA.reduce((s, p) => s + p.t, 0);
+  let phaseB = false, tB = 0, DB = 1250, tgt = false, last = performance.now();
+  let bx0 = 0, by0 = 0, bs0 = size0, px = 0, py = 0, ps = size0;
+  let rb = null, disc = null, realImg = null, R = fit.slice();
 
   const ease = t => t * t * (3 - 2 * t);
+  const hermite = (p0, m0, p1, m1, t) => { const t2 = t*t, t3 = t2*t; return (2*t3 - 3*t2 + 1)*p0 + (t3 - 2*t2 + t)*m0 + (-2*t3 + 3*t2)*p1 + (t3 - t2)*m1; };
   const angleOf = el => { const m = getComputedStyle(el).transform; if (!m || m === 'none') return 0; const v = m.match(/matrix\(([^)]+)\)/); if (!v) return 0; const a = v[1].split(',').map(parseFloat); return Math.atan2(a[1], a[0]); };
-  const hermite = (p0, m0, p1, m1, t) => {
-    const t2 = t*t, t3 = t2*t;
-    return (2*t3 - 3*t2 + 1)*p0 + (t3 - 2*t2 + t)*m0 + (-2*t3 + 3*t2)*p1 + (t3 - t2)*m1;
-  };
+  const rotZ = g => [Math.cos(g), -Math.sin(g), 0, Math.sin(g), Math.cos(g), 0, 0, 0, 1];
 
   let done = false;
-  const cleanup = () => {
-    if (done) return; done = true;
-    ball.remove(); sh.remove(); src.style.visibility = '';
-    if (rb) { rb.style.transition = ''; rb.style.opacity = ''; }
-    resetFade();
-    _ballRolling = false;
-  };
-
-  // Rest der Seite blendet sanft aus, während der Ball fällt
   const grid = document.getElementById('homeSportGrid');
   const heroEls = [grid, document.getElementById('homeHeroSub'), document.getElementById('homeHeroBtns')].filter(Boolean);
   heroEls.forEach(el => { el.style.transition = 'opacity .55s ease'; });
   if (card.parentElement) Array.from(card.parentElement.children).forEach(c => { c.style.transition = 'opacity .55s ease, transform .55s ease'; c.style.opacity = '0'; });
-  function resetFade() {
+  const resetFade = () => {
     heroEls.forEach(el => { el.style.transition = ''; el.style.opacity = ''; });
     if (card.parentElement) Array.from(card.parentElement.children).forEach(c => { c.style.transition = ''; c.style.opacity = ''; c.style.transform = ''; });
-  }
+  };
+  const cleanup = () => {
+    if (done) return; done = true;
+    ball.remove(); sh.remove(); dof.remove(); src.style.visibility = '';
+    if (rb) { rb.style.transition = ''; rb.style.opacity = ''; }
+    resetFade();
+    _ballRolling = false;
+  };
+  const bail = () => {
+    const wasDone = done, was = phaseB;
+    cleanup();
+    if (!was && !wasDone) { try { saveSport(sport); renderHomeSportState(); } catch (e) {} }
+  };
 
-  // Zeichnet Ball + Schatten an der Mitte (cx, cy) mit Durchmesser s, Drehung R, Räumlichkeit depth, Höhe über dem Boden hgt (0..1)
-  function place(cx, cy, s, R, depth, hgt, shadowCx, shadowCy, shadowAlpha) {
-    _drawBallSphere(ctx, tex, R, depth, ink, N);
-    const cs = s / N;
-    ball.style.transform = 'translate(' + (cx - N / 2) + 'px,' + (cy - N / 2) + 'px) scale(' + cs + ')';
-    const sw = s * (1.05 - .25 * hgt), shh = s * (.34 - .1 * hgt);
+  function place(cx, cy, s, depth, blend, gam, shx, shy, shA) {
+    _drawBallSphere(ctx, tex, R, depth, ink, N, blend, gam);
+    ball.style.transform = 'translate(' + (cx - N / 2) + 'px,' + (cy - N / 2) + 'px) scale(' + (s / N) + ')';
+    const sw = s * 1.05, shh = s * .3;
     sh.style.width = sw + 'px'; sh.style.height = shh + 'px';
-    sh.style.transform = 'translate(' + (shadowCx - sw / 2) + 'px,' + (shadowCy - shh / 2) + 'px)';
-    sh.style.opacity = shadowAlpha;
+    sh.style.transform = 'translate(' + (shx - sw / 2) + 'px,' + (shy - shh / 2) + 'px)';
+    sh.style.opacity = shA;
   }
+  // Eine einzige, gleichbleibende Drehachse für die ganze Bewegung: Der Ball dreht sich am Anfang schnell und läuft gleichmäßig aus,
+  // am Ende steht er genau in der Stellung des flachen Startseiten-Balls (keine Richtungs- oder Achsenwechsel)
+  const dirX = (window.innerWidth / 2 >= cx0) ? 1 : -1;
+  const AX = _vnorm([-0.25, -0.45 * dirX, 0.85 * dirX]), TURNS = 1, TOTAL = TA + 1350;
+  let gamNow = 0;
+  const setRot = t => {
+    const tau = Math.min(1, t / TOTAL), th = 2 * Math.PI * TURNS * Math.pow(1 - tau, 2);
+    R = _mulM(_rotAxis(AX[0], AX[1], AX[2], th * dirX), _mulM(rotZ(gamNow), fit));
+  };
 
-  const startT = performance.now();
-  let tumble = 0;
   const stepInner = now => {
     if (done) return;
-    const t = now - startT;
+    const t = now - startT, dt = Math.min(.05, (now - last) / 1000); last = now;
     if (!phaseB) {
-      // Phase A: Ball fällt aus der Karte und springt dreimal immer niedriger
-      let acc = 0, y = 0, hgt = 0, k = 0;
-      for (let i = 0; i < heightsA.length; i++) {
-        const p = heightsA[i];
-        if (t < acc + p.t || i === heightsA.length - 1) {
+      // Phase A: Fallen und dreimal aufspringen, der Ball kippt dabei
+      let acc = 0, y = 0, hgt = 0;
+      for (let i = 0; i < hA.length; i++) {
+        const p = hA[i];
+        if (t < acc + p.t || i === hA.length - 1) {
           const u = Math.min(1, (t - acc) / p.t);
           if (i === 0) { y = floor * u * u; hgt = 1 - u * u; }
           else { const h = p.h * floor; y = floor - h * (1 - Math.pow(2 * u - 1, 2)); hgt = (1 - Math.pow(2 * u - 1, 2)) * p.h * 3; }
@@ -282,20 +393,18 @@ function _rollBall(card, sport) {
         }
         acc += p.t;
       }
-      const x = VX * Math.min(t, TA) / 1000 * 1.0;
-      // Kippen/Rollen beim Fallen: Ball dreht sich in alle Richtungen
-      const ang = t / 1000 * 3.2;
-      const R = _mulM(_rotAxis(.35, .8, .5, ang), _rotAxis(0, 0, 1, 0));
-      place(cx0 + x, cy0 + y, size0, R, 1, Math.min(1, hgt), cx0 + x, cy0 + floor + size0 * .42, .55 * (1 - Math.min(1, hgt) * .6));
+      const x = VX * Math.min(t, TA) / 1000;
+      setRot(t);
+      const blend = 1 - _sstep(0, 160, t);
+      place(cx0 + x, cy0 + y, size0, 1, blend, 0, cx0 + x, cy0 + floor + size0 * .42, .6 * (1 - Math.min(1, hgt) * .6));
+      px = cx0 + x; py = cy0 + y; ps = size0;
       if (t >= TA) {
-        // Umschalten auf die Sportart-Startseite; der echte Ball bleibt bis zur Ankunft unsichtbar
         saveSport(sport);
         renderHomeSportState();
         resetFade();
         const hc = document.getElementById('homeCards');
         if (hc) { hc.style.opacity = '0'; hc.getBoundingClientRect(); hc.style.transition = 'opacity .7s ease'; hc.style.opacity = '1'; setTimeout(() => { hc.style.transition = ''; hc.style.opacity = ''; }, 800); }
-        phaseB = true; tB = now; bx0 = cx0 + VX * TA / 1000; by0 = cy0 + floor; bs0 = size0; bvx = VX;
-        tumble = ang;
+        phaseB = true; tB = now; bx0 = cx0 + VX * TA / 1000; by0 = cy0 + floor; bs0 = size0; px = bx0; py = by0; ps = size0;
       }
     } else {
       if (typeof window._ensureRingBall === 'function') window._ensureRingBall();
@@ -303,34 +412,27 @@ function _rollBall(card, sport) {
       disc = rb && (rb.querySelector('.rb-disc') || rb.querySelector('img'));
       realImg = rb && rb.querySelector('img');
       const tr = disc && disc.getBoundingClientRect();
-      if (!tr || !tr.width) { if (now - tB > 1500) return cleanup(); return requestAnimationFrame(step); }
+      if (!tr || !tr.width) { if (now - tB > 1500) return bail(); return requestAnimationFrame(step); }
       rb.style.opacity = '0';
       if (!tgt) {
         tgt = true;
-        const dx = tr.left + tr.width / 2 - bx0, dy = tr.top + tr.height / 2 - by0;
-        const len = Math.hypot(dx, dy) || 1;
-        DB = Math.max(1000, Math.min(1500, 700 + len * 1.4));
+        const dx = tr.left + tr.width / 2 - bx0, dy = tr.top + tr.height / 2 - by0, len = Math.hypot(dx, dy) || 1;
+        DB = 1350;
         ball.style.transition = 'filter ' + DB + 'ms ease, opacity .3s ease';
         ball.style.filter = getComputedStyle(realImg).filter;
-        // Rollachse: senkrecht zur Laufrichtung (auf dem Boden), leicht zum Betrachter geneigt -> räumliche Drehung
-        const ux = dx / len, uy = dy / len;
-        axis = [-uy, -0.5 * Math.abs(ux) - .15, ux >= 0 ? Math.max(.25, Math.abs(ux)) : -Math.max(.25, Math.abs(ux))];
-        rollLen = len;
+        dof.style.transition = 'opacity ' + DB + 'ms ease'; dof.style.opacity = '0';
       }
       const e = Math.min(1, (now - tB) / DB);
       const tcx = tr.left + tr.width / 2, tcy = tr.top + tr.height / 2;
-      const m = DB / 1000; // Anfangsgeschwindigkeit aus Phase A weiterführen: Ball verliert beim Rollen keinen Schwung
-      const cx = hermite(bx0, bvx * m, tcx, 0, e);
-      const cy = hermite(by0, 0, tcy, 0, e);
+      const m = DB / 1000;
+      const cx = hermite(bx0, VX * m, tcx, 0, e), cy = hermite(by0, 0, tcy, 0, e);
       const s = bs0 + (tr.width - bs0) * ease(e);
-      // Abrollen: die Drehung hängt am noch zurückzulegenden Weg, am Ziel steht der Ball genau "von vorne"
-      const remaining = Math.hypot(tcx - cx, tcy - cy) + (1 - e) * 0.25 * rollLen;
-      const theta = remaining / (s / 2);
-      const gamma = (angleOf(realImg)) * ease(e);
-      const R = _mulM(_rotAxis(0, 0, 1, gamma), _rotAxis(axis[0], axis[1], axis[2], theta + tumble * (1 - e)));
-      const depth = 1 - ease(Math.max(0, (e - .55) / .45));
-      const hgtB = 0;
-      place(cx, cy, s, R, depth, hgtB, cx + s * .04, cy + s * .5, .5 * (1 - ease(e)));
+      px = cx; py = cy;
+      const gam = angleOf(realImg) * ease(e);
+      gamNow = gam;
+      setRot(Math.min(TOTAL, TA + e * DB));
+      const blend = _sstep(.72, 1, e), depth = 1 - ease(Math.max(0, (e - .55) / .45));
+      place(cx, cy, s, depth, blend, gam, cx + s * .04, cy + s * .5, .5 * (1 - ease(e)));
       if (e >= 1) {
         rb.style.transition = 'opacity .3s ease'; rb.style.opacity = '1';
         ball.style.opacity = '0'; sh.style.opacity = '0';
@@ -340,15 +442,8 @@ function _rollBall(card, sport) {
     }
     requestAnimationFrame(step);
   };
-  // Sicherheitsnetz: bei einem Fehler oder Hängen Ball entfernen und normal zur Sportart wechseln
-  const step = now => {
-    try { stepInner(now); } catch (e) { bail(); }
-  };
-  const bail = () => {
-    const wasDone = done;
-    cleanup();
-    if (!phaseB && !wasDone) { try { saveSport(sport); renderHomeSportState(); } catch (e) {} }
-  };
+  const step = now => { try { stepInner(now); } catch (e) { bail(); } };
+  const startT = performance.now();
   setTimeout(() => { if (!done) bail(); }, 6000);
   requestAnimationFrame(step);
   return true;
