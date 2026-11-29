@@ -30,7 +30,7 @@ async function initClubLogoBg(sportId) {
     logos = logos.filter(c => (c.sports || []).includes(sportId));
   }
 
-  if (document.documentElement.hasAttribute('data-mix') && window.renderTribune) { window.renderTribune(wrap, logos); return; }
+  if (document.documentElement.hasAttribute('data-mix') && window.renderTribune) { window.renderTribune(wrap, logos.filter(c => !(currentClub && c.id === currentClub.id))); return; }
   if (!logos.length) return;
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -86,13 +86,14 @@ async function loadClubData(userId) {
     clubLogoUrl = club?.logo_url || null;
     applyClubColor(club?.primary_color || null);
     _renderClubBtn();
+    if (typeof initClubLogoBg === 'function' && document.getElementById('page-home')?.classList.contains('active')) initClubLogoBg(window.currentSport?.id || null);
     renderClubFocusPlanner();
   } catch(e) { console.warn('Club load error', e); }
 }
 
 // Verein weg (Logout, Austritt, gelöscht): Zustand und Vereinsfarbe zurücksetzen
 function _clearClubState() {
-  _clearClubState();
+  currentClub = null; currentClubRole = null; clubLogoUrl = null;
   applyClubColor(null);
   _renderClubBtn();
   renderClubFocusPlanner();
@@ -623,8 +624,7 @@ async function leaveClub() {
   await _supabase.from('profiles').update({ club_id: null, club_role: null }).eq('id', user.id);
   // Slot freigeben
   await _supabase.from('club_slots').update({ user_id: null, token: crypto.randomUUID(), last_swapped_at: new Date().toISOString() }).eq('user_id', user.id);
-  currentClub = null; currentClubRole = null; clubLogoUrl = null;
-  _renderClubBtn();
+  _clearClubState();
   showToast('Du hast den Verein verlassen.');
   renderClubTab();
 }

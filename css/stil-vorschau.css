@@ -97,7 +97,7 @@ html[data-stil="nacht"][data-mix] .home-sport-label{font-family:'Barlow',sans-se
 html[data-stil="nacht"][data-mix] #homeCards{display:block!important;position:relative;max-width:none;width:100%;height:520px;flex:none;overflow:visible;padding:0;margin:8px auto 0;perspective:1600px;perspective-origin:50% 30%;touch-action:pan-y;cursor:grab;--Rx:390px;--Rz:230px;--lift:110px;--cw:236px}
 html[data-stil="nacht"][data-mix] #homeCards:active{cursor:grabbing}
 html[data-stil="nacht"][data-mix] #homeCards[style*="display: none"]{display:none!important}
-html[data-stil="nacht"][data-mix] #homeCards .home-card{position:absolute;left:50%;top:196px;width:var(--cw);height:290px;margin-left:calc(var(--cw) / -2);filter:brightness(calc(.4 + .6 * var(--d,1)));animation:stilFade .8s both;padding:22px 20px 18px;border-radius:10px;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 50px color-mix(in srgb,var(--c,#22d38c) 16%,transparent);user-select:none;-webkit-user-select:none;will-change:transform}
+html[data-stil="nacht"][data-mix] #homeCards .home-card{position:absolute;left:50%;top:196px;width:var(--cw);height:290px;margin-left:calc(var(--cw) / -2);filter:brightness(calc(.4 + .6 * var(--d,1)));animation:stilFade .8s both;padding:22px 20px 18px;border-radius:10px;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),var(--surface,#0e161c);backdrop-filter:none;-webkit-backdrop-filter:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 50px color-mix(in srgb,var(--c,#22d38c) 16%,transparent);user-select:none;-webkit-user-select:none;will-change:transform,filter}
 html[data-stil="nacht"][data-mix] #homeCards .home-card:hover{box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 60px color-mix(in srgb,var(--c,#22d38c) 30%,transparent)}
 html[data-stil="nacht"][data-mix] #homeCards .home-card::before{display:block;content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.9}
 html[data-stil="nacht"][data-mix] .home-card-num{color:var(--c);font-family:'Barlow',sans-serif;font-weight:600;letter-spacing:.3em;margin-bottom:30px}
@@ -224,7 +224,7 @@ html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards[style*="display: n
 html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards .home-card{position:relative;left:auto;top:auto;margin:0;width:auto;height:auto;transform:none!important;filter:none;z-index:auto!important}
 html[data-stil="nacht"][data-mix][data-anim="off"] #ringUi{display:none}
 html[data-stil="nacht"][data-mix][data-anim="off"] .home-card:hover{transform:none}
-html[data-mix][data-theme="light"] #homeCards .home-card{filter:none!important;opacity:calc(.5 + .5 * var(--d,1))}
+html[data-mix][data-theme="light"] #homeCards .home-card{filter:none!important;opacity:calc(.8 + .2 * var(--d,1))}
 html[data-mix][data-theme="light"][data-anim="off"] #homeCards .home-card{opacity:1}
 #stilSwitch{flex-wrap:wrap;justify-content:center;border-radius:22px}
 @media (max-width:520px){#stilSwitch{width:calc(100vw - 20px)}#stilSwitch span{display:none}#stilSwitch button{padding:7px 9px;font-size:12px}}
@@ -468,7 +468,7 @@ html[data-mix] #page-angebote .offer-card--hero{margin-top:10px;order:0!importan
 }
 
 /* Vereinslogos auf der Startseite: kleine Glas-Kacheln statt grosser Bilder */
-.club-chip{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px -8px rgba(0,0,0,.6);overflow:hidden;transition:opacity .3s,box-shadow .3s}
+.club-chip{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5px;border-radius:12px;background:#121c23;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px -8px rgba(0,0,0,.6);overflow:hidden;transition:opacity .3s,box-shadow .3s}
 .club-chip img{width:100%;height:100%;object-fit:contain;border-radius:7px;filter:grayscale(.25) saturate(.9)}
 .club-chip:hover{opacity:1!important;box-shadow:0 0 0 1px #2fd08f66,0 8px 22px -8px #2fd08f55}
 html[data-theme="light"] .club-chip{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.1);box-shadow:0 6px 16px -8px rgba(0,0,0,.25)}
@@ -493,3 +493,13 @@ html[data-mix] header #authBtn:hover{background:var(--surface-2)!important}
 html[data-mix] header #hcnt{background:transparent!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)!important}
 html[data-mix] header #hcnt:hover{background:var(--accent-l)!important}
 }
+
+/* Eigenes Vereinslogo: gross in der Mitte hinter dem Rad (wie der Ball), ohne Rahmen */
+#clubMark{display:none}
+html[data-stil="nacht"][data-mix] #homeCards #clubMark{display:block;position:absolute;left:50%;top:140px;width:190px;height:190px;margin-left:-95px;z-index:17;opacity:.9;pointer-events:none;transform:translate3d(0,0,-300px);animation:clubFloat 6s ease-in-out infinite}
+#clubMark img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55)) drop-shadow(0 0 26px color-mix(in srgb,var(--accent,#2fd08f) 28%,transparent))}
+@keyframes clubFloat{0%,100%{transform:translate3d(0,0,-300px)}50%{transform:translate3d(0,-10px,-300px)}}
+html[data-mix][data-anim="off"] #clubMark{animation:none}
+/* Ohne Bewegung: Logo gleich gross wie der Ball, daneben */
+html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #clubMark{position:relative;left:auto;top:auto;margin:0;width:120px;height:120px;opacity:1;grid-column:1/-1;grid-row:1;justify-self:center;align-self:start;transform:translateX(75px)!important}
+html[data-stil="nacht"][data-mix][data-anim="off"] #homeCards #ringBall{grid-row:1;justify-self:center;transform:translateX(-75px)!important}

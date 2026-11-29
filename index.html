@@ -562,6 +562,13 @@
       </div>
       <div class="queue-cards" id="queueCards"></div>
     </div>
+    <div id="tpdImportWrap" class="page-section" style="display:none;">
+      <div class="page-section-divider"></div>
+      <div class="queue-title" data-i18n="submit.ubungen_aus_der_trainingsphi">Übungen aus der Trainingsphilosophie Deutschland</div>
+      <div class="queue-sub" data-i18n="submit.43_vorbereitete_ubungen_fuba">43 vorbereitete Übungen (Fußball) als Einreichungen anlegen. Sie landen in der Warteschlange oben, nichts wird veröffentlicht. Bereits vorhandene Namen werden übersprungen.</div>
+      <button id="tpdImportBtn" onclick="tpdImportRun()" style="margin-top:12px;padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-weight:800;cursor:pointer;">Übungen jetzt anlegen</button>
+      <div id="tpdImportLog" style="margin-top:10px;font-size:12px;color:var(--text-3);"></div>
+    </div>
     <div id="adminBlockQueueWrap" class="page-section" style="display:none;">
       <div class="page-section-divider"></div>
       <div class="queue-title" data-i18n="submit.admin_warteschlange_blocke">Admin-Warteschlange – Blöcke</div>
@@ -1517,6 +1524,21 @@
       </div>
     </div>
 
+    <div class="help-card help-sport-fussball" data-area="plan" data-tags="trainingsphilosophie dfb struktur beste trainingseinheit aufwärmen aktivierung spielblock zwischenblock nettospielzeit kleine spielformen mehrere felder">
+      <div class="help-card-icon" style="background:#1565c0;">⏱️</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.aufbau_einer_einheit_nach_de">Aufbau einer Einheit nach der Trainingsphilosophie Deutschland</div>
+        <p class="help-card-text" data-i18n="helpOverlay.der_dfb_schlagt_fur_kinder_u">Der DFB schlägt für Kinder- und Jugendfußball eine feste Struktur vor (Fußball). Sie lässt sich gut mit den Abschnitten der App abbilden. Die Übungen mit Quellenangabe „Trainingsphilosophie Deutschland“ im Katalog folgen dieser Idee.</p>
+        <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.aktivierung_ca_15_min">Aktivierung (ca. 15 Min):</strong> Dribbeln, Fintieren, Fangspiele mit vielen Wiederholungen und wenig Standzeit → Abschnitt <em data-i18n="submit.warm_up">Warm Up</em></span></div>
+        <div class="help-step"><span class="help-num">2</span><span><strong data-i18n="helpOverlay.spielblock_1_ca_30_min">Spielblock 1 (ca. 30 Min):</strong> kleine Spielformen 1 gegen 1 bis 4 gegen 4 auf mehreren Feldern, mehrmals 3–4 Minuten netto pro Spieler → <em data-i18n="submit.hauptteil">Hauptteil</em></span></div>
+        <div class="help-step"><span class="help-num">3</span><span><strong data-i18n="helpOverlay.zwischenblock_ca_15_min">Zwischenblock (ca. 15 Min):</strong> Technik und Athletik gezielt üben, z. B. Torschuss, Flanken, Kopfball, Sprints → <em data-i18n="submit.hinfuhrung">Hinführung</em></span></div>
+        <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.spielblock_2_ca_30_min">Spielblock 2 (ca. 30 Min):</strong> noch einmal kleine Spielformen auf mehreren Feldern → <em data-i18n="submit.hauptteil">Hauptteil</em> oder <em data-i18n="submit.abschlussspiel">Abschlussspiel</em></span></div>
+        <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.nettospielzeit_im_blick_beha">Nettospielzeit im Blick behalten:</strong> Richtwert laut DFB mindestens 48 Minuten pro Woche und Spieler (U8 bis U16), ab U17 mindestens 32 Minuten. Mindestens zwei solcher Einheiten pro Woche werden empfohlen.</span></div>
+        <div class="help-step"><span class="help-num">6</span><span><strong data-i18n="helpOverlay.leitgedanke">Leitgedanke:</strong> Freude, Intensität und Wiederholung für jeden Spieler. Gutes Training muss nicht kompliziert sein, Detailcoaching ist nicht nötig. Die Altersgrenzen der Formen: Bambini bis 2 gegen 2, F-Junioren bis 3 + TW, E-Junioren bis 4 + TW.</span></div>
+        <p class="help-card-text" style="font-size:11px;opacity:.7;" data-i18n="helpOverlay.inhalt_nach_der_trainingsphi">Inhalt nach der „Trainingsphilosophie Deutschland“ des DFB (2024), in eigenen Worten. AssistCoach ist ein unabhängiges Angebot und steht in keiner Verbindung zum DFB.</p>
+      </div>
+    </div>
+
     <div class="help-card" data-area="plan" data-tags="notiz notizen übung freitext hinweise variation coaching plan druck pdf privat">
       <div class="help-card-icon" style="background:#e65100;">📝</div>
       <div>
@@ -2446,6 +2468,7 @@
 <script src="js/14-clubs.js?v=20261018"></script>
 <script src="js/15-calendar.js?v=20261124"></script>
 <script src="js/16-block-share.js?v=20261125"></script>
+<script src="js/20-tpd-import.js?v=20261128"></script>
 <!-- Hinweis, wenn während der Nutzung eine neue Version aktiv wird -->
 <div id="updateBanner" role="status" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9100;max-width:calc(100% - 24px);align-items:center;gap:10px;padding:9px 12px;background:#1a2b1c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;">
   <span data-i18n="helpOverlay.neue_version_verfugbar">Neue Version verfügbar</span>
@@ -2498,7 +2521,7 @@ if('serviceWorker' in navigator){
     <!-- Feldtyp -->
     <select id="fieldType" onchange="initCanvas(true);updateFormationBtn()" title="Feldtyp" data-i18n-title="helpOverlay.feldtyp" style="padding:4px 7px;border-radius:6px;border:none;font-size:11px;font-weight:700;background:#344736;color:#fff;cursor:pointer;height:30px;max-width:120px;">
       <option value="full" data-i18n="fieldOverlay.vollfeld">Vollfeld</option><option value="half" data-i18n="fieldOverlay.halbfeld">Halbfeld</option>
-      <option value="small" selected data-i18n="fieldOverlay.kleinfeld">Kleinfeld</option><option value="neutral" data-i18n="fieldOverlay.neutrales_feld">Neutrales Feld</option>
+      <option value="small" selected data-i18n="fieldOverlay.kleinfeld">Kleinfeld</option><option value="neutral" data-i18n="fieldOverlay.neutrales_feld">Neutrales Feld</option><option value="blank" data-i18n="fieldOverlay.freies_feld_ohne_linien">Freies Feld (ohne Linien)</option>
       <option value="penalty" data-i18n="fieldOverlay.strafraum">Strafraum</option><option value="sprint" data-i18n="fieldOverlay.sprintbahn">Sprintbahn</option>
       <option value="vb-full" data-i18n="fieldOverlay.grofeld">Großfeld</option>
       <option value="vb-half" data-i18n="fieldOverlay.halbfeld">Halbfeld</option>
