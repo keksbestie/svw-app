@@ -1,9 +1,13 @@
-const CACHE = 'assistcoach-v272';
+const CACHE = 'assistcoach-v273';
 const ASSETS = [
   '/',
   '/index.html',
   '/css/styles.css',
   '/fonts/fonts.css',
+  '/fonts/bricolage-grotesque-latin.woff2',
+  '/fonts/bricolage-grotesque-latin-ext.woff2',
+  '/css/schrift.css',
+  '/js/icons.js',
   '/icons/logo.svg',
   '/js/00-supabase.js',
   '/js/01-i18n-theme.js',
