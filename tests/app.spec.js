@@ -299,3 +299,20 @@ test('Felddiagramm: Dribbelweg kann als Kurve gezeichnet werden, alte gerade Dri
   expect(typeof objs[1].cx).toBe('number');
   expect(errors).toEqual([]);
 });
+
+test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  const objs = [
+    { type: 'player', x: 120, y: 140, label: '1', color: '#fff' },
+    { type: 'run', x1: 120, y1: 140, x2: 300, y2: 220, label: 'A' },
+    { type: 'dribble', x1: 100, y1: 300, x2: 320, y2: 300, curved: true, cx: 200, cy: 250, label: '' },
+  ];
+  await page.evaluate(o => { canvasObjects = JSON.parse(JSON.stringify(o)); redraw(); }, objs);
+  await page.selectOption('#fieldType', 'half');
+  await page.selectOption('#fieldType', 'blank');
+  expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
+  expect(errors).toEqual([]);
+});

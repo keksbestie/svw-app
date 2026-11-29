@@ -2391,3 +2391,10 @@ document.addEventListener('click', e => {
 //   });
 //   const data = await res.json();
 //   return data.translations?.[0]?.text || text;
+
+// Spielfeld wechseln: nur der Hintergrund wird neu gezeichnet, die Zeichnung (Positionen, Wege, Beschriftungen) bleibt unverändert
+function onFieldTypeChange(){
+  linePhase=0; lineStart=null; lineCtrl=null;
+  initCanvas(false);
+  updateFormationBtn();
+}
