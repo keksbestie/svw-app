@@ -215,6 +215,8 @@ test('Alle vier Sprachdateien (en, es, fr, tr) sind vollständig und schalten um
     await page.evaluate(code => setLang(code), l);
     await expect.poll(() => page.evaluate(k => document.querySelector('[data-i18n="' + k + '"]').textContent.trim(), key)).toBe(expected.trim());
     expect(await page.evaluate(() => document.documentElement.lang)).toBe(l);
+    const ph = require('../lang/' + l + '.json')['app.ubungen_tags_abschnitte_durc'];
+    await expect.poll(() => page.evaluate(() => document.getElementById('gsIn').placeholder)).toBe(ph);
   }
   expect(errors).toEqual([]);
 });

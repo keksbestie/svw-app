@@ -1,7 +1,11 @@
-const CACHE = 'assistcoach-v273';
+const CACHE = 'assistcoach-v274';
 const ASSETS = [
   '/',
   '/index.html',
+  '/lang/en.json',
+  '/lang/es.json',
+  '/lang/fr.json',
+  '/lang/tr.json',
   '/css/styles.css',
   '/fonts/fonts.css',
   '/icons/logo.svg',

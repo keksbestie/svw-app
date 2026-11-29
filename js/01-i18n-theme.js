@@ -207,7 +207,7 @@ function applyI18n(root) {
   });
   // search placeholder
   const si = document.querySelector('.gs-in');
-  if (si && t.search_placeholder) si.placeholder = t.search_placeholder;
+  if (si && !si.hasAttribute('data-i18n-placeholder') && t.search_placeholder) si.placeholder = t.search_placeholder;
   // update lang button (both header and home topbar)
   const meta = LANG_META[currentLang];
   const flagEl = document.getElementById('langFlag');
