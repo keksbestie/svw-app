@@ -132,7 +132,13 @@ function _ballTexture(sportId) {
     try {
       const c = document.createElement('canvas'); c.width = c.height = N;
       const g = c.getContext('2d'); g.drawImage(im, 0, 0, N, N);
-      o.data = g.getImageData(0, 0, N, N).data; o.ready = true;
+      o.data = g.getImageData(0, 0, N, N).data;
+      // Radius des Balls im Bild bestimmen (außen ist ein transparenter Rand)
+      let mr = 0;
+      for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2) {
+        if (o.data[(y * N + x) * 4 + 3] > 20) mr = Math.max(mr, Math.hypot(x - N / 2, y - N / 2) / (N / 2));
+      }
+      o.rho = Math.min(1, Math.max(.6, mr)); o.ready = true;
     } catch (e) { o.failed = true; }
   };
   im.onerror = () => { o.failed = true; };
@@ -156,32 +162,35 @@ function _mulM(a, b) {
 
 // Zeichnet den Ball als Kugel: Symbol auf der Kugel, gedreht, mit Licht und Schatten (flach = 0, voll räumlich = 1)
 function _drawBallSphere(ctx, tex, R, depth, ink, N) {
-  const img = ctx.createImageData(N, N), d = img.data, T = tex.N, td = tex.data;
+  const img = ctx.createImageData(N, N), d = img.data, T = tex.N, td = tex.data, rho = tex.rho || .89;
   const L = [-0.42, -0.5, 0.76];
   for (let py = 0; py < N; py++) {
-    const y = (py + .5) / N * 2 - 1;
+    const y = ((py + .5) / N * 2 - 1) / rho;
     for (let px = 0; px < N; px++) {
-      const x = (px + .5) / N * 2 - 1, r2 = x*x + y*y;
+      const x = ((px + .5) / N * 2 - 1) / rho, r2 = x*x + y*y;
       if (r2 > 1) continue;
       const z = Math.sqrt(1 - r2);
       // Punkt der Kugel -> Punkt im Symbol (Gegendrehung)
       const tx = R[0]*x + R[3]*y + R[6]*z, ty = R[1]*x + R[4]*y + R[7]*z, tz = R[2]*x + R[5]*y + R[8]*z;
-      const u = tz >= 0 ? tx : -tx;
-      const sx = Math.min(T - 1, Math.max(0, ((u * .985 + 1) / 2 * T) | 0));
-      const sy = Math.min(T - 1, Math.max(0, ((ty * .985 + 1) / 2 * T) | 0));
+      // Mit Räumlichkeit wird das Bild gleichmäßig über die Kugel gelegt (kein leerer Rand), ohne: genau wie das flache Symbol
+      const th = Math.acos(Math.min(1, Math.abs(tz))), sn = Math.sin(th) || 1;
+      const rr = (1 - depth) * sn + depth * (th / (Math.PI / 2));
+      const k = sn > 1e-4 ? rr / sn : 1;
+      const u = (tz >= 0 ? tx : -tx) * k, v = ty * k;
+      const sx = Math.min(T - 1, Math.max(0, ((u * rho + 1) / 2 * T) | 0));
+      const sy = Math.min(T - 1, Math.max(0, ((v * rho + 1) / 2 * T) | 0));
       const a = td[(sy * T + sx) * 4 + 3] / 255;
       const lam = Math.max(0, x*L[0] + y*L[1] + z*L[2]);
       const shade = 1 - depth * (0.62 - 0.62 * lam);          // Lichtseite hell, Schattenseite dunkel
-      const rim = depth * Math.pow(1 - z, 3) * 0.35;            // heller Rand
+      const rim = depth * Math.pow(1 - z, 3) * 0.3;             // heller Rand
       const i = (py * N + px) * 4;
       // Körper der Kugel: leicht getönt, damit man die Rundung sieht
-      const body = depth * (0.22 + 0.2 * (1 - lam));
+      const body = depth * (0.1 + 0.12 * (1 - lam));
       const ia = a + (1 - a) * body;
       const col = a * (ink * shade + rim * 255) + (1 - a) * body * (ink ? 255 : 30);
-      const v = ia > 0 ? Math.min(255, col / ia) : 0;
-      d[i] = d[i+1] = d[i+2] = v;
-      // Rand der Kugel weich auslaufen lassen
-      const edge = Math.min(1, (1 - Math.sqrt(r2)) * N * .5);
+      const val = ia > 0 ? Math.min(255, col / ia) : 0;
+      d[i] = d[i+1] = d[i+2] = val;
+      const edge = Math.min(1, (1 - Math.sqrt(r2)) * N * .5 * rho);
       d[i+3] = Math.min(1, ia + rim * .6) * edge * 255;
     }
   }
