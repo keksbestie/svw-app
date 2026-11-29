@@ -367,12 +367,14 @@ function _rollBall(card, sport) {
     sh.style.transform = 'translate(' + (shx - sw / 2) + 'px,' + (shy - shh / 2) + 'px)';
     sh.style.opacity = shA;
   }
-  const spin = (ax, ang) => { R = _mulM(_rotAxis(ax[0], ax[1], ax[2], ang), R); };
-  const toward = (Rt, lam) => { // Drehung weich in Richtung Zielstellung
-    const D = _mulM(Rt, _transM(R)), tr = D[0] + D[4] + D[8], phi = Math.acos(Math.min(1, Math.max(-1, (tr - 1) / 2)));
-    if (phi < 1e-4) return;
-    const ax = [D[7] - D[5], D[2] - D[6], D[3] - D[1]];
-    spin(ax, phi * lam);
+  // Eine einzige, gleichbleibende Drehachse für die ganze Bewegung: Der Ball dreht sich am Anfang schnell und läuft gleichmäßig aus,
+  // am Ende steht er genau in der Stellung des flachen Startseiten-Balls (keine Richtungs- oder Achsenwechsel)
+  const dirX = (window.innerWidth / 2 >= cx0) ? 1 : -1;
+  const AX = _vnorm([-0.25, -0.45 * dirX, 0.85 * dirX]), TURNS = 1, TOTAL = TA + 1350;
+  let gamNow = 0;
+  const setRot = t => {
+    const tau = Math.min(1, t / TOTAL), th = 2 * Math.PI * TURNS * Math.pow(1 - tau, 2);
+    R = _mulM(_rotAxis(AX[0], AX[1], AX[2], th * dirX), _mulM(rotZ(gamNow), fit));
   };
 
   const stepInner = now => {
@@ -392,7 +394,7 @@ function _rollBall(card, sport) {
         acc += p.t;
       }
       const x = VX * Math.min(t, TA) / 1000;
-      spin([.35, .8, .5], 3.2 * dt);
+      setRot(t);
       const blend = 1 - _sstep(0, 160, t);
       place(cx0 + x, cy0 + y, size0, 1, blend, 0, cx0 + x, cy0 + floor + size0 * .42, .6 * (1 - Math.min(1, hgt) * .6));
       px = cx0 + x; py = cy0 + y; ps = size0;
@@ -415,7 +417,7 @@ function _rollBall(card, sport) {
       if (!tgt) {
         tgt = true;
         const dx = tr.left + tr.width / 2 - bx0, dy = tr.top + tr.height / 2 - by0, len = Math.hypot(dx, dy) || 1;
-        DB = Math.max(1100, Math.min(1600, 750 + len * 1.4));
+        DB = 1350;
         ball.style.transition = 'filter ' + DB + 'ms ease, opacity .3s ease';
         ball.style.filter = getComputedStyle(realImg).filter;
         dof.style.transition = 'opacity ' + DB + 'ms ease'; dof.style.opacity = '0';
@@ -425,16 +427,10 @@ function _rollBall(card, sport) {
       const m = DB / 1000;
       const cx = hermite(bx0, VX * m, tcx, 0, e), cy = hermite(by0, 0, tcy, 0, e);
       const s = bs0 + (tr.width - bs0) * ease(e);
-      // Echtes Abrollen: Drehung = zurückgelegte Strecke / Radius, um die Achse quer zur Laufrichtung (leicht zum Betrachter geneigt)
-      const mx = cx - px, my = cy - py, ds = Math.hypot(mx, my);
-      if (ds > .01) {
-        const ux = mx / ds, uy = my / ds;
-        spin([-uy, -0.42 * Math.abs(ux) - .1, ux >= 0 ? Math.max(.3, ux) : Math.min(-.3, ux)], ds / (s / 2));
-      }
-      spin([.35, .8, .5], 3.2 * dt * Math.pow(1 - e, 2));
       px = cx; py = cy;
       const gam = angleOf(realImg) * ease(e);
-      if (e > .5) toward(_mulM(rotZ(gam), fit), 1 - Math.exp(-dt * (3 + 22 * ease((e - .5) / .5))));
+      gamNow = gam;
+      setRot(Math.min(TOTAL, TA + e * DB));
       const blend = _sstep(.72, 1, e), depth = 1 - ease(Math.max(0, (e - .55) / .45));
       place(cx, cy, s, depth, blend, gam, cx + s * .04, cy + s * .5, .5 * (1 - ease(e)));
       if (e >= 1) {
