@@ -2014,6 +2014,7 @@ function exportCanvas(){
     if(_cvMode==='submit'){
       submitCanvasData=croppedUrl;
       submitCanvasObjs=JSON.parse(JSON.stringify(canvasObjects));
+      submitCanvasSize=canvasEl?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null;
       submitFieldType=document.getElementById('fieldType')?.value||'small';
       if(typeof submitCopyOf!=='undefined' && submitCopyOf) submitCopyOf.curObjs=JSON.parse(JSON.stringify(canvasObjects));
       const wrap=document.getElementById('sPreviewWrap');
@@ -2026,6 +2027,7 @@ function exportCanvas(){
       const e=exercises.find(x=>x.id===_catalogEditExId);
       if(e){
         e.canvasObjects=[...canvasObjects];
+        e.canvasSize=canvasEl?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null;
         e.image=croppedUrl;
         save();
         renderSection();
@@ -2034,7 +2036,7 @@ function exportCanvas(){
           uploadImageToStorage(croppedUrl).then(url=>{
             const imgUrl=url||croppedUrl;
             e.image=imgUrl;
-            _supabase.from('exercises').update({image:imgUrl,canvas_objects:canvasObjects,field_type:document.getElementById('fieldType')?.value||'small'}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
+            _supabase.from('exercises').update({image:imgUrl,canvas_objects:_cvJoin(canvasObjects,e.canvasSize),field_type:document.getElementById('fieldType')?.value||'small'}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
             renderSection();
           });
         }
@@ -2392,3 +2394,87 @@ function onFieldTypeChange(){
   initCanvas(false);
   updateFormationBtn();
 }
+
+// ══ Feldbild live neu zeichnen ══════════════════════════════════
+// Gespeicherte Feldbilder sind fertige PNGs (mit dem Ball von damals). Ist die Größe des Zeichenfelds bekannt (canvasSize oder
+// die vorbereiteten Importe), wird das Bild aus den Zeichenobjekten mit dem aktuellen Zeichencode neu gezeichnet.
+// Sonst oder bei einem Fehler bleibt das gespeicherte Bild stehen. Datenformat unverändert.
+let _tpdPack=null, _tpdPackLoading=null;
+function _loadTpdPack(){
+  if(_tpdPack) return Promise.resolve(_tpdPack);
+  if(!_tpdPackLoading) _tpdPackLoading=fetch('data/tpd-uebungen.json').then(r=>r.json()).then(p=>(_tpdPack=p)).catch(()=>(_tpdPack={exercises:[]}));
+  return _tpdPackLoading;
+}
+function _liveSizeOf(ex){
+  if(ex.canvasSize&&ex.canvasSize.w>0&&ex.canvasSize.h>0) return ex.canvasSize;
+  if(_tpdPack&&_tpdPack.canvas&&_tpdPack.exercises){
+    const m=_tpdPack.exercises.find(p=>p.name===ex.name);
+    if(m&&JSON.stringify(_cvSplit(m.canvas_objects).objs)===JSON.stringify(ex.canvasObjects)) return _tpdPack.canvas;
+  }
+  return null;
+}
+const _liveImgCache=new Map();
+function renderExLive(ex){
+  if(!ex||!ex.canvasObjects||!ex.canvasObjects.length||typeof drawField!=='function') return null;
+  const sz=_liveSizeOf(ex); if(!sz) return null;
+  const key=ex.id+'|'+sz.w+'x'+sz.h+'|'+(ex.fieldType||'')+'|'+JSON.stringify(ex.canvasObjects).length;
+  if(_liveImgCache.has(key)) return _liveImgCache.get(key);
+  let out=null;
+  const sv={ctx,canvasEl,canvasObjects,selectedIndices,selectedObjIdx,_snapEnabled};
+  const sel=document.getElementById('fieldType'), svFt=sel?sel.value:null;
+  const host=document.createElement('div');
+  try{
+    host.style.cssText='position:fixed;left:-99999px;top:0;width:'+sz.w+'px;height:'+sz.h+'px;visibility:hidden;pointer-events:none';
+    const cv=document.createElement('canvas'); cv.style.cssText='width:100%;height:100%;display:block'; host.appendChild(cv); document.body.appendChild(host);
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(sz.w*dpr); cv.height=Math.round(sz.h*dpr);
+    ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); canvasEl=cv;
+    canvasObjects=ex.canvasObjects; selectedIndices=[]; selectedObjIdx=null; _snapEnabled=false;
+    if(sel) sel.value=ex.fieldType||'small';
+    drawField();
+    ex.canvasObjects.forEach(o=>drawObj(o,false));
+    const b=_getCropBounds();
+    if(b&&b.w>8&&b.h>8){
+      const off=document.createElement('canvas'); off.width=Math.round(b.w*dpr); off.height=Math.round(b.h*dpr);
+      off.getContext('2d').drawImage(cv,Math.round(b.x*dpr),Math.round(b.y*dpr),off.width,off.height,0,0,off.width,off.height);
+      out=off.toDataURL('image/png');
+    }
+  }catch(e){ out=null; console.warn('Feldbild live zeichnen fehlgeschlagen',e); }
+  finally{
+    ({ctx,canvasEl,canvasObjects,selectedIndices,selectedObjIdx,_snapEnabled}=sv);
+    if(sel&&svFt!==null) sel.value=svFt;
+    host.remove();
+  }
+  _liveImgCache.set(key,out);
+  return out;
+}
+// Bilder von Übungen im Katalog, in Plänen und in der Vorschau werden beim Sichtbarwerden einzeln (nacheinander) aufgewertet
+(function(){
+  if(typeof window==='undefined'||!window.MutationObserver||!window.IntersectionObserver) return;
+  const queue=[]; let busy=false;
+  const exByUrl=src=>{
+    const list=(typeof exercises!=='undefined'&&exercises)||[];
+    return list.find(e=>e&&e.image===src&&e.canvasObjects&&e.canvasObjects.length)||null;
+  };
+  async function work(){
+    if(busy) return; busy=true;
+    while(queue.length){
+      const img=queue.shift();
+      try{
+        const src=img.getAttribute('src'); if(!src||src.startsWith('data:')||img.dataset.liveSrc===src) continue;
+        const ex=exByUrl(src); if(!ex) continue;
+        if(!(ex.canvasSize&&ex.canvasSize.w>0)) await _loadTpdPack();
+        const url=renderExLive(ex);
+        if(url&&img.getAttribute('src')===src){ img.dataset.liveSrc=url; img.src=url; }
+      }catch(e){}
+      await new Promise(r=>setTimeout(r,0));
+    }
+    busy=false;
+  }
+  const io=new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ io.unobserve(en.target); queue.push(en.target); } }); work(); },{rootMargin:'200px'});
+  const watch=img=>{ const s=img.getAttribute('src'); if(s&&!s.startsWith('data:')&&img.dataset.liveSrc!==s) io.observe(img); };
+  const scan=n=>{ if(n.nodeType!==1) return; if(n.tagName==='IMG') watch(n); else if(n.querySelectorAll) n.querySelectorAll('img').forEach(watch); };
+  const mo=new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==='attributes') watch(m.target); else m.addedNodes.forEach(scan); }));
+  const start=()=>{ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']}); scan(document.body); };
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
+})();
