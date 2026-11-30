@@ -71,7 +71,7 @@
   var RE_ANY = /(?![\u2605\u2606\u2630\u26F6\u2713-\u2717])[\u{1F300}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF\u2B05-\u2B07\u2B50\u23F0-\u23F3\u231B]\uFE0F?/gu;
   var RE_LEAD = new RegExp('^\\s*(?:' + EM + '\\s*)+$');
   function svg(name) {
-    return '<svg class="ic" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || P.dot) + '</svg>';
+    return '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || P.dot) + '</svg>';
   }
   function key(s) { return s.replace(/️/g, ''); }
   function clean(node) {
@@ -106,7 +106,7 @@
     });
   }
   var style = document.createElement('style');
-  style.textContent = '.ic{display:inline-block;vertical-align:-.14em;flex-shrink:0}.ic-wrap{display:inline-flex;align-items:center;justify-content:center;line-height:1}';
+  style.textContent = '.ic{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.28em;flex-shrink:0}.ic-wrap{display:inline-flex;align-items:center;justify-content:center;line-height:1}.ic-wrap>.ic{min-width:20px;min-height:20px}button>.ic-wrap>.ic,.bnav-icon .ic{min-width:22px;min-height:22px}';
   document.head.appendChild(style);
   var busy = false;
   var mo = new MutationObserver(function (muts) {
