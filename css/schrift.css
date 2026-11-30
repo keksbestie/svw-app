@@ -21,4 +21,3 @@ html[data-mix] .ag-name,html[data-mix] .ag-step{font-family:'Bricolage Grotesque
 html[data-mix] .mb,html[data-mix] .ag-tab,html[data-mix] .ag-var,html[data-mix] .ag-flag,html[data-mix] .ag-cta,html[data-mix] .ag-link,
 html[data-mix] .ag-count,html[data-mix] .home-hero-tagline,html[data-mix] .home-hero-btn,html[data-mix] .home-sport-label,
 html[data-mix] .bpl,html[data-mix] .home-card-num{letter-spacing:.1em!important}
-html[data-mix] button[onclick="toggleHelpPanel()"]{font-size:20px!important}
