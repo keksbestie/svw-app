@@ -11,10 +11,12 @@
     'FINTE':'FINTIEREN','FINTEN':'FINTIEREN',
     'DIREKTABSCHLUSS':'TORABSCHLUSS','ABSCHLUSS':'TORABSCHLUSS','TORSCHUSS':'TORABSCHLUSS',
     'FLANKE':'FLANKEN',
-    'SPIELFORMEN':'SPIELFORM','ENTSCHEIDUNGEN':'ENTSCHEIDUNG','PASS-SPIEL':'PASSSPIEL'
+    'KLEINE SPIELFORM':'SPIELFORM','KLEINE SPIELFORMEN':'SPIELFORM','SPIELFORMEN':'SPIELFORM',
+    'ENTSCHEIDUNGEN':'ENTSCHEIDUNG','BALLBEHERRSCHUNG':'BALLBEHANDLUNG','PASSEN':'PASSSPIEL','PASS-SPIEL':'PASSSPIEL',
+    'ABSEITSLINIE':'ABSEITS','FLANKENGEBER':'FLANKEN','WANDSPIELER':'ANSPIELER'
   };
   // Keine Trainingselemente (Organisation, Abschnitt, Material, Altersstufe)
-  const REMOVE=new Set(['3 FARBEN','ZWISCHENBLOCK']);
+  const REMOVE=new Set(['3 FARBEN','ZWISCHENBLOCK','MEHRERE FELDER','VERSCHIEDENE TORE','WECHSELMODUS','DOPPELTE TORE','NEUTRALER','MINITORE','SECHSECK','HYBRIDFELD','TURNIER','KINDERFUSSBALL','BAMBINI','ERÖFFNUNGSZONE','AUFBAU STEIGERN','ASYMMETRISCH','2 KONTAKTE','RÜCKPASSREGEL','SPIELERISCH']);
   // Vorschläge, die erst nach Rückfrage bei Niklas gelten (siehe Thread): bleiben bis dahin unverändert.
   const PENDING_SUGGESTIONS={};
 
@@ -62,6 +64,17 @@
     const g={}; normList(all).forEach(t=>{ (g[key(t)]=g[key(t)]||[]).push(t); });
     return Object.values(g).filter(a=>a.length>1);
   }
-  const api={norm,normList,similar,key,duplicateGroups,ALIAS,REMOVE};
+  // Tags für die Filterleiste: nie mehr als max (Standard 10). Gewählte zuerst, dann die häufigsten der
+// gerade passenden Übungen; Treffer zum Suchbegriff haben Vorrang; ähnliche Tags erscheinen nicht doppelt.
+function barTags(pool,selected,query,max){
+  max=max||10; const q=String(query||'').trim().toUpperCase(); const out=[];
+  const sel=normList(selected); sel.forEach(t=>{ if(out.length<max) out.push(t); });
+  const freq={}; (pool||[]).forEach(tags=>{ normList(tags).forEach(t=>{ freq[t]=(freq[t]||0)+1; }); });
+  Object.keys(freq).filter(t=>!sel.includes(t))
+    .sort((a,b)=>((q&&b.includes(q)?1:0)-(q&&a.includes(q)?1:0))||(freq[b]-freq[a])||a.localeCompare(b,'de'))
+    .forEach(t=>{ if(out.length<max && !similar(t,out).length) out.push(t); });
+  return out;
+}
+const api={barTags,norm,normList,similar,key,duplicateGroups,ALIAS,REMOVE};
   if(typeof module!=='undefined'&&module.exports) module.exports=api; else root.TagCanon=api;
 })(typeof window!=='undefined'?window:globalThis);

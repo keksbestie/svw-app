@@ -333,7 +333,10 @@ function renderSection(){
   }).join('');
 
   const desc=sectionDescs[activeSec]||'';
-  const allTags=getSecTags(activeSec);
+  // Filterleiste: nie mehr als 10 Tags, angepasst an Kategorie, Suche, Alter und schon gewählte Tags
+  const _clU=clusterFilterTags.map(t=>t.toUpperCase());
+  const _pool=filtered.map(e=>(e.tags||[]).map(t=>t.toUpperCase()).filter(t=>!_clU.length||_clU.includes(t)));
+  const allTags=TagCanon.barTags(_pool,selectedTags,q,10);
 
   document.getElementById('scontent').innerHTML=`
   <div style="--sc:${col}">

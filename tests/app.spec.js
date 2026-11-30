@@ -346,3 +346,22 @@ test('Tag-Bestand der Übungen enthält keine Dopplungen', async () => {
   expect(T.duplicateGroups(all)).toEqual([]);
   d.exercises.forEach(e => expect(e.tags.length).toBeGreaterThanOrEqual(3));
 });
+
+test('Tag-Leiste zeigt nie mehr als 10 Tags und passt sich Suche/Auswahl an', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const names = ['A1','B2','C3','D4','E5','F6','G7','H8','I9','J10','K11','L12','M13','N14'];
+    const pool = Array.from({ length: 30 }, (_, i) => [names[i % 14] + 'X', names[(i + 3) % 14] + 'Y', '1vs1', 'Flanke']);
+    return {
+      bar: TagCanon.barTags(pool, [], '', 10),
+      sel: TagCanon.barTags(pool, ['PASSSPIEL'], '', 10),
+      suche: TagCanon.barTags([['DRIBBLING', 'PASSSPIEL', 'FLANKEN']], [], 'pass', 10),
+    };
+  });
+  expect(r.bar.length).toBeLessThanOrEqual(10);
+  expect(r.bar.filter(t => t === '1 GEGEN 1').length).toBe(1);
+  expect(r.sel[0]).toBe('PASSSPIEL');
+  expect(r.sel.length).toBeLessThanOrEqual(10);
+  expect(r.suche[0]).toBe('PASSSPIEL');
+  expect(errors).toEqual([]);
+});
