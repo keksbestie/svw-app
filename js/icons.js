@@ -70,7 +70,9 @@
   /* bleibt stehen: Sterne, Menü-Zeichen, Haken, Kreuz (Bedienzeichen, keine Emojis) */
   var RE_ANY = /(?![\u2605\u2606\u2630\u26F6\u2713-\u2717])[\u{1F300}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF\u2B05-\u2B07\u2B50\u23F0-\u23F3\u231B]\uFE0F?/gu;
   var RE_LEAD = new RegExp('^\\s*(?:' + EM + '\\s*)+$');
+  var BALLS = { ball: 'fussball', vball: 'volleyball', tball: 'tennis' };
   function svg(name) {
+    if (BALLS[name]) return '<img class="ic ic-ball" src="/icons/sport-' + BALLS[name] + '-w.png" alt="" width="24" height="24">';
     return '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || P.dot) + '</svg>';
   }
   function key(s) { return s.replace(/️/g, ''); }
@@ -106,7 +108,7 @@
     });
   }
   var style = document.createElement('style');
-  style.textContent = '.ic{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.28em;flex-shrink:0}.ic-wrap{display:inline-flex;align-items:center;justify-content:center;line-height:1}.ic-wrap>.ic{min-width:20px;min-height:20px}button>.ic-wrap>.ic,.bnav-icon .ic{min-width:22px;min-height:22px}';
+  style.textContent = '.ic{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.28em;flex-shrink:0}.ic-wrap{display:inline-flex;align-items:center;justify-content:center;line-height:1}.ic-wrap>.ic{min-width:20px;min-height:20px}button>.ic-wrap>.ic,.bnav-icon .ic{min-width:22px;min-height:22px}.ic-ball{object-fit:contain}html[data-theme="light"] .ic-ball{filter:invert(1)}.gs-ico{opacity:1!important}.gs-ico .ic-ball{min-width:22px;min-height:22px}';
   document.head.appendChild(style);
   var busy = false;
   var mo = new MutationObserver(function (muts) {
