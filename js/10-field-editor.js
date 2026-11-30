@@ -1634,50 +1634,44 @@ function drawCoach(x,y,sel){
   ctx.fillText('C',0,4);
   ctx.restore();
 }
+// Echte Bälle (Fußball, Volleyball) aus den Sport-Bildern – gut erkennbar, mit Rand und Schatten
+var _fbBallImg=new Image(); _fbBallImg.src='/icons/sport-fussball.png';
+var _vbBallImg=new Image(); _vbBallImg.src='/icons/sport-volleyball.png';
+function _drawSportBall(x,y,sel,sc,img){
+  const R=13, s=sc||1, r=R*s;
+  ctx.save();
+  ctx.translate(x,y);
+  if(sel){
+    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.arc(0,0,r+4,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Schatten und weiße Scheibe als Untergrund
+  ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=7; ctx.shadowOffsetY=3;
+  ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.shadowColor='transparent';
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.clip();
+  if(img.complete&&img.naturalWidth){
+    ctx.drawImage(img,-r,-r,r*2,r*2);
+  } else {
+    img.onload=()=>{ if(typeof redraw==='function') redraw(); };
+  }
+  ctx.restore();
+  // dunkler Rand für Kontrast
+  ctx.strokeStyle='#111'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
 function drawBall(x,y,sel,sc){
   if(_isVolleyballSport()){ drawVolleyball(x,y,sel,sc); return; }
   if(_isTennisSport()){ drawTennisBall(x,y,sel,sc); return; }
-  const R=13;
-  const s=sc||1;
-  ctx.save();
-  ctx.translate(x,y);
-  if(sel){
-    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.arc(0,0,(R+4)*s,0,Math.PI*2); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.font=`${Math.round(R*2.5*s)}px serif`;
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('⚽',0,R*s*0.08);
-  ctx.restore();
-  ctx.strokeStyle='#222'; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2); ctx.stroke();
-  if(sel){
-    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.arc(0,0,R+4,0,Math.PI*2); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
+  _drawSportBall(x,y,sel,sc,_fbBallImg);
 }
 
 function drawVolleyball(x,y,sel,sc){
-  const R=13;
-  const s=sc||1;
-  ctx.save();
-  ctx.translate(x,y);
-  if(sel){
-    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.arc(0,0,(R+4)*s,0,Math.PI*2); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.shadowColor='transparent';
-  ctx.beginPath(); ctx.arc(0,0,R*s,0,Math.PI*2);
-  ctx.fillStyle='#ffffff'; ctx.fill();
-  ctx.clip();
-  ctx.font=`${Math.round(R*2.5*s)}px serif`;
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('🏐',0,R*s*0.08);
-  ctx.restore();
+  _drawSportBall(x,y,sel,sc,_vbBallImg);
 }
 
 // ── Equipment ──
