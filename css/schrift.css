@@ -1,0 +1,18 @@
+/* Überschriften-Schrift: Bricolage Grotesque, normale Schreibweise statt weit gesperrter Großbuchstaben.
+   Fließtext bleibt Barlow. */
+html[data-mix] .home-hero-title,
+html[data-mix] h1,html[data-mix] h2,
+html[data-mix] .ls-t,html[data-mix] .logo-t,html[data-mix] .hero-title,
+html[data-mix] .mtit,html[data-mix] .lname,html[data-mix] .club-admin-title,
+html[data-mix] .cal-title,html[data-mix] .cal-daytitle,
+html[data-mix] .home-card-title,html[data-mix] .home-sport-label{
+  font-family:'Bricolage Grotesque','Barlow',sans-serif!important;
+  text-transform:none!important;letter-spacing:-.01em!important;margin-right:0!important;
+  font-weight:700!important;
+}
+html[data-mix] .home-hero-title{font-size:clamp(40px,6.5vw,84px)!important;letter-spacing:-.025em!important;line-height:1.02}
+html[data-mix] h1{font-size:clamp(28px,4vw,40px)!important}
+html[data-mix] h2{font-size:clamp(22px,3vw,28px)!important}
+html[data-mix] .logo-t{font-size:17px!important}
+html[data-mix] .mtit,html[data-mix] .lname,html[data-mix] .home-card-title{font-size:18px!important}
+html[data-mix] .home-sport-label{font-size:15px!important}
