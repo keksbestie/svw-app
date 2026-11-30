@@ -574,6 +574,14 @@
       <button id="tpdImportBtn" onclick="tpdImportRun()" style="margin-top:12px;padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-weight:800;cursor:pointer;">Übungen jetzt anlegen</button>
       <div id="tpdImportLog" style="margin-top:10px;font-size:12px;color:var(--text-3);"></div>
     </div>
+    <div id="tagCleanWrap" class="page-section" style="display:none;">
+      <div class="page-section-divider"></div>
+      <div class="queue-title">Tags aufräumen</div>
+      <div class="queue-sub">Führt gleiche Tags in allen Übungen zusammen (z. B. „1vs1“ → „1 GEGEN 1“, „Finte“ → „FINTIEREN“) und entfernt Tags, die keine Trainingselemente sind. Zuerst nur Vorschau, geändert wird erst nach dem zweiten Knopf.</div>
+      <button onclick="tagCleanRun(false)" style="margin-top:12px;padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-weight:800;cursor:pointer;">Vorschau</button>
+      <button id="tagCleanApply" onclick="tagCleanRun(true)" style="display:none;margin:12px 0 0 8px;padding:10px 18px;background:#b91c1c;color:#fff;border:none;border-radius:9px;font-weight:800;cursor:pointer;">Jetzt aufräumen</button>
+      <pre id="tagCleanLog" style="margin-top:10px;font-size:12px;color:var(--text-3);white-space:pre-wrap;"></pre>
+    </div>
     <div id="adminBlockQueueWrap" class="page-section" style="display:none;">
       <div class="page-section-divider"></div>
       <div class="queue-title" data-i18n="submit.admin_warteschlange_blocke">Admin-Warteschlange – Blöcke</div>
@@ -2486,6 +2494,7 @@
      5. App-Start (init()) als LETZTES
      ════════════════════════════════════════════════════════════════ -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0" crossorigin="anonymous"></script>
+<script src="js/tag-canon.js?v=20261130"></script>
 <script src="js/00-supabase.js?v=20261125"></script>
 <script src="data/exercises.default.js?v=20261008"></script>
 <script src="js/01-i18n-theme.js?v=20261008"></script>

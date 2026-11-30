@@ -13,6 +13,7 @@ const ASSETS = [
   '/css/schrift.css',
   '/js/icons.js',
   '/icons/logo.svg',
+  '/js/tag-canon.js',
   '/js/00-supabase.js',
   '/js/01-i18n-theme.js',
   '/js/02-core-state.js',

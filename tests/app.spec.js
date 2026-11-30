@@ -318,3 +318,31 @@ test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', asyn
   expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
   expect(errors).toEqual([]);
 });
+
+// ── Tags: keine Dopplungen ──────────────────────────────────────────
+test('Tag-Regeln: gleiche Tags werden zusammengeführt, Nicht-Trainingselemente entfernt', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => ({
+    vs: [TagCanon.norm('1vs1'), TagCanon.norm('1 vs. 1'), TagCanon.norm('1-gegen-1')],
+    finte: TagCanon.norm('Finte'),
+    abschluss: [TagCanon.norm('Abschluss'), TagCanon.norm('Direktabschluss')],
+    weg: [TagCanon.norm('3 Farben'), TagCanon.norm('Zwischenblock')],
+    aehnlich: TagCanon.similar('Dribblings', ['DRIBBLING', 'PASSSPIEL']),
+    list: TagCanon.normList(['1vs1', '1 GEGEN 1', 'Finte', 'FINTIEREN']),
+  }));
+  expect(r.vs).toEqual(['1 GEGEN 1', '1 GEGEN 1', '1 GEGEN 1']);
+  expect(r.finte).toBe('FINTIEREN');
+  expect(r.abschluss).toEqual(['TORABSCHLUSS', 'TORABSCHLUSS']);
+  expect(r.weg).toEqual([null, null]);
+  expect(r.aehnlich).toEqual(['DRIBBLING']);
+  expect(r.list).toEqual(['1 GEGEN 1', 'FINTIEREN']);
+  expect(errors).toEqual([]);
+});
+
+test('Tag-Bestand der Übungen enthält keine Dopplungen', async () => {
+  const T = require('../js/tag-canon.js');
+  const d = require('../data/tpd-uebungen.json');
+  const all = d.exercises.flatMap(e => e.tags);
+  expect(T.duplicateGroups(all)).toEqual([]);
+  d.exercises.forEach(e => expect(e.tags.length).toBeGreaterThanOrEqual(3));
+});

@@ -68,7 +68,7 @@ function hideLS(){const l=document.getElementById('ls');l.classList.add('fade');
 // ══════════════════════════════════════════════════════
 function mapExercise(e){
   return {id:e.id,name:e.name,players:e.players,material:e.material,section:e.section,
-    difficulty:e.difficulty,desc:e.description,tags:e.tags||[],image:e.image,status:e.status,duration:e.duration,
+    difficulty:e.difficulty,desc:e.description,tags:TagCanon.normList(e.tags),image:e.image,status:e.status,duration:e.duration,
     canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[]};
 }
 // Sportartfilter: Übungen ohne sport-Angabe gelten als Fußball

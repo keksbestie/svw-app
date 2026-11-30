@@ -688,7 +688,7 @@ function renderTrash(){
       </div>
     </div>`).join('');
 }
-function addMTag(){const v=document.getElementById('mTagIn').value.trim().toUpperCase();if(v&&!formTags.includes(v)){formTags.push(v);renderMTags();}document.getElementById('mTagIn').value='';}
+async function addMTag(){const raw=document.getElementById('mTagIn').value;document.getElementById('mTagIn').value='';const v=await tagGate(raw);if(v&&!formTags.includes(v)){formTags.push(v);renderMTags();}}
 function removeMTag(t){formTags=formTags.filter(x=>x!==t);renderMTags();}
 function renderMTags(){
   document.getElementById('mAtags').innerHTML=formTags.map(t=>`<span class="atag" style="${tagStyle(t)}">${esc(t)}<button onclick="removeMTag('${escJs(t)}')" style="color:inherit;">×</button></span>`).join('');
