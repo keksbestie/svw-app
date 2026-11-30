@@ -58,106 +58,6 @@ const TRANSLATIONS = {
     club_focus_planner:'Schwerpunkte deines Vereins',
     offer_club_color:'Eigene Vereinsfarbe: Die Primärfarbe der App passt sich für alle Vereinsmitglieder an',
     offer_club_focus:'Schwerpunkte und Spielphilosophie: Trainer:innen im Verein sehen sie direkt im Planer',
-  },
-  en: {
-    nav_home:'Home', nav_catalog:'Catalog', nav_plan:'Planner', nav_longterm:'Blocks',
-    home_eyebrow:'Youth',
-    home_title:'AssistCoach',
-    home_sub:'Plan, structure and periodise your sessions – all in one place.',
-    home_card_catalog:'Exercise Catalog', home_card_catalog_desc:'Browse and filter all exercises by section, topic and difficulty.',
-    home_card_plan:'Session Planner', home_card_plan_desc:'Build individual training sessions, save them and print them out.',
-    home_card_blocks:'Long-Term Planning', home_card_blocks_desc:'Create and manage multi-week training blocks for your season.',
-    home_card_templates:'Templates', home_card_templates_desc:'Load ready-made session and periodisation templates and adapt them.',
-    search_placeholder:'Search exercise…',
-    reviewer_flag:'Reviewer',
-    rev_title:'You are a reviewer',
-    rev_intro:'The admin team has given you reviewer rights. You help check submitted content before it becomes visible to everyone.',
-    rev_sports_label:'Your sports',
-    rev_can_label:'What you can do',
-    rev_can_1:'See submitted exercises for your sports: the review queue appears on the “Submit exercise” page, sorted by section.',
-    rev_can_2:'Edit each submission before deciding, then approve it (it goes into the catalog), mark it “In review” or reject it (it is deleted).',
-    rev_can_3:'See submitted training plans and long-term planning blocks and approve or reject them.',
-    rev_can_4:'Use your sports even if they are still locked for others because the catalog lacks exercises.',
-    rev_cant_label:'What is not included',
-    rev_cant:'Creating, changing or deleting exercises directly in the catalog and assigning roles are for admins only.',
-    rev_none:'No sport is assigned to you yet. Ask the admin team to assign sports – without a sport you do not see other people’s submissions.',
-
-    cc_gruen:'Green (default)',
-    cc_rot:'Red',
-    cc_blau:'Blue',
-    cc_lila:'Purple',
-    cc_orange:'Orange',
-    cc_gelb:'Yellow',
-    cc_tuerkis:'Teal',
-    cc_pink:'Pink',
-    cc_schwarz:'Black',
-    club_color_title:'Club colour',
-    club_color_hint:'All coaches of your club see the app in this accent colour.',
-    club_color_saved:'Club colour saved.',
-    club_focus_title:'Club focus points',
-    club_focus_intro_admin:'Define what your club values in training. All linked coaches see these points.',
-    club_focus_intro_trainer:'This is what your club values in training:',
-    club_focus_add:'Add focus point',
-    club_focus_name_ph:'Title, e.g. Defensive behaviour',
-    club_focus_text_ph:'Description…',
-    club_focus_save:'Save focus points',
-    club_focus_remove:'Remove',
-    club_focus_empty:'Your club has not set any focus points yet.',
-    club_focus_saved:'Focus points saved.',
-    club_db_missing:'Cannot save: the database has not been updated yet.',
-    club_focus_planner:'Your club’s focus points',
-    offer_club_color:'Own club colour: the app’s primary colour adapts for all club members',
-    offer_club_focus:'Focus points and game philosophy: coaches in the club see them right in the planner',
-  },
-  es: {
-    nav_home:'Inicio', nav_catalog:'Catálogo', nav_plan:'Planificador', nav_longterm:'Bloques',
-    home_eyebrow:'Categorías inferiores',
-    home_title:'AssistCoach',
-    home_sub:'Planifica, estructura y periodiza tus sesiones, todo en un solo lugar.',
-    home_card_catalog:'Catálogo de ejercicios', home_card_catalog_desc:'Busca y filtra todos los ejercicios por sección, tema y dificultad.',
-    home_card_plan:'Planificador de sesión', home_card_plan_desc:'Crea sesiones individuales, guárdalas e imprímelas.',
-    home_card_blocks:'Planificación a largo plazo', home_card_blocks_desc:'Crea y gestiona bloques de entrenamiento de varias semanas para la temporada.',
-    home_card_templates:'Plantillas', home_card_templates_desc:'Carga plantillas listas de sesión y periodización, y adáptalas.',
-    search_placeholder:'Buscar ejercicio…',
-    reviewer_flag:'Reviewer',
-    rev_title:'Eres reviewer',
-    rev_intro:'El equipo de administración te ha dado derechos de reviewer. Ayudas a revisar el contenido enviado antes de que sea visible para todos.',
-    rev_sports_label:'Tus deportes',
-    rev_can_label:'Lo que puedes hacer',
-    rev_can_1:'Ver los ejercicios enviados de tus deportes: la cola de revisión aparece en la página «Enviar ejercicio», ordenada por sección.',
-    rev_can_2:'Editar cada envío antes de decidir; luego aprobarlo (pasa al catálogo), marcarlo «En revisión» o rechazarlo (se elimina).',
-    rev_can_3:'Ver los planes de entrenamiento y bloques de planificación a largo plazo enviados, y aprobarlos o rechazarlos.',
-    rev_can_4:'Usar tus deportes aunque aún estén bloqueados para otros porque faltan ejercicios en el catálogo.',
-    rev_cant_label:'Lo que no incluye',
-    rev_cant:'Crear, cambiar o borrar ejercicios directamente en el catálogo y asignar roles solo pueden hacerlo los administradores.',
-    rev_none:'Aún no tienes ningún deporte asignado. Pide al equipo de administración que te asigne deportes; sin deporte no ves los envíos de otros.',
-
-    cc_gruen:'Verde (estándar)',
-    cc_rot:'Rojo',
-    cc_blau:'Azul',
-    cc_lila:'Morado',
-    cc_orange:'Naranja',
-    cc_gelb:'Amarillo',
-    cc_tuerkis:'Turquesa',
-    cc_pink:'Rosa',
-    cc_schwarz:'Negro',
-    club_color_title:'Color del club',
-    club_color_hint:'Todos los entrenadores de tu club ven la app con este color de acento.',
-    club_color_saved:'Color del club guardado.',
-    club_focus_title:'Prioridades del club',
-    club_focus_intro_admin:'Define en qué pone el acento tu club en el entrenamiento. Todos los entrenadores vinculados ven estos puntos.',
-    club_focus_intro_trainer:'En esto pone el acento tu club en el entrenamiento:',
-    club_focus_add:'Añadir prioridad',
-    club_focus_name_ph:'Título, p. ej. Comportamiento defensivo',
-    club_focus_text_ph:'Descripción…',
-    club_focus_save:'Guardar prioridades',
-    club_focus_remove:'Quitar',
-    club_focus_empty:'Tu club aún no ha definido prioridades.',
-    club_focus_saved:'Prioridades guardadas.',
-    club_db_missing:'No se puede guardar: la base de datos aún no está actualizada.',
-    club_focus_planner:'Prioridades de tu club',
-    offer_club_color:'Color propio del club: el color principal de la app se adapta para todos los miembros',
-    offer_club_focus:'Prioridades y filosofía de juego: los entrenadores del club las ven directamente en el planificador',
   }
 };
 
@@ -175,7 +75,9 @@ let currentLang = localStorage.getItem('tb_lang') || localStorage.getItem('svw_l
 // Deutsch ist der Originaltext im HTML; er wird beim ersten Umschalten gemerkt.
 const LANG_FILES = {};
 function loadLangFile(lang) {
-  if (lang === 'de' || LANG_FILES[lang] !== undefined) return;
+  if (lang === 'de') return;
+  loadDeDict();
+  if (LANG_FILES[lang] !== undefined) return;
   LANG_FILES[lang] = null; // laedt gerade
   // Bei einem Fehler wird die Datei nach 10 Sekunden erneut versucht (nicht endgueltig leer merken).
   const fail = () => { LANG_FILES[lang] = {}; setTimeout(() => { delete LANG_FILES[lang]; }, 10000); };
@@ -186,8 +88,141 @@ function loadLangFile(lang) {
 }
 function i18nText(key, fallback) {
   const f = LANG_FILES[currentLang];
-  return (f && f[key]) || (TRANSLATIONS[currentLang] || {})[key] || fallback;
+  return (f && f[key]) || (currentLang === 'de' ? TRANSLATIONS.de[key] : '') || fallback;
 }
+
+// ── Laufzeit-Uebersetzer: Texte, die das Programm selbst erzeugt (Meldungen, Karten, Dialoge) ──
+// Die deutschen Originale stehen in lang/de.json; passende Texte werden Wort fuer Wort ersetzt.
+// Platzhalter {} in Vorlagen stehen fuer wechselnde Teile (Zahlen, Namen).
+let DE_DICT = null;      // normalisierter deutscher Text -> Schluessel
+let DE_TEMPLATES = [];   // Vorlagen mit {}: { re, key }
+let DE_LOADING = false;
+function dynNorm(t) { return t.replace(/\s+/g, ' ').trim(); }
+function loadDeDict() {
+  if (DE_DICT || DE_LOADING) return;
+  DE_LOADING = true;
+  const fail = () => { DE_LOADING = false; setTimeout(() => { if (!DE_DICT) loadDeDict(); }, 10000); };
+  fetch('lang/de.json').then(r => r.ok ? r.json() : Promise.reject(new Error('de'))).then(j => {
+    const dict = Object.create(null), tpl = [];
+    Object.keys(j).forEach(k => {
+      const v = dynNorm(String(j[k]));
+      if (!v) return;
+      if (v.includes('{}')) {
+        const parts = v.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        tpl.push({ key: k, re: new RegExp('^' + parts.join('(.+?)') + '$'), lit: v.replace(/\{\}/g, '').length });
+      } else if (!(v in dict)) dict[v] = k;
+    });
+    tpl.sort((a, b) => b.lit - a.lit);
+    DE_TEMPLATES = tpl; DE_DICT = dict; DE_LOADING = false;
+    if (currentLang !== 'de') applyI18n();
+  }).catch(fail);
+}
+// Liefert die Uebersetzung eines deutschen Textes oder null (kein Treffer)
+function dynLookup(text, depth) {
+  const f = LANG_FILES[currentLang];
+  if (!DE_DICT || !f) return null;
+  const n = dynNorm(text);
+  if (n.length < 2) return null;
+  const k = DE_DICT[n];
+  if (k !== undefined) return f[k] || null;
+  if ((depth || 0) > 2) return null;
+  for (let i = 0; i < DE_TEMPLATES.length; i++) {
+    const m = n.match(DE_TEMPLATES[i].re);
+    if (!m) continue;
+    const tr = f[DE_TEMPLATES[i].key];
+    if (!tr) return null;
+    let gi = 1;
+    return tr.replace(/\{\}/g, () => { const g = m[gi++]; if (g === undefined) return ''; return dynLookup(g, (depth || 0) + 1) || g; });
+  }
+  return null;
+}
+// Text mit fuehrenden/folgenden Leerzeichen des Originals
+function dynTranslate(text) {
+  const tr = dynLookup(text);
+  if (tr === null) return null;
+  const lead = text.match(/^\s*/)[0], trail = text.match(/\s*$/)[0];
+  return lead + tr + trail;
+}
+// Fuer native Dialoge (alert/confirm/prompt) und Texte, die nicht im DOM landen
+function dyn(text) { if (currentLang === 'de' || typeof text !== 'string') return text; const r = dynTranslate(text); return r === null ? text : r; }
+const DYN_SKIP = 'script,style,textarea,[data-no-i18n],#page-impressum,#page-datenschutz,#page-agb';
+const DYN_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+const DYN_TEXT = new WeakMap(); // Textknoten -> { orig, shown }
+const DYN_ATTR = new WeakMap(); // Element -> { attr: { orig, shown } }
+function dynTextNode(n) {
+  const p = n.parentElement;
+  if (!p || p.closest(DYN_SKIP)) return;
+  const rec = DYN_TEXT.get(n), cur = n.nodeValue;
+  if (rec && rec.shown === cur) return;       // schon uebersetzt
+  const tr = dynTranslate(cur);
+  if (tr === null || tr === cur) { if (rec) DYN_TEXT.delete(n); return; }
+  DYN_TEXT.set(n, { orig: cur, shown: tr });
+  n.nodeValue = tr;
+}
+function dynAttrs(el) {
+  if (!el.getAttribute || el.closest(DYN_SKIP)) return;
+  DYN_ATTRS.forEach(a => {
+    const v = el.getAttribute(a);
+    if (!v) return;
+    let m = DYN_ATTR.get(el); if (!m) { m = {}; DYN_ATTR.set(el, m); }
+    if (m[a] && m[a].shown === v) return;
+    const tr = dynTranslate(v);
+    if (tr === null || tr === v) { delete m[a]; return; }
+    m[a] = { orig: v, shown: tr };
+    el.setAttribute(a, tr);
+  });
+}
+function dynWalk(root) {
+  if (root.nodeType === 3) { dynTextNode(root); return; }
+  if (root.nodeType !== 1) return;
+  if (root.matches && root.matches('script,style,textarea')) return;
+  dynAttrs(root);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) { if (n.nodeType === 3) dynTextNode(n); else dynAttrs(n); }
+}
+function dynRestore() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (n.nodeType === 3) {
+      const rec = DYN_TEXT.get(n);
+      if (rec && rec.shown === n.nodeValue) n.nodeValue = rec.orig;
+      DYN_TEXT.delete(n);
+    } else {
+      const m = DYN_ATTR.get(n);
+      if (m) { for (const a in m) if (n.getAttribute(a) === m[a].shown) n.setAttribute(a, m[a].orig); DYN_ATTR.delete(n); }
+    }
+  }
+}
+let dynObserver = null, dynBusy = false;
+function dynStartObserver() {
+  if (dynObserver || typeof MutationObserver === 'undefined') return;
+  dynObserver = new MutationObserver(recs => {
+    if (currentLang === 'de' || !DE_DICT || dynBusy) return;
+    dynBusy = true;
+    try {
+      recs.forEach(r => {
+        if (r.type === 'characterData') dynTextNode(r.target);
+        else if (r.type === 'attributes') dynAttrs(r.target);
+        else r.addedNodes.forEach(n => dynWalk(n));
+      });
+    } finally { dynBusy = false; }
+  });
+  dynObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: DYN_ATTRS });
+}
+function dynApply() {
+  if (currentLang === 'de') { dynRestore(); return; }
+  if (!DE_DICT || !LANG_FILES[currentLang]) return;
+  dynStartObserver();
+  dynBusy = true;
+  try { dynWalk(document.body); } finally { dynBusy = false; }
+}
+// Native Dialoge mit uebersetztem Text
+['alert', 'confirm', 'prompt'].forEach(fn => {
+  const orig = window[fn];
+  window[fn] = function (msg, def) { return orig.call(window, dyn(msg), def); };
+});
 const I18N_ATTRS = ['placeholder', 'title', 'aria-label'];
 function applyI18n(root) {
   loadLangFile(currentLang);
@@ -225,6 +260,7 @@ function applyI18n(root) {
     o.classList.toggle('active', o.dataset.lang === currentLang);
   });
   document.documentElement.lang = currentLang;
+  dynApply();
 }
 
 function setLang(lang) {
@@ -357,7 +393,7 @@ function loadClubTheme() {
 }
 
 // Übersetzung für Texte, die per JavaScript erzeugt werden
-function tt(key) { const t = TRANSLATIONS[currentLang] || TRANSLATIONS.de; return t[key] || TRANSLATIONS.de[key] || key; }
+function tt(key) { return i18nText(key, TRANSLATIONS.de[key] || key); }
 
 // TAG CLUSTERS — editable at runtime
 // ══════════════════════════════════════════════════════

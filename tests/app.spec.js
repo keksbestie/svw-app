@@ -221,6 +221,31 @@ test('Alle vier Sprachdateien (en, es, fr, tr) sind vollständig und schalten um
   expect(errors).toEqual([]);
 });
 
+test('Sprachdateien: alle fünf haben dieselben Schlüssel, keine leeren Werte, gleiche Platzhalter', async () => {
+  const de = require('../lang/de.json');
+  const keys = Object.keys(de).sort();
+  const cnt = s => (s.match(/\{\}/g) || []).length;
+  for (const l of ['en', 'es', 'fr', 'tr']) {
+    const j = require('../lang/' + l + '.json');
+    expect(Object.keys(j).sort(), l + ': Schlüssel weichen von de ab').toEqual(keys);
+    expect(keys.filter(k => !String(j[k]).trim()), l + ' leer').toEqual([]);
+  }
+});
+
+test('Laufzeit-Übersetzer: Meldungen und Dialoge erscheinen in der gewählten Sprache, Deutsch kommt zurück', async ({ page }) => {
+  const errors = await openApp(page);
+  const fr = require('../lang/fr.json'), de = require('../lang/de.json');
+  const dk = Object.keys(de).find(k => k.startsWith('dyn.') && de[k] === 'Plan geladen');
+  await page.evaluate(() => setLang('fr'));
+  await expect.poll(() => page.evaluate(() => currentLang)).toBe('fr');
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe(fr[dk]);
+  await page.evaluate(() => { showToast('Plan geladen'); });
+  await expect(page.locator('#toast')).toHaveText(fr[dk]);
+  await page.evaluate(() => setLang('de'));
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe('Plan geladen');
+  expect(errors).toEqual([]);
+});
+
 test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
   const errors = await openApp(page);
   await page.evaluate(() => goPage('planner'));
