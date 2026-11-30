@@ -14,6 +14,7 @@ let submitTags = [];
 let submitCanvasData = null; // base64 from canvas
 let submitFieldType = null;  // Feldtyp zum übernommenen Bild
 let submitReplacesId = null; // beim Bearbeiten einer Einreichung: alte Version erst nach erfolgreichem Neu-Einreichen löschen
+let submitCanvasSize = null; // Größe des Zeichenfelds beim Übernehmen (optional, für das Live-Zeichnen des Feldbilds)
 let submitCanvasObjs = null; // Zeichenobjekte zum übernommenen Bild (Stand beim Übernehmen; unabhängig vom Editor, der beim Öffnen leert)
 // Kopie einer Katalog-Übung zum Erweitern: Einreichen erst, wenn Felddiagramm, Titel und Beschreibung vom Original abweichen
 let submitCopyOf = null;
@@ -47,7 +48,7 @@ if(error){console.error('loadSubmissions error:',error);submissions=[];return;}
     id:e.id,name:e.name,desc:e.description,players:e.players,
     duration:e.duration,material:e.material,section:e.section,
     intensity:e.difficulty,tags:e.tags||[],diagram:e.image,
-    canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',material:e.material||'',
+    canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',material:e.material||'',
     author:e.author_name||e.created_by,status:e.status,sport:e.sport||'',ageGroups:e.age_groups||[],
     submittedAt:new Date(e.created_at).toLocaleDateString('de-DE'),
     submittedTs:new Date(e.created_at).getTime()
@@ -331,7 +332,7 @@ async function doLogout(){
   document.body.classList.remove('admin');
   document.body.classList.remove('reviewer');
   if(typeof refreshSportAvailability==='function') refreshSportAvailability();
-  submitUser=null; submitTags=[]; submitCanvasData=null; submitCanvasObjs=null; submitCopyOf=null;
+  submitUser=null; submitTags=[]; submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null; submitCopyOf=null;
   renderSubmitPage();
   updateSignInBtn();
 }
@@ -361,7 +362,7 @@ function renderSubmitChecklist_init(){
   document.getElementById('sDescCount').textContent='0 Zeichen';
   renderAgePicker('sAgePick',[],{required:true,onChange:updateSubmitChecklist});
   const pv=document.getElementById('sPreviewWrap'); if(pv) pv.style.display='none';
-  submitCanvasData=null; submitCanvasObjs=null; submitFieldType=null; submitReplacesId=null;
+  submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null; submitFieldType=null; submitReplacesId=null;
   if(submitCopyOf) _applySubmitCopy();
   _syncSubmitCopyUI();
   updateSubmitChecklist();
@@ -389,7 +390,7 @@ function _applySubmitCopy(){
   renderAgePicker('sAgePick',c.ageGroups,{required:true,onChange:updateSubmitChecklist});
 }
 function discardSubmitCopy(){
-  submitCopyOf=null; submitCanvasData=null; submitCanvasObjs=null;
+  submitCopyOf=null; submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null;
   renderSubmitChecklist_init();
 }
 function _syncSubmitCopyUI(){
@@ -507,7 +508,7 @@ async function _submitExerciseInner(alsoPlan){
     duration:parseInt(document.getElementById('sDuration')?.value)||null,
     tags:submitTags,
     image:imageUrl,
-    canvas_objects:(submitCanvasObjs&&submitCanvasObjs.length)?submitCanvasObjs:null,
+    canvas_objects:(submitCanvasObjs&&submitCanvasObjs.length)?_cvJoin(submitCanvasObjs,submitCanvasSize):null,
     created_by:currentUser.id,
     author_name:_publicAuthorName(null),
     sport:window.currentSport?.id||'',
@@ -516,7 +517,7 @@ async function _submitExerciseInner(alsoPlan){
     status:'pending'
   }).select('id,canvas_objects').single();
   // Sicherheitsnetz: die Zeichnung muss wirklich in der Datenbank angekommen sein, sonst ist die Übung später nicht bearbeitbar
-  if(!error && _ins && (submitCanvasObjs||[]).length && (_ins.canvas_objects||[]).length!==submitCanvasObjs.length){
+  if(!error && _ins && (submitCanvasObjs||[]).length && _cvSplit(_ins.canvas_objects).objs.length!==submitCanvasObjs.length){
     await _supabase.from('exercises').delete().eq('id',_ins.id).eq('created_by',currentUser.id);
     showToast('Die Zeichnung konnte nicht gesichert werden – bitte erneut einreichen','err');return;
   }
@@ -533,7 +534,7 @@ async function _submitExerciseInner(alsoPlan){
   showToast('✓ Übung eingereicht! Das Admin-Team prüft sie.');
   submitCopyOf=null;
   renderSubmitChecklist_init();
-  submitCanvasData=null; submitCanvasObjs=null;
+  submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null;
   const sPreview=document.getElementById('sPreviewWrap');
   if(sPreview) sPreview.style.display='none';
   canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;linePhase=0;lineStart=null;
@@ -589,7 +590,7 @@ async function editSubmission(id){
   { const mf=document.getElementById('sMatFree'); if(mf) mf.value=s.material||''; if(typeof updateSMatField==='function') updateSMatField(); }
   renderAgePicker('sAgePick',s.ageGroups||[],{required:true,onChange:updateSubmitChecklist});
   submitReplacesId=id; submitFieldType=s.fieldType||'small';
-  submitCanvasObjs=(s.canvasObjects&&s.canvasObjects.length)?JSON.parse(JSON.stringify(s.canvasObjects)):null;
+  submitCanvasObjs=(s.canvasObjects&&s.canvasObjects.length)?JSON.parse(JSON.stringify(s.canvasObjects)):null; submitCanvasSize=s.canvasSize||null;
   if(s.diagram){submitCanvasData=s.diagram;const p=document.getElementById('sPreviewWrap');const img=document.getElementById('sPreviewImg');if(p&&img){img.src=s.diagram;p.style.display='block';}}
   updateSubmitChecklist();
   document.querySelector('.submit-form-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});
