@@ -222,3 +222,14 @@ test('Tag-Leiste zeigt nie mehr als 10 Tags und passt sich Suche/Auswahl an', as
   expect(r.suche[0]).toBe('PASSSPIEL');
   expect(errors).toEqual([]);
 });
+
+test('Katalog-Filter findet Übungen mit alter Tag-Schreibweise (Offline-Cache)', async ({ page }) => {
+  const errors = await openApp(page);
+  const n = await page.evaluate(() => {
+    exercises.push({ id: 'old1', name: 'Alt', section: 3, status: 'approved', sport: 'fussball', tags: ['1vs1', 'Finte'], ageGroups: [] });
+    switchSec(3); selectedTags = ['1 GEGEN 1']; renderSection();
+    return document.querySelectorAll('#scontent .card[data-id="old1"]').length;
+  });
+  expect(n).toBe(1);
+  expect(errors).toEqual([]);
+});

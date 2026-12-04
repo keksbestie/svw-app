@@ -318,7 +318,7 @@ function renderSection(){
 
   // ── FILTER: cluster (OR) + individual tags (AND) + text ──
   const filtered=sEx.filter(e=>{
-    const exTags=(e.tags||[]).map(t=>t.toUpperCase());
+    const exTags=TagCanon.normList(e.tags); // auch ältere Schreibweisen aus dem Offline-Cache gelten
     const tm=!q||[e.name,e.desc||'',...exTags].join(' ').toLowerCase().includes(q.toLowerCase());
     // cluster filter: OR — exercise must have AT LEAST ONE tag from cluster
     const cf=clusterFilterTags.length===0||clusterFilterTags.some(t=>exTags.includes(t.toUpperCase()));
