@@ -323,7 +323,7 @@ async function doLogout(){
   if(typeof _pubBlocks!=='undefined') _pubBlocks=[];
   if(typeof resetPlanPlayerNames==='function') resetPlanPlayerNames();
   if(typeof blockLibrary!=='undefined') blockLibrary=blockLibrary.filter(b=>!b._dbId); // nur lokal noch nicht gesicherte Einträge behalten
-  currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[];
+  currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[]; USER_TIER='basic'; try{localStorage.removeItem('ac_tier');}catch(e){}
   if(typeof _clearClubState==='function') _clearClubState(); // Verein, Vereinsfarbe und Schwerpunkte zurücksetzen
   if(typeof renderSavedPlans==='function') renderSavedPlans();
   if(typeof renderLtp==='function') renderLtp();
@@ -869,8 +869,7 @@ function renderAccountPage(){
     revCard.style.display=IS_REVIEWER?'':'none';
     const sp=document.getElementById('accReviewerSports');
     if(sp){
-      const t=TRANSLATIONS[currentLang]||TRANSLATIONS.de;
-      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):(t.rev_none||TRANSLATIONS.de.rev_none);
+      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):tt('rev_none');
     }
   }
   const name=currentUser.user_metadata?.username||'';
