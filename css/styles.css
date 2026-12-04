@@ -1600,3 +1600,4 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
 .focus-edit-row .fc { margin: 0; }
 .focus-edit-row .slot-btn { align-self: flex-start; }
 @media print { #clubFocusPlanner { display: none !important; } }
+.offer-btn--current{opacity:.65;cursor:default;}

@@ -387,3 +387,21 @@ test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', asyn
   expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
   expect(errors).toEqual([]);
 });
+
+test('Stufe selbst wählen: Account-Knopf speichert und ändert das Limit', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    exercises = [];
+    for (let i = 0; i < 14; i++) exercises.push({ id: 'y' + i, name: 'Y' + String.fromCharCode(65 + i), section: 0, status: 'approved', sport: 'fussball', tags: [] });
+    let saved = null;
+    _supabase = { from: () => ({ update: v => ({ eq: async () => { saved = v.tier; return { error: null }; } }) }) };
+    USER_TIER = 'basic';
+    await chooseTier('basic_plus');
+    const plus = sportExercises().length;
+    await chooseTier('pro'); // Pro ist nicht wählbar
+    renderAccountTier();
+    return { saved, plus, tier: USER_TIER, buttons: document.querySelectorAll('#accTierBox button').length, active: document.querySelectorAll('#accTierBox [aria-pressed]').length };
+  });
+  expect(r).toEqual({ saved: 'basic_plus', plus: 12, tier: 'basic_plus', buttons: 3, active: 1 });
+  expect(errors).toEqual([]);
+});
