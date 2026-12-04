@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v294';
+const CACHE = 'assistcoach-v295';
 const ASSETS = [
   '/',
   '/index.html',
@@ -41,6 +41,7 @@ const ASSETS = [
   '/js/17-onboarding.js',
   '/js/18-tour.js',
   '/js/19-help.js',
+  '/js/21-ex-translate.js',
   '/js/vendor/qrcode-generator.js',
   '/icons/equip-dumbbell.png',
   '/icons/equip-bike.png',

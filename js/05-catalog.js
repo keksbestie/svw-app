@@ -175,7 +175,7 @@ function renderPlanCart(){
       ${s.exs.map(e=>{
         const isPar=_cartParallel.has(e.id);
         return`<div style="display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:6px;background:var(--surface-2);margin-bottom:3px;${isPar?'border-left:3px solid #555;':'border-left:3px solid transparent;'}">
-          <span style="font-size:10px;color:${isPar?'var(--text-3)':'var(--text-1)'};flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.name)}</span>
+          <span style="font-size:10px;color:${isPar?'var(--text-3)':'var(--text-1)'};flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(exName(e))}</span>
           ${e.duration?`<span style="font-size:9px;color:var(--text-3);white-space:nowrap;">${isPar?'(∥) ':'' }${esc(e.duration)}min</span>`:''}
           <button onclick="toggleCartParallel('${escJs(e.id)}')" title="${isPar?'Parallel aufheben':'Als parallel markieren (zählt nicht zur Gesamtzeit)'}" style="background:${isPar?'rgba(100,100,100,.2)':'none'};border:none;cursor:pointer;color:${isPar?'#aaa':'var(--text-3)'};font-size:9px;padding:1px 3px;border-radius:3px;flex-shrink:0;font-weight:900;line-height:1;">∥</button>
           <button onclick="removePlanItem('${escJs(e.id)}')" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:10px;padding:0;flex-shrink:0;">✕</button>
@@ -234,13 +234,13 @@ function openExDetail(id){
   const s=SECS[e.section]||SECS[0];
   const dc=e.difficulty==='Leicht'?'#1a7f4b':e.difficulty==='Mittel'?'#e65100':'#880e4f';
   const diffLbl=e.difficulty==='Schwer'?'Hoch':e.difficulty;
-  const tags=(e.tags||[]).map(t=>`<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;${tagStyle(t)};display:inline-block;margin:2px;">${esc(t)}</span>`).join('');
-  const matPills=(e.material||'').split(',').filter(Boolean).map(m=>`<span style="font-size:11px;padding:3px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);display:inline-block;margin:2px;">${esc(m.trim())}</span>`).join('');
+  const tags=(e.tags||[]).map(t=>`<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;${tagStyle(t)};display:inline-block;margin:2px;">${esc(tagLabel(t))}</span>`).join('');
+  const matPills=exMaterial(e).split(',').filter(Boolean).map(m=>`<span style="font-size:11px;padding:3px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);display:inline-block;margin:2px;">${esc(m.trim())}</span>`).join('');
 
   document.getElementById('exDetailBody').innerHTML=`
     <div style="background:linear-gradient(135deg,${s.color}e0,${s.color});padding:16px 20px;margin:-20px -20px 20px;border-radius:8px 8px 0 0;">
       <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:4px;">${s.name}</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:#fff;letter-spacing:.5px;">${esc(e.name)}</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:#fff;letter-spacing:.5px;">${esc(exName(e))}</div>
       ${e.author?`<div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:4px;font-style:italic;">erstellt von ${esc(e.author)}</div>`:''}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
@@ -252,7 +252,7 @@ function openExDetail(id){
     ${e.image?`<div style="margin-bottom:16px;border-radius:10px;overflow:hidden;border:1px solid var(--border);cursor:zoom-in;" onclick="openImgLightbox('${escJs(e.image)}')"><img src="${esc(e.image)}" style="width:100%;display:block;max-height:320px;object-fit:cover;"></div>`:''}
     ${e.desc?`<div style="margin-bottom:16px;">
       <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Beschreibung</div>
-      <div style="font-size:13px;color:var(--text-1);line-height:1.7;white-space:pre-wrap;">${esc(e.desc)}</div>
+      <div style="font-size:13px;color:var(--text-1);line-height:1.7;white-space:pre-wrap;">${esc(exDesc(e))}</div>
     </div>`:''}
     ${e.material?`<div style="margin-bottom:16px;">
       <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Material</div>
@@ -397,7 +397,7 @@ function renderSection(){
           <div class="tag-bar">
             <span class="tlbl">Tags:</span>
             ${allTags.map(t=>{const sel=selectedTags.map(x=>x.toUpperCase()).includes(t.toUpperCase());
-              return`<span class="tchip ${sel?'sel':''}" style="${tagStyle(t,sel)}" onclick="toggleTag('${escJs(t)}')">${esc(t)}</span>`;
+              return`<span class="tchip ${sel?'sel':''}" style="${tagStyle(t,sel)}" onclick="toggleTag('${escJs(t)}')">${esc(tagLabel(t))}</span>`;
             }).join('')}
             ${!allTags.length?'<span style="font-size:10px;color:var(--gm);">Noch keine Tags</span>':''}
           </div>
@@ -493,17 +493,17 @@ function filterByTag(tag){if(!selectedTags.map(t=>t.toUpperCase()).includes(tag.
 function cardHTML(e,col){
   const dc=e.difficulty==='Leicht'?'dl':e.difficulty==='Mittel'?'dm':e.difficulty==='Schwer'?'ds':'';
   const diffLabel=e.difficulty==='Schwer'?'Hoch':e.difficulty;
-  const mats=e.material?e.material.split(',').map(m=>`<span class="matpill">${esc(m.trim())}</span>`).join(''):'';
-  const tags=(e.tags||[]).map(t=>`<span class="ctag" style="${tagStyle(t)}" onclick="event.stopPropagation();filterByTag('${escJs(t)}')">${esc(t)}</span>`).join('');
+  const mats=e.material?exMaterial(e).split(',').map(m=>`<span class="matpill">${esc(m.trim())}</span>`).join(''):'';
+  const tags=(e.tags||[]).map(t=>`<span class="ctag" style="${tagStyle(t)}" onclick="event.stopPropagation();filterByTag('${escJs(t)}')">${esc(tagLabel(t))}</span>`).join('');
   const authorLine = e.author ? `<div class="card-author">erstellt von ${esc(e.author)}</div>` : '';
   const imgHtml = e.image
-    ? `<img src="${esc(e.image)}" alt="${esc(e.name)}">`
+    ? `<img src="${esc(e.image)}" alt="${esc(exName(e))}">`
     : `<div class="cimg-field"><div class="cimg-field-lines"></div><div class="cimg-ico">${_ballIcon()}</div></div>`;
 
   if(_catalogView==='collapsed'){
     return`<div class="card card-collapsed" data-id="${esc(e.id)}" onclick="openExDetail('${escJs(e.id)}')">
       <div class="cbody">
-        <div class="cname">${esc(e.name)}</div>
+        <div class="cname">${esc(exName(e))}</div>
         ${_ratingHTML(e.id)}
       </div>
       <button class="card-collapsed-add" onclick="event.stopPropagation();addToPlanOrPick('${escJs(e.id)}',${e.section},false)">${i18nText("cat.plus_plan","+ Plan")}</button>
@@ -516,7 +516,7 @@ function cardHTML(e,col){
     <div class="cimg">${imgHtml}</div>
     <div class="cbody">
       ${authorLine}
-      <div class="cname">${esc(e.name)}</div>
+      <div class="cname">${esc(exName(e))}</div>
       ${_ratingHTML(e.id)}
       <div class="cmeta">
         ${e.players?`<span class="mbadge p">👥 ${esc(e.players)}</span>`:''}
@@ -525,7 +525,7 @@ function cardHTML(e,col){
         ${e.ageGroups&&e.ageGroups.length?`<span class="mbadge" style="background:#e6f4ea;color:#1b6b3a;">${esc(ageLabel(e.ageGroups,e.sport))}</span>`:''}
       </div>
       ${mats?`<div class="matlist">${mats}</div>`:''}
-      ${e.desc?`<div class="cdesc">${esc(e.desc.length>110?e.desc.slice(0,110)+'…':e.desc)}</div>`:''}
+      ${e.desc?`<div class="cdesc">${esc((()=>{const d=exDesc(e);return d.length>110?d.slice(0,110)+'…':d;})())}</div>`:''}
       <div class="ctags">${tags}</div>
       <div class="cfoot" onclick="event.stopPropagation()">
         <button class="bcrd ap" style="background:${col}" onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},false)">${i18nText("cat.plus_plan","+ Plan")}</button>
@@ -701,7 +701,7 @@ function renderTrash(){
     <div class="trash-item">
       <div class="trash-thumb">${e.image?`<img src="${esc(e.image)}" style="width:100%;height:100%;object-fit:cover;">`:_ballIcon()}</div>
       <div class="trash-info">
-        <div class="trash-name">${esc(e.name)}</div>
+        <div class="trash-name">${esc(exName(e))}</div>
         <div class="trash-meta">${SECS[e.section]?.name||''} · ${esc(e.players||'')} · ${esc(e.difficulty||'')}</div>
       </div>
       <div class="trash-actions">
@@ -716,7 +716,7 @@ function renderMTags(){
   document.getElementById('mAtags').innerHTML=formTags.map(t=>`<span class="atag" style="${tagStyle(t)}">${esc(t)}<button onclick="removeMTag('${escJs(t)}')" style="color:inherit;">×</button></span>`).join('');
   const si=parseInt(document.getElementById('mSec').value||activeSec);
   const sug=getSecTags(si).filter(t=>!formTags.includes(t));
-  document.getElementById('mStags').innerHTML=sug.length?'<span style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gm);margin-right:3px;">Vorhandene:</span>'+sug.map(t=>`<span class="ctag" style="${tagStyle(t)};cursor:pointer" onclick="addSugTag('${escJs(t)}')">${esc(t)}</span>`).join(''):'';
+  document.getElementById('mStags').innerHTML=sug.length?'<span style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gm);margin-right:3px;">Vorhandene:</span>'+sug.map(t=>`<span class="ctag" style="${tagStyle(t)};cursor:pointer" onclick="addSugTag('${escJs(t)}')">${esc(tagLabel(t))}</span>`).join(''):'';
 }
 function addSugTag(t){if(!formTags.includes(t)){formTags.push(t);renderMTags();}}
 function handleImg(){} // removed

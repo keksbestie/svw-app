@@ -342,7 +342,7 @@ function renderLanePickerList(q){
     return`<div class="lp-item ${inPlan?'lp-inplan':''}">
       <div class="lp-img">${e.image?`<img src="${esc(e.image)}" style="width:100%;height:100%;object-fit:cover;">`:_ballIcon()}</div>
       <div class="lp-info">
-        <div class="lp-name">${esc(e.name)}</div>
+        <div class="lp-name">${esc(exName(e))}</div>
         <div class="lp-meta">
           ${e.players?`<span class="mbadge p">👥 ${esc(e.players)}</span>`:''}
           ${e.difficulty?`<span class="mbadge">${esc(e.difficulty)}</span>`:''}
@@ -480,7 +480,7 @@ function printPlan(){
           ${difficulty?`<span>◉ ${esc(difficulty)}</span>`:''}
           ${(typeof coachNames==='function'&&coachNames(item.coachIds).length)?`<span>🧑‍🏫 ${coachNames(item.coachIds).map(n=>esc(n)).join(', ')}</span>`:''}
         </div>
-        ${ex.desc?`<div class="ex-desc">${esc(ex.desc)}</div>`:''}
+        ${ex.desc?`<div class="ex-desc">${esc(exDesc(ex))}</div>`:''}
         ${_namedCount(ex.id,si)?`<div class="ex-note"><strong>Spieler:</strong> ${esc(_playerNamesText(ex.id,si,ex))}</div>`:''}
         ${item.notes?`<div class="ex-note"><strong>Notiz:</strong> ${esc(item.notes)}</div>`:''}
       </div>

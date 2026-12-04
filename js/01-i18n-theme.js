@@ -232,6 +232,7 @@ function dynApply() {
 const I18N_ATTRS = ['placeholder', 'title', 'aria-label'];
 function applyI18n(root) {
   loadLangFile(currentLang);
+  if (currentLang !== 'de' && typeof EX_TR !== 'undefined' && !EX_TR[currentLang] && typeof loadExTranslations === 'function') loadExTranslations(currentLang);
   const t = TRANSLATIONS[currentLang] || TRANSLATIONS.de;
   const f = LANG_FILES[currentLang] || {};
   (root || document).querySelectorAll('[data-i18n]').forEach(el => {
