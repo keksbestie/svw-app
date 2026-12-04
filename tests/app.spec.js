@@ -143,11 +143,11 @@ test.describe('ohne Service Worker', () => {
   });
 });
 
-test('Gast: nur 3 Übungen pro Abschnitt, Planer und Sondertraining gesperrt', async ({ page }) => {
+test('Gast: nur 1 Übung pro Abschnitt, Planer und Sondertraining gesperrt', async ({ page }) => {
   const errors = await openApp(page, { guest: true });
   const r = await page.evaluate(() => {
     exercises = [];
-    for (let s = 0; s < 6; s++) for (let i = 0; i < 5; i++) exercises.push({ id: 'g' + s + i, name: 'G' + s + i, section: s, status: 'approved', sport: 'fussball', tags: [] });
+    for (let s = 0; s < 6; s++) for (let i = 0; i < 14; i++) exercises.push({ id: 'g' + s + i, name: 'G' + s + String.fromCharCode(65 + i), section: s, status: 'approved', sport: 'fussball', tags: [] });
     renderStbar(); goPage('handbook'); renderSection();
     const guestTotal = sportExercises().length;
     const tabs = document.querySelectorAll('.st').length;
@@ -156,11 +156,29 @@ test('Gast: nur 3 Übungen pro Abschnitt, Planer und Sondertraining gesperrt', a
     const prompt = !!document.getElementById('loginRequiredModal');
     return { guestTotal, tabs, locked, prompt, onPlanner: document.getElementById('page-planner').classList.contains('active') };
   });
-  expect(r).toEqual({ guestTotal: 15, tabs: 5, locked: 2, prompt: true, onPlanner: false });
+  expect(r).toEqual({ guestTotal: 5, tabs: 5, locked: 9, prompt: true, onPlanner: false });
   expect(errors).toEqual([]);
 });
 
-// ── Vereinsfarbe: Palette, Kontrast, Anwenden ──
+test('Stufen: Basic 6, Basic + 12, eigene Übungen zusätzlich', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    exercises = [];
+    for (let i = 0; i < 14; i++) exercises.push({ id: 'x' + i, name: 'X' + String.fromCharCode(65 + i), section: 0, status: 'approved', sport: 'fussball', tags: [] });
+    exercises.push({ id: 'own', name: 'ZZ eigene', section: 0, status: 'approved', sport: 'fussball', tags: [], createdBy: 'test-user' });
+    const count = () => { return sportExercises().length; };
+    USER_TIER = 'basic'; const basic = count();
+    USER_TIER = 'basic_plus'; const plus = count();
+    USER_TIER = 'advanced'; const adv = count();
+    USER_TIER = 'basic';
+    exercises[0].name = 'ZZ umbenannt'; // gleiche Anzahl, andere Reihenfolge: Limit muss neu gelten
+    const renamedGone = !sportExercises().some(e => e.id === 'x0');
+    const ownVisible = sportExercises().some(e => e.id === 'own');
+    return { basic, plus, adv, ownVisible, renamedGone };
+  });
+  expect(r).toEqual({ basic: 7, plus: 13, adv: 15, ownVisible: true, renamedGone: true });
+  expect(errors).toEqual([]);
+});
 test('Vereinsfarben: Kontrast im hellen und dunklen Design reicht für Text', async ({ page }) => {
   await openApp(page);
   const res = await page.evaluate(() => {
