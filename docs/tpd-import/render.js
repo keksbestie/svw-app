@@ -1,6 +1,12 @@
 // Erzeugt data/tpd-uebungen.json und data/tpd/<key>.png aus spec.js mit dem echten Zeichencode der App.
 // Aufruf: node docs/tpd-import/render.js   (Server auf Port 3000 muss laufen: npx serve -l 3000 .)
 const {chromium}=require('playwright');
+
+// Tags der eigenen Übungen: gemeinsame Regeln (js/tag-canon.js) + Organisations-/Material-Tags, die keine Trainingselemente sind
+const TagCanon=require('../../js/tag-canon.js');
+const OWN_DROP=new Set(['MEHRERE FELDER','VERSCHIEDENE TORE','WECHSELMODUS','DOPPELTE TORE','NEUTRALER','MINITORE','SECHSECK','HYBRIDFELD','TURNIER','KINDERFUSSBALL','BAMBINI','ERÖFFNUNGSZONE','AUFBAU STEIGERN','ASYMMETRISCH','2 KONTAKTE','RÜCKPASSREGEL','SPIELERISCH','ABSEITSLINIE','BALLBEHERRSCHUNG','FLANKENGEBER','WANDSPIELER']);
+const OWN_MAP={'KLEINE SPIELFORM':'SPIELFORM','PASSEN':'PASSSPIEL'};
+function cleanTags(a){ return TagCanon.normList((a||[]).map(t=>OWN_MAP[String(t).toUpperCase()]||t).filter(t=>!OWN_DROP.has(String(t).toUpperCase()))); }
 const fs=require('fs'), path=require('path');
 const {EX}=require('./spec.js');
 const OUT=path.join(__dirname,'..','..','data'); fs.mkdirSync(path.join(OUT,'tpd'),{recursive:true});
@@ -35,7 +41,7 @@ const OUT=path.join(__dirname,'..','..','data'); fs.mkdirSync(path.join(OUT,'tpd
       return {objs,png:off.toDataURL('image/png')};
     },{e,fw,fh});
     fs.writeFileSync(path.join(OUT,'tpd',e.key+'.png'),Buffer.from(out.png.split(',')[1],'base64'));
-    result.push({key:e.key,name:e.name,desc:e.desc,players:e.players,material:e.material,section:e.section,difficulty:e.difficulty,duration:e.duration,tags:e.tags,age_groups:e.ageGroups,field_type:'blank',canvas_objects:out.objs,page:e.page});
+    result.push({key:e.key,name:e.name,desc:e.desc,players:e.players,material:e.material,section:e.section,difficulty:e.difficulty,duration:e.duration,tags:cleanTags(e.tags),age_groups:e.ageGroups,field_type:'blank',canvas_objects:out.objs,page:e.page});
   }
   fs.writeFileSync(path.join(OUT,'tpd-uebungen.json'),JSON.stringify({canvas:size,exercises:result},null,1));
   console.log('fertig',result.length); await b.close();

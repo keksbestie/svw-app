@@ -179,6 +179,65 @@ test('Stufen: Basic 6, Basic + 12, eigene Übungen zusätzlich', async ({ page }
   expect(r).toEqual({ basic: 7, plus: 13, adv: 15, ownVisible: true, renamedGone: true });
   expect(errors).toEqual([]);
 });
+
+// ── Tags: keine Dopplungen ──────────────────────────────────────────
+test('Tag-Regeln: gleiche Tags werden zusammengeführt, Nicht-Trainingselemente entfernt', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => ({
+    vs: [TagCanon.norm('1vs1'), TagCanon.norm('1 vs. 1'), TagCanon.norm('1-gegen-1')],
+    finte: TagCanon.norm('Finte'),
+    abschluss: [TagCanon.norm('Abschluss'), TagCanon.norm('Direktabschluss')],
+    weg: [TagCanon.norm('3 Farben'), TagCanon.norm('Zwischenblock')],
+    aehnlich: TagCanon.similar('Dribblings', ['DRIBBLING', 'PASSSPIEL']),
+    list: TagCanon.normList(['1vs1', '1 GEGEN 1', 'Finte', 'FINTIEREN']),
+  }));
+  expect(r.vs).toEqual(['1 GEGEN 1', '1 GEGEN 1', '1 GEGEN 1']);
+  expect(r.finte).toBe('FINTIEREN');
+  expect(r.abschluss).toEqual(['TORABSCHLUSS', 'TORABSCHLUSS']);
+  expect(r.weg).toEqual([null, null]);
+  expect(r.aehnlich).toEqual(['DRIBBLING']);
+  expect(r.list).toEqual(['1 GEGEN 1', 'FINTIEREN']);
+  expect(errors).toEqual([]);
+});
+
+test('Tag-Bestand der Übungen enthält keine Dopplungen', async () => {
+  const T = require('../js/tag-canon.js');
+  const d = require('../data/tpd-uebungen.json');
+  const all = d.exercises.flatMap(e => e.tags);
+  expect(T.duplicateGroups(all)).toEqual([]);
+  d.exercises.forEach(e => expect(e.tags.length).toBeGreaterThanOrEqual(3));
+});
+
+test('Tag-Leiste zeigt nie mehr als 10 Tags und passt sich Suche/Auswahl an', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const names = ['A1','B2','C3','D4','E5','F6','G7','H8','I9','J10','K11','L12','M13','N14'];
+    const pool = Array.from({ length: 30 }, (_, i) => [names[i % 14] + 'X', names[(i + 3) % 14] + 'Y', '1vs1', 'Flanke']);
+    return {
+      bar: TagCanon.barTags(pool, [], '', 10),
+      sel: TagCanon.barTags(pool, ['PASSSPIEL'], '', 10),
+      suche: TagCanon.barTags([['DRIBBLING', 'PASSSPIEL', 'FLANKEN']], [], 'pass', 10),
+    };
+  });
+  expect(r.bar.length).toBeLessThanOrEqual(10);
+  expect(r.bar.filter(t => t === '1 GEGEN 1').length).toBe(1);
+  expect(r.sel[0]).toBe('PASSSPIEL');
+  expect(r.sel.length).toBeLessThanOrEqual(10);
+  expect(r.suche[0]).toBe('PASSSPIEL');
+  expect(errors).toEqual([]);
+});
+
+test('Katalog-Filter findet Übungen mit alter Tag-Schreibweise (Offline-Cache)', async ({ page }) => {
+  const errors = await openApp(page);
+  const n = await page.evaluate(() => {
+    exercises.push({ id: 'old1', name: 'Alt', section: 3, status: 'approved', sport: 'fussball', tags: ['1vs1', 'Finte'], ageGroups: [] });
+    switchSec(3); selectedTags = ['1 GEGEN 1']; renderSection();
+    return document.querySelectorAll('#scontent .card[data-id="old1"]').length;
+  });
+  expect(n).toBe(1);
+  expect(errors).toEqual([]);
+});
+
 test('Vereinsfarben: Kontrast im hellen und dunklen Design reicht für Text', async ({ page }) => {
   await openApp(page);
   const res = await page.evaluate(() => {

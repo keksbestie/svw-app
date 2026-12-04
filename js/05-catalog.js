@@ -318,7 +318,7 @@ function renderSection(){
 
   // ── FILTER: cluster (OR) + individual tags (AND) + text ──
   const filtered=sEx.filter(e=>{
-    const exTags=(e.tags||[]).map(t=>t.toUpperCase());
+    const exTags=TagCanon.normList(e.tags); // auch ältere Schreibweisen aus dem Offline-Cache gelten
     const tm=!q||[e.name,e.desc||'',...exTags].join(' ').toLowerCase().includes(q.toLowerCase());
     // cluster filter: OR — exercise must have AT LEAST ONE tag from cluster
     const cf=clusterFilterTags.length===0||clusterFilterTags.some(t=>exTags.includes(t.toUpperCase()));
@@ -345,7 +345,10 @@ function renderSection(){
   }).join('');
 
   const desc=sectionDescs[activeSec]||'';
-  const allTags=getSecTags(activeSec);
+  // Filterleiste: nie mehr als 10 Tags, angepasst an Kategorie, Suche, Alter und schon gewählte Tags
+  const _clU=clusterFilterTags.map(t=>t.toUpperCase());
+  const _pool=filtered.map(e=>(e.tags||[]).map(t=>t.toUpperCase()).filter(t=>!_clU.length||_clU.includes(t)));
+  const allTags=TagCanon.barTags(_pool,selectedTags,q,10);
 
   document.getElementById('scontent').innerHTML=`
   <div style="--sc:${col}">
@@ -700,7 +703,7 @@ function renderTrash(){
       </div>
     </div>`).join('');
 }
-function addMTag(){const v=document.getElementById('mTagIn').value.trim().toUpperCase();if(v&&!formTags.includes(v)){formTags.push(v);renderMTags();}document.getElementById('mTagIn').value='';}
+async function addMTag(){const raw=document.getElementById('mTagIn').value;document.getElementById('mTagIn').value='';const v=await tagGate(raw);if(v&&!formTags.includes(v)){formTags.push(v);renderMTags();}}
 function removeMTag(t){formTags=formTags.filter(x=>x!==t);renderMTags();}
 function renderMTags(){
   document.getElementById('mAtags').innerHTML=formTags.map(t=>`<span class="atag" style="${tagStyle(t)}">${esc(t)}<button onclick="removeMTag('${escJs(t)}')" style="color:inherit;">×</button></span>`).join('');
