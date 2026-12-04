@@ -16,7 +16,7 @@
    "tags": [
     "4 GEGEN 4",
     "GLEICHZAHL",
-    "KLEINE SPIELFORM",
+    "SPIELFORM",
     "1 GEGEN 1",
     "UMSCHALTEN"
    ],
@@ -284,8 +284,7 @@
     "1 GEGEN 1",
     "4 GEGEN 4",
     "GLEICHZAHL",
-    "AUFBAU STEIGERN",
-    "KLEINE SPIELFORM"
+    "SPIELFORM"
    ],
    "age_groups": [
     "U9",
@@ -1114,7 +1113,6 @@
    "tags": [
     "FUNINO",
     "3 GEGEN 3",
-    "MINITORE",
     "DRIBBLING",
     "GLEICHZAHL"
    ],
@@ -1716,7 +1714,6 @@
    "tags": [
     "4 GEGEN 4",
     "DREHENDES ANGRIFFSRECHT",
-    "ERÖFFNUNGSZONE",
     "GLEICHZAHL",
     "UMSCHALTEN"
    ],
@@ -2292,8 +2289,7 @@
     "FUNINO",
     "2 GEGEN 2",
     "ANSPIELER",
-    "DREHENDES ANGRIFFSRECHT",
-    "MINITORE"
+    "DREHENDES ANGRIFFSRECHT"
    ],
    "age_groups": [
     "U9",
@@ -2827,7 +2823,6 @@
    "tags": [
     "ANSPIELER",
     "ÜBERZAHL",
-    "SECHSECK",
     "SPIEL ÜBER DEN DRITTEN",
     "BOXBESETZUNG"
    ],
@@ -3063,7 +3058,6 @@
    "duration": 4,
    "tags": [
     "ANSPIELER",
-    "SECHSECK",
     "TIEFENPASS",
     "ÜBERZAHL",
     "VERTEIDIGEN"
@@ -3506,7 +3500,6 @@
    "duration": 4,
    "tags": [
     "FLANKEN",
-    "FLANKENGEBER",
     "KOPFBALL",
     "MITTELSTÜRMER",
     "4 GEGEN 4"
@@ -3793,8 +3786,7 @@
     "FUNINO",
     "3 GEGEN 3",
     "ANSPIELER",
-    "MINITORE",
-    "ENTSCHEIDUNGEN"
+    "ENTSCHEIDUNG"
    ],
    "age_groups": [
     "U11",
@@ -4130,10 +4122,8 @@
    "difficulty": "Hoch",
    "duration": 4,
    "tags": [
-    "HYBRIDFELD",
     "ANSPIELER",
     "ÜBERZAHL",
-    "ASYMMETRISCH",
     "TORABSCHLUSS"
    ],
    "age_groups": [
@@ -4341,9 +4331,7 @@
    "tags": [
     "3 GEGEN 3",
     "DREHENDES ANGRIFFSRECHT",
-    "ANSPIELER",
-    "HYBRIDFELD",
-    "SECHSECK"
+    "ANSPIELER"
    ],
    "age_groups": [
     "U13",
@@ -4905,8 +4893,7 @@
     "LINIE VERTEIDIGEN",
     "4 GEGEN 4",
     "FLÜGELSPIEL",
-    "1 GEGEN 1",
-    "SECHSECK"
+    "1 GEGEN 1"
    ],
    "age_groups": [
     "U13",
@@ -5175,9 +5162,8 @@
    "tags": [
     "LINIE VERTEIDIGEN",
     "3 GEGEN 3",
-    "HYBRIDFELD",
     "ABSEITS",
-    "KLEINE SPIELFORM"
+    "SPIELFORM"
    ],
    "age_groups": [
     "U11",
@@ -5476,7 +5462,6 @@
    "tags": [
     "LINIE VERTEIDIGEN",
     "5 GEGEN 5",
-    "ABSEITSLINIE",
     "POSITIONSSPEZIFISCH",
     "VIERERKETTE"
    ],
@@ -5813,8 +5798,7 @@
     "LINIENDRIBBLING",
     "3 GEGEN 3",
     "DRIBBLING",
-    "1 GEGEN 1",
-    "MINITORE"
+    "1 GEGEN 1"
    ],
    "age_groups": [
     "U11",
@@ -6105,8 +6089,7 @@
     "LINIENDRIBBLING",
     "3 GEGEN 3",
     "ZENTRUM",
-    "VERTEIDIGEN",
-    "MINITORE"
+    "VERTEIDIGEN"
    ],
    "age_groups": [
     "U11",
@@ -6426,8 +6409,6 @@
    "duration": 4,
    "tags": [
     "ÜBERZAHL",
-    "NEUTRALER",
-    "2 KONTAKTE",
     "ABSEITS",
     "PASSSPIEL"
    ],
@@ -6763,10 +6744,8 @@
    "difficulty": "Hoch",
    "duration": 4,
    "tags": [
-    "DIREKTABSCHLUSS",
-    "ÜBERZAHL",
-    "NEUTRALER",
     "TORABSCHLUSS",
+    "ÜBERZAHL",
     "LETZTER PASS"
    ],
    "age_groups": [
@@ -7331,8 +7310,7 @@
    "tags": [
     "FUNINO",
     "SHOTCLOCK",
-    "NEUTRALER",
-    "DIREKTABSCHLUSS",
+    "TORABSCHLUSS",
     "3 GEGEN 3"
    ],
    "age_groups": [
@@ -7591,9 +7569,7 @@
    "tags": [
     "FANGSPIEL",
     "AKTIVIERUNG",
-    "BAMBINI",
-    "DRIBBLING",
-    "SPIELERISCH"
+    "DRIBBLING"
    ],
    "age_groups": [
     "U7"
@@ -7820,10 +7796,8 @@
    "duration": 20,
    "tags": [
     "1 GEGEN 1",
-    "TURNIER",
-    "BAMBINI",
     "DRIBBLING",
-    "VERSCHIEDENE TORE"
+    "WETTKAMPF"
    ],
    "age_groups": [
     "U7"
@@ -8344,9 +8318,7 @@
    "tags": [
     "BALLRAUB",
     "DRIBBLING",
-    "BAMBINI",
-    "WETTKAMPF",
-    "SPIELERISCH"
+    "WETTKAMPF"
    ],
    "age_groups": [
     "U7",
@@ -8668,10 +8640,8 @@
    "duration": 20,
    "tags": [
     "2 GEGEN 2",
-    "TURNIER",
-    "BAMBINI",
-    "VERSCHIEDENE TORE",
-    "KLEINE SPIELFORM"
+    "SPIELFORM",
+    "WETTKAMPF"
    ],
    "age_groups": [
     "U7",
@@ -9205,8 +9175,7 @@
     "FANGSPIEL",
     "AKTIVIERUNG",
     "DRIBBLING",
-    "ABSCHIRMEN",
-    "SPIELERISCH"
+    "ABSCHIRMEN"
    ],
    "age_groups": [
     "U9",
@@ -9499,9 +9468,7 @@
    "tags": [
     "3 GEGEN 3",
     "DREHENDES ANGRIFFSRECHT",
-    "MEHRERE FELDER",
-    "KINDERFUSSBALL",
-    "WECHSELMODUS"
+    "SPIELFORM"
    ],
    "age_groups": [
     "U9",
@@ -9963,9 +9930,8 @@
    "tags": [
     "1 GEGEN 1",
     "2 GEGEN 2",
-    "FINTE",
-    "SHOTCLOCK",
-    "ZWISCHENBLOCK"
+    "FINTIEREN",
+    "SHOTCLOCK"
    ],
    "age_groups": [
     "U9",
@@ -10234,10 +10200,8 @@
    "duration": 30,
    "tags": [
     "3 GEGEN 3",
-    "TURNIER",
-    "RÜCKPASSREGEL",
-    "DOPPELTE TORE",
-    "KINDERFUSSBALL"
+    "WETTKAMPF",
+    "SPIELFORM"
    ],
    "age_groups": [
     "U9",
@@ -10943,7 +10907,7 @@
     "BALLGESCHICKLICHKEIT",
     "LAUF-ABC",
     "AKTIVIERUNG",
-    "PASSEN",
+    "PASSSPIEL",
     "STABILISATION"
    ],
    "age_groups": [
@@ -11337,11 +11301,9 @@
    "difficulty": "Hoch",
    "duration": 12,
    "tags": [
-    "SECHSECK",
     "DREHENDES ANGRIFFSRECHT",
     "ANSPIELER",
-    "FLANKEN",
-    "MEHRERE FELDER"
+    "FLANKEN"
    ],
    "age_groups": [
     "U13",
@@ -11704,8 +11666,6 @@
    "tags": [
     "BALLBESITZ",
     "2 GEGEN 2",
-    "3 FARBEN",
-    "ZWISCHENBLOCK",
     "UMSCHALTEN"
    ],
    "age_groups": [
@@ -12479,7 +12439,6 @@
    "tags": [
     "FINTIEREN",
     "ABKAPPEN",
-    "BALLBEHERRSCHUNG",
     "DRIBBLING",
     "ENGE RÄUME"
    ],
@@ -12585,8 +12544,7 @@
     "3 GEGEN 3",
     "DREHENDES ANGRIFFSRECHT",
     "ANSPIELER",
-    "FINTE",
-    "MEHRERE FELDER"
+    "FINTIEREN"
    ],
    "age_groups": [
     "U13",
@@ -12871,9 +12829,7 @@
    "tags": [
     "FLANKEN",
     "TORABSCHLUSS",
-    "WETTKAMPF",
-    "DIREKTABSCHLUSS",
-    "ZWISCHENBLOCK"
+    "WETTKAMPF"
    ],
    "age_groups": [
     "U13",
@@ -13132,8 +13088,6 @@
    "duration": 3,
    "tags": [
     "ANSPIELER",
-    "WANDSPIELER",
-    "SECHSECK",
     "STEIL-KLATSCH",
     "NACHRÜCKEN"
    ],
