@@ -125,25 +125,29 @@ test('Gespeicherte Daten bleiben nach Neuladen erhalten', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Sprachumschaltung: Texte kommen aus lang/en.json und Deutsch kommt zurück', async ({ page }) => {
-  const de = require('../lang/de.json');
-  const key = Object.keys(de).find(k => k.startsWith('home.') && de[k].length > 5);
-  await page.route('**/lang/en.json', r => r.fulfill({ json: { [key]: 'ENGLISH TEST' } }));
-  const errors = await openApp(page);
-  const texts = () => page.evaluate(k => Array.from(document.querySelectorAll('[data-i18n="' + k + '"]')).map(e => e.textContent.trim()), key);
-  const before = await texts();
-  await page.evaluate(() => setLang('en'));
-  await expect.poll(texts).toEqual(before.map(() => 'ENGLISH TEST'));
-  await page.evaluate(() => setLang('de'));
-  expect(await texts()).toEqual(before);
-  expect(errors).toEqual([]);
+// Der Service Worker liefert lang/en.json aus dem Cache und würde die Test-Attrappe umgehen
+test.describe('ohne Service Worker', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('Sprachumschaltung: Texte kommen aus lang/en.json und Deutsch kommt zurück', async ({ page }) => {
+    const de = require('../lang/de.json');
+    const key = Object.keys(de).find(k => k.startsWith('home.') && de[k].length > 5);
+    await page.route('**/lang/en.json', r => r.fulfill({ json: { [key]: 'ENGLISH TEST' } }));
+    const errors = await openApp(page);
+    const texts = () => page.evaluate(k => Array.from(document.querySelectorAll('[data-i18n="' + k + '"]')).map(e => e.textContent.trim()), key);
+    const before = await texts();
+    await page.evaluate(() => setLang('en'));
+    await expect.poll(texts).toEqual(before.map(() => 'ENGLISH TEST'));
+    await page.evaluate(() => setLang('de'));
+    expect(await texts()).toEqual(before);
+    expect(errors).toEqual([]);
+  });
 });
 
-test('Gast: nur 3 Übungen pro Abschnitt, Planer und Sondertraining gesperrt', async ({ page }) => {
+test('Gast: nur 1 Übung pro Abschnitt, Planer und Sondertraining gesperrt', async ({ page }) => {
   const errors = await openApp(page, { guest: true });
   const r = await page.evaluate(() => {
     exercises = [];
-    for (let s = 0; s < 6; s++) for (let i = 0; i < 5; i++) exercises.push({ id: 'g' + s + i, name: 'G' + s + i, section: s, status: 'approved', sport: 'fussball', tags: [] });
+    for (let s = 0; s < 6; s++) for (let i = 0; i < 14; i++) exercises.push({ id: 'g' + s + i, name: 'G' + s + String.fromCharCode(65 + i), section: s, status: 'approved', sport: 'fussball', tags: [] });
     renderStbar(); goPage('handbook'); renderSection();
     const guestTotal = sportExercises().length;
     const tabs = document.querySelectorAll('.st').length;
@@ -152,11 +156,29 @@ test('Gast: nur 3 Übungen pro Abschnitt, Planer und Sondertraining gesperrt', a
     const prompt = !!document.getElementById('loginRequiredModal');
     return { guestTotal, tabs, locked, prompt, onPlanner: document.getElementById('page-planner').classList.contains('active') };
   });
-  expect(r).toEqual({ guestTotal: 15, tabs: 5, locked: 2, prompt: true, onPlanner: false });
+  expect(r).toEqual({ guestTotal: 5, tabs: 5, locked: 9, prompt: true, onPlanner: false });
   expect(errors).toEqual([]);
 });
 
-// ── Vereinsfarbe: Palette, Kontrast, Anwenden ──
+test('Stufen: Basic 6, Basic + 12, eigene Übungen zusätzlich', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    exercises = [];
+    for (let i = 0; i < 14; i++) exercises.push({ id: 'x' + i, name: 'X' + String.fromCharCode(65 + i), section: 0, status: 'approved', sport: 'fussball', tags: [] });
+    exercises.push({ id: 'own', name: 'ZZ eigene', section: 0, status: 'approved', sport: 'fussball', tags: [], createdBy: 'test-user' });
+    const count = () => { return sportExercises().length; };
+    USER_TIER = 'basic'; const basic = count();
+    USER_TIER = 'basic_plus'; const plus = count();
+    USER_TIER = 'advanced'; const adv = count();
+    USER_TIER = 'basic';
+    exercises[0].name = 'ZZ umbenannt'; // gleiche Anzahl, andere Reihenfolge: Limit muss neu gelten
+    const renamedGone = !sportExercises().some(e => e.id === 'x0');
+    const ownVisible = sportExercises().some(e => e.id === 'own');
+    return { basic, plus, adv, ownVisible, renamedGone };
+  });
+  expect(r).toEqual({ basic: 7, plus: 13, adv: 15, ownVisible: true, renamedGone: true });
+  expect(errors).toEqual([]);
+});
 test('Vereinsfarben: Kontrast im hellen und dunklen Design reicht für Text', async ({ page }) => {
   await openApp(page);
   const res = await page.evaluate(() => {
@@ -218,6 +240,53 @@ test('Alle vier Sprachdateien (en, es, fr, tr) sind vollständig und schalten um
     const ph = require('../lang/' + l + '.json')['app.ubungen_tags_abschnitte_durc'];
     await expect.poll(() => page.evaluate(() => document.getElementById('gsIn').placeholder)).toBe(ph);
   }
+  expect(errors).toEqual([]);
+});
+
+test('Sprachdateien: alle fünf haben dieselben Schlüssel, keine leeren Werte, keine zusätzlichen Platzhalter', async () => {
+  const de = require('../lang/de.json');
+  const keys = Object.keys(de).sort();
+  const cnt = s => (s.match(/\{\}/g) || []).length;
+  for (const l of ['en', 'es', 'fr', 'tr']) {
+    const j = require('../lang/' + l + '.json');
+    expect(Object.keys(j).sort(), l + ': Schlüssel weichen von de ab').toEqual(keys);
+    expect(keys.filter(k => !String(j[k]).trim()), l + ' leer').toEqual([]);
+    // Eine Übersetzung darf Platzhalter weglassen, aber keine zusätzlichen haben
+    expect(keys.filter(k => cnt(String(j[k])) > cnt(de[k])), l + ': zu viele Platzhalter').toEqual([]);
+  }
+});
+
+test('Laufzeit-Übersetzer: Meldungen und Dialoge erscheinen in der gewählten Sprache, Deutsch kommt zurück', async ({ page }) => {
+  const errors = await openApp(page);
+  const fr = require('../lang/fr.json'), de = require('../lang/de.json');
+  const dk = Object.keys(de).find(k => k.startsWith('dyn.') && de[k] === 'Plan geladen');
+  await page.evaluate(() => setLang('fr'));
+  await expect.poll(() => page.evaluate(() => currentLang)).toBe('fr');
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe(fr[dk]);
+  await page.evaluate(() => { showToast('Plan geladen'); });
+  await expect(page.locator('#toast')).toHaveText(fr[dk]);
+  await page.evaluate(() => setLang('de'));
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe('Plan geladen');
+  expect(errors).toEqual([]);
+});
+
+test('Startseite: Sprachmenü öffnet sich vor der Anmeldung und schaltet um', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { const o = document.getElementById('onboardingOverlay'); if (o) o.remove(); });
+  await page.click('#homeLangBtn');
+  await expect(page.locator('#homeLangDrop')).toHaveClass(/open/);
+  await page.click('#homeLangDrop [data-lang="fr"]');
+  await expect.poll(() => page.evaluate(() => currentLang)).toBe('fr');
+  expect(errors).toEqual([]);
+});
+
+test('Sprachwechsel von einer Fremdsprache in die andere lässt keinen alten Text stehen', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { setLang('fr'); });
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).not.toBe('Plan geladen');
+  await page.evaluate(() => { showToast('Plan geladen'); setLang('es'); });
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe('Plan cargado');
+  await expect(page.locator('#toast')).toHaveText('Plan cargado');
   expect(errors).toEqual([]);
 });
 
