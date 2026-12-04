@@ -150,7 +150,7 @@ function _paintAgePicker(id){
   else hint='Tipp: Zwei Jahrgänge antippen wählt alles dazwischen. Ohne Auswahl gilt „Alle Altersstufen“.';
   const first=st.required
     ?_ageChip('Alle auswählen',st.sel.length===st.list.length,"selectAllAges('"+id+"')")
-    :_ageChip('Alle',!st.sel.length,"clearAgePicker('"+id+"')");
+    :_ageChip(i18nText('cat.every','Alle'),!st.sel.length,"clearAgePicker('"+id+"')");
   el.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;">'
     +first
     +st.list.map(a=>_ageChip(a,st.sel.includes(a),"toggleAgeChip('"+id+"','"+a+"')")).join('')
@@ -174,7 +174,7 @@ function toggleAgeChip(id,a){
 }
 function setAgeFilter(a){ageFilter=(ageFilter===a)?null:a;renderSection();}
 function ageFilterHTML(){
-  return _ageChip('Alle',!ageFilter,"setAgeFilter(ageFilter)",true)
+  return _ageChip(i18nText('cat.every','Alle'),!ageFilter,"setAgeFilter(ageFilter)",true)
     +_ageList().map(a=>_ageChip(a,ageFilter===a,"setAgeFilter('"+a+"')",true)).join('');
 }
 // ══════════════════════════════════════════════════════

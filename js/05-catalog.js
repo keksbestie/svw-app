@@ -283,15 +283,15 @@ function _lockedCardsHTML(sec,noFilter){
   const n=Math.min(_tierLockedCount(sec),9),guest=isGuest();
   const act=guest?"showLoginRequired('Alle Übungen')":"goPage('angebote')";
   let h='';
-  for(let i=0;i<n;i++)h+=`<div class="card card-locked" aria-hidden="true" onclick="${act}"><div class="cimg"><div class="cimg-field"><div class="cimg-field-lines"></div></div></div><div class="cbody"><div class="cname">Übung gesperrt</div><div class="cdesc">${guest?'Melde dich an, um diese Übung zu sehen und alle Funktionen zu nutzen.':'Mit einer höheren Stufe siehst du mehr Übungen.'}</div></div></div>`;
+  for(let i=0;i<n;i++)h+=`<div class="card card-locked" aria-hidden="true" onclick="${act}"><div class="cimg"><div class="cimg-field"><div class="cimg-field-lines"></div></div></div><div class="cbody"><div class="cname">${i18nText("cat.locked_t","Übung gesperrt")}</div><div class="cdesc">${guest?i18nText('cat.locked_d_guest','Melde dich an, um diese Übung zu sehen und alle Funktionen zu nutzen.'):i18nText('cat.locked_d_tier','Mit einer höheren Stufe siehst du mehr Übungen.')}</div></div></div>`;
   return h;
 }
 function _tierNoteHTML(sec){
   if(!_tierLockedCount(sec))return '';
   const lim=exLimitPerSec(),guest=isGuest(),name=TIER_NAMES[currentTier()];
-  const head=guest?`Du siehst ${lim} ${lim===1?'Übung':'Übungen'} pro Abschnitt.`:`Mit ${name} siehst du ${lim} Übungen pro Abschnitt, eigene Übungen immer zusätzlich.`;
-  const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
-  return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
+  const head=guest?i18nText(lim===1?'cat.tier_head_guest1':'cat.tier_head_guestN',lim===1?'Du siehst {n} Übung pro Abschnitt.':'Du siehst {n} Übungen pro Abschnitt.').replace('{n}',lim):i18nText('cat.tier_head','Mit {t} siehst du {n} Übungen pro Abschnitt, eigene Übungen immer zusätzlich.').replace('{t}',name).replace('{n}',lim);
+  const tail=guest?i18nText('cat.tier_tail_guest','Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen.')+' <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">'+i18nText('cat.login','Anmelden')+'</a> · ':i18nText('cat.tier_tail','Mehr Übungen gibt es mit einer höheren Stufe.')+' ';
+  return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">${i18nText('cat.offers','Angebote')}</a></div>`;
 }
 function switchSec(idx){if(!sectionVisible(idx))idx=0;activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st').forEach((b,i)=>b.classList.toggle('active',i===idx));renderSection();}
 
@@ -307,6 +307,16 @@ function saveDesc(){
   closeMod('descMod');
   save();
   renderSection();
+}
+
+// Banner-Beschreibung: ist es noch der deutsche Standardtext, wird die Übersetzung der gewählten Sprache gezeigt
+function localSecDesc(i){
+  const d=sectionDescs[i]||'';
+  if(typeof currentLang==='undefined'||currentLang==='de'||!d)return d;
+  const norm=s=>String(s).replace(/\s+/g,' ').trim();
+  const f=LANG_FILES[currentLang]||{};
+  const orig=f['secdesc.'+i+'.de'];
+  return(orig&&norm(orig)===norm(d)&&f['secdesc.'+i])||d;
 }
 
 function renderSection(){
@@ -340,11 +350,11 @@ function renderSection(){
     const cl=(SECTION_CLUSTERS[activeSec]||SECTION_CLUSTERS[0])[name]||(SECTION_CLUSTERS[activeSec]||SECTION_CLUSTERS[0])['SONSTIGE'];
     const isAct=activeCluster===name;
     return`<span class="cpill ${isAct?'act':''}" style="background:${cl.bg};color:${cl.color};" onclick="toggleCluster('${escJs(name)}')">
-      <span class="cd"></span>${esc(name)}<span class="cnt">(${clusterCounts[name]})</span>
+      <span class="cd"></span>${esc(i18nText("cluster."+name,name))}<span class="cnt">(${clusterCounts[name]})</span>
     </span>`;
   }).join('');
 
-  const desc=sectionDescs[activeSec]||'';
+  const desc=localSecDesc(activeSec);
   const allTags=getSecTags(activeSec);
 
   document.getElementById('scontent').innerHTML=`
@@ -363,9 +373,9 @@ function renderSection(){
     </div>
     <div class="inner" style="padding-top:0;">
       ${clusterLegend?`<div class="cleg">
-        <span class="cleg-t">Kategorien:</span>
+        <span class="cleg-t">${esc(i18nText("cat.categories","Kategorien:"))}</span>
         ${clusterLegend}
-        ${activeCluster?`<span onclick="toggleCluster(null)" style="font-size:10px;font-weight:700;color:var(--gm);cursor:pointer;margin-left:2px;">✕ Alle</span>`:''}
+        ${activeCluster?`<span onclick="toggleCluster(null)" style="font-size:10px;font-weight:700;color:var(--gm);cursor:pointer;margin-left:2px;">${i18nText("cat.all","✕ Alle")}</span>`:''}
       </div>`:''}
       <div id="catalogLayout" class="catalog-layout">
         <div>
@@ -392,7 +402,7 @@ function renderSection(){
             ${!allTags.length?'<span style="font-size:10px;color:var(--gm);">Noch keine Tags</span>':''}
           </div>
           ${_tierNoteHTML(activeSec)}
-          <div style="font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gm);margin-bottom:11px;">${filtered.length} von ${sEx.length} Übungen</div>
+          <div style="font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gm);margin-bottom:11px;">${i18nText("cat.n_of_m","{a} von {b} Übungen").replace("{a}",filtered.length).replace("{b}",sEx.length)}</div>
           <div class="exgrid${_catalogView==='collapsed'?' collapsed':''}">
             ${filtered.length===0
               ?(sEx.length===0&&_curSportId()!=='fussball'
@@ -496,7 +506,7 @@ function cardHTML(e,col){
         <div class="cname">${esc(e.name)}</div>
         ${_ratingHTML(e.id)}
       </div>
-      <button class="card-collapsed-add" onclick="event.stopPropagation();addToPlanOrPick('${escJs(e.id)}',${e.section},false)">+ Plan</button>
+      <button class="card-collapsed-add" onclick="event.stopPropagation();addToPlanOrPick('${escJs(e.id)}',${e.section},false)">${i18nText("cat.plus_plan","+ Plan")}</button>
       ${IS_ADMIN?`<button onclick="event.stopPropagation();editEx('${escJs(e.id)}')" style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--text-3);">✏️</button>`:''}
     </div>`;
   }
@@ -518,7 +528,7 @@ function cardHTML(e,col){
       ${e.desc?`<div class="cdesc">${esc(e.desc.length>110?e.desc.slice(0,110)+'…':e.desc)}</div>`:''}
       <div class="ctags">${tags}</div>
       <div class="cfoot" onclick="event.stopPropagation()">
-        <button class="bcrd ap" style="background:${col}" onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},false)">+ Plan</button>
+        <button class="bcrd ap" style="background:${col}" onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},false)">${i18nText("cat.plus_plan","+ Plan")}</button>
         <button class="bcrd" onclick="copyExToSubmit('${escJs(e.id)}')" title="Kopieren und erweitern" aria-label="Übung kopieren und erweitern">📋</button>
         ${IS_ADMIN?`<button class="bcrd" onclick="editEx('${escJs(e.id)}')">✏️</button><button class="bcrd rd" onclick="delEx('${escJs(e.id)}')">🗑</button>`:''}
       </div>
