@@ -301,6 +301,17 @@ function kcPosAbbr(pos) { return pos ? (KC_POS_ABBR[pos] || pos.replace(/[^A-Za-
 function kcSport(p) { return (p.sport || 'fussball'); }
 function kcSportLabel(id) { const s = (typeof SPORTS !== 'undefined' ? SPORTS : []).find(x => x.id === id); return s ? s.label : id; }
 
+// Felder der Kartenvorderseite: neue Spielerinfos (z. B. Trainingsbeteiligung, Diagnostikdaten) hier als Eintrag ergänzen.
+// value liefert den Text oder null (dann bleibt das Feld weg, nichts wird erfunden). Mehr als 3 Felder laufen automatisch in eine neue Zeile.
+const KC_FIELDS = [
+  { label: 'Jahrgang', value: p => p.ageGroup || '–' },
+  { label: 'Sportart', value: p => kcSportLabel(kcSport(p)) },
+  { label: 'Notizen', value: () => '–', cls: 'kc-ncount' } // Zahl wird nachgeladen (kcLoadCounts)
+];
+function kcFields(p) {
+  return KC_FIELDS.map(f => ({ label: f.label, value: f.value(p), cls: f.cls })).filter(f => f.value !== null && f.value !== undefined);
+}
+
 function kcardHTML(p) {
   const sp = kcSport(p), pid = esc(p.id), pj = escJs(p.id);
   const pencil = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -318,11 +329,7 @@ function kcardHTML(p) {
         <div class="kc-ball"><img src="icons/sport-${esc(sp)}-w.png" alt="" draggable="false"></div>
         <div class="kc-name"><span>${escH(p.name)}</span></div>
         <div class="kc-line"></div>
-        <div class="kc-stats">
-          <div><b>${p.ageGroup ? esc(p.ageGroup) : '–'}</b><span>Jahrgang</span></div>
-          <div><b>${esc(kcSportLabel(sp))}</b><span>Sportart</span></div>
-          <div><b class="kc-ncount" data-pid="${pid}">–</b><span>Notizen</span></div>
-        </div>
+        <div class="kc-stats">${kcFields(p).map(f => `<div><b${f.cls ? ` class="${f.cls}" data-pid="${pid}"` : ''}>${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join('')}</div>
         <div class="kc-posfull">${p.position ? escH(p.position) : ''}</div>
       </div>
       <div class="kc-face kc-back" inert>
