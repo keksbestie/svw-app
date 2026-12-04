@@ -869,8 +869,7 @@ function renderAccountPage(){
     revCard.style.display=IS_REVIEWER?'':'none';
     const sp=document.getElementById('accReviewerSports');
     if(sp){
-      const t=TRANSLATIONS[currentLang]||TRANSLATIONS.de;
-      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):(t.rev_none||TRANSLATIONS.de.rev_none);
+      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):tt('rev_none');
     }
   }
   const name=currentUser.user_metadata?.username||'';
