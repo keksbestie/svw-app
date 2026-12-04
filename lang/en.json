@@ -728,5 +728,20 @@
  "submit.z_b_max_muller": "e.g. Max Müller",
  "submit.zahlbares_material_anzahl_wa": "Countable equipment (choose quantity):",
  "submit.zuruck_zum_login": "Back to login",
- "submit.zuspielring": "Passing ring"
+ "submit.zuspielring": "Passing ring",
+ "cat.section": "Section",
+ "cat.edit": "✏️ Edit",
+ "cat.search_in": "Search in {s}…",
+ "cat.more": "▼ More",
+ "cat.no_text": "No text yet. Admins can add one via “Edit”.",
+ "home.what_do": "What would you like to do?",
+ "home.intro": "Introduction",
+ "home.open": "Open",
+ "home.motion_on": "Motion: on",
+ "home.motion_off": "Motion: off",
+ "home.card_about": "Vision & goals",
+ "home.card_about_desc": "What AssistCoach stands for and where it is heading.",
+ "home.card_offers_desc": "Plans and options for coaches and clubs.",
+ "home.ios_hint": "iPhone: Share ↗ → Add to Home Screen",
+ "home.android_hint": "Android: Menu ⋮ → Install app"
 }

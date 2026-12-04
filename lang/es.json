@@ -728,5 +728,20 @@
  "submit.z_b_max_muller": "p. ej. Max Müller",
  "submit.zahlbares_material_anzahl_wa": "Material contable (elige la cantidad):",
  "submit.zuruck_zum_login": "Volver al inicio de sesión",
- "submit.zuspielring": "Aro de pase"
+ "submit.zuspielring": "Aro de pase",
+ "cat.section": "Sección",
+ "cat.edit": "✏️ Editar",
+ "cat.search_in": "Buscar en {s}…",
+ "cat.more": "▼ Más",
+ "cat.no_text": "Aún no hay texto. Los administradores pueden añadirlo con «Editar».",
+ "home.what_do": "¿Qué quieres hacer?",
+ "home.intro": "Introducción",
+ "home.open": "Abrir",
+ "home.motion_on": "Movimiento: sí",
+ "home.motion_off": "Movimiento: no",
+ "home.card_about": "Visión y objetivos",
+ "home.card_about_desc": "Lo que representa AssistCoach y hacia dónde va.",
+ "home.card_offers_desc": "Planes y opciones para entrenadores y clubes.",
+ "home.ios_hint": "iPhone: Compartir ↗ → Añadir a pantalla de inicio",
+ "home.android_hint": "Android: Menú ⋮ → Instalar app"
 }

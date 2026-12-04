@@ -34,7 +34,7 @@
   function animApply(v) {
     document.documentElement.setAttribute('data-anim', v);
     try { localStorage.setItem(KEYA, v); } catch (e) {}
-    var b = document.getElementById('stilAnim'); if (b) { b.textContent = v === 'off' ? 'Bewegung: aus' : 'Bewegung: an'; b.setAttribute('aria-pressed', v === 'on'); }
+    var b = document.getElementById('stilAnim'); if (b) { b.textContent = v === 'off' ? i18nText('home.motion_off', 'Bewegung: aus') : i18nText('home.motion_on', 'Bewegung: an'); b.setAttribute('aria-pressed', v === 'on'); }
     if (v === 'off') { cards().forEach(function (c) { c.style.transform = ''; c.style.filter = ''; c.style.zIndex = ''; }); }
   }
   var sep = document.createElement('span'); sep.style.cssText = 'width:1px;background:rgba(255,255,255,.2);margin:4px 2px'; if (PREVIEW) bar.appendChild(sep);
@@ -68,8 +68,9 @@
   function buildUi() {
     var w = wrap(); if (!w || ui.parentNode) return;
     ui.innerHTML = '<div class="rg-row"><button type="button" class="rg-btn" aria-label="Vorherige Karte" data-d="-1">←</button><div class="rg-dots"></div><button type="button" class="rg-btn" aria-label="Nächste Karte" data-d="1">→</button></div>' +
-      '<div class="rg-detail"><div><div class="rg-title"></div><p class="rg-text"></p><button type="button" class="rg-open">Öffnen</button></div></div>';
+      '<div class="rg-detail"><div><div class="rg-title"></div><p class="rg-text"></p><button type="button" class="rg-open" data-i18n="home.open">Öffnen</button></div></div>';
     w.parentNode.insertBefore(ui, w.nextSibling);
+    if (typeof applyI18n === 'function') applyI18n(ui);
     ui.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.d) go(cur() + +b.dataset.d);
@@ -164,8 +165,8 @@
   var ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
   function ico(path) { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>'; }
   var EXTRA = [
-    ['about', 'about', '05', 'Vision &amp; Ziele', 'Wofür AssistCoach steht und wohin die Reise geht.', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="4"/>'],
-    ['offers', 'angebote', '06', 'Angebote', 'Pakete und Möglichkeiten für Trainer:innen und Vereine.', '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>']
+    ['about', 'about', '05', 'Vision &amp; Ziele', 'Wofür AssistCoach steht und wohin die Reise geht.', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="1" x2="12" y2="4"/>', 'home.card_about', 'home.card_about_desc'],
+    ['offers', 'angebote', '06', 'Angebote', 'Pakete und Möglichkeiten für Trainer:innen und Vereine.', '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>', 'angebote.angebote', 'home.card_offers_desc']
   ];
   function ensureExtras() {
     var w = wrap(); if (!w || w.querySelector('.home-card--about')) return;
@@ -173,8 +174,9 @@
       var d = document.createElement('div');
       d.className = 'home-card home-card--' + x[0];
       d.setAttribute('onclick', "goPage('" + x[1] + "')");
-      d.innerHTML = '<div class="home-card-num">' + x[2] + '</div><div class="home-card-inner"><div class="home-card-icon">' + ico(x[5]) + '</div><div class="home-card-title">' + x[3] + '</div><div class="home-card-desc">' + x[4] + '</div></div><div class="home-card-arrow">' + ARROW + '</div>';
+      d.innerHTML = '<div class="home-card-num">' + x[2] + '</div><div class="home-card-inner"><div class="home-card-icon">' + ico(x[5]) + '</div><div class="home-card-title" data-i18n="' + x[6] + '">' + x[3] + '</div><div class="home-card-desc" data-i18n="' + x[7] + '">' + x[4] + '</div></div><div class="home-card-arrow">' + ARROW + '</div>';
       w.appendChild(d);
+      if (typeof applyI18n === 'function') applyI18n(d);
     });
   }
   function ensureObIcons() {

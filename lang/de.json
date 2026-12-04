@@ -728,5 +728,20 @@
  "submit.z_b_max_muller": "z.B. Max Müller",
  "submit.zahlbares_material_anzahl_wa": "Zählbares Material (Anzahl wählen):",
  "submit.zuruck_zum_login": "Zurück zum Login",
- "submit.zuspielring": "Zuspielring"
+ "submit.zuspielring": "Zuspielring",
+ "cat.section": "Abschnitt",
+ "cat.edit": "✏️ Bearbeiten",
+ "cat.search_in": "In {s} suchen…",
+ "cat.more": "▼ Mehr",
+ "cat.no_text": "Noch kein Text. Admins können diesen über „Bearbeiten“ hinzufügen.",
+ "home.what_do": "Was möchtest du tun?",
+ "home.intro": "Einführung",
+ "home.open": "Öffnen",
+ "home.motion_on": "Bewegung: an",
+ "home.motion_off": "Bewegung: aus",
+ "home.card_about": "Vision & Ziele",
+ "home.card_about_desc": "Wofür AssistCoach steht und wohin die Reise geht.",
+ "home.card_offers_desc": "Pakete und Möglichkeiten für Trainer:innen und Vereine.",
+ "home.ios_hint": "iPhone: Teilen ↗ → Zum Home-Bildschirm",
+ "home.android_hint": "Android: Menü ⋮ → App installieren"
 }
