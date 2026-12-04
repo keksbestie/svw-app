@@ -1601,3 +1601,13 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
 .focus-edit-row .slot-btn { align-self: flex-start; }
 @media print { #clubFocusPlanner { display: none !important; } }
 .offer-btn--current{opacity:.65;cursor:default;}
+
+
+/* Kleine Handys (≤ 440 px, v. a. bei längeren Sprachen): Kopfzeile darf nicht breiter als der Bildschirm werden */
+@media (max-width: 440px) {
+  header { gap: 4px; }
+  .gs-wrap { min-width: 0; max-width: 56px; margin: 0 2px; }
+  .gs-wrap .gs-in { min-width: 0; width: 100%; padding-right: 6px; }
+  .gs-wrap .gs-in::placeholder { color: transparent; }
+  header #authBtn { padding: 7px 10px !important; }
+}

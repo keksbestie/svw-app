@@ -83,7 +83,7 @@ function loadLangFile(lang) {
   const fail = () => { LANG_FILES[lang] = {}; setTimeout(() => { delete LANG_FILES[lang]; }, 10000); };
   fetch('lang/' + lang + '.json').then(r => r.ok ? r.json() : Promise.reject(new Error('lang'))).then(j => {
     LANG_FILES[lang] = j || {};
-    if (currentLang === lang) applyI18n();
+    if (currentLang === lang) { applyI18n(); rerenderDynamicTexts(); }
   }).catch(fail);
 }
 function i18nText(key, fallback) {
@@ -269,10 +269,19 @@ function applyI18n(root) {
   dynApply();
 }
 
+// dynamisch erzeugte Texte (Abschnitts-Leiste, Banner) neu zeichnen
+function rerenderDynamicTexts() {
+  try { if (typeof renderStbar === 'function' && document.getElementById('stbar')) { renderStbar(); renderSection(); } } catch (e) {}
+  try { if (typeof renderHomeSportState === 'function') renderHomeSportState(); } catch (e) {}
+  try { const b = document.getElementById('stilAnim'); if (b) b.textContent = document.documentElement.getAttribute('data-anim') === 'off' ? i18nText('home.motion_off', 'Bewegung: aus') : i18nText('home.motion_on', 'Bewegung: an'); } catch (e) {}
+}
+
 function setLang(lang) {
   currentLang = lang;
   localStorage.setItem('tb_lang', lang);
   applyI18n();
+  rerenderDynamicTexts();
+
   closeLangDrop();
 }
 
@@ -295,7 +304,9 @@ document.addEventListener('click', e => {
 // ══════════════════════════════════════════════════════════════════
 // THEME – Light / Dark Mode
 // ══════════════════════════════════════════════════════════════════
-let currentTheme = localStorage.getItem('tb_theme') || localStorage.getItem('svw_theme') || 'light';
+// Standard ist dunkel; nur eine bewusste Wahl (Hell/Dunkel-Knopf) wird gemerkt
+function savedTheme() { try { return localStorage.getItem('tb_theme_choice') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+let currentTheme = savedTheme();
 
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
@@ -303,12 +314,13 @@ function applyTheme(t) {
   if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
   const homeBtn = document.getElementById('homeThemeBtn');
   if (homeBtn) homeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
-  localStorage.setItem('tb_theme', t);
   currentTheme = t;
 }
 
 function toggleTheme() {
-  applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+  const t = currentTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(t);
+  try { localStorage.setItem('tb_theme_choice', t); } catch (e) {}
 }
 
 // ── Font Size ──────────────────────────────────────────
@@ -444,12 +456,12 @@ function tagStyle(tag,sel=false){
 // STATE
 // ══════════════════════════════════════════════════════
 const SECS=[
-  {id:0,name:'Open Field',color:'#008149'},
-  {id:1,name:'Warm Up',color:'#1565c0'},
-  {id:2,name:'Hinführung',color:'#e65100'},
-  {id:3,name:'Hauptteil',color:'#6a1b9a'},
-  {id:4,name:'Abschlussspiel',color:'#ad1457'},
-  {id:5,name:'Sondertraining',color:'#00695c'},
+  {id:0,get name(){return i18nText('submit.open_field','Open Field');},color:'#008149'},
+  {id:1,get name(){return i18nText('submit.warm_up','Warm Up');},color:'#1565c0'},
+  {id:2,get name(){return i18nText('submit.hinfuhrung','Hinführung');},color:'#e65100'},
+  {id:3,get name(){return i18nText('submit.hauptteil','Hauptteil');},color:'#6a1b9a'},
+  {id:4,get name(){return i18nText('submit.abschlussspiel','Abschlussspiel');},color:'#ad1457'},
+  {id:5,get name(){return i18nText('submit.sondertraining','Sondertraining');},color:'#00695c'},
 ];
 const SK='tb_12';
 const ALL_PREV_KEYS=['svw_tb11','svw_tb10','svw_tb9','svw_tb8','svw_tb7','svw_tb6','svw_tb5','svw_tb4','svw_tb_local','svw_tb3','svw_tb2'];

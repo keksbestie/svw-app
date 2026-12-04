@@ -1667,5 +1667,20 @@
  "dyn.897": "The aim of the closing game is the free application of all training content in a game-like form. The players should have fun and put the content into practice on their own.",
  "dyn.898": "Special training covers specific areas outside the regular team setting.\n\nAreas: goalkeeper training · athletic training · rehab training\n\nExercises can be assigned freely to the main sections 1–5.",
  "dyn.899": "You see a selection of {} exercises per section.",
- "dyn.900": "Sign up for free to use more exercises and all features."
+ "dyn.900": "Sign up for free to use more exercises and all features.",
+ "cat.section": "Section",
+ "cat.edit": "✏️ Edit",
+ "cat.search_in": "Search in {s}…",
+ "cat.more": "▼ More",
+ "cat.no_text": "No text yet. Admins can add one via “Edit”.",
+ "home.what_do": "What would you like to do?",
+ "home.intro": "Introduction",
+ "home.open": "Open",
+ "home.motion_on": "Motion: on",
+ "home.motion_off": "Motion: off",
+ "home.card_about": "Vision & goals",
+ "home.card_about_desc": "What AssistCoach stands for and where it is heading.",
+ "home.card_offers_desc": "Plans and options for coaches and clubs.",
+ "home.ios_hint": "iPhone: Share ↗ → Add to Home Screen",
+ "home.android_hint": "Android: Menu ⋮ → Install app"
 }

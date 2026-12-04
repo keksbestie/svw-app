@@ -1667,5 +1667,20 @@
  "dyn.897": "El objetivo del partido final es la aplicación libre de todos los contenidos del entrenamiento en una forma cercana al juego. Los jugadores deben divertirse y poner en práctica los contenidos de forma autónoma.",
  "dyn.898": "El entrenamiento especial abarca áreas específicas fuera del marco habitual del equipo.\n\nÁreas: entrenamiento de porteros · entrenamiento atlético · entrenamiento de rehabilitación\n\nLos ejercicios pueden asignarse libremente a las secciones principales 1–5.",
  "dyn.899": "Ves una selección de {} ejercicios por sección.",
- "dyn.900": "Regístrate gratis para usar más ejercicios y todas las funciones."
+ "dyn.900": "Regístrate gratis para usar más ejercicios y todas las funciones.",
+ "cat.section": "Sección",
+ "cat.edit": "✏️ Editar",
+ "cat.search_in": "Buscar en {s}…",
+ "cat.more": "▼ Más",
+ "cat.no_text": "Aún no hay texto. Los administradores pueden añadirlo con «Editar».",
+ "home.what_do": "¿Qué quieres hacer?",
+ "home.intro": "Introducción",
+ "home.open": "Abrir",
+ "home.motion_on": "Movimiento: sí",
+ "home.motion_off": "Movimiento: no",
+ "home.card_about": "Visión y objetivos",
+ "home.card_about_desc": "Lo que representa AssistCoach y hacia dónde va.",
+ "home.card_offers_desc": "Planes y opciones para entrenadores y clubes.",
+ "home.ios_hint": "iPhone: Compartir ↗ → Añadir a pantalla de inicio",
+ "home.android_hint": "Android: Menú ⋮ → Instalar app"
 }

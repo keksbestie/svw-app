@@ -13,8 +13,8 @@ let IS_ADMIN=false, IS_REVIEWER=false, REVIEWER_SPORTS=[], apiOnline=false, sync
 // INIT
 // ══════════════════════════════════════════════════════
 async function init(){
-  applyTheme(localStorage.getItem('tb_theme') || localStorage.getItem('svw_theme')||'light'); applyI18n(); applyFontSize(currentFsIdx);
-  applyTheme(localStorage.getItem('tb_theme') || localStorage.getItem('svw_theme')||'light'); loadClubTheme();
+  applyTheme(savedTheme()); applyI18n(); applyFontSize(currentFsIdx);
+  applyTheme(savedTheme()); loadClubTheme();
   if(typeof handleInviteToken==='function') handleInviteToken();
   // Show app instantly from local cache
   loadLocal();
@@ -560,9 +560,43 @@ async function migrateImagesToStorage(){
 // ══════════════════════════════════════════════════════
 // PAGE NAV
 // ══════════════════════════════════════════════════════
-function goPage(name,btn){
+// Browser-Verlauf: Jede Seite bekommt einen Eintrag, damit die Zurück-Taste innerhalb der App navigiert
+let _navCur='home';
+try{history.replaceState({ac:'home'},'');}catch(e){}
+function _navPush(name){
+  try{
+    if(_navCur!==name){history.pushState({ac:name},'');}
+  }catch(e){}
+  _navCur=name;
+}
+// Zurück-Knopf der App: eine Seite zurück, ohne Verlauf (z. B. direkt aufgerufen) → Startseite
+function appBack(){
+  if(_navDepth>0){history.back();}
+  else goPage('home');
+}
+let _navDepth=0;
+window.addEventListener('popstate',function(e){
+  // Offene Fenster zuerst schließen und auf der Seite bleiben
+  let closed=false;
+  const shown=id=>{const el=document.getElementById(id);return !!el&&el.isConnected&&getComputedStyle(el).display!=='none';};
+  try{
+    if(shown('fieldOverlay')&&typeof closeFieldOverlay==='function'){closeFieldOverlay();closed=true;}
+    if(shown('helpOverlay')&&typeof closeHelpPanel==='function'){closeHelpPanel();closed=true;}
+    if(document.getElementById('moreSheet')){closeMoreSheet();closed=true;}
+    document.querySelectorAll('.mbg:not(.h)').forEach(m=>{if(m.id&&typeof closeMod==='function'){closeMod(m.id);closed=true;}});
+  }catch(_){}
+  if(closed){try{history.pushState({ac:_navCur},'');}catch(_){}return;}
+  const p=e.state&&e.state.ac;
+  if(!p)return;
+  _navDepth=Math.max(0,_navDepth-1);
+  goPage(p,null,true);
+  _navCur=p;
+});
+function goPage(name,btn,noPush){
   const homeEl=document.getElementById('page-home');
   if(GUEST_PAGES[name]&&isGuest()){showLoginRequired(GUEST_PAGES[name]);return;}
+  if(!noPush){if(_navCur!==name)_navDepth++;_navPush(name);}
+  else _navCur=name;
 
   // ── Go Home ──────────────────────────────────────────
   if(name==='home'){

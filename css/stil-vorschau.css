@@ -476,7 +476,7 @@ html[data-theme="light"] .club-chip{background:rgba(255,255,255,.7);border-color
 /* Verbindungsleiste (offline): schmale Pille oben mittig statt loser Text-Streifen */
 .apibar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;border-radius:99px;font:600 11px 'Barlow',sans-serif;letter-spacing:.08em;color:var(--text-1,#eef3f0);background:color-mix(in srgb,var(--bg,#05090d) 85%,transparent);border:1px solid rgba(255,170,60,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px -8px rgba(0,0,0,.6)}
 .apibar.h{display:none}
-@media (max-width:700px){.apibar{bottom:78px;max-width:calc(100% - 24px)}}
+@media (max-width:700px){.apibar{bottom:78px;width:max-content;max-width:calc(100% - 24px)}}
 .apibar .api-retry{font:inherit;letter-spacing:inherit;color:inherit;background:rgba(255,255,255,.08);border:0;border-radius:99px;padding:4px 10px;cursor:pointer}
 .apibar .api-retry:hover{background:rgba(255,255,255,.16)}
 

@@ -405,3 +405,33 @@ test('Stufe selbst wählen: Account-Knopf speichert und ändert das Limit', asyn
   expect(r).toEqual({ saved: 'basic_plus', plus: 12, tier: 'basic_plus', buttons: 3, active: 1 });
   expect(errors).toEqual([]);
 });
+
+test('Zurück-Taste des Browsers navigiert innerhalb der App und schließt zuerst offene Fenster', async ({ page }) => {
+  const errors = await openApp(page);
+  const cur = () => currentPage(page);
+  await page.evaluate(() => goPage('planner'));
+  await page.evaluate(() => goPage('longterm'));
+  await page.evaluate(() => goPage('calendar'));
+  expect(await cur()).toBe('page-calendar');
+  await page.goBack();
+  expect(await cur()).toBe('page-longterm');
+  await page.goBack();
+  expect(await cur()).toBe('page-planner');
+  await page.goBack();
+  expect(await cur()).toBe('page-home');
+  await page.goForward();
+  expect(await cur()).toBe('page-planner');
+  await page.goForward();
+  expect(await cur()).toBe('page-longterm');
+  // offenes Fenster: Zurück schließt es und bleibt auf der Seite
+  await page.evaluate(() => { openExDetail('t1'); });
+  await expect(page.locator('#exDetailMod')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#exDetailMod')).toBeHidden();
+  expect(await cur()).toBe('page-longterm');
+  // App-Zurück-Knopf (Impressum): eine Seite zurück
+  await page.evaluate(() => goPage('impressum'));
+  await page.evaluate(() => appBack());
+  await page.waitForFunction(() => document.getElementById('page-longterm').classList.contains('active'));
+  expect(errors).toEqual([]);
+});

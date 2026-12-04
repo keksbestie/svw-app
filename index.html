@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<script>try{if(localStorage.getItem("tb_theme_choice")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <meta name="theme-color" content="#22a05f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -246,7 +247,7 @@
     <p class="home-hero-sub" id="homeHeroSub">Übungen planen, strukturieren und langfristig periodisieren – alles an einem Ort.</p>
     <div id="homeHeroBtns" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;justify-content:center;">
       <button onclick="goPage('about')" class="home-hero-btn" style="padding:8px 20px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:background .2s;" data-i18n="home.vision_ziele">Vision &amp; Ziele ↗</button>
-      <button onclick="window._showOnboarding()" class="home-hero-btn" style="padding:8px 16px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .2s;" id="onboardingBtn">&#127973; Einführung</button>
+      <button onclick="window._showOnboarding()" class="home-hero-btn" style="padding:8px 16px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .2s;" id="onboardingBtn">&#127973; <span data-i18n="home.intro">Einführung</span></button>
       <button onclick="goPage('angebote')" class="home-hero-btn" style="padding:8px 16px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .2s;" id="offersBtn">&#127991;&#65039; Angebote</button>
     </div>
   </div>
@@ -337,7 +338,7 @@
     <div style="text-align:left;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#fff;letter-spacing:.3px;" data-i18n="home.auch_auf_dem_handy">📲 Auch auf dem Handy</div>
       <div style="font-size:12px;color:rgba(255,255,255,.85);line-height:1.5;margin-top:2px;" data-i18n="home.qr_code_mit_der_handykamera">QR-Code mit der Handykamera scannen und AssistCoach als App speichern.</div>
-      <div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:4px;">iPhone: Teilen ↗ → Zum Home-Bildschirm<br>Android: Menü ⋮ → App installieren</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:4px;"><span data-i18n="home.ios_hint">iPhone: Teilen ↗ → Zum Home-Bildschirm</span><br><span data-i18n="home.android_hint">Android: Menü ⋮ → App installieren</span></div>
     </div>
   </div>
   <footer style="text-align:center;padding:20px 24px;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;">
@@ -880,7 +881,7 @@
 <!-- IMPRESSUM PAGE -->
 <div id="page-impressum" class="page">
   <div class="inner" style="max-width:680px;padding-bottom:60px;">
-    <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">← Zurück</button>
+    <button onclick="appBack()" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">← Zurück</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Impressum</h1>
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">Angaben gem&auml;&szlig; &sect; 5 DDG</p>
 
@@ -1095,7 +1096,7 @@
 <!-- DATENSCHUTZ PAGE -->
 <div id="page-datenschutz" class="page">
   <div class="inner" style="max-width:680px;padding-bottom:60px;">
-    <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
+    <button onclick="appBack()" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Datenschutzerkl&auml;rung</h1>
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">Gem&auml;&szlig; DSGVO und TDDDG</p>
 
@@ -1190,7 +1191,7 @@
 <!-- AGB PAGE -->
 <div id="page-agb" class="page">
   <div class="inner" style="max-width:680px;padding-bottom:60px;">
-    <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
+    <button onclick="appBack()" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Allgemeine Gesch&auml;ftsbedingungen (AGB)</h1>
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">AssistCoach &ndash; assistcoach.app</p>
 
@@ -2495,7 +2496,7 @@
 <script src="js/00-supabase.js?v=20261125"></script>
 <script src="data/exercises.default.js?v=20261008"></script>
 <script src="js/01-i18n-theme.js?v=20261008"></script>
-<script src="js/02-core-state.js?v=20261125"></script>
+<script src="js/02-core-state.js?v=20261204"></script>
 <script src="js/03-submit-page.js?v=20261008"></script>
 <script src="js/04-planner.js?v=20261127"></script>
 <script src="js/05-catalog.js?v=20261008"></script>
