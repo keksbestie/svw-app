@@ -283,7 +283,7 @@ function closeLangDrop() {
 }
 
 document.addEventListener('click', e => {
-  if (!document.getElementById('langSel').contains(e.target)) closeLangDrop();
+  if (!e.target.closest('#langSel, #homeLangSel')) closeLangDrop();
 });
 
 // ══════════════════════════════════════════════════════════════════

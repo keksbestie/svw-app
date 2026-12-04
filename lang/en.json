@@ -624,7 +624,7 @@
  "dyn.473": "Show my name in the catalog (",
  "dyn.474": "Submit & add to current plan",
  "dyn.475": "Create exercises now",
- "dyn.476": "Lead-in",
+ "dyn.476": "Lead-up",
  "dyn.477": "All",
  "dyn.478": "No tags yet",
  "dyn.479": "Menu ⋮ →",
@@ -794,7 +794,7 @@
  "dyn.653": "Hard",
  "dyn.654": "High",
  "dyn.655": "Main part",
- "dyn.656": "Final game",
+ "dyn.656": "Closing game",
  "dyn.657": "Special training",
  "dyn.658": "Goalkeeper",
  "dyn.659": "Centre-back",
@@ -1660,5 +1660,13 @@
  "submit.z_b_max_muller": "e.g. Max Müller",
  "submit.zahlbares_material_anzahl_wa": "Countable equipment (choose quantity):",
  "submit.zuruck_zum_login": "Back to login",
- "submit.zuspielring": "Passing ring"
+ "submit.zuspielring": "Passing ring",
+ "dyn.893": "The players have time to work on small individual technical tasks. Many ball contacts for quick ball familiarisation. No opponent or time pressure during execution. Light activation to start the session.\n\nAreas: individual ball handling · small-group exercises · small games",
+ "dyn.894": "The players are to be specifically prepared for the demands of the session. Exercises are aligned with the training focus. Reflect a varied load profile.\n\nFocus: ball handling · multi-sport · athletics · cognition\n\nThe aim is to recreate specific football demands in an exercise or game form and to improve them over time. At the same time, a well-rounded movement repertoire should develop to support the child's motor and coordination development.",
+ "dyn.895": "The aim of the lead-up is the technical and tactical preparation for the main part of the session. The exercises are aligned with the training focus of the main part.\n\nFocus: one-touch & passing technique · one-touch & feinting · one-touch & shooting technique",
+ "dyn.896": "The aim of the main part is an intensive engagement with the training focus in complex game forms.\n\nFocus: 1v1 attacking & defending · passing quality · shooting quality\n\nIn challenging, game-like exercises the players should apply and consolidate the techniques and tactical behaviours they have learned.",
+ "dyn.897": "The aim of the closing game is the free application of all training content in a game-like form. The players should have fun and put the content into practice on their own.",
+ "dyn.898": "Special training covers specific areas outside the regular team setting.\n\nAreas: goalkeeper training · athletic training · rehab training\n\nExercises can be assigned freely to the main sections 1–5.",
+ "dyn.899": "You see a selection of {} exercises per section.",
+ "dyn.900": "Sign up for free to use more exercises and all features."
 }

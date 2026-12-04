@@ -794,7 +794,7 @@
  "dyn.653": "Zor",
  "dyn.654": "Yüksek",
  "dyn.655": "Ana bölüm",
- "dyn.656": "Final maçı",
+ "dyn.656": "Final oyunu",
  "dyn.657": "Özel antrenman",
  "dyn.658": "Kaleci",
  "dyn.659": "Stoper",
@@ -1660,5 +1660,13 @@
  "submit.z_b_max_muller": "ör. Max Müller",
  "submit.zahlbares_material_anzahl_wa": "Sayılabilir malzeme (miktarı seçin):",
  "submit.zuruck_zum_login": "Girişe dön",
- "submit.zuspielring": "Pas halkası"
+ "submit.zuspielring": "Pas halkası",
+ "dyn.893": "Oyuncular küçük bireysel teknik görevler üzerinde çalışmak için zaman bulur. Topa hızlı alışmak için çok sayıda top teması. Uygulama sırasında rakip veya zaman baskısı yok. Antrenmana başlamak için hafif bir ısınma.\n\nAlanlar: bireysel top kontrolü · küçük grup alıştırmaları · küçük oyunlar",
+ "dyn.894": "Oyuncular antrenmanın yüklerine hedefli biçimde hazırlanmalıdır. Alıştırmalar antrenman odağına göre düzenlenir. Çeşitli bir yük profili oluşturulur.\n\nOdak: top kontrolü · çok sporlu çalışma · atletizm · bilişsel beceriler\n\nAmaç, futbolun yüklerini bir alıştırma veya oyun biçiminde yeniden oluşturmak ve zamanla geliştirmektir. Aynı zamanda çocuğun motor ve koordinasyon gelişimini desteklemek için bütüncül bir hareket repertuvarı oluşmalıdır.",
+ "dyn.895": "Giriş bölümünün amacı, antrenmanın ana bölümüne teknik ve taktik hazırlıktır. Alıştırmalar ana bölümün antrenman odağına göre düzenlenir.\n\nOdak: tek dokunuş ve pas tekniği · tek dokunuş ve plase hareketleri · tek dokunuş ve şut tekniği",
+ "dyn.896": "Ana bölümün amacı, antrenman odağıyla karmaşık oyun biçimlerinde yoğun biçimde çalışmaktır.\n\nOdak: 1'e 1 hücum ve savunma · pas kalitesi · şut kalitesi\n\nOyuncular, oyuna yakın zorlayıcı alıştırmalarda öğrendikleri teknikleri ve taktik davranışları uygulamalı ve pekiştirmelidir.",
+ "dyn.897": "Final oyununun amacı, tüm antrenman içeriklerinin oyuna yakın bir biçimde serbestçe uygulanmasıdır. Oyuncular eğlenmeli ve içerikleri kendi başlarına uygulamalıdır.",
+ "dyn.898": "Özel antrenman, normal takım düzeninin dışındaki belirli alanları kapsar.\n\nAlanlar: kaleci antrenmanı · atletik antrenman · rehabilitasyon antrenmanı\n\nAlıştırmalar ana bölümler 1–5'e serbestçe atanabilir.",
+ "dyn.899": "Bölüm başına {} alıştırmadan oluşan bir seçki görüyorsun.",
+ "dyn.900": "Daha fazla alıştırma ve tüm özellikler için ücretsiz kaydol."
 }

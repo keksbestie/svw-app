@@ -246,6 +246,16 @@ test('Laufzeit-Übersetzer: Meldungen und Dialoge erscheinen in der gewählten S
   expect(errors).toEqual([]);
 });
 
+test('Startseite: Sprachmenü öffnet sich vor der Anmeldung und schaltet um', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { const o = document.getElementById('onboardingOverlay'); if (o) o.remove(); });
+  await page.click('#homeLangBtn');
+  await expect(page.locator('#homeLangDrop')).toHaveClass(/open/);
+  await page.click('#homeLangDrop [data-lang="fr"]');
+  await expect.poll(() => page.evaluate(() => currentLang)).toBe('fr');
+  expect(errors).toEqual([]);
+});
+
 test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
   const errors = await openApp(page);
   await page.evaluate(() => goPage('planner'));
