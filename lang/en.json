@@ -1683,5 +1683,9 @@
  "home.card_offers_desc": "Plans and options for coaches and clubs.",
  "home.ios_hint": "iPhone: Share ↗ → Add to Home Screen",
  "home.android_hint": "Android: Menu ⋮ → Install app",
- "dyn.901": "The warm-up prepares all children specifically for the demands ahead — both to prevent injuries and as a clear signal that training has begun. At the same time, it is ideal as an introduction to the respective training focus. Intensity should be deliberately increased so that the children are activated and ready for the rest of the session."
+ "dyn.901": "The warm-up prepares all children specifically for the demands ahead — both to prevent injuries and as a clear signal that training has begun. At the same time, it is ideal as an introduction to the respective training focus. Intensity should be deliberately increased so that the children are activated and ready for the rest of the session.",
+ "dyn.902": "Open Field describes the phase from the children's arrival until the official start of training. The aim is to use this time actively: all children activate themselves independently with simple exercises",
+ "dyn.903": "The lead-up aims directly at the training focus of the day and prepares the main part. The children develop a first basic understanding of the upcoming demands and practise correct execution — with no or only little pressure. The emphasis is on understanding, not intensity. The lead-up does not have to take place in isolation but can flow smoothly out of the warm-up.",
+ "dyn.904": "The main part forms the core of the training. Building on Open Field and the lead-up, a consistent chain of content emerges across the whole session. The training focus is addressed clearly and directly here — with the aim that execution still feels as intuitive as possible for the children. Intensity should be deliberately high in order to simulate competition-like conditions and to train with purpose.",
+ "dyn.905": "Open Field describes the phase from the children's arrival until the official start of training. The aim is to use this time actively: all children activate themselves independently with simple exercises."
 }

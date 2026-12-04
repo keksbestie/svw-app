@@ -1683,5 +1683,9 @@
  "home.card_offers_desc": "Antrenörler ve kulüpler için paketler ve olanaklar.",
  "home.ios_hint": "iPhone: Paylaş ↗ → Ana Ekrana Ekle",
  "home.android_hint": "Android: Menü ⋮ → Uygulamayı yükle",
- "dyn.901": "Isınma, tüm çocukları önlerindeki yüklere hedefli biçimde hazırlar — hem sakatlıkları önlemek hem de antrenmanın başladığına dair net bir işaret olarak. Aynı zamanda ilgili antrenman odağına giriş için idealdir. Çocukların antrenmanın geri kalanı için aktif ve hazır olması için yoğunluk bilinçli olarak artırılmalıdır."
+ "dyn.901": "Isınma, tüm çocukları önlerindeki yüklere hedefli biçimde hazırlar — hem sakatlıkları önlemek hem de antrenmanın başladığına dair net bir işaret olarak. Aynı zamanda ilgili antrenman odağına giriş için idealdir. Çocukların antrenmanın geri kalanı için aktif ve hazır olması için yoğunluk bilinçli olarak artırılmalıdır.",
+ "dyn.902": "Open Field, çocukların gelişinden antrenmanın resmî başlangıcına kadar olan dönemi tanımlar. Amaç bu süreyi etkin kullanmaktır: tüm çocuklar basit alıştırmalarla kendi kendilerini harekete geçirir",
+ "dyn.903": "Giriş bölümü doğrudan günün antrenman odağını hedefler ve ana bölümü hazırlar. Çocuklar yaklaşan gereksinimler hakkında ilk temel kavrayışı geliştirir ve doğru uygulamayı baskısız veya yalnızca az baskıyla çalışır. Ön planda anlamak vardır, yoğunluk değil. Giriş bölümünün ayrı bir blok olması gerekmez, ısınmadan akıcı biçimde de çıkabilir.",
+ "dyn.904": "Ana bölüm antrenmanın içeriksel çekirdeğini oluşturur. Open Field ve giriş bölümü üzerine kurularak tüm antrenman boyunca tutarlı bir içerik zinciri oluşur. Antrenman odağı burada açık ve doğrudan ele alınır — amaç, uygulamanın çocuklar için yine de mümkün olduğunca sezgisel görünmesidir. Müsabakaya benzer koşulları canlandırmak ve hedefli çalışmak için yoğunluk bilinçli olarak yüksek olmalıdır.",
+ "dyn.905": "Open Field, çocukların gelişinden antrenmanın resmî başlangıcına kadar olan dönemi tanımlar. Amaç bu süreyi etkin kullanmaktır: tüm çocuklar basit alıştırmalarla kendi kendilerini harekete geçirir."
 }
