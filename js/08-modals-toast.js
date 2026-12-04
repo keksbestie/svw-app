@@ -99,3 +99,39 @@ function openMoreSheet(){
 // ══════════════════════════════════════════════════════
 // DEFAULT DATA
 // ══════════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════════
+// TAG-WÄCHTER: ein Trainingselement gibt es nur in EINER Form
+// Prüft jeden neuen Tag gegen alle vorhandenen. Gleiche Tags werden still zusammengeführt,
+// ähnliche werden zur Auswahl vorgeschlagen. Liefert den endgültigen Tag oder '' (verworfen).
+// ══════════════════════════════════════════════════════
+function allKnownTags(){
+  const s=(typeof _curSportId==='function')?_curSportId():'fussball';
+  const out=new Set();
+  [].concat(typeof exercises!=='undefined'?exercises:[], typeof submissions!=='undefined'?submissions:[])
+    .filter(e=>(e.sport||'fussball')===s).forEach(e=>(e.tags||[]).forEach(t=>out.add(t)));
+  return [...out];
+}
+function tagGate(raw){
+  return new Promise(resolve=>{
+    const cleaned=String(raw||'').replace(/^#/,'').trim();
+    if(!cleaned){resolve('');return;}
+    const v=TagCanon.norm(cleaned);
+    if(!v){showToast('„'+cleaned.toUpperCase()+'“ ist kein Trainingselement und wurde nicht übernommen');resolve('');return;}
+    if(v!==cleaned.toUpperCase()) showToast('„'+cleaned.toUpperCase()+'“ → „'+v+'“ (gleiche Bedeutung)');
+    const known=allKnownTags();
+    if(known.includes(v)){resolve(v);return;}
+    const sim=TagCanon.similar(v,known);
+    if(!sim.length){resolve(v);return;}
+    const ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
+    const done=r=>{ov.remove();resolve(r);};
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--card,#1b1f27);color:var(--text,#fff);border-radius:14px;padding:18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5);';
+    box.innerHTML='<div style="font-weight:700;margin-bottom:6px;">Gibt es schon in ähnlicher Form</div><div style="font-size:13px;opacity:.8;margin-bottom:12px;">Du möchtest „'+esc(v)+'“ anlegen. Meinst du eins davon?</div>';
+    sim.forEach(s=>{const b=document.createElement('button');b.className='btn';b.style.cssText='display:block;width:100%;margin-bottom:8px;';b.textContent='Vorhandenen nehmen: '+s;b.onclick=()=>done(s);box.appendChild(b);});
+    const nb=document.createElement('button');nb.className='btn';nb.style.cssText='display:block;width:100%;margin-bottom:8px;opacity:.75;';nb.textContent='Neu anlegen: '+v;nb.onclick=()=>done(v);box.appendChild(nb);
+    const cb=document.createElement('button');cb.style.cssText='background:none;border:none;color:inherit;opacity:.6;width:100%;cursor:pointer;';cb.textContent='Abbrechen';cb.onclick=()=>done('');box.appendChild(cb);
+    ov.appendChild(box);document.body.appendChild(ov);
+  });
+}

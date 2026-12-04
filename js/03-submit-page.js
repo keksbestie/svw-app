@@ -46,7 +46,7 @@ if(error){console.error('loadSubmissions error:',error);submissions=[];return;}
   submissions=(data||[]).map(e=>({
     id:e.id,name:e.name,desc:e.description,players:e.players,
     duration:e.duration,material:e.material,section:e.section,
-    intensity:e.difficulty,tags:e.tags||[],diagram:e.image,
+    intensity:e.difficulty,tags:TagCanon.normList(e.tags),diagram:e.image,
     canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',material:e.material||'',
     author:e.author_name||e.created_by,status:e.status,sport:e.sport||'',ageGroups:e.age_groups||[],
     submittedAt:new Date(e.created_at).toLocaleDateString('de-DE'),
@@ -112,6 +112,7 @@ async function renderSubmitPage(){
     document.getElementById('adminPlanQueueWrap').style.display = canReview ? 'block' : 'none';
     { const bw=document.getElementById('adminBlockQueueWrap'); if(bw) bw.style.display = canReview ? 'block' : 'none'; }
     { const tw=document.getElementById('tpdImportWrap'); if(tw) tw.style.display = IS_ADMIN ? 'block' : 'none'; }
+    { const tc=document.getElementById('tagCleanWrap'); if(tc) tc.style.display = IS_ADMIN ? 'block' : 'none'; }
     // Canvas wird per Button im fieldOverlay geöffnet
   }
   if(typeof _updateFieldTypeOptions==='function') _updateFieldTypeOptions();
@@ -444,11 +445,12 @@ function updateSubmitChecklist(){
 }
 
 // ── Tags for submit form ─────────────────────────────
-function addSTag(val){
+async function addSTag(val){
   const inp = document.getElementById('sTagIn');
-  const v = (val || (inp&&inp.value)||'').trim().toUpperCase();
-  if(v && !submitTags.includes(v)){ submitTags.push(v); if(inp&&!val) inp.value=''; renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
-  else if(inp&&!val) inp.value='';
+  const raw = (val || (inp&&inp.value)||'');
+  if(inp&&!val) inp.value='';
+  const v = await tagGate(raw);
+  if(v && !submitTags.includes(v)){ submitTags.push(v); renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
 }
 function removeSTag(t){ submitTags = submitTags.filter(x=>x!==t); renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
 function renderSTagDisplay(){
@@ -783,8 +785,9 @@ async function reviewAction(action){
     material:document.getElementById('rv-mat').value.trim(),
     section:parseInt(document.getElementById('rv-sec').value),
     difficulty:document.getElementById('rv-intensity').value,
-    tags:document.getElementById('rv-tags').value.split(',').map(t=>t.trim().toUpperCase()).filter(Boolean)
+    tags:[]
   };
+  { const _t=[]; if(action!=='delete') for(const raw of document.getElementById('rv-tags').value.split(',')){ if(!raw.trim()) continue; const v=await tagGate(raw); if(v&&!_t.includes(v)) _t.push(v); } updates.tags=_t; }
   { const _ra=getAgeSel('rvAgePick'),_prev=((submissions.find(x=>x.id===reviewingId)||{}).ageGroups||[]);
     if(_ra.length||_prev.length) updates.age_groups=_ra.length?_ra:null; }
   if(action==='delete'){

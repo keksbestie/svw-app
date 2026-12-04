@@ -417,8 +417,8 @@ function tt(key) { return i18nText(key, TRANSLATIONS.de[key] || key); }
 // ══════════════════════════════════════════════════════
 const DEFAULT_CLUSTERS = {
   'ATHLETIK':  {color:'#c62828', bg:'#fdecea', tags:['SPRINT','KOORDINATION','MOBILITY','SPRUNGKRAFT','STABILITÄT','COD','KRAFT','REAKTION','AUSDAUER']},
-  'TECHNIK':   {color:'#1565c0', bg:'#e3f0fd', tags:['BALLBEHANDLUNG','PASSSPIEL','DRIBBLING','TORABSCHLUSS','FLANKE','HEREINGABE','SCHUSSTECHNIK','PASSTECHNIK','FIRST-TOUCH','TWO-TOUCH','FUSSBALLTENNIS']},
-  'TAKTIK':    {color:'#6a1b9a', bg:'#f3e5f5', tags:['1VS1','2VS2','ZWEIKAMPF','ÜBERZAHL','UMSCHALTEN','PRESSING','VORORIENTIERUNG','HINTERLAUFEN','BALLABSCHIRMEN']},
+  'TECHNIK':   {color:'#1565c0', bg:'#e3f0fd', tags:['BALLBEHANDLUNG','PASSSPIEL','DRIBBLING','TORABSCHLUSS','FLANKEN','HEREINGABE','SCHUSSTECHNIK','PASSTECHNIK','FIRST-TOUCH','TWO-TOUCH','FUSSBALLTENNIS']},
+  'TAKTIK':    {color:'#6a1b9a', bg:'#f3e5f5', tags:['1 GEGEN 1','2 GEGEN 2','ZWEIKAMPF','ÜBERZAHL','UMSCHALTEN','PRESSING','VORORIENTIERUNG','HINTERLAUFEN','BALLABSCHIRMEN']},
   'KOGNITION': {color:'#e65100', bg:'#fff3e0', tags:['KOGNITION','ENTSCHEIDUNG','ÜBERSICHT']},
   'POLYSPORT': {color:'#2e7d32', bg:'#e8f5e9', tags:['VOLLEYBALL','HANDBALL','HOCKEY','TCHOUKBALL','SPIKEBALL','POLYSPORT']},
   'SPIEL':     {color:'#ad1457', bg:'#fce4ec', tags:['SPIELFORM','FANGENSPIELE','KLEINFELD','FREIESPIEL','RONDO']},
@@ -434,14 +434,15 @@ function getSecClusters(secIdx){ return SECTION_CLUSTERS[secIdx]||SECTION_CLUSTE
 
 function getCluster(tag, secIdx){
   const clusters = secIdx!=null ? getSecClusters(secIdx) : getSecClusters(activeSec);
-  const t=tag.toUpperCase();
+  const t=TagCanon.norm(tag)||tag.toUpperCase(); // gleiche Schreibweise wie im Katalog (z. B. 1VS1 = 1 GEGEN 1)
+  const has=cl=>cl.tags.some(x=>(TagCanon.norm(x)||x.toUpperCase())===t);
   for(const [name,cl] of Object.entries(clusters)){
-    if(cl.tags.map(x=>x.toUpperCase()).includes(t)) return{name,...cl};
+    if(has(cl)) return{name,...cl};
   }
   // Fallback: check all sections
   for(const sc of SECTION_CLUSTERS){
     for(const [name,cl] of Object.entries(sc)){
-      if(cl.tags.map(x=>x.toUpperCase()).includes(t)) return{name,...cl};
+      if(has(cl)) return{name,...cl};
     }
   }
   return{name:'SONSTIGE',...clusters['SONSTIGE']};
