@@ -69,38 +69,46 @@ function hideLS(){const l=document.getElementById('ls');l.classList.add('fade');
 function mapExercise(e){
   return {id:e.id,name:e.name,players:e.players,material:e.material,section:e.section,
     difficulty:e.difficulty,desc:e.description,tags:TagCanon.normList(e.tags),image:e.image,status:e.status,duration:e.duration,
-    canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[]};
+    canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null};
 }
 // Sportartfilter: Übungen ohne sport-Angabe gelten als Fußball
 function _curSportId(){return (window.currentSport&&window.currentSport.id)||'fussball';}
 function _ballIcon(){const s=_curSportId();return s==='volleyball'?'🏐':s==='tennis'?'🎾':'⚽';}
-// ── Zugriffsstufen: Gast / Advanced+ ──
-// Gäste (nicht angemeldet) sehen je Abschnitt nur GUEST_EX_PER_SEC Übungen. Feste Auswahl: Ids in GUEST_FIXED_IDS
-// eintragen; ist die Liste leer, gelten die ersten drei des Abschnitts nach Namen.
-const GUEST_EX_PER_SEC=3;
+// ── Zugriffsstufen ──
+// Übungen pro Abschnitt: Gast 1, Basic 6, Basic + 12, Advanced 20, Pro und Admin alle. Selbst eingereichte (freigegebene)
+// Übungen kommen immer zusätzlich dazu. Die Auswahl ist fest: zuerst die Ids aus GUEST_FIXED_IDS, danach nach Namen.
+// So enthält jede höhere Stufe alle Übungen der niedrigeren.
+const TIER_LIMITS={guest:1,basic:6,basic_plus:12,advanced:20,pro:Infinity};
+const TIER_NAMES={guest:'Gast',basic:'Basic',basic_plus:'Basic +',advanced:'Advanced',pro:'Pro'};
 const GUEST_FIXED_IDS=[];
 const SEC_SONDER=5; // Reiter „Sondertraining“: erst ab Advanced
+let USER_TIER=(()=>{try{return localStorage.getItem('ac_tier')||'basic';}catch(e){return 'basic';}})(); // Stufe des angemeldeten Kontos (profiles.tier); ohne Spalte in der Datenbank bleibt es Basic
 let _authPending=true; // true, bis init() den Anmeldestatus geklärt hat
 function _likelyMember(){ // Es liegt eine gespeicherte Sitzung vor: nicht kurz als Gast anzeigen
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k||''))return true;}}catch(e){}
   return false;
 }
 function isGuest(){return !currentUser&&!(_authPending&&_likelyMember());}
-// Vorbereitet für ein Konto-Feld „Stufe“. Bis es die Stufen in der Datenbank gibt, sehen nur Admins den Reiter.
-function hasAdvanced(){return !!(IS_ADMIN||(typeof USER_TIER!=='undefined'&&(USER_TIER==='advanced'||USER_TIER==='pro')));}
+function currentTier(){return isGuest()?'guest':(TIER_LIMITS[USER_TIER]!==undefined?USER_TIER:'basic');}
+function exLimitPerSec(){return IS_ADMIN?Infinity:TIER_LIMITS[currentTier()];}
+function _ownEx(e){return !!(currentUser&&e.createdBy&&e.createdBy===currentUser.id);}
+function hasAdvanced(){return !!(IS_ADMIN||USER_TIER==='advanced'||USER_TIER==='pro')&&!isGuest();}
 function sectionVisible(i){return i!==SEC_SONDER||hasAdvanced();}
-function guestAllowedIds(){
-  const ids=new Set(GUEST_FIXED_IDS.map(String));
-  if(ids.size)return ids;
-  const bySec={};
-  exercises.filter(e=>e.status==='approved'||!e.status).forEach(e=>{const k=(e.sport||'fussball')+'|'+e.section;(bySec[k]=bySec[k]||[]).push(e);});
-  Object.values(bySec).forEach(l=>l.sort((a,b)=>String(a.name).localeCompare(String(b.name),'de')).slice(0,GUEST_EX_PER_SEC).forEach(e=>ids.add(String(e.id))));
+// Ids der Übungen, die das Konto laut Stufe sehen darf (ohne die eigenen, die immer zusätzlich sichtbar sind)
+function tierAllowedIds(){
+  const lim=exLimitPerSec();
+  if(lim===Infinity)return null;
+  const fixed=new Set(GUEST_FIXED_IDS.map(String)),bySec={};
+  exercises.filter(e=>(e.status==='approved'||!e.status)&&!_ownEx(e)).forEach(e=>{const k=(e.sport||'fussball')+'|'+e.section;(bySec[k]=bySec[k]||[]).push(e);});
+  const ids=new Set();
+  Object.values(bySec).forEach(l=>l.sort((a,b)=>(fixed.has(String(b.id))-fixed.has(String(a.id)))||String(a.name).localeCompare(String(b.name),'de')).slice(0,lim).forEach(e=>ids.add(String(e.id))));
   return ids;
 }
 function sportExercises(){
   const s=_curSportId();
   let l=exercises.filter(e=>(e.sport||'fussball')===s&&sectionVisible(e.section));
-  if(isGuest()){const ok=guestAllowedIds();l=l.filter(e=>ok.has(String(e.id)));}
+  const ok=tierAllowedIds();
+  if(ok)l=l.filter(e=>ok.has(String(e.id))||_ownEx(e));
   return l;
 }
 // Gäste dürfen nur den Katalog ansehen; alles andere verlangt die Anmeldung
@@ -308,6 +316,11 @@ async function loadAPI(){
     if(user){
       const {data:profile}=await _supabase.from('profiles').select('role,reviewer_sports,club_id,club_role').eq('id',user.id).single();
       IS_ADMIN=profile?.role==='admin';
+      try{ // Stufe: Spalte profiles.tier ist neu; fehlt sie, bleibt es bei Basic
+        const {data:tr,error:te}=await _supabase.from('profiles').select('tier').eq('id',user.id).single();
+        if(!te&&tr&&tr.tier){USER_TIER=tr.tier;try{localStorage.setItem('ac_tier',tr.tier);}catch(e){}}
+        else if(te){try{USER_TIER=localStorage.getItem('ac_tier')||'basic';}catch(e){}}
+      }catch(e){}
       IS_REVIEWER=profile?.role==='reviewer';
       REVIEWER_SPORTS=profile?.reviewer_sports||[];
       if(typeof loadClubData==='function') await loadClubData(user.id);

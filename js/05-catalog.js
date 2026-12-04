@@ -271,15 +271,27 @@ function openExDetail(id){
   openMod('exDetailMod');
 }
 
-// Gäste: weitere Karten als unscharfe Platzhalter ohne echte Inhalte (nicht anklickbar)
+// Karten über dem Limit der Stufe: unscharfe Platzhalter ohne echte Inhalte (Klick führt zu Anmeldung bzw. Angebote)
+function _tierLockedCount(sec){
+  const lim=exLimitPerSec();if(lim===Infinity)return 0;
+  const s=_curSportId();
+  const total=exercises.filter(e=>(e.sport||'fussball')===s&&e.section===sec&&(e.status==='approved'||!e.status)&&!_ownEx(e)).length;
+  return Math.max(total-lim,0);
+}
 function _lockedCardsHTML(sec,noFilter){
   if(!noFilter)return '';
-  const s=_curSportId();
-  const total=exercises.filter(e=>(e.sport||'fussball')===s&&e.section===sec&&(e.status==='approved'||!e.status)).length;
-  const n=Math.min(Math.max(total-GUEST_EX_PER_SEC,0),9);
+  const n=Math.min(_tierLockedCount(sec),9),guest=isGuest();
+  const act=guest?"showLoginRequired('Alle Übungen')":"goPage('angebote')";
   let h='';
-  for(let i=0;i<n;i++)h+=`<div class="card card-locked" aria-hidden="true" onclick="showLoginRequired('Alle Übungen')"><div class="cimg"><div class="cimg-field"><div class="cimg-field-lines"></div></div></div><div class="cbody"><div class="cname">Übung gesperrt</div><div class="cdesc">Melde dich an, um diese Übung zu sehen und alle Funktionen zu nutzen.</div></div></div>`;
+  for(let i=0;i<n;i++)h+=`<div class="card card-locked" aria-hidden="true" onclick="${act}"><div class="cimg"><div class="cimg-field"><div class="cimg-field-lines"></div></div></div><div class="cbody"><div class="cname">Übung gesperrt</div><div class="cdesc">${guest?'Melde dich an, um diese Übung zu sehen und alle Funktionen zu nutzen.':'Mit einer höheren Stufe siehst du mehr Übungen.'}</div></div></div>`;
   return h;
+}
+function _tierNoteHTML(sec){
+  if(!_tierLockedCount(sec))return '';
+  const lim=exLimitPerSec(),guest=isGuest(),name=TIER_NAMES[currentTier()];
+  const head=guest?`Du siehst ${lim} ${lim===1?'Übung':'Übungen'} pro Abschnitt.`:`Mit ${name} siehst du ${lim} Übungen pro Abschnitt, eigene Übungen immer zusätzlich.`;
+  const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
+  return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
 }
 function switchSec(idx){if(!sectionVisible(idx))idx=0;activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st').forEach((b,i)=>b.classList.toggle('active',i===idx));renderSection();}
 
@@ -382,7 +394,7 @@ function renderSection(){
             }).join('')}
             ${!allTags.length?'<span style="font-size:10px;color:var(--gm);">Noch keine Tags</span>':''}
           </div>
-          ${isGuest()?`<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">Du siehst eine Auswahl von ${GUEST_EX_PER_SEC} Übungen pro Abschnitt.</strong> Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · <a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`:''}
+          ${_tierNoteHTML(activeSec)}
           <div style="font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gm);margin-bottom:11px;">${filtered.length} von ${sEx.length} Übungen</div>
           <div class="exgrid${_catalogView==='collapsed'?' collapsed':''}">
             ${filtered.length===0
