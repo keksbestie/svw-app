@@ -1682,5 +1682,6 @@
  "home.card_about_desc": "Lo que representa AssistCoach y hacia dónde va.",
  "home.card_offers_desc": "Planes y opciones para entrenadores y clubes.",
  "home.ios_hint": "iPhone: Compartir ↗ → Añadir a pantalla de inicio",
- "home.android_hint": "Android: Menú ⋮ → Instalar app"
+ "home.android_hint": "Android: Menú ⋮ → Instalar app",
+ "dyn.901": "El calentamiento prepara a todos los niños de forma específica para las cargas que vienen — tanto para prevenir lesiones como como señal clara de que el entrenamiento ha comenzado. Al mismo tiempo, es ideal como introducción al enfoque de cada entrenamiento. La intensidad debe aumentarse de forma deliberada para que los niños estén activados y listos para el resto del entrenamiento."
 }

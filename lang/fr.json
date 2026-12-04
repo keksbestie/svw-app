@@ -1682,5 +1682,6 @@
  "home.card_about_desc": "Ce que représente AssistCoach et où il va.",
  "home.card_offers_desc": "Offres et possibilités pour entraîneurs et clubs.",
  "home.ios_hint": "iPhone : Partager ↗ → Sur l’écran d’accueil",
- "home.android_hint": "Android : Menu ⋮ → Installer l’app"
+ "home.android_hint": "Android : Menu ⋮ → Installer l’app",
+ "dyn.901": "L'échauffement prépare tous les enfants de manière ciblée aux sollicitations à venir — à la fois pour prévenir les blessures et comme signal clair que l'entraînement a commencé. En même temps, il est idéal comme introduction à l'objectif de la séance. L'intensité doit être augmentée volontairement afin que les enfants soient activés et prêts pour le reste de l'entraînement."
 }
