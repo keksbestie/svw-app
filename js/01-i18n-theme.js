@@ -211,12 +211,18 @@ function dynStartObserver() {
   });
   dynObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: DYN_ATTRS });
 }
+let dynShownLang = 'de';
 function dynApply() {
-  if (currentLang === 'de') { dynRestore(); return; }
+  if (currentLang === 'de') { dynRestore(); dynShownLang = 'de'; return; }
   if (!DE_DICT || !LANG_FILES[currentLang]) return;
   dynStartObserver();
   dynBusy = true;
-  try { dynWalk(document.body); } finally { dynBusy = false; }
+  try {
+    // Sprachwechsel zwischen zwei Fremdsprachen: erst zurueck auf Deutsch, sonst bleibt der alte Text stehen
+    if (dynShownLang !== currentLang) dynRestore();
+    dynShownLang = currentLang;
+    dynWalk(document.body);
+  } finally { dynBusy = false; }
 }
 // Native Dialoge mit uebersetztem Text
 ['alert', 'confirm', 'prompt'].forEach(fn => {

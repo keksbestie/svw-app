@@ -256,6 +256,16 @@ test('Startseite: Sprachmenü öffnet sich vor der Anmeldung und schaltet um', a
   expect(errors).toEqual([]);
 });
 
+test('Sprachwechsel von einer Fremdsprache in die andere lässt keinen alten Text stehen', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { setLang('fr'); });
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).not.toBe('Plan geladen');
+  await page.evaluate(() => { showToast('Plan geladen'); setLang('es'); });
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe('Plan cargado');
+  await expect(page.locator('#toast')).toHaveText('Plan cargado');
+  expect(errors).toEqual([]);
+});
+
 test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
   const errors = await openApp(page);
   await page.evaluate(() => goPage('planner'));
