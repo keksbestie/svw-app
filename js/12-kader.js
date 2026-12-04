@@ -610,22 +610,23 @@ function renderPlayerNotes() {
 
 function togglePlayerNote(id) { _openNoteIds.has(id) ? _openNoteIds.delete(id) : _openNoteIds.add(id); renderPlayerNotes(); }
 
-async function addPlayerNote() {
-  if (!editPlayerId || !currentUser) return;
+async function addPlayerNote(silentEmpty) {
+  if (!editPlayerId || !currentUser) return false;
   const text = (document.getElementById('pnText').value || '').trim();
   const date = document.getElementById('pnDate').value || _todayISO();
-  if (!text) { showToast('Bitte eine Notiz eingeben', 'err'); return; }
+  if (!text) { if (!silentEmpty) showToast('Bitte eine Notiz eingeben', 'err'); return !!silentEmpty; }
   const btn = document.getElementById('pnAddBtn'); btn.disabled = true;
   const { data, error } = await _supabase.from('player_notes')
     .insert({ player_id: editPlayerId, owner_id: currentUser.id, note_date: date, text })
     .select('id,note_date,text,created_at').single();
   btn.disabled = false;
-  if (error || !data) { showToast('Notiz konnte nicht gespeichert werden', 'err'); console.warn(error); return; }
+  if (error || !data) { showToast('Notiz konnte nicht gespeichert werden', 'err'); console.warn(error); return false; }
   playerNotes.unshift(data);
   playerNotes.sort((a, b) => (b.note_date || '').localeCompare(a.note_date || '') || (b.created_at || '').localeCompare(a.created_at || ''));
   document.getElementById('pnText').value = '';
   renderPlayerNotes();
   showToast('Notiz gespeichert');
+  return true;
 }
 
 async function deletePlayerNote(id) {
@@ -661,6 +662,8 @@ async function savePlayer() {
   btn.disabled = true;
 
   try {
+    // Text im Notizfeld wird beim Speichern mitgesichert (kein Verlust, wenn "Notiz hinzufügen" nicht gedrückt wurde)
+    if (editPlayerId && !(await addPlayerNote(true))) return;
     if (editPlayerId) {
       // Update
       const idx = squadAll.findIndex(p => p.id === editPlayerId);
