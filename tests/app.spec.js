@@ -125,6 +125,20 @@ test('Gespeicherte Daten bleiben nach Neuladen erhalten', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('Sprachumschaltung: Texte kommen aus lang/en.json und Deutsch kommt zurück', async ({ page }) => {
+  const de = require('../lang/de.json');
+  const key = Object.keys(de).find(k => k.startsWith('home.') && de[k].length > 5);
+  await page.route('**/lang/en.json', r => r.fulfill({ json: { [key]: 'ENGLISH TEST' } }));
+  const errors = await openApp(page);
+  const texts = () => page.evaluate(k => Array.from(document.querySelectorAll('[data-i18n="' + k + '"]')).map(e => e.textContent.trim()), key);
+  const before = await texts();
+  await page.evaluate(() => setLang('en'));
+  await expect.poll(texts).toEqual(before.map(() => 'ENGLISH TEST'));
+  await page.evaluate(() => setLang('de'));
+  expect(await texts()).toEqual(before);
+  expect(errors).toEqual([]);
+});
+
 test('Gast: nur 3 Übungen pro Abschnitt, Planer und Sondertraining gesperrt', async ({ page }) => {
   const errors = await openApp(page, { guest: true });
   const r = await page.evaluate(() => {
@@ -187,6 +201,26 @@ test('Vereins-Schwerpunkte erscheinen im Planer und sind gegen HTML geschützt',
   expect(errors).toEqual([]);
 });
 
+test('Alle vier Sprachdateien (en, es, fr, tr) sind vollständig und schalten um', async ({ page }) => {
+  const de = require('../lang/de.json');
+  const keys = Object.keys(de);
+  for (const l of ['en', 'es', 'fr', 'tr']) {
+    const j = require('../lang/' + l + '.json');
+    expect(keys.filter(k => !j[k]), l + ' fehlt').toEqual([]);
+  }
+  const errors = await openApp(page);
+  const key = keys.find(k => k.startsWith('home.') && de[k].length > 5);
+  for (const l of ['fr', 'tr']) {
+    const expected = require('../lang/' + l + '.json')[key];
+    await page.evaluate(code => setLang(code), l);
+    await expect.poll(() => page.evaluate(k => document.querySelector('[data-i18n="' + k + '"]').textContent.trim(), key)).toBe(expected.trim());
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe(l);
+    const ph = require('../lang/' + l + '.json')['app.ubungen_tags_abschnitte_durc'];
+    await expect.poll(() => page.evaluate(() => document.getElementById('gsIn').placeholder)).toBe(ph);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
   const errors = await openApp(page);
   await page.evaluate(() => goPage('planner'));
@@ -244,5 +278,43 @@ test('Angebote: Vereins-Karte nennt die eigene Vereinsfarbe', async ({ page }) =
   await page.evaluate(() => goPage('angebote'));
   await expect(page.locator('.offer-card--club')).toContainText('Vereinsfarbe');
   await expect(page.locator('.offer-card--club')).toContainText('Spielphilosophie');
+  expect(errors).toEqual([]);
+});
+
+test('Felddiagramm: Dribbelweg kann als Kurve gezeichnet werden, alte gerade Dribbelwege bleiben', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  // Ein altes Diagramm (ohne Kurvenfelder) wird wie bisher gezeichnet
+  await page.evaluate(() => { canvasObjects = [{ type: 'dribble', x1: 100, y1: 100, x2: 300, y2: 100, label: '' }]; redraw(); });
+  // Neuer Dribbelweg als Kurve: Werkzeug, Kurven-Modus, Start → Kurvenpunkt → Ende
+  await page.evaluate(() => { setTool('dribble'); setDrawCurveMode(true); });
+  const box = await page.locator('#fieldCanvas').boundingBox();
+  for (const [x, y] of [[100, 200], [200, 140], [320, 200]]) {
+    await page.mouse.click(box.x + x, box.y + y);
+  }
+  const objs = await page.evaluate(() => canvasObjects);
+  expect(objs.length).toBe(2);
+  expect(objs[0].curved).toBeUndefined();
+  expect(objs[1]).toMatchObject({ type: 'dribble', curved: true });
+  expect(typeof objs[1].cx).toBe('number');
+  expect(errors).toEqual([]);
+});
+
+test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  const objs = [
+    { type: 'player', x: 120, y: 140, label: '1', color: '#fff' },
+    { type: 'run', x1: 120, y1: 140, x2: 300, y2: 220, label: 'A' },
+    { type: 'dribble', x1: 100, y1: 300, x2: 320, y2: 300, curved: true, cx: 200, cy: 250, label: '' },
+  ];
+  await page.evaluate(o => { canvasObjects = JSON.parse(JSON.stringify(o)); redraw(); }, objs);
+  await page.selectOption('#fieldType', 'half');
+  await page.selectOption('#fieldType', 'blank');
+  expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
   expect(errors).toEqual([]);
 });

@@ -222,6 +222,7 @@
       b.querySelector('.rb-lbl').textContent = (window.currentSport.label || sp);
     }
   }
+  window._ensureRingBall = function () { if (isMix()) ensureBall(); };
   /* Im Mix-Look keine Emoji vor Schlagwörtern und keine freistehenden Emoji-Symbole; beim Verlassen kommen sie zurück */
   var EMO = /^(?:[\u2600-\u2605\u2607-\u2712\u2719-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF])+\s*/;
   var EMO_ONLY = /^(?:[\u2600-\u2605\u2607-\u2712\u2719-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF]|\s)+$/;
@@ -264,4 +265,20 @@
   setInterval(stripEmoji, 400);
   setInterval(function () { if (isMix()) { ensureExtras(); ensureObIcons(); ensureBall(); } }, 300);
   requestAnimationFrame(frame);
+})();
+
+/* Leuchtkarten: Position von Maus oder Finger für den Glanz auf der Karte merken */
+(function () {
+  function set(e) {
+    var c = e.target.closest && e.target.closest('.card,.cal-day,.cal-entry'); if (!c) return;
+    var r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (e.type === 'pointerdown') { c.classList.add('spot-on'); }
+  }
+  document.addEventListener('pointermove', set, { passive: true });
+  document.addEventListener('pointerdown', set, { passive: true });
+  function off() { document.querySelectorAll('.spot-on').forEach(function (c) { c.classList.remove('spot-on'); }); }
+  document.addEventListener('pointerup', off, { passive: true });
+  document.addEventListener('pointercancel', off, { passive: true });
 })();
