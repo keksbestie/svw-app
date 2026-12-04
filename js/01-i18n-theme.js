@@ -84,6 +84,7 @@ function loadLangFile(lang) {
   fetch('lang/' + lang + '.json').then(r => r.ok ? r.json() : Promise.reject(new Error('lang'))).then(j => {
     LANG_FILES[lang] = j || {};
     if (currentLang === lang) { applyI18n(); rerenderDynamicTexts(); }
+    if (typeof ctLoad === 'function') ctLoad(lang);
   }).catch(fail);
 }
 function i18nText(key, fallback) {
@@ -125,6 +126,8 @@ function dynLookup(text, depth) {
   if (n.length < 2) return null;
   const k = DE_DICT[n];
   if (k !== undefined) return f[k] || null;
+  // Inhalte aus der Datenbank (Uebungen, Tags, Abschnittsbeschreibungen): automatische Uebersetzungen
+  if (typeof CT_MAP !== 'undefined' && CT_MAP[currentLang] && CT_MAP[currentLang][n]) return CT_MAP[currentLang][n];
   if ((depth || 0) > 2) return null;
   for (let i = 0; i < DE_TEMPLATES.length; i++) {
     const m = n.match(DE_TEMPLATES[i].re);
