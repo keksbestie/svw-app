@@ -125,18 +125,22 @@ test('Gespeicherte Daten bleiben nach Neuladen erhalten', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('Sprachumschaltung: Texte kommen aus lang/en.json und Deutsch kommt zurück', async ({ page }) => {
-  const de = require('../lang/de.json');
-  const key = Object.keys(de).find(k => k.startsWith('home.') && de[k].length > 5);
-  await page.route('**/lang/en.json', r => r.fulfill({ json: { [key]: 'ENGLISH TEST' } }));
-  const errors = await openApp(page);
-  const texts = () => page.evaluate(k => Array.from(document.querySelectorAll('[data-i18n="' + k + '"]')).map(e => e.textContent.trim()), key);
-  const before = await texts();
-  await page.evaluate(() => setLang('en'));
-  await expect.poll(texts).toEqual(before.map(() => 'ENGLISH TEST'));
-  await page.evaluate(() => setLang('de'));
-  expect(await texts()).toEqual(before);
-  expect(errors).toEqual([]);
+// Der Service Worker liefert lang/en.json aus dem Cache und würde die Test-Attrappe umgehen
+test.describe('ohne Service Worker', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('Sprachumschaltung: Texte kommen aus lang/en.json und Deutsch kommt zurück', async ({ page }) => {
+    const de = require('../lang/de.json');
+    const key = Object.keys(de).find(k => k.startsWith('home.') && de[k].length > 5);
+    await page.route('**/lang/en.json', r => r.fulfill({ json: { [key]: 'ENGLISH TEST' } }));
+    const errors = await openApp(page);
+    const texts = () => page.evaluate(k => Array.from(document.querySelectorAll('[data-i18n="' + k + '"]')).map(e => e.textContent.trim()), key);
+    const before = await texts();
+    await page.evaluate(() => setLang('en'));
+    await expect.poll(texts).toEqual(before.map(() => 'ENGLISH TEST'));
+    await page.evaluate(() => setLang('de'));
+    expect(await texts()).toEqual(before);
+    expect(errors).toEqual([]);
+  });
 });
 
 test('Gast: nur 1 Übung pro Abschnitt, Planer und Sondertraining gesperrt', async ({ page }) => {
@@ -231,5 +235,262 @@ test('Katalog-Filter findet Übungen mit alter Tag-Schreibweise (Offline-Cache)'
     return document.querySelectorAll('#scontent .card[data-id="old1"]').length;
   });
   expect(n).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('Vereinsfarben: Kontrast im hellen und dunklen Design reicht für Text', async ({ page }) => {
+  await openApp(page);
+  const res = await page.evaluate(() => {
+    const lum = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0); };
+    const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+    return CLUB_COLORS.filter(c => c.id !== 'gruen').map(c => ({
+      id: c.id,
+      whiteOnLight: cr('#ffffff', c.light), lightOnBg: cr(c.light, '#f6f7f6'), lightOnMix: cr(c.light, '#f5f7f7'), lightOnMix2: cr(c.light, '#eef2f1'),
+      darkOnSurface: cr(c.dark, '#1c221c'), darkOnBg: cr(c.dark, '#111612'), darkOnNight: cr(c.dark, '#050d12'), darkOnMixSurface: cr(c.dark, '#0e161c'), darkOnMixSurface2: cr(c.dark, '#1a2831'), darkOnMixBg: cr(c.dark, '#05090d'),
+      textOnDark: cr(CLUB_COLOR_ON_DARK, c.dark),
+    }));
+  });
+  expect(res.length).toBeGreaterThanOrEqual(8);
+  for (const r of res) for (const [k, v] of Object.entries(r)) if (k !== 'id') expect(v, `${r.id} ${k}`).toBeGreaterThanOrEqual(4.5);
+});
+
+test('Vereinsfarbe wird gesetzt, wieder entfernt und Unbekanntes bleibt Standard', async ({ page }) => {
+  const errors = await openApp(page);
+  const get = () => page.evaluate(() => ({ accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), on: getComputedStyle(document.documentElement).getPropertyValue('--accent-on').trim(), attr: document.documentElement.getAttribute('data-club-color') }));
+  expect((await get()).accent).toMatch(/^#(2fd08f|0f8a5a|1a7f4b)$/); // Standard-Grün im jeweiligen Design
+  await page.evaluate(() => { applyTheme('light'); applyClubColor('rot'); });
+  expect(await get()).toMatchObject({ accent: '#c62828', on: '#ffffff', attr: 'rot' });
+  await page.evaluate(() => applyTheme('dark'));
+  expect(await get()).toMatchObject({ accent: '#ff6b6b', on: '#0b0f0c' });
+  await page.evaluate(() => { applyTheme('dark'); applyClubColor('schwarz'); });
+  expect((await get()).accent).toBe('#e5e7eb'); // Schwarz: im dunklen Design helle Variante
+  await page.evaluate(() => applyClubColor('gibtsnicht'));
+  expect(await get()).toMatchObject({ attr: null });
+  expect((await get()).accent).toBe('#2fd08f');
+  expect(errors).toEqual([]);
+});
+
+test('Vereins-Schwerpunkte erscheinen im Planer und sind gegen HTML geschützt', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { currentClub = { id: 'c1', name: 'Test', focus_points: [{ title: 'Defensivverhalten', text: 'Kompakt <b>stehen</b>' }, { title: '' }] }; renderClubFocusPlanner(); goPage('planner'); });
+  const card = page.locator('#clubFocusPlanner');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Defensivverhalten');
+  await expect(card).toContainText('<b>stehen</b>'); // als Text, nicht als HTML
+  await page.evaluate(() => { currentClub = null; renderClubFocusPlanner(); });
+  await expect(card).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('Alle vier Sprachdateien (en, es, fr, tr) sind vollständig und schalten um', async ({ page }) => {
+  const de = require('../lang/de.json');
+  const keys = Object.keys(de);
+  for (const l of ['en', 'es', 'fr', 'tr']) {
+    const j = require('../lang/' + l + '.json');
+    expect(keys.filter(k => !j[k]), l + ' fehlt').toEqual([]);
+  }
+  const errors = await openApp(page);
+  const key = keys.find(k => k.startsWith('home.') && de[k].length > 5);
+  for (const l of ['fr', 'tr']) {
+    const expected = require('../lang/' + l + '.json')[key];
+    await page.evaluate(code => setLang(code), l);
+    await expect.poll(() => page.evaluate(k => document.querySelector('[data-i18n="' + k + '"]').textContent.trim(), key)).toBe(expected.trim());
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe(l);
+    const ph = require('../lang/' + l + '.json')['app.ubungen_tags_abschnitte_durc'];
+    await expect.poll(() => page.evaluate(() => document.getElementById('gsIn').placeholder)).toBe(ph);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Sprachdateien: alle fünf haben dieselben Schlüssel, keine leeren Werte, keine zusätzlichen Platzhalter', async () => {
+  const de = require('../lang/de.json');
+  const keys = Object.keys(de).sort();
+  const cnt = s => (s.match(/\{\}/g) || []).length;
+  for (const l of ['en', 'es', 'fr', 'tr']) {
+    const j = require('../lang/' + l + '.json');
+    expect(Object.keys(j).sort(), l + ': Schlüssel weichen von de ab').toEqual(keys);
+    expect(keys.filter(k => !String(j[k]).trim()), l + ' leer').toEqual([]);
+    // Eine Übersetzung darf Platzhalter weglassen, aber keine zusätzlichen haben
+    expect(keys.filter(k => cnt(String(j[k])) > cnt(de[k])), l + ': zu viele Platzhalter').toEqual([]);
+  }
+});
+
+test('Laufzeit-Übersetzer: Meldungen und Dialoge erscheinen in der gewählten Sprache, Deutsch kommt zurück', async ({ page }) => {
+  const errors = await openApp(page);
+  const fr = require('../lang/fr.json'), de = require('../lang/de.json');
+  const dk = Object.keys(de).find(k => k.startsWith('dyn.') && de[k] === 'Plan geladen');
+  await page.evaluate(() => setLang('fr'));
+  await expect.poll(() => page.evaluate(() => currentLang)).toBe('fr');
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe(fr[dk]);
+  await page.evaluate(() => { showToast('Plan geladen'); });
+  await expect(page.locator('#toast')).toHaveText(fr[dk]);
+  await page.evaluate(() => setLang('de'));
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe('Plan geladen');
+  expect(errors).toEqual([]);
+});
+
+test('Startseite: Sprachmenü öffnet sich vor der Anmeldung und schaltet um', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { const o = document.getElementById('onboardingOverlay'); if (o) o.remove(); });
+  await page.click('#homeLangBtn');
+  await expect(page.locator('#homeLangDrop')).toHaveClass(/open/);
+  await page.click('#homeLangDrop [data-lang="fr"]');
+  await expect.poll(() => page.evaluate(() => currentLang)).toBe('fr');
+  expect(errors).toEqual([]);
+});
+
+test('Sprachwechsel von einer Fremdsprache in die andere lässt keinen alten Text stehen', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { setLang('fr'); });
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).not.toBe('Plan geladen');
+  await page.evaluate(() => { showToast('Plan geladen'); setLang('es'); });
+  await expect.poll(() => page.evaluate(() => dyn('Plan geladen'))).toBe('Plan cargado');
+  await expect(page.locator('#toast')).toHaveText('Plan cargado');
+  expect(errors).toEqual([]);
+});
+
+test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('planner'));
+  await page.addStyleTag({ content: '*{transition:none!important}' }); // sonst liest der Test Zwischenfarben
+  const toRgb = h => { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+  const ids = await page.evaluate(() => CLUB_COLORS.filter(c => c.id !== 'gruen').map(c => ({ id: c.id, light: c.light, dark: c.dark })));
+  for (const theme of ['dark', 'light']) for (const c of ids) {
+    await page.evaluate(([t, id]) => { applyTheme(t); applyClubColor(id, false); }, [theme, c.id]);
+    const col = await page.evaluate(() => getComputedStyle(document.getElementById('hcnt')).color);
+    expect(col, `${c.id} ${theme}`).toBe(toRgb(theme === 'dark' ? c.dark : c.light));
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Anmelden lädt den Verein (Zuordnung, Rolle, Farbe) ohne Neuladen der Seite', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    currentClub = null; currentClubRole = null;
+    const rows = { profiles: { role: 'admin', reviewer_sports: [], club_id: 'c1', club_role: 'club_admin' }, clubs: { id: 'c1', name: 'Testihausen 09', logo_url: null, slot_count: 0, logo_public_consent: false, sports: ['fussball'], primary_color: 'blau', focus_points: [] } };
+    const mk = t => { const q = { select() { return q; }, eq() { return q; }, single() { return Promise.resolve({ data: rows[t], error: null }); } }; return q; };
+    _supabase = { from: mk };
+    await _applyProfile('u1');
+    return { club: currentClub && currentClub.name, role: currentClubRole, admin: IS_ADMIN, color: document.documentElement.getAttribute('data-club-color') };
+  });
+  expect(r).toEqual({ club: 'Testihausen 09', role: 'club_admin', admin: true, color: 'blau' });
+  expect(errors).toEqual([]);
+});
+
+test('Vereinszustand zurücksetzen: keine Endlosschleife, Farbe zurück auf Standard, Abmelden läuft durch', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'Test', focus_points: [{ title: 'A', text: 'b' }] }; currentClubRole = 'club_admin'; clubLogoUrl = 'x.png';
+    applyClubColor('rot');
+    const before = document.documentElement.getAttribute('data-club-color');
+    let err = null; try { _clearClubState(); } catch (e) { err = e.message; }
+    const clubBtnHidden = document.getElementById('navClubBtn').style.display === 'none';
+    // Abmelden: ein Verein im Speicher darf danach nicht mehr da sein, und doLogout darf nicht abbrechen
+    currentClub = { id: 'c1', name: 'Test' }; currentClubRole = 'club_admin'; applyClubColor('blau');
+    _supabase = { auth: { signOut: async () => ({}) } };
+    let logoutErr = null; try { await doLogout(); } catch (e) { logoutErr = e.message; }
+    return { before, err, club: currentClub, role: currentClubRole, logo: clubLogoUrl, after: document.documentElement.getAttribute('data-club-color'), clubBtnHidden, logoutErr, afterLogout: document.documentElement.getAttribute('data-club-color'), clubAfterLogout: currentClub };
+  });
+  expect(r.before).toBe('rot');
+  expect(r.err).toBeNull();
+  expect(r.club).toBeNull(); expect(r.role).toBeNull(); expect(r.logo).toBeNull();
+  expect(r.after).toBeNull();
+  expect(r.clubBtnHidden).toBe(true);
+  expect(r.logoutErr).toBeNull();
+  expect(r.afterLogout).toBeNull(); expect(r.clubAfterLogout).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('Angebote: Vereins-Karte nennt die eigene Vereinsfarbe', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('angebote'));
+  await expect(page.locator('.offer-card--club')).toContainText('Vereinsfarbe');
+  await expect(page.locator('.offer-card--club')).toContainText('Spielphilosophie');
+  expect(errors).toEqual([]);
+});
+
+test('Felddiagramm: Dribbelweg kann als Kurve gezeichnet werden, alte gerade Dribbelwege bleiben', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  // Ein altes Diagramm (ohne Kurvenfelder) wird wie bisher gezeichnet
+  await page.evaluate(() => { canvasObjects = [{ type: 'dribble', x1: 100, y1: 100, x2: 300, y2: 100, label: '' }]; redraw(); });
+  // Neuer Dribbelweg als Kurve: Werkzeug, Kurven-Modus, Start → Kurvenpunkt → Ende
+  await page.evaluate(() => { setTool('dribble'); setDrawCurveMode(true); });
+  const box = await page.locator('#fieldCanvas').boundingBox();
+  for (const [x, y] of [[100, 200], [200, 140], [320, 200]]) {
+    await page.mouse.click(box.x + x, box.y + y);
+  }
+  const objs = await page.evaluate(() => canvasObjects);
+  expect(objs.length).toBe(2);
+  expect(objs[0].curved).toBeUndefined();
+  expect(objs[1]).toMatchObject({ type: 'dribble', curved: true });
+  expect(typeof objs[1].cx).toBe('number');
+  expect(errors).toEqual([]);
+});
+
+test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { openFieldOverlay('submit'); });
+  await page.waitForFunction(() => canvasEl && ctx);
+  await page.waitForTimeout(200);
+  const objs = [
+    { type: 'player', x: 120, y: 140, label: '1', color: '#fff' },
+    { type: 'run', x1: 120, y1: 140, x2: 300, y2: 220, label: 'A' },
+    { type: 'dribble', x1: 100, y1: 300, x2: 320, y2: 300, curved: true, cx: 200, cy: 250, label: '' },
+  ];
+  await page.evaluate(o => { canvasObjects = JSON.parse(JSON.stringify(o)); redraw(); }, objs);
+  await page.selectOption('#fieldType', 'half');
+  await page.selectOption('#fieldType', 'blank');
+  expect(await page.evaluate(() => canvasObjects)).toEqual(objs);
+  expect(errors).toEqual([]);
+});
+
+test('Stufe selbst wählen: Account-Knopf speichert und ändert das Limit', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    exercises = [];
+    for (let i = 0; i < 14; i++) exercises.push({ id: 'y' + i, name: 'Y' + String.fromCharCode(65 + i), section: 0, status: 'approved', sport: 'fussball', tags: [] });
+    let saved = null;
+    _supabase = { from: () => ({ update: v => ({ eq: async () => { saved = v.tier; return { error: null }; } }) }) };
+    USER_TIER = 'basic';
+    await chooseTier('basic_plus');
+    const plus = sportExercises().length;
+    await chooseTier('pro'); // Pro ist nicht wählbar
+    renderAccountTier();
+    return { saved, plus, tier: USER_TIER, buttons: document.querySelectorAll('#accTierBox button').length, active: document.querySelectorAll('#accTierBox [aria-pressed]').length };
+  });
+  expect(r).toEqual({ saved: 'basic_plus', plus: 12, tier: 'basic_plus', buttons: 3, active: 1 });
+  expect(errors).toEqual([]);
+});
+
+test('Zurück-Taste des Browsers navigiert innerhalb der App und schließt zuerst offene Fenster', async ({ page }) => {
+  const errors = await openApp(page);
+  const cur = () => currentPage(page);
+  await page.evaluate(() => goPage('planner'));
+  await page.evaluate(() => goPage('longterm'));
+  await page.evaluate(() => goPage('calendar'));
+  expect(await cur()).toBe('page-calendar');
+  await page.goBack();
+  expect(await cur()).toBe('page-longterm');
+  await page.goBack();
+  expect(await cur()).toBe('page-planner');
+  await page.goBack();
+  expect(await cur()).toBe('page-home');
+  await page.goForward();
+  expect(await cur()).toBe('page-planner');
+  await page.goForward();
+  expect(await cur()).toBe('page-longterm');
+  // offenes Fenster: Zurück schließt es und bleibt auf der Seite
+  await page.evaluate(() => { openExDetail('t1'); });
+  await expect(page.locator('#exDetailMod')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#exDetailMod')).toBeHidden();
+  expect(await cur()).toBe('page-longterm');
+  // App-Zurück-Knopf (Impressum): eine Seite zurück
+  await page.evaluate(() => goPage('impressum'));
+  await page.evaluate(() => appBack());
+  await page.waitForFunction(() => document.getElementById('page-longterm').classList.contains('active'));
   expect(errors).toEqual([]);
 });

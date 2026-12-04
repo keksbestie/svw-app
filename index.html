@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
+<script>try{if(localStorage.getItem("tb_theme_choice")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <meta name="theme-color" content="#22a05f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -90,7 +91,7 @@
     <button class="cfg-btn" onclick="openMod('feedbackMod')" title="Feedback senden" data-i18n-title="app.feedback_senden" style="font-size:14px;">💬</button>
 
     <!-- Help button -->
-    <button class="cfg-btn" onclick="toggleHelpPanel()" title="Hilfe & Erklärung" data-i18n-title="app.hilfe_erklarung" aria-label="Hilfe"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="min-width:22px;min-height:22px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.5"/></svg></button>
+    <button class="cfg-btn" onclick="toggleHelpPanel()" title="Hilfe & Erklärung" data-i18n-title="app.hilfe_erklarung" aria-label="Hilfe" data-i18n-aria-label="app.hilfe"><svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="min-width:22px;min-height:22px"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17v.5"/></svg></button>
 
     <!-- Settings dropdown -->
     <div class="cfg-sel" id="cfgSel">
@@ -246,7 +247,7 @@
     <p class="home-hero-sub" id="homeHeroSub">Übungen planen, strukturieren und langfristig periodisieren – alles an einem Ort.</p>
     <div id="homeHeroBtns" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;justify-content:center;">
       <button onclick="goPage('about')" class="home-hero-btn" style="padding:8px 20px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:background .2s;" data-i18n="home.vision_ziele">Vision &amp; Ziele ↗</button>
-      <button onclick="window._showOnboarding()" class="home-hero-btn" style="padding:8px 16px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .2s;" id="onboardingBtn">&#127973; Einführung</button>
+      <button onclick="window._showOnboarding()" class="home-hero-btn" style="padding:8px 16px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .2s;" id="onboardingBtn">&#127973; <span data-i18n="home.intro">Einführung</span></button>
       <button onclick="goPage('angebote')" class="home-hero-btn" style="padding:8px 16px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:background .2s;" id="offersBtn">&#127991;&#65039; Angebote</button>
     </div>
   </div>
@@ -337,7 +338,7 @@
     <div style="text-align:left;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#fff;letter-spacing:.3px;" data-i18n="home.auch_auf_dem_handy">📲 Auch auf dem Handy</div>
       <div style="font-size:12px;color:rgba(255,255,255,.85);line-height:1.5;margin-top:2px;" data-i18n="home.qr_code_mit_der_handykamera">QR-Code mit der Handykamera scannen und AssistCoach als App speichern.</div>
-      <div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:4px;">iPhone: Teilen ↗ → Zum Home-Bildschirm<br>Android: Menü ⋮ → App installieren</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:4px;"><span data-i18n="home.ios_hint">iPhone: Teilen ↗ → Zum Home-Bildschirm</span><br><span data-i18n="home.android_hint">Android: Menü ⋮ → App installieren</span></div>
     </div>
   </div>
   <footer style="text-align:center;padding:20px 24px;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;">
@@ -817,6 +818,11 @@
       </div>
 
       <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
+        <div class="fsec" style="margin-top:0;">Deine Stufe</div>
+        <p style="font-size:13px;color:var(--text-2);line-height:1.6;margin:0 0 12px;">Du wählst selbst, wie viele Übungen pro Abschnitt du siehst und welche Funktionen du nutzt. Basic + und Advanced sind bis 30.06.2027 kostenlos.</p>
+        <div id="accTierBox" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
+      <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
         <div class="fsec" style="margin-top:0;" data-i18n="account.offentliche_sichtbarkeit">Öffentliche Sichtbarkeit</div>
         <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:4px 0;">
           <input type="checkbox" id="accPublicName" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer;">
@@ -883,7 +889,7 @@
 <!-- IMPRESSUM PAGE -->
 <div id="page-impressum" class="page">
   <div class="inner" style="max-width:680px;padding-bottom:60px;">
-    <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">← Zurück</button>
+    <button onclick="appBack()" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">← Zurück</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Impressum</h1>
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">Angaben gem&auml;&szlig; &sect; 5 DDG</p>
 
@@ -961,7 +967,7 @@
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.notizen_zu_ubungen_im_plan">Notizen zu Übungen im Plan</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.verein_beitreten">Verein beitreten</span></li>
         </ul>
-        <button class="offer-btn" id="offerTrainerBtn" onclick="offerTrainerAction()">Kostenlos registrieren</button>
+        <button class="offer-btn" id="offerTrainerBtn" onclick="chooseTier('basic')">Kostenlos registrieren</button>
       </div>
       <div class="home-card home-card--blocks offer-card offer-card--hero">
         <div class="home-card-num" data-i18n="angebote.basic_3">BASIC +</div>
@@ -977,7 +983,7 @@
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.trainerteam_anlegen">Trainerteam anlegen</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.verein_anlegen">Verein anlegen</span></li>
         </ul>
-        <button class="offer-btn" onclick="offerTrainerAction()" data-i18n="angebote.basic_kostenlos_sichern">Basic + kostenlos sichern</button>
+        <button class="offer-btn" id="offerPlusBtn" onclick="chooseTier('basic_plus')">Basic + kostenlos sichern</button>
       </div>
       <div class="home-card home-card--templates offer-card">
         <div class="home-card-num" data-i18n="angebote.advanced">ADVANCED</div>
@@ -991,6 +997,7 @@
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.zugriff_auf_die_block_biblio">Zugriff auf die Block-Bibliothek</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.zugriff_auf_sondertraining">Zugriff auf Sondertraining</span></li>
         </ul>
+        <button class="offer-btn" id="offerAdvBtn" onclick="chooseTier('advanced')">Advanced kostenlos sichern</button>
         
       </div>
       <div class="home-card home-card--submit offer-card offer-card--min">
@@ -1097,7 +1104,7 @@
 <!-- DATENSCHUTZ PAGE -->
 <div id="page-datenschutz" class="page">
   <div class="inner" style="max-width:680px;padding-bottom:60px;">
-    <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
+    <button onclick="appBack()" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Datenschutzerkl&auml;rung</h1>
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">Gem&auml;&szlig; DSGVO und TDDDG</p>
 
@@ -1192,7 +1199,7 @@
 <!-- AGB PAGE -->
 <div id="page-agb" class="page">
   <div class="inner" style="max-width:680px;padding-bottom:60px;">
-    <button onclick="history.back()||goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
+    <button onclick="appBack()" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;">&#8592; Zur&uuml;ck</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0 0 6px;">Allgemeine Gesch&auml;ftsbedingungen (AGB)</h1>
     <p style="font-size:12px;color:var(--gd2);margin:0 0 28px;">AssistCoach &ndash; assistcoach.app</p>
 
@@ -2498,7 +2505,7 @@
 <script src="js/00-supabase.js?v=20261125"></script>
 <script src="data/exercises.default.js?v=20261008"></script>
 <script src="js/01-i18n-theme.js?v=20261008"></script>
-<script src="js/02-core-state.js?v=20261125"></script>
+<script src="js/02-core-state.js?v=20261204"></script>
 <script src="js/03-submit-page.js?v=20261008"></script>
 <script src="js/04-planner.js?v=20261127"></script>
 <script src="js/05-catalog.js?v=20261008"></script>

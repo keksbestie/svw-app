@@ -94,7 +94,7 @@ function setCatalogView(v){ _catalogView=v; localStorage.setItem('catalogView',v
 
 function renderStbar(){
   if(!sectionVisible(activeSec))activeSec=0;
-  document.querySelectorAll('option[value="5"]').forEach(o=>{if(/Sondertraining/.test(o.textContent)){o.hidden=!hasAdvanced();o.disabled=!hasAdvanced();}});
+  document.querySelectorAll('option[value="5"]').forEach(o=>{{o.hidden=!hasAdvanced();o.disabled=!hasAdvanced();}});
   document.getElementById('stbar').innerHTML=SECS.map((s,i)=>!sectionVisible(i)?'':`
     <button class="st ${i===activeSec?'active':''}" style="--sc:${s.color}" onclick="switchSec(${i})">
       <span class="sn">${i+1}</span>${s.name}
@@ -356,12 +356,12 @@ function renderSection(){
       <div class="hero-in">
         <div class="hero-num">${activeSec+1}</div>
         <div class="hero-body">
-          <div class="hero-lbl">Abschnitt ${activeSec+1}</div>
+          <div class="hero-lbl">${i18nText("cat.section","Abschnitt")} ${activeSec+1}</div>
           <div class="hero-title">${s.name}</div>
-          <div class="hero-desc" id="heroDesc">${desc?esc(desc):'<em style="opacity:.45">Noch kein Text. Admins können diesen über „Bearbeiten" hinzufügen.</em>'}</div>
-          <button class="hero-tog" id="heroTog" onclick="toggleDesc()" style="display:none;">▼ Mehr</button>
+          <div class="hero-desc" id="heroDesc">${desc?esc(desc):`<em style="opacity:.45">${esc(i18nText("cat.no_text","Noch kein Text. Admins können diesen über „Bearbeiten“ hinzufügen."))}</em>`}</div>
+          <button class="hero-tog" id="heroTog" onclick="toggleDesc()" style="display:none;">${i18nText("cat.more","▼ Mehr")}</button>
         </div>
-        <button class="hero-edit-btn" onclick="openDescMod(${activeSec})">✏️ Bearbeiten</button>
+        <button class="hero-edit-btn" onclick="openDescMod(${activeSec})">${i18nText("cat.edit","✏️ Bearbeiten")}</button>
       </div>
     </div>
     <div class="inner" style="padding-top:0;">
@@ -374,7 +374,7 @@ function renderSection(){
         <div>
           <div class="fbar">
             <div class="ftop">
-              <input class="fin" id="ss${activeSec}" type="text" placeholder="In ${s.name} suchen…" value="${esc(q)}" oninput="renderSection()">
+              <input class="fin" id="ss${activeSec}" type="text" placeholder="${esc(i18nText("cat.search_in","In {s} suchen…").replace("{s}",s.name))}" value="${esc(q)}" oninput="renderSection()">
               <button class="gbtn" onclick="selectedTags=[];activeCluster=null;clusterFilterTags=[];ageFilter=null;renderSection()">✕ Reset</button>
               <div class="view-toggle">
                 <button class="view-toggle-btn ${_catalogView==='expanded'?'active':''}" onclick="setCatalogView('expanded')" title="Ausgeklappt">☰☰</button>
@@ -443,7 +443,7 @@ function toggleDesc(){
   if(!d||!t)return;
   const exp=d.classList.contains('expanded');
   d.classList.toggle('collapsed',exp);d.classList.toggle('expanded',!exp);
-  t.textContent=exp?'▼ Mehr':'▲ Weniger';
+  t.textContent=exp?i18nText('cat.more','▼ Mehr'):'▲ '+(({en:'Less',es:'Menos',fr:'Moins',tr:'Daha az'})[currentLang]||'Weniger');
 }
 
 // ── CLUSTER TOGGLE — filter by tags that exist on exercises ──
