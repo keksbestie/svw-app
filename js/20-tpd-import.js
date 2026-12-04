@@ -38,35 +38,3 @@ async function tpdImportRun(){
   }catch(e){ console.error(e); say('Fehler: '+(e.message||e)); showToast('Import fehlgeschlagen','err'); }
   finally{ window._tpdImporting=false; if(btn) btn.disabled=false; }
 }
-
-// ══════════════════════════════════════════════════════════════════
-// TAGS AUFRÄUMEN (nur Admin): gleiche Tags zusammenführen, Nicht-Trainingselemente entfernen.
-// Erst Vorschau (apply=false), dann Änderung (apply=true). Regeln stehen in js/tag-canon.js.
-// ══════════════════════════════════════════════════════════════════
-async function tagCleanRun(apply){
-  const log=document.getElementById('tagCleanLog'), ab=document.getElementById('tagCleanApply');
-  const say=t=>{ if(log) log.textContent=t; };
-  if(!IS_ADMIN||!_supabase){ showToast('Nur für Admins','err'); return; }
-  try{
-    say('Lade Übungen …');
-    const {data,error}=await _supabase.from('exercises').select('id,name,tags,status').neq('status','deleted');
-    if(error) throw error;
-    const changes=[];
-    (data||[]).forEach(e=>{
-      const old=e.tags||[], nw=TagCanon.normList(old);
-      if(old.length!==nw.length||old.some((t,i)=>t!==nw[i])) changes.push({id:e.id,name:e.name,old,nw});
-    });
-    if(!apply){
-      say(changes.length ? changes.length+' Übungen würden geändert:\n'+changes.slice(0,40).map(c=>'• '+c.name+': '+c.old.join(', ')+'  →  '+c.nw.join(', ')).join('\n')+(changes.length>40?'\n…':'') : 'Alles sauber, nichts zu ändern.');
-      if(ab) ab.style.display=changes.length?'inline-block':'none';
-      return;
-    }
-    let ok=0,fail=0;
-    for(const c of changes){ const {error:er}=await _supabase.from('exercises').update({tags:c.nw}).eq('id',c.id); if(er){fail++;console.error(er);} else ok++; }
-    say(`Fertig: ${ok} Übungen aufgeräumt, ${fail} fehlgeschlagen.`);
-    if(ab) ab.style.display='none';
-    showToast(ok+' Übungen aufgeräumt');
-    if(typeof loadAPI==='function') await loadAPI();
-    if(typeof loadSubmissions==='function') await loadSubmissions();
-  }catch(e){ console.error(e); say('Fehler: '+(e.message||e)); }
-}
