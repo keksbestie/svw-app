@@ -221,7 +221,7 @@ test('Alle vier Sprachdateien (en, es, fr, tr) sind vollständig und schalten um
   expect(errors).toEqual([]);
 });
 
-test('Sprachdateien: alle fünf haben dieselben Schlüssel, keine leeren Werte, gleiche Platzhalter', async () => {
+test('Sprachdateien: alle fünf haben dieselben Schlüssel, keine leeren Werte, keine zusätzlichen Platzhalter', async () => {
   const de = require('../lang/de.json');
   const keys = Object.keys(de).sort();
   const cnt = s => (s.match(/\{\}/g) || []).length;
@@ -229,6 +229,8 @@ test('Sprachdateien: alle fünf haben dieselben Schlüssel, keine leeren Werte, 
     const j = require('../lang/' + l + '.json');
     expect(Object.keys(j).sort(), l + ': Schlüssel weichen von de ab').toEqual(keys);
     expect(keys.filter(k => !String(j[k]).trim()), l + ' leer').toEqual([]);
+    // Eine Übersetzung darf Platzhalter weglassen, aber keine zusätzlichen haben
+    expect(keys.filter(k => cnt(String(j[k])) > cnt(de[k])), l + ': zu viele Platzhalter').toEqual([]);
   }
 });
 
