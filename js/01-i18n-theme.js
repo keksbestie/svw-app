@@ -304,7 +304,9 @@ document.addEventListener('click', e => {
 // ══════════════════════════════════════════════════════════════════
 // THEME – Light / Dark Mode
 // ══════════════════════════════════════════════════════════════════
-let currentTheme = localStorage.getItem('tb_theme') || localStorage.getItem('svw_theme') || 'light';
+// Standard ist dunkel; nur eine bewusste Wahl (Hell/Dunkel-Knopf) wird gemerkt
+function savedTheme() { try { return localStorage.getItem('tb_theme_choice') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+let currentTheme = savedTheme();
 
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
@@ -312,12 +314,13 @@ function applyTheme(t) {
   if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
   const homeBtn = document.getElementById('homeThemeBtn');
   if (homeBtn) homeBtn.textContent = t === 'dark' ? '☀️' : '🌙';
-  localStorage.setItem('tb_theme', t);
   currentTheme = t;
 }
 
 function toggleTheme() {
-  applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+  const t = currentTheme === 'dark' ? 'light' : 'dark';
+  applyTheme(t);
+  try { localStorage.setItem('tb_theme_choice', t); } catch (e) {}
 }
 
 // ── Font Size ──────────────────────────────────────────

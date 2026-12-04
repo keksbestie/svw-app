@@ -13,8 +13,8 @@ let IS_ADMIN=false, IS_REVIEWER=false, REVIEWER_SPORTS=[], apiOnline=false, sync
 // INIT
 // ══════════════════════════════════════════════════════
 async function init(){
-  applyTheme(localStorage.getItem('tb_theme') || localStorage.getItem('svw_theme')||'light'); applyI18n(); applyFontSize(currentFsIdx);
-  applyTheme(localStorage.getItem('tb_theme') || localStorage.getItem('svw_theme')||'light'); loadClubTheme();
+  applyTheme(savedTheme()); applyI18n(); applyFontSize(currentFsIdx);
+  applyTheme(savedTheme()); loadClubTheme();
   if(typeof handleInviteToken==='function') handleInviteToken();
   // Show app instantly from local cache
   loadLocal();
