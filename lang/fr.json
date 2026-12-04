@@ -1689,5 +1689,17 @@
  "dyn.904": "La partie principale constitue le cœur de l'entraînement. En s'appuyant sur Open Field et la mise en route, une chaîne cohérente de contenus se construit sur toute la séance. L'objectif de la séance y est abordé de façon claire et directe — dans le but que l'exécution reste aussi intuitive que possible pour les enfants. L'intensité doit être volontairement élevée afin de simuler des conditions proches de la compétition et de s'entraîner de manière ciblée.",
  "dyn.905": "Open Field décrit la phase entre l'arrivée des enfants et le début officiel de l'entraînement. L'objectif est d'utiliser ce temps de façon active : tous les enfants s'activent de manière autonome avec des exercices simples.",
  "dyn.906": "Pour beaucoup d'enfants, le jeu final est le moment fort de la séance — et il peut aussi être utilisé de façon ciblée. Le jeu libre est clairement au premier plan ; les éventuelles contraintes ne devraient pas trop limiter la fluidité du jeu. L'intensité, les vitesses de sprint, les distances parcourues et les duels se règlent facilement grâce à différents formats de compétition, ce qui apporte aussi de la variété.",
- "dyn.907": "Certaines situations exigent une forme d'entraînement à part — par exemple pour la gardienne ou le gardien, pour des joueurs diminués ou pour un entraînement athlétique ciblé. Ces séquences peuvent être intégrées de façon flexible à la séance, selon la place, la nécessité et les ressources disponibles. Important : les rôles particuliers, comme le but ou les joueurs limités, ne doivent pas être laissés de côté, mais intégrés de manière consciente et utile à l'entraînement collectif — au bénéfice de tous."
+ "dyn.907": "Certaines situations exigent une forme d'entraînement à part — par exemple pour la gardienne ou le gardien, pour des joueurs diminués ou pour un entraînement athlétique ciblé. Ces séquences peuvent être intégrées de façon flexible à la séance, selon la place, la nécessité et les ressources disponibles. Important : les rôles particuliers, comme le but ou les joueurs limités, ne doivent pas être laissés de côté, mais intégrés de manière consciente et utile à l'entraînement collectif — au bénéfice de tous.",
+ "dyn.908": "Catégories :",
+ "dyn.909": "Athlétisme",
+ "dyn.910": "Technique",
+ "dyn.911": "Tactique",
+ "dyn.912": "Cognition",
+ "dyn.913": "Jeu",
+ "dyn.914": "Autres",
+ "dyn.915": "✕ Tous",
+ "dyn.916": "Tu vois {} exercice par section.",
+ "dyn.917": "Tu vois {} exercices par section.",
+ "dyn.918": "Avec {}, tu vois {} exercices par section, en plus de tes propres exercices.",
+ "dyn.919": "Plus d'exercices sont disponibles avec un niveau supérieur."
 }
