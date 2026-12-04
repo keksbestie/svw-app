@@ -862,6 +862,7 @@ function switchAccTab(tab){
 
 function renderAccountPage(){
   if(!currentUser) return;
+  if(typeof renderAccountTier==='function') renderAccountTier();
   const usersTab=document.getElementById('accTabUsers');
   if(usersTab) usersTab.style.display=IS_ADMIN?'':'none';
   const revCard=document.getElementById('accReviewerCard');
