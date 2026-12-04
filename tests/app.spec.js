@@ -162,14 +162,16 @@ test('Stufen: Basic 6, Basic + 12, eigene Übungen zusätzlich', async ({ page }
     exercises = [];
     for (let i = 0; i < 14; i++) exercises.push({ id: 'x' + i, name: 'X' + String.fromCharCode(65 + i), section: 0, status: 'approved', sport: 'fussball', tags: [] });
     exercises.push({ id: 'own', name: 'ZZ eigene', section: 0, status: 'approved', sport: 'fussball', tags: [], createdBy: 'test-user' });
-    const count = () => { _tierIdsCache = { key: '', ids: null }; return sportExercises().length; };
+    const count = () => { return sportExercises().length; };
     USER_TIER = 'basic'; const basic = count();
     USER_TIER = 'basic_plus'; const plus = count();
     USER_TIER = 'advanced'; const adv = count();
-    USER_TIER = 'basic'; _tierIdsCache = { key: '', ids: null };
+    USER_TIER = 'basic';
+    exercises[0].name = 'ZZ umbenannt'; // gleiche Anzahl, andere Reihenfolge: Limit muss neu gelten
+    const renamedGone = !sportExercises().some(e => e.id === 'x0');
     const ownVisible = sportExercises().some(e => e.id === 'own');
-    return { basic, plus, adv, ownVisible };
+    return { basic, plus, adv, ownVisible, renamedGone };
   });
-  expect(r).toEqual({ basic: 7, plus: 13, adv: 15, ownVisible: true });
+  expect(r).toEqual({ basic: 7, plus: 13, adv: 15, ownVisible: true, renamedGone: true });
   expect(errors).toEqual([]);
 });

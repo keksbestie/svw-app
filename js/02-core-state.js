@@ -95,17 +95,13 @@ function _ownEx(e){return !!(currentUser&&e.createdBy&&e.createdBy===currentUser
 function hasAdvanced(){return !!(IS_ADMIN||USER_TIER==='advanced'||USER_TIER==='pro')&&!isGuest();}
 function sectionVisible(i){return i!==SEC_SONDER||hasAdvanced();}
 // Ids der Übungen, die das Konto laut Stufe sehen darf (ohne die eigenen, die immer zusätzlich sichtbar sind)
-let _tierIdsCache={key:'',ids:null};
 function tierAllowedIds(){
   const lim=exLimitPerSec();
   if(lim===Infinity)return null;
-  const key=lim+'|'+exercises.length+'|'+(exercises[0]?exercises[0].id:'');
-  if(_tierIdsCache.key===key)return _tierIdsCache.ids;
   const fixed=new Set(GUEST_FIXED_IDS.map(String)),bySec={};
   exercises.filter(e=>(e.status==='approved'||!e.status)&&!_ownEx(e)).forEach(e=>{const k=(e.sport||'fussball')+'|'+e.section;(bySec[k]=bySec[k]||[]).push(e);});
   const ids=new Set();
   Object.values(bySec).forEach(l=>l.sort((a,b)=>(fixed.has(String(b.id))-fixed.has(String(a.id)))||String(a.name).localeCompare(String(b.name),'de')).slice(0,lim).forEach(e=>ids.add(String(e.id))));
-  _tierIdsCache={key,ids};
   return ids;
 }
 function sportExercises(){
