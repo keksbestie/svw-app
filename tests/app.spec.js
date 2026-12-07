@@ -596,3 +596,30 @@ test('Zurück-Taste des Browsers navigiert innerhalb der App und schließt zuers
   await page.waitForFunction(() => document.getElementById('page-longterm').classList.contains('active'));
   expect(errors).toEqual([]);
 });
+
+test('Ähnlichkeit: Doppelung hoch, anderer Ablauf niedrig, anderer Abschnitt nie', async () => {
+  const S = require('../js/ex-similarity.js');
+  const mk = (id, name, desc, players, tags, section = 1) => ({ id, name, desc, players, tags, section, sport: 'fussball', status: 'approved' });
+  const base = mk(1, 'Rondo 4vs2', 'Vier Spieler bilden ein Quadrat und passen den Ball im Kreis. Zwei Spieler in der Mitte versuchen den Ball zu erobern. Bei Ballverlust tauscht der Passgeber mit dem Gegner in der Mitte. Zwei Kontakte erlaubt.', '6', ['PASSSPIEL', 'BALLBESITZ']);
+  const copy = mk(2, 'Rondo Quadrat', base.desc, '6', ['PASSSPIEL', 'BALLBESITZ']);
+  const diff = mk(3, 'Rondo 5vs2 Zwei-Ball', 'Fünf Spieler spielen im Kreis mit zwei Bällen gleichzeitig. Zwei Verteidiger jagen beide Bälle. Wer einen Ball verliert, geht in die Mitte. Pässe in den Rücken geben Zusatzpunkte.', '7', ['PASSSPIEL', 'BALLBESITZ']);
+  const other = mk(4, 'Rondo', base.desc, '6', ['PASSSPIEL', 'BALLBESITZ'], 2);
+  expect(S.findSimilar(base, [copy], { min: S.T_DUP }).length).toBe(1);
+  expect(S.compare(base, diff, {}).score).toBeLessThan(S.T_WARN);
+  expect(S.findSimilar(base, [other], { min: 0 }).length).toBe(0);
+});
+
+test('Übungsansicht zeigt ähnliche Varianten und Einreich-Warnung erscheint', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    const d = 'Vier Spieler bilden ein Quadrat und passen den Ball im Kreis. Zwei Spieler in der Mitte versuchen den Ball zu erobern. Zwei Kontakte erlaubt.';
+    exercises.push({ id: 'r1', name: 'Rondo A', players: '6', desc: d, tags: ['PASSSPIEL'], section: 0, sport: 'fussball', status: 'approved' },
+                   { id: 'r2', name: 'Rondo B', players: '6', desc: d + ' Wechsel bei Ballverlust.', tags: ['PASSSPIEL'], section: 0, sport: 'fussball', status: 'approved' });
+    openExDetail('r1');
+    return document.getElementById('exDetailBody').textContent.includes('Rondo B');
+  });
+  expect(out).toBe(true);
+  await page.evaluate(() => { simDupGate({ id: '__new__', name: 'Rondo C', desc: exercises.find(e => e.id === 'r1').desc, players: '6', tags: ['PASSSPIEL'], section: 0, sport: 'fussball' }); });
+  await expect(page.getByText('Gibt es schon ähnliche Übungen')).toBeVisible();
+  expect(errors).toEqual([]);
+});
