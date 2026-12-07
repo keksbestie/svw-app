@@ -54,9 +54,9 @@ html[data-theme="light"] .rm-ml{background:rgba(0,0,0,.14)}
 .rm-mt .rm-md{position:absolute;left:16px;width:12px;height:12px;margin-top:0;border-radius:50%;background:rgba(160,175,170,.38);box-shadow:0 0 0 4px var(--bg,#05090d)}
 .rm-mt .rm-md:first-of-type{top:0!important}
 .rm-run{position:absolute;left:11px;top:0;width:22px;height:22px;animation:rmDown 26s linear infinite;pointer-events:none}
-.rm-run img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 4px rgba(47,208,143,.35));animation:rmHue 26s ease-in-out infinite}
+.rm-run img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 3px rgba(47,208,143,.95)) drop-shadow(0 0 9px rgba(47,208,143,.55));animation:rmHue 26s ease-in-out infinite}
 @keyframes rmDown{0%{top:-6px;opacity:0}5%{opacity:.9}95%{opacity:.9}100%{top:calc(100% - 16px);opacity:0}}
-@keyframes rmHue{0%,100%{filter:drop-shadow(0 0 4px rgba(47,208,143,.35))}25%{filter:drop-shadow(0 0 4px rgba(79,139,255,.35))}50%{filter:drop-shadow(0 0 4px rgba(168,116,255,.35))}75%{filter:drop-shadow(0 0 4px rgba(255,106,154,.3))}}
+@keyframes rmHue{0%,100%{filter:drop-shadow(0 0 3px rgba(47,208,143,.95)) drop-shadow(0 0 9px rgba(47,208,143,.55))}25%{filter:drop-shadow(0 0 3px rgba(79,139,255,.95)) drop-shadow(0 0 9px rgba(79,139,255,.55))}50%{filter:drop-shadow(0 0 3px rgba(168,116,255,.95)) drop-shadow(0 0 9px rgba(168,116,255,.55))}75%{filter:drop-shadow(0 0 3px rgba(255,106,154,.95)) drop-shadow(0 0 9px rgba(255,106,154,.55))}}
 .rm-mt:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 .rm-mp{position:absolute;left:52px;top:50%;width:300px;padding:16px 16px 12px;border-radius:10px;background:var(--surface,#0e161c);border:1px solid var(--border-s,rgba(255,255,255,.28));box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 40px color-mix(in srgb,var(--accent) 14%,transparent);opacity:0;visibility:hidden;transform:translate(-8px,-50%);transition:opacity .25s,transform .25s,visibility .25s;pointer-events:none}
 #rmMini.open .rm-mp,#rmMini:hover .rm-mp,#rmMini:focus-within .rm-mp{opacity:1;visibility:visible;transform:translate(0,-50%);pointer-events:auto}
