@@ -135,7 +135,7 @@ function _updatePlayerEdit(){
     const inp=document.getElementById('lineLabelInput');
     if(inp) inp.value=o.label||'';
     const cs=document.getElementById('lineCurveSel');
-    if(cs) cs.style.display=o.type==='dribble'?'none':'flex';
+    if(cs) cs.style.display='flex';
     _setCurveBtns('curveSel',!!o.curved);
   }
 }
@@ -154,10 +154,9 @@ function setDrawCurveMode(curved){
 function _syncCurveUI(){
   _setCurveBtns('drawCurve',_lineCurveMode);
   const h=document.getElementById('lineHint');
-  const isDr=currentTool==='dribble';
-  if(h) h.textContent=(_lineCurveMode&&!isDr)?'1. Startpunkt \u2192 2. Kurvenpunkt (zieht die Linie an) \u2192 3. Endpunkt':'1. Startpunkt klicken \u2192 2. Endpunkt klicken';
+  if(h) h.textContent=_lineCurveMode?'1. Startpunkt \u2192 2. Kurvenpunkt (zieht die Linie an) \u2192 3. Endpunkt':'1. Startpunkt klicken \u2192 2. Endpunkt klicken';
   const w=document.getElementById('drawCurveWrap');
-  if(w) w.style.display=isDr?'none':'flex';
+  if(w) w.style.display='flex';
   _renderLineLegend();
 }
 
@@ -182,7 +181,7 @@ function setSelLineCurve(curved){
   const idx=selectedIndices.length===1?selectedIndices[0]:selectedObjIdx;
   if(idx===null||idx<0) return;
   const o=canvasObjects[idx];
-  if(!o||!_LINE_TYPES.includes(o.type)||o.type==='dribble') return;
+  if(!o||!_LINE_TYPES.includes(o.type)) return;
   if(!!o.curved===curved) return;
   pushUndo();
   if(curved){
@@ -412,7 +411,7 @@ function _updateFieldTypeOptions(){
   // Show/hide options based on sport
   const vbOpts=['vb-full','vb-half','vb-beach','vb-beach-half'];
   const tnOpts=['tn-full','tn-half','tn-service'];
-  const fbOpts=['full','half','small','neutral','penalty','sprint'];
+  const fbOpts=['full','half','small','neutral','blank','penalty','sprint'];
   Array.from(sel.options).forEach(opt=>{
     if(isVb)       opt.hidden=fbOpts.includes(opt.value)||tnOpts.includes(opt.value);
     else if(isTn)  opt.hidden=fbOpts.includes(opt.value)||vbOpts.includes(opt.value);
@@ -616,12 +615,7 @@ function cvDown({x,y}){
     redraw(); updateRotCtrl(); return;
   }
   if(t==='erase'){pushUndo();const i=hitAt(x,y);if(i>=0){canvasObjects.splice(i,1);renumberPlayers();redraw();} return;}
-  if(t==='dribble'){
-    if(!linePhase){pushUndo();linePhase=1;lineStart={x,y};}
-    else{canvasObjects.push({type:'dribble',x1:lineStart.x,y1:lineStart.y,x2:x,y2:y,label:''});linePhase=0;lineStart=null;redraw();}
-    return;
-  }
-  if(t==='pass'||t==='run'||t==='shot'){
+  if(t==='pass'||t==='run'||t==='shot'||t==='dribble'){
     if(!linePhase){pushUndo();linePhase=1;lineStart={x,y};}
     else if(_lineCurveMode&&linePhase===1){lineCtrl={x,y};linePhase=2;redraw();}
     else{
@@ -675,12 +669,7 @@ function cvMove({x,y}){
     }
     redraw(); return;
   }
-  if(currentTool==='dribble'&&linePhase&&lineStart){
-    redraw();
-    drawSinePreview(lineStart.x,lineStart.y,x,y,'rgba(129,199,132,.5)');
-    return;
-  }
-  if((currentTool==='pass'||currentTool==='run'||currentTool==='shot')&&linePhase&&lineStart){
+  if((currentTool==='pass'||currentTool==='run'||currentTool==='shot'||currentTool==='dribble')&&linePhase&&lineStart){
     redraw();
     if(_lineCurveMode&&linePhase===1){
       ctx.save();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
@@ -690,7 +679,8 @@ function cvMove({x,y}){
     }
     const cc=(_lineCurveMode&&lineCtrl)?lineCtrl:null;
     ctx.save(); ctx.globalAlpha=0.6;
-    if(currentTool==='shot') drawDoubleArrowLine(lineStart.x,lineStart.y,x,y,false,cc?cc.x:undefined,cc?cc.y:undefined);
+    if(currentTool==='dribble') drawSnakeLine(lineStart.x,lineStart.y,x,y,false,cc?cc.x:undefined,cc?cc.y:undefined);
+    else if(currentTool==='shot') drawDoubleArrowLine(lineStart.x,lineStart.y,x,y,false,cc?cc.x:undefined,cc?cc.y:undefined);
     else drawArrowLine(lineStart.x,lineStart.y,x,y,currentTool,false,cc?cc.x:undefined,cc?cc.y:undefined);
     ctx.restore();
   }
@@ -971,6 +961,7 @@ function drawField(){
   else if(ft==='small')drawSmall(W,H,p);
   else if(ft==='penalty')drawPenaltyBox(W,H,p);
   else if(ft==='sprint')drawSprintLane(W,H,p);
+  else if(ft==='blank'){/* Freies Feld: nur Rasen, Spielfeld wird mit Hütchen/Toren markiert */}
   else if(ft==='vb-full')drawVbFull(W,H,p);
   else if(ft==='vb-half')drawVbHalf(W,H,p);
   else if(ft==='vb-beach')drawVbBeach(W,H,p);
@@ -1280,7 +1271,7 @@ function drawObj(o,sel){
   const _c=_ctrlOf(o), _cx=_c?_c.x:undefined, _cy=_c?_c.y:undefined;
   if(o.type==='pass')     {drawArrowLine(o.x1,o.y1,o.x2,o.y2,'pass',sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
   else if(o.type==='run') {drawArrowLine(o.x1,o.y1,o.x2,o.y2,'run',sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
-  else if(o.type==='dribble') {drawSnakeLine(o.x1,o.y1,o.x2,o.y2,sel);_drawLineLabel(o.x1,o.y1,o.x2,o.y2,o.label);}
+  else if(o.type==='dribble') {drawSnakeLine(o.x1,o.y1,o.x2,o.y2,sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
   else if(o.type==='shot')    {drawDoubleArrowLine(o.x1,o.y1,o.x2,o.y2,sel,_cx,_cy);_drawLineLabel(_c?_c.x:o.x1,_c?_c.y:o.y1,o.x2,o.y2,o.label);}
   else if(o.type==='player')  drawPlayer(o.x,o.y,o.label,o.color,sel,o.angle||0,o.name||'');
   else if(o.type==='coach')   drawCoach(o.x,o.y,sel);
@@ -1371,8 +1362,42 @@ function drawDoubleArrowLine(x1,y1,x2,y2,sel,cx,cy){
 }
 
 // ── Dribble / sine wave line ──
-function drawSnakeLine(x1,y1,x2,y2,sel){
-  _drawSine(x1,y1,x2,y2,sel?'#555':'#111',1);
+function drawSnakeLine(x1,y1,x2,y2,sel,cx,cy){
+  if(cx!==undefined) _drawSineCurve(x1,y1,cx,cy,x2,y2,sel?'#555':'#111');
+  else _drawSine(x1,y1,x2,y2,sel?'#555':'#111',1);
+}
+// Dribbelweg als Kurve: Schlangenlinie entlang der Bezier-Kurve (gleiche Welle wie bei der geraden Linie)
+function _drawSineCurve(x1,y1,cx,cy,x2,y2,col){
+  const base=_curvePts(x1,y1,cx,cy,x2,y2,160);
+  const cum=[0];
+  for(let i=1;i<base.length;i++) cum.push(cum[i-1]+Math.hypot(base[i].x-base[i-1].x,base[i].y-base[i-1].y));
+  const len=cum[cum.length-1]; if(len<4) return;
+  const waves=Math.max(2,Math.round(len/28)), amp=4, aw=13, ah=0.35;
+  const endS=Math.max(0,len-aw*0.6);
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.2)'; ctx.shadowBlur=2; ctx.shadowOffsetY=1;
+  ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath();
+  let started=false;
+  for(let i=0;i<base.length;i++){
+    if(cum[i]>endS) break;
+    const q=base[Math.min(i+1,base.length-1)], r0=base[Math.max(i-1,0)];
+    const ta=Math.atan2(q.y-r0.y,q.x-r0.x);
+    const off=amp*Math.sin(cum[i]/len*waves*Math.PI*2);
+    const px=base[i].x-Math.sin(ta)*off, py=base[i].y+Math.cos(ta)*off;
+    if(!started){ctx.moveTo(px,py);started=true;} else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  ctx.shadowBlur=0;
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x1,y1,3,0,Math.PI*2); ctx.fill();
+  const a=Math.atan2(y2-cy,x2-cx);
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-aw*Math.cos(a-ah), y2-aw*Math.sin(a-ah));
+  ctx.lineTo(x2-aw*0.4*Math.cos(a), y2-aw*0.4*Math.sin(a));
+  ctx.lineTo(x2-aw*Math.cos(a+ah), y2-aw*Math.sin(a+ah));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
 }
 function drawSinePreview(x1,y1,x2,y2,col){
   _drawSine(x1,y1,x2,y2,'#111',0);
@@ -1609,50 +1634,44 @@ function drawCoach(x,y,sel){
   ctx.fillText('C',0,4);
   ctx.restore();
 }
+// Echte Bälle (Fußball, Volleyball) aus den Sport-Bildern – gut erkennbar, mit Rand und Schatten
+var _fbBallImg=new Image(); _fbBallImg.src='/icons/sport-fussball.png';
+var _vbBallImg=new Image(); _vbBallImg.src='/icons/sport-volleyball.png';
+function _drawSportBall(x,y,sel,sc,img){
+  const R=13, s=sc||1, r=R*s;
+  ctx.save();
+  ctx.translate(x,y);
+  if(sel){
+    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.arc(0,0,r+4,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Schatten und weiße Scheibe als Untergrund
+  ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=7; ctx.shadowOffsetY=3;
+  ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.shadowColor='transparent';
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.clip();
+  if(img.complete&&img.naturalWidth){
+    ctx.drawImage(img,-r,-r,r*2,r*2);
+  } else {
+    img.onload=()=>{ if(typeof redraw==='function') redraw(); };
+  }
+  ctx.restore();
+  // dunkler Rand für Kontrast
+  ctx.strokeStyle='#111'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
 function drawBall(x,y,sel,sc){
   if(_isVolleyballSport()){ drawVolleyball(x,y,sel,sc); return; }
   if(_isTennisSport()){ drawTennisBall(x,y,sel,sc); return; }
-  const R=13;
-  const s=sc||1;
-  ctx.save();
-  ctx.translate(x,y);
-  if(sel){
-    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.arc(0,0,(R+4)*s,0,Math.PI*2); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.font=`${Math.round(R*2.5*s)}px serif`;
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('⚽',0,R*s*0.08);
-  ctx.restore();
-  ctx.strokeStyle='#222'; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.arc(0,0,R,0,Math.PI*2); ctx.stroke();
-  if(sel){
-    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.arc(0,0,R+4,0,Math.PI*2); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
+  _drawSportBall(x,y,sel,sc,_fbBallImg);
 }
 
 function drawVolleyball(x,y,sel,sc){
-  const R=13;
-  const s=sc||1;
-  ctx.save();
-  ctx.translate(x,y);
-  if(sel){
-    ctx.strokeStyle='#ffe082'; ctx.lineWidth=2; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.arc(0,0,(R+4)*s,0,Math.PI*2); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.shadowColor='transparent';
-  ctx.beginPath(); ctx.arc(0,0,R*s,0,Math.PI*2);
-  ctx.fillStyle='#ffffff'; ctx.fill();
-  ctx.clip();
-  ctx.font=`${Math.round(R*2.5*s)}px serif`;
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('🏐',0,R*s*0.08);
-  ctx.restore();
+  _drawSportBall(x,y,sel,sc,_vbBallImg);
 }
 
 // ── Equipment ──
@@ -1995,6 +2014,7 @@ function exportCanvas(){
     if(_cvMode==='submit'){
       submitCanvasData=croppedUrl;
       submitCanvasObjs=JSON.parse(JSON.stringify(canvasObjects));
+      submitCanvasSize=canvasEl?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null;
       submitFieldType=document.getElementById('fieldType')?.value||'small';
       if(typeof submitCopyOf!=='undefined' && submitCopyOf) submitCopyOf.curObjs=JSON.parse(JSON.stringify(canvasObjects));
       const wrap=document.getElementById('sPreviewWrap');
@@ -2007,6 +2027,7 @@ function exportCanvas(){
       const e=exercises.find(x=>x.id===_catalogEditExId);
       if(e){
         e.canvasObjects=[...canvasObjects];
+        e.canvasSize=canvasEl?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null;
         e.image=croppedUrl;
         save();
         renderSection();
@@ -2015,7 +2036,7 @@ function exportCanvas(){
           uploadImageToStorage(croppedUrl).then(url=>{
             const imgUrl=url||croppedUrl;
             e.image=imgUrl;
-            _supabase.from('exercises').update({image:imgUrl,canvas_objects:canvasObjects,field_type:document.getElementById('fieldType')?.value||'small'}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
+            _supabase.from('exercises').update({image:imgUrl,canvas_objects:_cvJoin(canvasObjects,e.canvasSize),field_type:document.getElementById('fieldType')?.value||'small'}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
             renderSection();
           });
         }
@@ -2366,3 +2387,94 @@ document.addEventListener('click', e => {
 //   });
 //   const data = await res.json();
 //   return data.translations?.[0]?.text || text;
+
+// Spielfeld wechseln: nur der Hintergrund wird neu gezeichnet, die Zeichnung (Positionen, Wege, Beschriftungen) bleibt unverändert
+function onFieldTypeChange(){
+  linePhase=0; lineStart=null; lineCtrl=null;
+  initCanvas(false);
+  updateFormationBtn();
+}
+
+// ══ Feldbild live neu zeichnen ══════════════════════════════════
+// Gespeicherte Feldbilder sind fertige PNGs (mit dem Ball von damals). Ist die Größe des Zeichenfelds bekannt (canvasSize oder
+// die vorbereiteten Importe), wird das Bild aus den Zeichenobjekten mit dem aktuellen Zeichencode neu gezeichnet.
+// Sonst oder bei einem Fehler bleibt das gespeicherte Bild stehen. Datenformat unverändert.
+let _tpdPack=null, _tpdPackLoading=null;
+function _loadTpdPack(){
+  if(_tpdPack) return Promise.resolve(_tpdPack);
+  if(!_tpdPackLoading) _tpdPackLoading=fetch('data/tpd-uebungen.json').then(r=>r.json()).then(p=>(_tpdPack=p)).catch(()=>(_tpdPack={exercises:[]}));
+  return _tpdPackLoading;
+}
+function _liveSizeOf(ex){
+  if(ex.canvasSize&&ex.canvasSize.w>0&&ex.canvasSize.h>0) return ex.canvasSize;
+  if(_tpdPack&&_tpdPack.canvas&&_tpdPack.exercises){
+    const m=_tpdPack.exercises.find(p=>p.name===ex.name);
+    if(m&&JSON.stringify(_cvSplit(m.canvas_objects).objs)===JSON.stringify(ex.canvasObjects)) return _tpdPack.canvas;
+  }
+  return null;
+}
+const _liveImgCache=new Map();
+function renderExLive(ex){
+  if(!ex||!ex.canvasObjects||!ex.canvasObjects.length||typeof drawField!=='function') return null;
+  const sz=_liveSizeOf(ex); if(!sz) return null;
+  const key=ex.id+'|'+sz.w+'x'+sz.h+'|'+(ex.fieldType||'')+'|'+JSON.stringify(ex.canvasObjects).length;
+  if(_liveImgCache.has(key)) return _liveImgCache.get(key);
+  let out=null;
+  const sv={ctx,canvasEl,canvasObjects,selectedIndices,selectedObjIdx,_snapEnabled};
+  const sel=document.getElementById('fieldType'), svFt=sel?sel.value:null;
+  const host=document.createElement('div');
+  try{
+    host.style.cssText='position:fixed;left:-99999px;top:0;width:'+sz.w+'px;height:'+sz.h+'px;visibility:hidden;pointer-events:none';
+    const cv=document.createElement('canvas'); cv.style.cssText='width:100%;height:100%;display:block'; host.appendChild(cv); document.body.appendChild(host);
+    const dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(sz.w*dpr); cv.height=Math.round(sz.h*dpr);
+    ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); canvasEl=cv;
+    canvasObjects=ex.canvasObjects; selectedIndices=[]; selectedObjIdx=null; _snapEnabled=false;
+    if(sel) sel.value=ex.fieldType||'small';
+    drawField();
+    ex.canvasObjects.forEach(o=>drawObj(o,false));
+    const b=_getCropBounds();
+    if(b&&b.w>8&&b.h>8){
+      const off=document.createElement('canvas'); off.width=Math.round(b.w*dpr); off.height=Math.round(b.h*dpr);
+      off.getContext('2d').drawImage(cv,Math.round(b.x*dpr),Math.round(b.y*dpr),off.width,off.height,0,0,off.width,off.height);
+      out=off.toDataURL('image/png');
+    }
+  }catch(e){ out=null; console.warn('Feldbild live zeichnen fehlgeschlagen',e); }
+  finally{
+    ({ctx,canvasEl,canvasObjects,selectedIndices,selectedObjIdx,_snapEnabled}=sv);
+    if(sel&&svFt!==null) sel.value=svFt;
+    host.remove();
+  }
+  _liveImgCache.set(key,out);
+  return out;
+}
+// Bilder von Übungen im Katalog, in Plänen und in der Vorschau werden beim Sichtbarwerden einzeln (nacheinander) aufgewertet
+(function(){
+  if(typeof window==='undefined'||!window.MutationObserver||!window.IntersectionObserver) return;
+  const queue=[]; let busy=false;
+  const exByUrl=src=>{
+    const list=(typeof exercises!=='undefined'&&exercises)||[];
+    return list.find(e=>e&&e.image===src&&e.canvasObjects&&e.canvasObjects.length)||null;
+  };
+  async function work(){
+    if(busy) return; busy=true;
+    while(queue.length){
+      const img=queue.shift();
+      try{
+        const src=img.getAttribute('src'); if(!src||src.startsWith('data:')||img.dataset.liveSrc===src) continue;
+        const ex=exByUrl(src); if(!ex) continue;
+        if(!(ex.canvasSize&&ex.canvasSize.w>0)) await _loadTpdPack();
+        const url=renderExLive(ex);
+        if(url&&img.getAttribute('src')===src){ img.dataset.liveSrc=url; img.src=url; }
+      }catch(e){}
+      await new Promise(r=>setTimeout(r,0));
+    }
+    busy=false;
+  }
+  const io=new IntersectionObserver(es=>{ es.forEach(en=>{ if(en.isIntersecting){ io.unobserve(en.target); queue.push(en.target); } }); work(); },{rootMargin:'200px'});
+  const watch=img=>{ const s=img.getAttribute('src'); if(s&&!s.startsWith('data:')&&img.dataset.liveSrc!==s) io.observe(img); };
+  const scan=n=>{ if(n.nodeType!==1) return; if(n.tagName==='IMG') watch(n); else if(n.querySelectorAll) n.querySelectorAll('img').forEach(watch); };
+  const mo=new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==='attributes') watch(m.target); else m.addedNodes.forEach(scan); }));
+  const start=()=>{ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']}); scan(document.body); };
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
+})();

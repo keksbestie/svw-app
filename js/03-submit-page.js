@@ -14,6 +14,7 @@ let submitTags = [];
 let submitCanvasData = null; // base64 from canvas
 let submitFieldType = null;  // Feldtyp zum übernommenen Bild
 let submitReplacesId = null; // beim Bearbeiten einer Einreichung: alte Version erst nach erfolgreichem Neu-Einreichen löschen
+let submitCanvasSize = null; // Größe des Zeichenfelds beim Übernehmen (optional, für das Live-Zeichnen des Feldbilds)
 let submitCanvasObjs = null; // Zeichenobjekte zum übernommenen Bild (Stand beim Übernehmen; unabhängig vom Editor, der beim Öffnen leert)
 // Kopie einer Katalog-Übung zum Erweitern: Einreichen erst, wenn Felddiagramm, Titel und Beschreibung vom Original abweichen
 let submitCopyOf = null;
@@ -28,6 +29,8 @@ async function _applyProfile(userId){
   document.body.classList.toggle('admin',IS_ADMIN);
   document.body.classList.toggle('reviewer',IS_REVIEWER);
   if(typeof loadUserSports==='function') await loadUserSports(userId);
+  // Verein (Zuordnung, Farbe, Schwerpunkte) mitladen, sonst fehlt er nach dem Anmelden bis zum Neuladen der Seite
+  if(typeof loadClubData==='function') await loadClubData(userId);
 }
 
 async function loadSubmissions(){
@@ -45,8 +48,8 @@ if(error){console.error('loadSubmissions error:',error);submissions=[];return;}
   submissions=(data||[]).map(e=>({
     id:e.id,name:e.name,desc:e.description,players:e.players,
     duration:e.duration,material:e.material,section:e.section,
-    intensity:e.difficulty,tags:e.tags||[],diagram:e.image,
-    canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',material:e.material||'',
+    intensity:e.difficulty,tags:TagCanon.normList(e.tags),diagram:e.image,
+    canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',material:e.material||'',
     author:e.author_name||e.created_by,status:e.status,sport:e.sport||'',ageGroups:e.age_groups||[],
     submittedAt:new Date(e.created_at).toLocaleDateString('de-DE'),
     submittedTs:new Date(e.created_at).getTime()
@@ -159,6 +162,10 @@ function toggleRegisterMode(){
   }
 }
 
+// Fassung von AGB und Datenschutzerklärung, der bei der Registrierung zugestimmt wird.
+// Bei jeder inhaltlichen Änderung der Texte hochsetzen.
+const LEGAL_VERSION='2026-12';
+
 async function doRegister(){
   const email=(document.getElementById('loginEmail').value||'').trim();
   const pass=document.getElementById('loginPass').value||'';
@@ -166,7 +173,7 @@ async function doRegister(){
   if(!email||!pass||!username){showToast('Alle Felder ausfüllen','err');return;}
   if(!document.getElementById('agbCheck')?.checked){showToast('Bitte AGB und Datenschutzerklärung bestätigen','err');return;}
   if(!_regSport){showToast('Bitte eine Sportart wählen','err');return;}
-  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,primary_sport:_regSport}}});
+  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,primary_sport:_regSport,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
   if(error){showToast('Registrierung fehlgeschlagen: '+error.message,'err');return;}
   // Show confirmation pending screen instead of toast
   document.getElementById('loginForm').style.display='none';
@@ -320,14 +327,16 @@ async function doLogout(){
   if(typeof _pubBlocks!=='undefined') _pubBlocks=[];
   if(typeof resetPlanPlayerNames==='function') resetPlanPlayerNames();
   if(typeof blockLibrary!=='undefined') blockLibrary=blockLibrary.filter(b=>!b._dbId); // nur lokal noch nicht gesicherte Einträge behalten
-  currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[];
+  currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[]; USER_TIER='basic'; try{localStorage.removeItem('ac_tier');}catch(e){}
+  if(typeof _clearClubState==='function') _clearClubState(); // Verein, Vereinsfarbe und Schwerpunkte zurücksetzen
   if(typeof clearUserSports==='function') clearUserSports();
   if(typeof renderSavedPlans==='function') renderSavedPlans();
   if(typeof renderLtp==='function') renderLtp();
   if(typeof renderLibrary==='function'&&typeof activeLtpTab!=='undefined'&&activeLtpTab===1) renderLibrary();
   document.body.classList.remove('admin');
+  document.body.classList.remove('reviewer');
   if(typeof refreshSportAvailability==='function') refreshSportAvailability();
-  submitUser=null; submitTags=[]; submitCanvasData=null; submitCanvasObjs=null; submitCopyOf=null;
+  submitUser=null; submitTags=[]; submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null; submitCopyOf=null;
   renderSubmitPage();
   updateSignInBtn();
 }
@@ -357,7 +366,7 @@ function renderSubmitChecklist_init(){
   document.getElementById('sDescCount').textContent='0 Zeichen';
   renderAgePicker('sAgePick',[],{required:true,onChange:updateSubmitChecklist});
   const pv=document.getElementById('sPreviewWrap'); if(pv) pv.style.display='none';
-  submitCanvasData=null; submitCanvasObjs=null; submitFieldType=null; submitReplacesId=null;
+  submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null; submitFieldType=null; submitReplacesId=null;
   if(submitCopyOf) _applySubmitCopy();
   _syncSubmitCopyUI();
   updateSubmitChecklist();
@@ -385,7 +394,7 @@ function _applySubmitCopy(){
   renderAgePicker('sAgePick',c.ageGroups,{required:true,onChange:updateSubmitChecklist});
 }
 function discardSubmitCopy(){
-  submitCopyOf=null; submitCanvasData=null; submitCanvasObjs=null;
+  submitCopyOf=null; submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null;
   renderSubmitChecklist_init();
 }
 function _syncSubmitCopyUI(){
@@ -440,11 +449,12 @@ function updateSubmitChecklist(){
 }
 
 // ── Tags for submit form ─────────────────────────────
-function addSTag(val){
+async function addSTag(val){
   const inp = document.getElementById('sTagIn');
-  const v = (val || (inp&&inp.value)||'').trim().toUpperCase();
-  if(v && !submitTags.includes(v)){ submitTags.push(v); if(inp&&!val) inp.value=''; renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
-  else if(inp&&!val) inp.value='';
+  const raw = (val || (inp&&inp.value)||'');
+  if(inp&&!val) inp.value='';
+  const v = await tagGate(raw);
+  if(v && !submitTags.includes(v)){ submitTags.push(v); renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
 }
 function removeSTag(t){ submitTags = submitTags.filter(x=>x!==t); renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
 function renderSTagDisplay(){
@@ -503,7 +513,7 @@ async function _submitExerciseInner(alsoPlan){
     duration:parseInt(document.getElementById('sDuration')?.value)||null,
     tags:submitTags,
     image:imageUrl,
-    canvas_objects:(submitCanvasObjs&&submitCanvasObjs.length)?submitCanvasObjs:null,
+    canvas_objects:(submitCanvasObjs&&submitCanvasObjs.length)?_cvJoin(submitCanvasObjs,submitCanvasSize):null,
     created_by:currentUser.id,
     author_name:_publicAuthorName(null),
     sport:window.currentSport?.id||'',
@@ -512,7 +522,7 @@ async function _submitExerciseInner(alsoPlan){
     status:'pending'
   }).select('id,canvas_objects').single();
   // Sicherheitsnetz: die Zeichnung muss wirklich in der Datenbank angekommen sein, sonst ist die Übung später nicht bearbeitbar
-  if(!error && _ins && (submitCanvasObjs||[]).length && (_ins.canvas_objects||[]).length!==submitCanvasObjs.length){
+  if(!error && _ins && (submitCanvasObjs||[]).length && _cvSplit(_ins.canvas_objects).objs.length!==submitCanvasObjs.length){
     await _supabase.from('exercises').delete().eq('id',_ins.id).eq('created_by',currentUser.id);
     showToast('Die Zeichnung konnte nicht gesichert werden – bitte erneut einreichen','err');return;
   }
@@ -529,7 +539,7 @@ async function _submitExerciseInner(alsoPlan){
   showToast('✓ Übung eingereicht! Das Admin-Team prüft sie.');
   submitCopyOf=null;
   renderSubmitChecklist_init();
-  submitCanvasData=null; submitCanvasObjs=null;
+  submitCanvasData=null; submitCanvasObjs=null; submitCanvasSize=null;
   const sPreview=document.getElementById('sPreviewWrap');
   if(sPreview) sPreview.style.display='none';
   canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;linePhase=0;lineStart=null;
@@ -585,7 +595,7 @@ async function editSubmission(id){
   { const mf=document.getElementById('sMatFree'); if(mf) mf.value=s.material||''; if(typeof updateSMatField==='function') updateSMatField(); }
   renderAgePicker('sAgePick',s.ageGroups||[],{required:true,onChange:updateSubmitChecklist});
   submitReplacesId=id; submitFieldType=s.fieldType||'small';
-  submitCanvasObjs=(s.canvasObjects&&s.canvasObjects.length)?JSON.parse(JSON.stringify(s.canvasObjects)):null;
+  submitCanvasObjs=(s.canvasObjects&&s.canvasObjects.length)?JSON.parse(JSON.stringify(s.canvasObjects)):null; submitCanvasSize=s.canvasSize||null;
   if(s.diagram){submitCanvasData=s.diagram;const p=document.getElementById('sPreviewWrap');const img=document.getElementById('sPreviewImg');if(p&&img){img.src=s.diagram;p.style.display='block';}}
   updateSubmitChecklist();
   document.querySelector('.submit-form-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -779,8 +789,9 @@ async function reviewAction(action){
     material:document.getElementById('rv-mat').value.trim(),
     section:parseInt(document.getElementById('rv-sec').value),
     difficulty:document.getElementById('rv-intensity').value,
-    tags:document.getElementById('rv-tags').value.split(',').map(t=>t.trim().toUpperCase()).filter(Boolean)
+    tags:[]
   };
+  { const _t=[]; if(action!=='delete') for(const raw of document.getElementById('rv-tags').value.split(',')){ if(!raw.trim()) continue; const v=await tagGate(raw); if(v&&!_t.includes(v)) _t.push(v); } updates.tags=_t; }
   { const _ra=getAgeSel('rvAgePick'),_prev=((submissions.find(x=>x.id===reviewingId)||{}).ageGroups||[]);
     if(_ra.length||_prev.length) updates.age_groups=_ra.length?_ra:null; }
   if(action==='delete'){
@@ -858,8 +869,17 @@ function switchAccTab(tab){
 
 function renderAccountPage(){
   if(!currentUser) return;
+  if(typeof renderAccountTier==='function') renderAccountTier();
   const usersTab=document.getElementById('accTabUsers');
   if(usersTab) usersTab.style.display=IS_ADMIN?'':'none';
+  const revCard=document.getElementById('accReviewerCard');
+  if(revCard){
+    revCard.style.display=IS_REVIEWER?'':'none';
+    const sp=document.getElementById('accReviewerSports');
+    if(sp){
+      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):tt('rev_none');
+    }
+  }
   const name=currentUser.user_metadata?.username||'';
   document.getElementById('accUsernameIn').value=name;
   document.getElementById('accEmailIn').value=currentUser.email||'';
@@ -961,7 +981,9 @@ function openLoginMod(){
   document.getElementById('loginModEmail').value='';
   document.getElementById('loginModPass').value='';
   document.getElementById('loginModUsername').value='';
+  const _agbM=document.getElementById('loginModAgbCheck'); if(_agbM) _agbM.checked=false;
   document.getElementById('loginModUsernameWrap').style.display='none';
+  document.getElementById('loginModAgbWrap').style.display='none';
   document.getElementById('loginModBtn').textContent='Anmelden';
   window._loginModAct=doLoginMod;
   document.getElementById('loginModPass').autocomplete='current-password';
@@ -999,8 +1021,9 @@ async function doRegisterMod(){
   const btn=document.getElementById('loginModBtn');
   if(!email||!pass||!username){errEl.textContent='Alle Felder ausfüllen.';errEl.style.display='block';return;}
   if(!_regSport){errEl.textContent='Bitte eine Sportart wählen.';errEl.style.display='block';return;}
+  if(!document.getElementById('loginModAgbCheck')?.checked){errEl.style.color='';errEl.textContent='Bitte AGB und Datenschutzerklärung bestätigen.';errEl.style.display='block';return;}
   btn.disabled=true;btn.textContent='Registrieren…';
-  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,primary_sport:_regSport}}});
+  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,primary_sport:_regSport,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
   btn.disabled=false;btn.textContent='Registrieren';
   if(error){errEl.textContent=error.message;errEl.style.display='block';return;}
   errEl.style.color='#a5d6a7';errEl.textContent='Bestätigungs-E-Mail gesendet. Bitte E-Mail-Adresse bestätigen.';errEl.style.display='block';
@@ -1012,10 +1035,10 @@ function toggleLoginModMode(){
   const title=document.getElementById('loginModTitle');
   const isReg=wrap.style.display!=='none';
   if(isReg){
-    wrap.style.display='none';btn.textContent='Anmelden';window._loginModAct=doLoginMod;document.getElementById('loginModPass').autocomplete='current-password';
+    wrap.style.display='none';document.getElementById('loginModAgbWrap').style.display='none';btn.textContent='Anmelden';window._loginModAct=doLoginMod;document.getElementById('loginModPass').autocomplete='current-password';
     toggle.textContent='Neu registrieren';title.textContent='Anmelden';
   } else {
-    wrap.style.display='block';btn.textContent='Registrieren';window._loginModAct=doRegisterMod;document.getElementById('loginModPass').autocomplete='new-password';
+    wrap.style.display='block';document.getElementById('loginModAgbWrap').style.display='block';btn.textContent='Registrieren';window._loginModAct=doRegisterMod;document.getElementById('loginModPass').autocomplete='new-password';
     toggle.textContent='Zurück zum Login';title.textContent='Registrieren';
   }
   document.getElementById('loginModErr').style.display='none';

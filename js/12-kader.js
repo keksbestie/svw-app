@@ -285,22 +285,111 @@ function renderKaderPage() {
   list.innerHTML = sortedGroups.map(g => `
     <div style="margin-bottom:24px;">
       <div class="fsec" style="margin-top:0;">${esc(g)} &mdash; ${groups[g].length} Spieler</div>
-      <div style="display:grid;gap:8px;">
-        ${groups[g].map(p => `
-          <div style="background:var(--surface);border-radius:10px;padding:12px 16px;box-shadow:var(--sh);display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="openPlayerModal('${escJs(p.id)}')">
-            <div style="width:36px;height:36px;border-radius:50%;background:var(--accent-l);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;flex-shrink:0;">
-              ${p.number ? esc(p.number) : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
-            </div>
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escH(p.name)}</div>
-              ${p.position ? `<div style="font-size:11px;color:var(--gd2);">${escH(p.position)}</div>` : ''}
-            </div>
-            <div style="font-size:11px;color:var(--gd2);flex-shrink:0;">&#9998;</div>
-          </div>
-        `).join('')}
-      </div>
+      <div class="kc-grid">${groups[g].map(kcardHTML).join('')}</div>
     </div>
   `).join('');
+  kcLoadCounts();
+}
+
+// ── Spielerkarten (Sammelkarten-Look): Vorderseite = Infos, Klick dreht die Karte, hinten stehen die Notizen ──
+const KC_POS_ABBR = {
+  'Torwart':'TW','Innenverteidiger':'IV','Außenverteidiger':'AV','Defensives Mittelfeld':'DM','Zentrales Mittelfeld':'ZM',
+  'Offensives Mittelfeld':'OM','Außensturm':'AS','Mittelstürmer':'MS',
+  'Außen':'AU','Diagonal':'DI','Mitte':'MI','Libero/Libera':'LI','Zuspiel':'ZU','Universal':'UN'
+};
+function kcPosAbbr(pos) { return pos ? (KC_POS_ABBR[pos] || pos.replace(/[^A-Za-zÄÖÜäöü]/g, '').slice(0, 3).toUpperCase()) : ''; }
+function kcSport(p) { return (p.sport || 'fussball'); }
+function kcSportLabel(id) { const s = (typeof SPORTS !== 'undefined' ? SPORTS : []).find(x => x.id === id); return s ? s.label : id; }
+
+// Felder der Kartenvorderseite: neue Spielerinfos (z. B. Trainingsbeteiligung, Diagnostikdaten) hier als Eintrag ergänzen.
+// value liefert den Text oder null (dann bleibt das Feld weg, nichts wird erfunden). Mehr als 3 Felder laufen automatisch in eine neue Zeile.
+const KC_FIELDS = [
+  { label: 'Jahrgang', value: p => p.ageGroup || '–' },
+  { label: 'Sportart', value: p => kcSportLabel(kcSport(p)) },
+  { label: 'Notizen', value: () => '–', cls: 'kc-ncount' } // Zahl wird nachgeladen (kcLoadCounts)
+];
+function kcFields(p) {
+  return KC_FIELDS.map(f => ({ label: f.label, value: f.value(p), cls: f.cls })).filter(f => f.value !== null && f.value !== undefined);
+}
+
+function kcardHTML(p) {
+  const sp = kcSport(p), pid = esc(p.id), pj = escJs(p.id);
+  const pencil = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  return `<div class="kc-wrap"><div class="kcard" data-sport="${esc(sp)}" data-pid="${pid}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(p.name)}"
+      onclick="kcFlip(this)" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();kcFlip(this)}">
+    <div class="kc-in">
+      <div class="kc-face kc-front">
+        <div class="kc-top">
+          <div class="kc-id">
+            <div class="kc-num">${p.number ? esc(p.number) : '–'}</div>
+            <div class="kc-pos">${esc(kcPosAbbr(p.position) || kcSportLabel(sp))}</div>
+          </div>
+          <button type="button" class="kc-edit" title="Spieler bearbeiten" aria-label="Spieler bearbeiten" onclick="event.stopPropagation();openPlayerModal('${pj}')">${pencil}</button>
+        </div>
+        <div class="kc-ball"><img src="icons/sport-${esc(sp)}-w.png" alt="" draggable="false"></div>
+        <div class="kc-name"><span>${escH(p.name)}</span></div>
+        <div class="kc-line"></div>
+        <div class="kc-stats">${kcFields(p).map(f => `<div><b${f.cls ? ` class="${f.cls}" data-pid="${pid}"` : ''}>${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join('')}</div>
+        <div class="kc-posfull">${p.position ? escH(p.position) : ''}</div>
+      </div>
+      <div class="kc-face kc-back" inert>
+        <div class="kc-bhead"><span class="kc-bnum">${p.number ? esc(p.number) : '–'}</span><span class="kc-bname">${escH(p.name)}</span></div>
+        <div class="kc-btitle">Notizen</div>
+        <div class="kc-notes" data-pid="${pid}"></div>
+        <div class="kc-bfoot">
+          <button type="button" class="kc-bbtn" onclick="event.stopPropagation();openPlayerModal('${pj}')">Bearbeiten</button>
+          <button type="button" class="kc-bbtn" onclick="event.stopPropagation();kcFlip(this.closest('.kcard'))">Zurück</button>
+        </div>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+// Anzahl der Notizen je Spieler (nur Zahlen; die Texte liegen nur in der Datenbank und werden erst beim Umdrehen geladen)
+async function kcLoadCounts() {
+  if (!_supabase || !currentUser) return;
+  try {
+    const { data, error } = await _supabase.from('player_notes').select('player_id').eq('owner_id', currentUser.id);
+    if (error) throw error;
+    const counts = {};
+    (data || []).forEach(r => { counts[r.player_id] = (counts[r.player_id] || 0) + 1; });
+    document.querySelectorAll('.kc-ncount').forEach(el => { el.textContent = counts[el.dataset.pid] || 0; });
+  } catch (e) { console.warn('Notizen-Anzahl nicht verfügbar', e); }
+}
+
+function kcFlip(card) {
+  if (!card) return;
+  const on = !card.classList.contains('is-flipped');
+  card.classList.toggle('is-flipped', on);
+  card.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const front = card.querySelector('.kc-front'), back = card.querySelector('.kc-back');
+  if (on) { front.setAttribute('inert', ''); back.removeAttribute('inert'); kcLoadNotes(card); }
+  else {
+    back.setAttribute('inert', ''); front.removeAttribute('inert');
+    setTimeout(() => { if (!card.classList.contains('is-flipped')) { const n = card.querySelector('.kc-notes'); if (n) n.innerHTML = ''; } }, 750); // Notizen nicht im Seitentext liegen lassen
+  }
+}
+
+async function kcLoadNotes(card) {
+  const box = card.querySelector('.kc-notes'); if (!box) return;
+  const pid = card.dataset.pid;
+  if (!pid || !_supabase || !currentUser) { box.innerHTML = '<div class="kc-empty">Notizen sind noch nicht verfügbar.</div>'; return; }
+  box.innerHTML = '<div class="kc-empty">Lädt …</div>';
+  const { data, error } = await _supabase.from('player_notes').select('id,note_date,text,created_at')
+    .eq('player_id', pid).eq('owner_id', currentUser.id)
+    .order('note_date', { ascending: false }).order('created_at', { ascending: false });
+  if (!card.classList.contains('is-flipped')) return; // inzwischen wieder umgedreht
+  if (error) { box.innerHTML = '<div class="kc-empty">Notizen sind noch nicht verfügbar.</div>'; console.warn('Notizen laden fehlgeschlagen', error); return; }
+  box.innerHTML = (data && data.length)
+    ? data.map(n => `<div class="kc-note"><time>${esc(_noteDateLabel(n.note_date))}</time><p>${esc(n.text)}</p></div>`).join('')
+    : '<div class="kc-empty">Noch keine Notizen.</div>';
+}
+
+// Nach dem Schließen des Bearbeiten-Fensters: Notizen-Zahl und aufgeklappte Rückseiten auffrischen
+function kcRefreshAfterModal() {
+  if (!document.querySelector('.kcard')) return;
+  kcLoadCounts();
+  document.querySelectorAll('.kcard.is-flipped').forEach(kcLoadNotes);
 }
 
 function renderCoachList() {
@@ -470,6 +559,7 @@ function closePlayerModal() {
   document.getElementById('playerModal').classList.add('h');
   editPlayerId = null;
   playerNotes = []; // Notizen nie im Speicher behalten
+  kcRefreshAfterModal();
 }
 
 // ── Kartei: Notizen zur Person ────────────────────────────────────
@@ -520,22 +610,23 @@ function renderPlayerNotes() {
 
 function togglePlayerNote(id) { _openNoteIds.has(id) ? _openNoteIds.delete(id) : _openNoteIds.add(id); renderPlayerNotes(); }
 
-async function addPlayerNote() {
-  if (!editPlayerId || !currentUser) return;
+async function addPlayerNote(silentEmpty) {
+  if (!editPlayerId || !currentUser) return false;
   const text = (document.getElementById('pnText').value || '').trim();
   const date = document.getElementById('pnDate').value || _todayISO();
-  if (!text) { showToast('Bitte eine Notiz eingeben', 'err'); return; }
+  if (!text) { if (!silentEmpty) showToast('Bitte eine Notiz eingeben', 'err'); return !!silentEmpty; }
   const btn = document.getElementById('pnAddBtn'); btn.disabled = true;
   const { data, error } = await _supabase.from('player_notes')
     .insert({ player_id: editPlayerId, owner_id: currentUser.id, note_date: date, text })
     .select('id,note_date,text,created_at').single();
   btn.disabled = false;
-  if (error || !data) { showToast('Notiz konnte nicht gespeichert werden', 'err'); console.warn(error); return; }
+  if (error || !data) { showToast('Notiz konnte nicht gespeichert werden', 'err'); console.warn(error); return false; }
   playerNotes.unshift(data);
   playerNotes.sort((a, b) => (b.note_date || '').localeCompare(a.note_date || '') || (b.created_at || '').localeCompare(a.created_at || ''));
   document.getElementById('pnText').value = '';
   renderPlayerNotes();
   showToast('Notiz gespeichert');
+  return true;
 }
 
 async function deletePlayerNote(id) {
@@ -571,6 +662,8 @@ async function savePlayer() {
   btn.disabled = true;
 
   try {
+    // Text im Notizfeld wird beim Speichern mitgesichert (kein Verlust, wenn "Notiz hinzufügen" nicht gedrückt wurde)
+    if (editPlayerId && !(await addPlayerNote(true))) return;
     if (editPlayerId) {
       // Update
       const idx = squadAll.findIndex(p => p.id === editPlayerId);
