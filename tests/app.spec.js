@@ -564,6 +564,8 @@ test('Kader: Spieler anderer Sportarten werden nicht verschluckt, Hinweis wechse
   expect(out.before).toEqual({ cards: 0, hint: true });
   expect(out.afterCards).toBe(2);
   expect(out.hintAfter).toBe('none');
+  expect(errors).toEqual([]);
+});
 
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
