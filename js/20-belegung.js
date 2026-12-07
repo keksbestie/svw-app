@@ -377,11 +377,11 @@ const BEL_FLD = {
 };
 // Altersklasse aus der Mannschaft (U13, D-Jugend, …); ohne Angabe E-Jugend
 function _belAgeKey(team) {
-  const t = String(team || '').toUpperCase(), m = t.match(/Us?(d{1,2})/);
+  const t = String(team || '').toUpperCase(), m = t.match(/U\s?(\d{1,2})/);
   if (m) { const n = +m[1]; return n >= 12 ? 'd7' : n >= 10 ? 'e7' : n >= 8 ? 'f7' : 'b7'; }
-  if (/BAMBINI|MINI|G|G-?(JUGEND|JUNIOREN)/.test(t)) return 'b7';
-  if (/F|F-?(JUGEND|JUNIOREN)/.test(t)) return 'f7';
-  if (/D|D-?(JUGEND|JUNIOREN)/.test(t)) return 'd7';
+  if (/BAMBINI|MINI|\bG\b|\bG-?(JUGEND|JUNIOREN)/.test(t)) return 'b7';
+  if (/\bF\b|\bF-?(JUGEND|JUNIOREN)/.test(t)) return 'f7';
+  if (/\bD\b|\bD-?(JUGEND|JUNIOREN)/.test(t)) return 'd7';
   return 'e7';
 }
 function _belLayout(form, team) {
@@ -391,8 +391,10 @@ function _belLayout(form, team) {
   if (form === '9er_twin') return { w: 70, h: 108, f: [F('d9', 0, 0, 'h'), F('d9', 0, 58, 'h')] };
   if (form === '7er' || form === '7er_twin') {
     const k = _belAgeKey(team), d = BEL_FLD[k];
-    if (form === '7er') return { w: d.L, h: d.W, f: [F(k, 0, 0, 'h')] };
-    return { w: d.L, h: d.W * 2 + 8, f: [F(k, 0, 0, 'h'), F(k, 0, d.W + 8, 'h')] };                         // sonst zwei Felder übereinander
+    // 7er wird quer auf einer Platzhälfte (52,5 m) aufgebaut, die andere Hälfte bleibt frei; Twin: je Hälfte ein Feld
+    const x0 = Math.max(0, (68 - d.L) / 2), y0 = (52.5 - d.W) / 2;
+    if (form === '7er') return { w: 68, h: 52.5, half: true, f: [F(k, x0, y0, 'h')] };
+    return { w: 68, h: 105, f: [F(k, x0, y0, 'h'), F(k, x0, 52.5 + y0, 'h')] };
   }
   if (form === '5er_twin') return { w: 35, h: 58, f: [F('b7', 0, 0, 'h'), F('b7', 0, 33, 'h')] };      // Bambini 35 × 25 m, zwei Felder übereinander
   if (form === 'spielfest') return { w: 40, h: 50, f: [0, 1].flatMap(r => [0, 1].map(c => F('k3', c * 20, r * 25, 'v'))) }; // vier 3-gegen-3-Felder
@@ -431,8 +433,10 @@ function _belFieldsOverlay(v, at, cols, rows, gh) {
     if (seen.has(b.id) || b.kind !== 'spiel' || !_belLayout(b.spielform, b.team)) return; seen.add(b.id);
     const ps = (b.parts || [0]).filter(i => i < at.length), c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols));
     if (!ps.length) return;
-    const bx0 = Math.min(...c) / cols, bx1 = (Math.max(...c) + 1) / cols, by0 = Math.min(...r) / rows, by1 = (Math.max(...r) + 1) / rows;
-    const lay = _belLayout(b.spielform, b.team), lw = lay.w / 68, lh = lay.h / 105 * gh;
+    let bx0 = Math.min(...c) / cols, bx1 = (Math.max(...c) + 1) / cols, by0 = Math.min(...r) / rows, by1 = (Math.max(...r) + 1) / rows;
+    const lay = _belLayout(b.spielform, b.team);
+    if (lay.half && (by1 - by0) > 0.75) by1 = by0 + (by1 - by0) / 2; // ganzer Platz: 7er auf die obere Hälfte
+    const lw = lay.w / 68, lh = lay.h / 105 * gh;
     const sc = Math.min(1, 0.9 * (bx1 - bx0) / lw, 0.9 * (by1 - by0) * gh / lh), fw = lw * sc, fh = lh * sc / gh;
     const left = ((bx0 + bx1) / 2 - fw / 2) * 100, top = ((by0 + by1) / 2 - fh / 2) * 100;
     out.push(`<div style="position:absolute;left:${left}%;top:${top}%;width:${fw * 100}%;height:${fh * 100}%;pointer-events:none;z-index:0;">${_belFieldSvg(lay, _belBlockColor(b)[0])}</div>`);
