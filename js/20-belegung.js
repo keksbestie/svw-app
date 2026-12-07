@@ -359,25 +359,50 @@ function _belAt(venue, iso, minute) { // Belegung je Teil zu einer Uhrzeit
   return res;
 }
 // Spielfeld je Wettkampfform, maßstabsgetreu auf dem Normalfeld 105 × 68 m (Hochformat).
-// Quelle: DFB-Poster „Kleinspielfelder im Kinderfußball“ 2023 (assets.dfb.de/uploads/000/288/681/original_dfb_poster_kleinspielfelder_2023.pdf):
-//   3 gegen 3: 25 × 20 m · 5 gegen 5: 40 × 25 m · 7 gegen 7: 55 × 35 m. 11er = ganzes Feld. 9er: von Strafraum zu Strafraum (105 − 2 × 16,5 = 72 m), volle Breite.
-//   Strafraumgrößen/Tore der Kleinfelder sind proportionale Richtwerte (Landesverbände weichen teils ab).
-// Bezugsplatz: 105 × 68 m (Hochformat). L = Länge zwischen den Toren, W = Breite. o: 'v' Tore oben/unten, 'h' Tore links/rechts.
-const BEL_F11 = { L: 105, W: 68 }, BEL_F9 = { L: 72, W: 68 }, BEL_F7 = { L: 55, W: 35 }, BEL_F3 = { L: 25, W: 20 }, BEL_F5 = { L: 40, W: 25 };
-const BEL_LAYOUTS = {
-  '11er': { w: 68, h: 105, f: [{ x: 0, y: 0, ...BEL_F11, o: 'v' }] },                       // ganzes Feld
-  '9er': { w: 68, h: 72, f: [{ x: 0, y: 0, ...BEL_F9, o: 'v' }] },                         // Strafraum zu Strafraum
-  '7er': { w: 55, h: 35, f: [{ x: 0, y: 0, ...BEL_F7, o: 'h' }] },                         // 55 × 35 m quer
-  '7er_twin': { w: 55, h: 70, f: [{ x: 0, y: 0, ...BEL_F7, o: 'h' }, { x: 0, y: 35, ...BEL_F7, o: 'h' }] },
-  '9er_twin': { w: 80, h: 60, f: [{ x: 0, y: 0, L: 60, W: 40, o: 'v' }, { x: 40, y: 0, L: 60, W: 40, o: 'v' }] },
-  '5er_twin': { w: 50, h: 40, f: [{ x: 0, y: 0, ...BEL_F5, o: 'v' }, { x: 25, y: 0, ...BEL_F5, o: 'v' }] },
-  spielfest: { w: 40, h: 50, f: [0, 1].flatMap(r => [0, 1].map(c => ({ x: c * 20, y: r * 25, ...BEL_F3, o: 'v' }))) } // vier 3-gegen-3-Felder
+// Quellen: Spielfeldgrößen D9/D7/E/F/Bambini (Verbandsvorgaben, PDF vom Verein) und DFB-Poster „Kleinspielfelder im Kinderfußball“ 2023
+//   9er (D9, Strafraum zu Strafraum): ca. 70 × 50 m · 7er D: 65 × 45 m (Halbfeld) · 7er E: 55 × 35 m · 7er F: 40 × 35 m · Bambini: 35 × 25 m
+//   Strafraum 12 m, Strafstoß 8 m, Mittelkreis 7 m (7er) bzw. 9,15 m (9er). Spielfest: vier 3er-Felder 25 × 20 m (DFB-Poster).
+//   Zuordnung: 7er richtet sich nach der Mannschaft (U12/U13/D = 65 × 45, U10/U11/E = 55 × 35, U8/U9/F = 40 × 35, sonst E); 5er-Twin = Bambini; 9er-Twin = zwei D9-Felder.
+// L = Länge zwischen den Toren, W = Breite; o: 'v' Tore oben/unten, 'h' Tore links/rechts.
+const BEL_FLD = {
+  g11: { L: 105, W: 68, pd: 16.5, pw: 40.3, cr: 9.15 },
+  d9: { L: 70, W: 50, pd: 12, pw: 30, cr: 9.15 },
+  d7: { L: 65, W: 45, pd: 12, pw: 27, cr: 7 },
+  e7: { L: 55, W: 35, pd: 12, pw: 21, cr: 7 },
+  f7: { L: 40, W: 35, pd: 12, pw: 21, cr: 7 },
+  b7: { L: 35, W: 25, pd: 8, pw: 15, cr: 5 },
+  k5: { L: 40, W: 25, pd: 6, pw: 15, cr: 4 },
+  k3: { L: 25, W: 20, pd: 4, pw: 11, cr: 3 }
 };
+// Altersklasse aus der Mannschaft (U13, D-Jugend, …); ohne Angabe E-Jugend
+function _belAgeKey(team) {
+  const t = String(team || '').toUpperCase(), m = t.match(/Us?(d{1,2})/);
+  if (m) { const n = +m[1]; return n >= 12 ? 'd7' : n >= 10 ? 'e7' : n >= 8 ? 'f7' : 'b7'; }
+  if (/BAMBINI|MINI|G|G-?(JUGEND|JUNIOREN)/.test(t)) return 'b7';
+  if (/F|F-?(JUGEND|JUNIOREN)/.test(t)) return 'f7';
+  if (/D|D-?(JUGEND|JUNIOREN)/.test(t)) return 'd7';
+  return 'e7';
+}
+function _belLayout(form, team) {
+  const F = (k, x, y, o) => ({ x, y, ...BEL_FLD[k], o });
+  if (form === '11er') return { w: 68, h: 105, f: [F('g11', 0, 0, 'v')] };
+  if (form === '9er') return { w: 50, h: 70, f: [F('d9', 0, 0, 'v')] };
+  if (form === '9er_twin') return { w: 70, h: 100, f: [F('d9', 0, 0, 'h'), F('d9', 0, 50, 'h')] };
+  if (form === '7er' || form === '7er_twin') {
+    const k = _belAgeKey(team), d = BEL_FLD[k];
+    if (form === '7er') return { w: d.L, h: d.W, f: [F(k, 0, 0, 'h')] };
+    if (k === 'f7') return { w: d.W * 2, h: d.L, f: [F(k, 0, 0, 'v'), F(k, d.W, 0, 'v')] };          // F-Jugend: zwei Felder nebeneinander
+    return { w: d.L, h: d.W * 2, f: [F(k, 0, 0, 'h'), F(k, 0, d.W, 'h')] };                         // sonst zwei Felder übereinander
+  }
+  if (form === '5er_twin') return { w: 35, h: 50, f: [F('b7', 0, 0, 'h'), F('b7', 0, 25, 'h')] };      // Bambini 35 × 25 m, zwei Felder übereinander
+  if (form === 'spielfest') return { w: 40, h: 50, f: [0, 1].flatMap(r => [0, 1].map(c => F('k3', c * 20, r * 25, 'v'))) }; // vier 3-gegen-3-Felder
+  return null;
+}
 function _belFieldSvg(lay) {
-  const st = 'fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.8" vector-effect="non-scaling-stroke"';
+  const st = 'fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" vector-effect="non-scaling-stroke"';
   const one = f => {
-    const W = f.W, L = f.L, ce = L > 90 ? 2.2 : L > 50 ? 1.8 : 1.3, big = L > 90, pd = Math.round(L * 0.157 * 10) / 10, pw = Math.round(W * 0.593 * 10) / 10, gw = big ? 7.32 : f.L < 30 ? 2 : 5;
-    const loc = `<rect x="0" y="0" width="${W}" height="${L}" ${st.replace('fill="none"', 'fill="rgba(0,0,0,.2)"')}/><line x1="0" y1="${L / 2}" x2="${W}" y2="${L / 2}" ${st}/><circle cx="${W / 2}" cy="${L / 2}" r="${Math.min(9.15, W * 0.13)}" ${st}/>`
+    const W = f.W, L = f.L, pd = f.pd, pw = f.pw, ce = L > 90 ? 2.2 : L > 50 ? 1.8 : 1.3, gw = L > 90 ? 7.32 : L < 30 ? 2 : 5;
+    const loc = `<rect x="0" y="0" width="${W}" height="${L}" ${st.replace('fill="none"', 'fill="rgba(0,0,0,.2)"')}/><line x1="0" y1="${L / 2}" x2="${W}" y2="${L / 2}" ${st}/><circle cx="${W / 2}" cy="${L / 2}" r="${Math.min(f.cr, W * 0.2)}" ${st}/>`
       + `<path d="M${ce},0 A${ce},${ce} 0 0 1 0,${ce} M${W - ce},0 A${ce},${ce} 0 0 0 ${W},${ce} M0,${L - ce} A${ce},${ce} 0 0 1 ${ce},${L} M${W},${L - ce} A${ce},${ce} 0 0 0 ${W - ce},${L}" ${st}/>`
       + [0, 1].map(e => `<rect x="${(W - pw) / 2}" y="${e ? L - pd : 0}" width="${pw}" height="${pd}" ${st}/><line x1="${(W - gw) / 2}" y1="${e ? L : 0}" x2="${(W + gw) / 2}" y2="${e ? L : 0}" stroke="#fff" stroke-width="5" vector-effect="non-scaling-stroke"/>`).join('');
     return f.o === 'v' ? `<g transform="translate(${f.x},${f.y})">${loc}</g>` : `<g transform="translate(${f.x},${f.y}) matrix(0,1,1,0,0,0)">${loc}</g>`;
@@ -388,12 +413,12 @@ function _belFieldSvg(lay) {
 function _belFieldsOverlay(v, at, cols, rows, gh) {
   const seen = new Set(), out = [];
   at.forEach(o => o.forEach(b => {
-    if (seen.has(b.id) || b.kind !== 'spiel' || !BEL_LAYOUTS[b.spielform]) return; seen.add(b.id);
+    if (seen.has(b.id) || b.kind !== 'spiel' || !_belLayout(b.spielform, b.team)) return; seen.add(b.id);
     const ps = (b.parts || [0]).filter(i => i < at.length), c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols));
     if (!ps.length) return;
     const bx0 = Math.min(...c) / cols, bx1 = (Math.max(...c) + 1) / cols, by0 = Math.min(...r) / rows, by1 = (Math.max(...r) + 1) / rows;
-    const lay = BEL_LAYOUTS[b.spielform], lw = lay.w / 68, lh = lay.h / 105 * gh;
-    const sc = Math.min(1, (bx1 - bx0) / lw, (by1 - by0) * gh / lh), fw = lw * sc, fh = lh * sc / gh;
+    const lay = _belLayout(b.spielform, b.team), lw = lay.w / 68, lh = lay.h / 105 * gh;
+    const sc = Math.min(1, 0.9 * (bx1 - bx0) / lw, 0.9 * (by1 - by0) * gh / lh), fw = lw * sc, fh = lh * sc / gh;
     const left = ((bx0 + bx1) / 2 - fw / 2) * 100, top = ((by0 + by1) / 2 - fh / 2) * 100;
     out.push(`<div style="position:absolute;left:${left}%;top:${top}%;width:${fw * 100}%;height:${fh * 100}%;pointer-events:none;z-index:0;">${_belFieldSvg(lay)}</div>`);
   }));
@@ -406,9 +431,10 @@ function _belPitchHtml(v) {
   const cells = names.map((n, i) => {
     const o = at[i], first = o[0], bad = o.length > 1, c = first ? (bad ? ['rgba(229,57,53,.75)', '#ff6b66'] : _belBlockColor(first)) : null;
     return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:relative;z-index:1;border:1px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;min-height:44px;cursor:pointer;background:${c ? c[0] : 'transparent'};color:#fff;-webkit-text-fill-color:#fff;">
+      <div style="${c ? 'background:rgba(0,0,0,.55);border-radius:8px;padding:3px 8px;max-width:94%;' : ''}">
       <div style="font-size:12px;opacity:.9;font-weight:700;">${esc(n)}</div>
       <div style="font-size:clamp(14px,1.6vw,18px);font-weight:800;line-height:1.2;">${first ? (bad ? '⚠ ' : '') + esc(_belTitle(first)) : '<span style="opacity:.55;font-weight:600;">frei</span>'}</div>
-      ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}</div>`;
+      ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}</div></div>`;
   }).join('');
   const corner = (v, h) => `<div style="position:absolute;${v}:0;${h}:0;width:5%;aspect-ratio:1;border:2px solid rgba(255,255,255,.4);border-${v}-${h}-radius:0;border-${v === 'top' ? 'top' : 'bottom'}:0;border-${h}:0;border-radius:${v === 'top' ? (h === 'left' ? '0 0 100% 0' : '0 0 0 100%') : (h === 'left' ? '0 100% 0 0' : '100% 0 0 0')};"></div>`;
   const deco = out ? `<div style="position:absolute;inset:0;pointer-events:none;">${corner('top', 'left')}${corner('top', 'right')}${corner('bottom', 'left')}${corner('bottom', 'right')}<div style="position:absolute;top:50%;left:0;right:0;border-top:2px solid rgba(255,255,255,.3);"></div><div style="position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.3);border-radius:50%;"></div>${[0, 1].map(i => `<div style="position:absolute;left:22%;right:22%;${i ? 'bottom' : 'top'}:0;height:13%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div><div style="position:absolute;left:38%;right:38%;${i ? 'bottom' : 'top'}:0;height:5%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div>`).join('')}</div>` : '';
