@@ -47,7 +47,7 @@ if(error){console.error('loadSubmissions error:',error);submissions=[];return;}
   submissions=(data||[]).map(e=>({
     id:e.id,name:e.name,desc:e.description,players:e.players,
     duration:e.duration,material:e.material,section:e.section,
-    intensity:e.difficulty,tags:e.tags||[],diagram:e.image,
+    intensity:e.difficulty,tags:TagCanon.normList(e.tags),diagram:e.image,
     canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',material:e.material||'',
     author:e.author_name||e.created_by,status:e.status,sport:e.sport||'',ageGroups:e.age_groups||[],
     submittedAt:new Date(e.created_at).toLocaleDateString('de-DE'),
@@ -112,7 +112,6 @@ async function renderSubmitPage(){
     document.getElementById('adminQueueWrap').style.display = canReview ? 'block' : 'none';
     document.getElementById('adminPlanQueueWrap').style.display = canReview ? 'block' : 'none';
     { const bw=document.getElementById('adminBlockQueueWrap'); if(bw) bw.style.display = canReview ? 'block' : 'none'; }
-    { const tw=document.getElementById('tpdImportWrap'); if(tw) tw.style.display = IS_ADMIN ? 'block' : 'none'; }
     // Canvas wird per Button im fieldOverlay geöffnet
   }
   if(typeof _updateFieldTypeOptions==='function') _updateFieldTypeOptions();
@@ -324,7 +323,7 @@ async function doLogout(){
   if(typeof _pubBlocks!=='undefined') _pubBlocks=[];
   if(typeof resetPlanPlayerNames==='function') resetPlanPlayerNames();
   if(typeof blockLibrary!=='undefined') blockLibrary=blockLibrary.filter(b=>!b._dbId); // nur lokal noch nicht gesicherte Einträge behalten
-  currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[];
+  currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[]; USER_TIER='basic'; try{localStorage.removeItem('ac_tier');}catch(e){}
   if(typeof _clearClubState==='function') _clearClubState(); // Verein, Vereinsfarbe und Schwerpunkte zurücksetzen
   if(typeof renderSavedPlans==='function') renderSavedPlans();
   if(typeof renderLtp==='function') renderLtp();
@@ -445,11 +444,12 @@ function updateSubmitChecklist(){
 }
 
 // ── Tags for submit form ─────────────────────────────
-function addSTag(val){
+async function addSTag(val){
   const inp = document.getElementById('sTagIn');
-  const v = (val || (inp&&inp.value)||'').trim().toUpperCase();
-  if(v && !submitTags.includes(v)){ submitTags.push(v); if(inp&&!val) inp.value=''; renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
-  else if(inp&&!val) inp.value='';
+  const raw = (val || (inp&&inp.value)||'');
+  if(inp&&!val) inp.value='';
+  const v = await tagGate(raw);
+  if(v && !submitTags.includes(v)){ submitTags.push(v); renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
 }
 function removeSTag(t){ submitTags = submitTags.filter(x=>x!==t); renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
 function renderSTagDisplay(){
@@ -784,8 +784,9 @@ async function reviewAction(action){
     material:document.getElementById('rv-mat').value.trim(),
     section:parseInt(document.getElementById('rv-sec').value),
     difficulty:document.getElementById('rv-intensity').value,
-    tags:document.getElementById('rv-tags').value.split(',').map(t=>t.trim().toUpperCase()).filter(Boolean)
+    tags:[]
   };
+  { const _t=[]; if(action!=='delete') for(const raw of document.getElementById('rv-tags').value.split(',')){ if(!raw.trim()) continue; const v=await tagGate(raw); if(v&&!_t.includes(v)) _t.push(v); } updates.tags=_t; }
   { const _ra=getAgeSel('rvAgePick'),_prev=((submissions.find(x=>x.id===reviewingId)||{}).ageGroups||[]);
     if(_ra.length||_prev.length) updates.age_groups=_ra.length?_ra:null; }
   if(action==='delete'){
@@ -863,6 +864,7 @@ function switchAccTab(tab){
 
 function renderAccountPage(){
   if(!currentUser) return;
+  if(typeof renderAccountTier==='function') renderAccountTier();
   const usersTab=document.getElementById('accTabUsers');
   if(usersTab) usersTab.style.display=IS_ADMIN?'':'none';
   const revCard=document.getElementById('accReviewerCard');
@@ -870,8 +872,7 @@ function renderAccountPage(){
     revCard.style.display=IS_REVIEWER?'':'none';
     const sp=document.getElementById('accReviewerSports');
     if(sp){
-      const t=TRANSLATIONS[currentLang]||TRANSLATIONS.de;
-      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):(t.rev_none||TRANSLATIONS.de.rev_none);
+      sp.textContent=REVIEWER_SPORTS.length?REVIEWER_SPORTS.map(s=>_ALL_SPORTS.find(x=>x.id===s)?.label||s).join(', '):tt('rev_none');
     }
   }
   const name=currentUser.user_metadata?.username||'';

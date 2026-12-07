@@ -72,7 +72,7 @@
   var RE_LEAD = new RegExp('^\\s*(?:' + EM + '\\s*)+$');
   var BALLS = { ball: 'fussball', vball: 'volleyball', tball: 'tennis' };
   function svg(name) {
-    if (BALLS[name]) return '<img class="ic ic-ball" src="/icons/sport-' + BALLS[name] + '-w.png" alt="" width="24" height="24">';
+    if (BALLS[name]) return '<img class="ic ic-ball" src="icons/sport-' + BALLS[name] + '-w.png" alt="" width="24" height="24">';
     return '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || P.dot) + '</svg>';
   }
   function key(s) { return s.replace(/️/g, ''); }

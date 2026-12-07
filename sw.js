@@ -1,7 +1,8 @@
-const CACHE = 'assistcoach-v288';
+const CACHE = 'assistcoach-v299';
 const ASSETS = [
   '/',
   '/index.html',
+  '/lang/de.json',
   '/lang/en.json',
   '/lang/es.json',
   '/lang/fr.json',
@@ -13,6 +14,7 @@ const ASSETS = [
   '/css/schrift.css',
   '/js/icons.js',
   '/icons/logo.svg',
+  '/js/tag-canon.js',
   '/js/00-supabase.js',
   '/js/01-i18n-theme.js',
   '/js/02-core-state.js',
