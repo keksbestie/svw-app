@@ -42,6 +42,9 @@ create table if not exists public.club_bookings (
 -- Spiel-ID von fussball.de (Verknüpfung der Ansetzung mit dem Zeitfenster; wird später für den automatischen Abgleich genutzt)
 alter table public.club_bookings add column if not exists fussball_de_id text;
 
+-- Sportart des Platzes/der Halle (z. B. fussball, volleyball, tennis)
+alter table public.club_venues add column if not exists sport text not null default 'fussball';
+
 create index if not exists club_venues_club_idx on public.club_venues(club_id);
 create index if not exists club_bookings_club_idx on public.club_bookings(club_id);
 create index if not exists club_bookings_venue_idx on public.club_bookings(venue_id);
