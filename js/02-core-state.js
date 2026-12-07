@@ -69,7 +69,7 @@ function hideLS(){const l=document.getElementById('ls');l.classList.add('fade');
 function mapExercise(e){
   return {id:e.id,name:e.name,players:e.players,material:e.material,section:e.section,
     difficulty:e.difficulty,desc:e.description,tags:TagCanon.normList(e.tags),image:e.image,status:e.status,duration:e.duration,
-    canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null};
+    canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null,similarTo:e.similar_to||null};
 }
 // Größe des Zeichenfelds (optional) wird als zusätzlicher Eintrag {type:'_canvas',w,h} am Ende von canvas_objects gespeichert; ältere Übungen haben ihn nicht
 function _cvSplit(arr){
