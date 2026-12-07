@@ -494,6 +494,28 @@ function closeFieldOverlay(){
   if(ov) ov.style.display='none';
 }
 
+// Bildschirm gedreht oder Größe geändert: Zeichnung proportional mitnehmen, damit nichts verrutscht
+let _cvLastW=0, _cvLastH=0;
+function _cvScaleObjs(objs,sx,sy){
+  (objs||[]).forEach(o=>{
+    ['x','x1','x2','cx'].forEach(k=>{ if(typeof o[k]==='number') o[k]*=sx; });
+    ['y','y1','y2','cy'].forEach(k=>{ if(typeof o[k]==='number') o[k]*=sy; });
+  });
+}
+function _cvRelayout(){
+  const ov=document.getElementById('fieldOverlay');
+  if(!ov||getComputedStyle(ov).display==='none'||!canvasEl||!_cvLastW) return;
+  const W=canvasEl.offsetWidth, H=canvasEl.offsetHeight;
+  if(!W||!H||(Math.abs(W-_cvLastW)<2&&Math.abs(H-_cvLastH)<2)) return;
+  const sx=W/_cvLastW, sy=H/_cvLastH;
+  _cvScaleObjs(canvasObjects,sx,sy);
+  undoStack=undoStack.map(j=>{ try{ const a=JSON.parse(j); _cvScaleObjs(a,sx,sy); return JSON.stringify(a); }catch(e){ return j; } });
+  linePhase=0; lineStart=null; lineCtrl=null; isDribbling=false; dribblePoints=[];
+  initCanvas(false);
+}
+let _cvRelayoutT=null;
+['resize','orientationchange'].forEach(ev=>window.addEventListener(ev,()=>{ clearTimeout(_cvRelayoutT); _cvRelayoutT=setTimeout(_cvRelayout,200); }));
+
 function initCanvas(reset){
   canvasEl=document.getElementById('fieldCanvas');
   if(!canvasEl) return;
@@ -501,6 +523,7 @@ function initCanvas(reset){
   const W=canvasEl.offsetWidth||800;
   const H=canvasEl.offsetHeight||Math.round(W*0.6);
   canvasEl.width=W*dpr; canvasEl.height=H*dpr;
+  _cvLastW=W; _cvLastH=H;
   ctx=canvasEl.getContext('2d');
   ctx.scale(dpr,dpr);
   if(reset){canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;linePhase=0;lineStart=null;lineCounter=0;}
