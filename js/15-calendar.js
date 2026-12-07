@@ -6,6 +6,7 @@
 // ══════════════════════════════════════════════════════════════════
 let calEntries = [];          // alle Einträge des Kontos
 let calMonth = new Date();    // angezeigter Monat
+let calTeam = '';             // Mannschafts-Filter für Spieltage aus dem Belegungsplan ('' = alle sichtbaren)
 let calSelDay = null;         // gewählter Tag (YYYY-MM-DD)
 const CAL_MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 
@@ -38,6 +39,7 @@ async function renderCalendar() {
   }
   root.innerHTML = '<div style="font-size:13px;color:var(--text-3);padding:30px 0;text-align:center;">Lädt …</div>';
   const ok = await loadCalendarEntries();
+  if (typeof belLoadCalendarGames === 'function') await belLoadCalendarGames(); // Spieltage aus dem Belegungsplan
   if (!ok) {
     root.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--text-3);font-size:13px;">Der Kalender ist noch nicht verfügbar. Bitte später erneut versuchen.</div>';
     return;
@@ -54,14 +56,21 @@ function paintCalendar() {
   const byDay = {};
   _calSportEntries().forEach(e => { (byDay[e.entry_date] = byDay[e.entry_date] || []).push(e); });
   const today = _calISO(new Date());
+  const gamesOn = iso => (typeof belCalendarGamesOn === 'function' ? belCalendarGamesOn(iso, _curSportId()) : []).filter(g => !calTeam || (g.b.team || '') === calTeam);
+  const teams = typeof belCalendarTeams === 'function' ? belCalendarTeams() : [];
   let cells = '';
   for (let i = 0; i < offset; i++) cells += '<div class="cal-cell cal-empty"></div>';
   for (let d = 1; d <= days; d++) {
     const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    const n = (byDay[iso] || []).length;
+    const gm = gamesOn(iso).length, n = (byDay[iso] || []).length + gm;
     cells += '<button type="button" class="cal-cell cal-day' + (iso === today ? ' cal-today' : '') + (iso === calSelDay ? ' cal-sel' : '') + '" onclick="calSelect(\'' + iso + '\')" aria-label="' + _calDe(iso) + (n ? ', ' + n + ' Einheit' + (n > 1 ? 'en' : '') : '') + '">'
-      + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dot">' + (n > 1 ? n : '') + '</span>' : '') + '</button>';
+      + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dot"' + (gm && n === gm ? ' style="background:#e5a028;"' : '') + '>' + (n > 1 ? n : '') + '</span>' : '') + '</button>';
   }
+  const dayGames = gamesOn(calSelDay);
+  const gameHTML = dayGames.map(g => '<div class="cal-entry" onclick="openBelegung()" style="border-left:3px solid #e5a028;">'
+    + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">🏆 ' + esc(_belTitle(g.b)) + '</div>'
+    + '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + esc(_belHm(g.b.start_time)) + '–' + esc(_belHm(g.b.end_time)) + (g.b.kickoff ? ' · Anstoß ' + esc(_belHm(g.b.kickoff)) : '') + ' · ' + esc(g.venue.name) + ' · aus der Platzbelegung</div></div>'
+    + '<div style="color:var(--text-3);">›</div></div>').join('');
   const dayList = (byDay[calSelDay] || []);
   const listHTML = dayList.length
     ? dayList.map(e => {
@@ -79,14 +88,15 @@ function paintCalendar() {
         + '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + cnt + ' Übung' + (cnt !== 1 ? 'en' : '') + (mins ? ' · ca. ' + mins + ' min' : '') + '</div></div>'
         + '<div style="color:var(--text-3);">›</div></div>';
     }).join('')
-    : '<div style="font-size:13px;color:var(--text-3);padding:10px 0;">Keine Einheit an diesem Tag.</div>';
-  root.innerHTML = '<div class="cal-head">'
+    : (dayGames.length ? '' : '<div style="font-size:13px;color:var(--text-3);padding:10px 0;">Keine Einheit an diesem Tag.</div>');
+  const teamBar = (teams.length > 1 || (teams.length && belCalendarIsClubView())) ? '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:var(--text-3);flex-wrap:wrap;">' + (belCalendarIsClubView() ? 'Vereinskalender – Spieltage aller Mannschaften:' : 'Spieltage deiner Mannschaften:') + ' <select class="fc" style="max-width:200px;padding:6px 8px;font-size:12px;" onchange="calTeam=this.value;paintCalendar()"><option value="">Alle Mannschaften</option>' + teams.map(t => '<option value="' + esc(t) + '"' + (t === calTeam ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></div>' : '';
+  root.innerHTML = teamBar + '<div class="cal-head">'
     + '<button type="button" class="cal-nav" onclick="calShift(-1)" aria-label="Vorheriger Monat">‹</button>'
     + '<div class="cal-title">' + CAL_MONTHS[m] + ' ' + y + '</div>'
     + '<button type="button" class="cal-nav" onclick="calShift(1)" aria-label="Nächster Monat">›</button>'
     + '<button type="button" class="bsc cal-todaybtn" onclick="calToday()">Heute</button></div>'
     + '<div class="cal-grid">' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => '<div class="cal-wd">' + d + '</div>').join('') + cells + '</div>'
-    + '<div class="cal-daypanel"><div class="cal-daytitle">' + _calDe(calSelDay) + '</div>' + listHTML + '</div>';
+    + '<div class="cal-daypanel"><div class="cal-daytitle">' + _calDe(calSelDay) + '</div>' + gameHTML + listHTML + '</div>';
 }
 
 function calShift(delta) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + delta, 1); paintCalendar(); }

@@ -89,3 +89,6 @@ update public.club_bookings set spielform = '9er' where spielform = '9er_twin';
 alter table public.club_bookings drop constraint if exists club_bookings_spielform_check;
 alter table public.club_bookings add constraint club_bookings_spielform_check
   check (spielform is null or spielform in ('11er','9er','7er','spielfest','5er_twin','7er_twin'));
+
+-- Spieltage im Kalender: Spiele erscheinen automatisch im Vereins-/Mannschaftskalender, solange das Häkchen gesetzt ist (Standard: an; bestehende Zeilen zählen als „an“)
+alter table public.club_bookings add column if not exists in_calendar boolean not null default true;
