@@ -1,0 +1,35 @@
+{
+ "hinweis": "Roadmap-Einträge. status: now (In Arbeit), next (Als Nächstes), later (Später), done (fertig, wird auf der Seite nicht mehr angezeigt). Texte vorher mit Niklas abstimmen.",
+ "items": [
+  {
+   "status": "now",
+   "title": "Automatische Übersetzung der Übungen",
+   "text": "Übungen und Tags erscheinen automatisch auf Englisch, Spanisch, Französisch und Türkisch."
+  },
+  {
+   "status": "now",
+   "title": "Spielerkarte überarbeiten",
+   "text": ""
+  },
+  {
+   "status": "next",
+   "title": "Zu- und Absage für Spieler",
+   "text": "Spieler sagen für Training und Spiel selbst zu oder ab. Trainer sehen sofort, wer kommt."
+  },
+  {
+   "status": "next",
+   "title": "Bereich für Spieler",
+   "text": "Spieler bekommen eigene Ansichten: Termine, Kader und Zu-/Absage."
+  },
+  {
+   "status": "later",
+   "title": "Alles in einer App",
+   "text": "Trainer, Verantwortliche und Spieler arbeiten zusammen in AssistCoach, ohne zweite App."
+  },
+  {
+   "status": "later",
+   "title": "Mehr Rollen für Vereine",
+   "text": "Verantwortliche im Verein verwalten Teams und Trainer."
+  }
+ ]
+}
