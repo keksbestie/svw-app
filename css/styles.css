@@ -1628,3 +1628,35 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
   .gs-wrap .gs-in::placeholder { color: transparent; }
   header #authBtn { padding: 7px 10px !important; }
 }
+
+/* ── Handy im Querformat (niedrige Bildschirme): weniger Kopf- und Navigationshöhe, mehr Platz für den Inhalt ── */
+@media (orientation: landscape) and (max-height: 520px) {
+  :root { --header-h: 48px; --nav-h: 38px; }
+  .bottom-nav .bnav-label { display: none; }
+  .bottom-nav .bnav-item { padding: 5px 4px; }
+  .bottom-nav .bnav-icon { font-size: 20px; }
+  body { padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
+  .apibar { bottom: 58px; }
+  .page-header, .page-title { margin-bottom: 8px; }
+
+  /* Felddiagramm: Werkzeuge links als Leiste, das Feld rechts nutzt die ganze Höhe */
+  #fieldOverlay[style*="display: flex"], #fieldOverlay[style*="display:flex"] {
+    display: grid !important;
+    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #fieldOverlay > div:first-child {
+    grid-column: 1; grid-row: 1 / span 2;
+    flex-direction: row; flex-wrap: wrap; align-content: flex-start; overflow-y: auto;
+    border-bottom: 0 !important; border-right: 1px solid rgba(255,255,255,.08);
+    padding: 6px !important; gap: 5px !important; max-height: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  #fieldOverlay > div:first-child > div[style*="width:1px"] { display: none; }
+  #fieldOverlay > div:first-child > #fieldType { width: 100%; }
+  #fieldOverlay > div:first-child > div { flex-wrap: wrap; }
+  #fieldOverlay > div:first-child > div > span { display: none; }
+  #fieldOverlay > div:first-child > div[style*="margin-left:auto"] { margin-left: 0 !important; width: 100%; flex-wrap: wrap; }
+  #fieldOverlay > #cvCtxBar { grid-column: 2; grid-row: 1; }
+  #fieldOverlay > #fieldCanvas { grid-column: 2; grid-row: 2; width: 100%; height: 100%; min-height: 0; }
+}
