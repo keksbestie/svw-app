@@ -396,7 +396,7 @@ function _belLayout(form, team) {
     if (form === '7er') return { w: 68, h: 52.5, half: true, f: [G(k, y0)] };
     return { w: 68, h: 105, f: [G(k, y0), G(k, 52.5 + y0)] };
   }
-  if (form === '5er_twin') return { w: 35, h: 58, f: [F('b7', 0, 0, 'h'), F('b7', 0, 33, 'h')] };      // Bambini 35 × 25 m, zwei Felder übereinander
+  if (form === '5er_twin') return { w: 68, h: 52.5, half: true, f: [F('b7', 5, 8.75, 'v'), F('b7', 38, 8.75, 'v')] }; // Bambini 35 × 25 m hochkant, zwei Felder nebeneinander (8 m Abstand) auf EINER Platzhälfte
   if (form === 'spielfest') return { w: 40, h: 50, f: [0, 1].flatMap(r => [0, 1].map(c => F('k3', c * 20, r * 25, 'v'))) }; // vier 3-gegen-3-Felder
   return null;
 }
@@ -439,6 +439,11 @@ function _belFieldsOverlay(v, at, cols, rows, gh) {
     if (seen.has(b.id) || b.kind !== 'spiel' || !_belLayout(b.spielform, b.team)) return; seen.add(b.id);
     const ps = (b.parts || [0]).filter(i => i < at.length), c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols));
     if (!ps.length) return;
+    if (b.spielform === '5er_twin') {
+      const R = [...new Set(r)].sort(), h = rows === 1 ? 0 : R[0];
+      put(b, _belLayout('5er_twin', b.team), 0, 1, h * 0.5, h * 0.5 + 0.5);
+      return;
+    }
     if (b.spielform === '7er' || b.spielform === '7er_twin') {
       // 7er liegt immer quer über die volle Platzbreite (Auslinie zu Auslinie) auf einer Platzhälfte, Twin: je Hälfte ein Feld
       const half = _belLayout('7er', b.team), R = [...new Set(r)].sort();
@@ -457,11 +462,12 @@ function _belPitchHtml(v) {
   const floor = out ? 'linear-gradient(135deg,#1f6f3f,#2a8a50)' : 'linear-gradient(135deg,#6b7a99,#8795b3)';
   const cells = names.map((n, i) => {
     const o = at[i], first = o[0], bad = o.length > 1, c = first ? (bad ? ['rgba(229,57,53,.75)', '#ff6b66'] : _belBlockColor(first)) : null, own = first && !bad && out && first.kind === 'spiel' && _belLayout(first.spielform, first.team);
-    return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:relative;z-index:1;border:1px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;min-height:44px;cursor:pointer;background:${c && !own ? c[0] : 'transparent'};color:#fff;-webkit-text-fill-color:#fff;">
-      <div style="${c ? 'background:rgba(0,0,0,.55);border-radius:8px;padding:3px 8px;max-width:94%;' : ''}">
+    const compact = own && ['7er', '5er_twin'].includes(first.spielform) && rows === 2; // Feld liegt in der gebuchten Hälfte: Beschriftung klein am Rand
+    return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:relative;z-index:1;border:1px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:${own && ['7er', '5er_twin'].includes(first.spielform) ? 'flex-end' : 'center'};text-align:center;padding:4px;min-height:44px;cursor:pointer;background:${c && !own ? c[0] : 'transparent'};color:#fff;-webkit-text-fill-color:#fff;">
+      ${compact ? (Math.min(...(first.parts || [0])) === i ? `<div style="background:rgba(0,0,0,.6);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;line-height:1.25;max-width:96%;">${esc(_belTitle(first))} · ${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : '') : `<div style="${c ? 'background:rgba(0,0,0,.55);border-radius:8px;padding:3px 8px;max-width:94%;' : ''}">
       <div style="font-size:12px;opacity:.9;font-weight:700;">${esc(n)}</div>
       <div style="font-size:clamp(14px,1.6vw,18px);font-weight:800;line-height:1.2;">${first ? (bad ? '⚠ ' : '') + esc(_belTitle(first)) : '<span style="opacity:.55;font-weight:600;">frei</span>'}</div>
-      ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}${first && _belDimText(first) ? `<div style="font-size:11px;opacity:.8;">Feld ${_belDimText(first)}</div>` : ''}</div></div>`;
+      ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}${first && _belDimText(first) ? `<div style="font-size:11px;opacity:.8;">Feld ${_belDimText(first)}</div>` : ''}</div>`}</div>`;
   }).join('');
   const corner = (v, h) => `<div style="position:absolute;${v}:0;${h}:0;width:5%;aspect-ratio:1;border:2px solid rgba(255,255,255,.4);border-${v}-${h}-radius:0;border-${v === 'top' ? 'top' : 'bottom'}:0;border-${h}:0;border-radius:${v === 'top' ? (h === 'left' ? '0 0 100% 0' : '0 0 0 100%') : (h === 'left' ? '0 100% 0 0' : '100% 0 0 0')};"></div>`;
   const deco = out ? `<div style="position:absolute;inset:0;pointer-events:none;">${corner('top', 'left')}${corner('top', 'right')}${corner('bottom', 'left')}${corner('bottom', 'right')}<div style="position:absolute;top:50%;left:0;right:0;border-top:2px solid rgba(255,255,255,.3);"></div><div style="position:absolute;left:50%;top:50%;width:26.9%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.3);border-radius:50%;"></div>${[0, 1].map(i => `<div style="position:absolute;left:20.35%;right:20.35%;${i ? 'bottom' : 'top'}:0;height:15.71%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div><div style="position:absolute;left:36.55%;right:36.55%;${i ? 'bottom' : 'top'}:0;height:5.24%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div>`).join('')}</div>` : '';
