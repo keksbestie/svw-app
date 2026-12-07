@@ -49,6 +49,12 @@ function _belCss() {
 .belHit b{font-size:16px;display:block}.belHit small{display:block;font-size:12.5px;opacity:.75;margin-top:3px;font-weight:600}
 .belHit .r{text-align:right;white-space:nowrap;font-size:14px;font-weight:700}
 .belHit .ok{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2d9a5c;margin-bottom:3px}
+.belFw{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;gap:4px 12px;align-items:center;margin-top:10px}
+.belFw .d{font-weight:700;font-size:14px}.belFw .p{grid-column:3;grid-row:1;text-align:right;font-size:13px;color:var(--text-2);font-weight:700}
+.belFw .s{grid-column:2;grid-row:1;display:flex;gap:2px;height:22px}.belFw .s i{flex:1;border-radius:3px;display:block}
+.belFc{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px 108px}.belFc .bpl{padding:6px 12px!important;font-size:12px!important;text-transform:none!important;letter-spacing:0!important;border-color:rgba(45,154,92,.6)!important}
+.belLg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:520px){.belFw{grid-template-columns:minmax(0,1fr) auto}.belFw .s{grid-column:1/-1;grid-row:2}.belFw .p{grid-column:2;grid-row:1}.belFc{margin-left:0}}
 @media(max-width:520px){.belDlg{padding:22px 18px 20px;border-radius:16px}.belGrid.one{grid-template-columns:minmax(0,1fr)}.belT{font-size:23px}.belAct .bpl{min-height:52px}}`;
   document.head.appendChild(s);
 }
@@ -93,7 +99,11 @@ function _belClosureBookings(venueId, iso) {
 function _belOcc(venueId, iso) {
   return _belOccBookings(venueId, iso).concat(_belClosureBookings(venueId, iso));
 }
-function _belOccBookings(venueId, iso) {
+// Freigegebene Tage (z. B. Training fällt aus) gelten als frei: sie zählen nicht als Belegung, werden aber dezent angezeigt
+const _belIsRel = (b, iso) => (b.released_dates || []).includes(iso);
+const _belOccBookings = (venueId, iso) => _belOccRaw(venueId, iso).filter(b => !_belIsRel(b, iso));
+const _belRelBookings = (venueId, iso) => _belOccRaw(venueId, iso).filter(b => _belIsRel(b, iso));
+function _belOccRaw(venueId, iso) {
   const d = _belParse(iso), wd = _belWd(d);
   return BEL.bookings.filter(b => b.venue_id === venueId && (b.repeat_weekly
     ? (b.weekdays || []).includes(wd) && (!b.valid_from || b.valid_from <= iso) && (!b.valid_until || b.valid_until >= iso)
@@ -128,6 +138,10 @@ function _belColumn(venue, iso, showHead) {
       blocks += `<div onclick="belOpenForm('${escJs(b.id)}')" style="position:absolute;top:${top}px;height:${Math.max(h, 18) - 2}px;left:calc(${r[0] / nParts * 100}% + 1px);width:calc(${r.length / nParts * 100}% - 3px);background:${bg};border:1px solid ${bd};border-radius:8px;padding:3px 5px;font-size:10px;font-weight:700;line-height:1.25;overflow:hidden;cursor:pointer;color:#fff;-webkit-text-fill-color:#fff;">${bad.has(b.id) ? '⚠ ' : ''}${esc(_belTitle(b))}<div style="font-weight:400;opacity:.9;">${_belHm(b.start_time)}–${_belHm(b.end_time)}${b.kickoff ? ' · Anstoß ' + _belHm(b.kickoff) : ''}</div></div>`;
     });
   });
+  _belRelBookings(venue.id, iso).forEach(b => { // freigegeben: gestrichelt, Platz ist frei
+    const parts = [...(b.parts || [0])].sort((x, y) => x - y), top = (_belMin(b.start_time) / 60 - BEL_H0) * BEL_HH, h = (_belMin(b.end_time) - _belMin(b.start_time)) / 60 * BEL_HH;
+    blocks += `<div title="freigegeben" style="position:absolute;pointer-events:none;top:${top}px;height:${Math.max(h, 18) - 2}px;left:calc(${parts[0] / nParts * 100}% + 1px);width:calc(${parts.length / nParts * 100}% - 3px);border:1px dashed rgba(45,154,92,.8);border-radius:8px;padding:3px 5px;font-size:10px;font-weight:700;color:#2d9a5c;overflow:hidden;box-sizing:border-box;">frei · ${esc(b.team || _belTitle(b))} gibt frei</div>`;
+  });
   const lanes = nParts > 1 ? Array.from({ length: nParts - 1 }, (_, i) => `<div style="position:absolute;top:0;bottom:0;left:${(i + 1) / nParts * 100}%;border-left:1px dashed rgba(128,128,128,.25);"></div>`).join('') : '';
   const head = showHead ? `<div style="height:40px;text-align:center;font-size:11px;font-weight:800;line-height:1.2;padding-top:3px;">${esc(showHead.title)}<div style="font-weight:500;color:var(--text-3);font-size:10px;">${esc(showHead.sub)}</div></div>` : '';
   return `<div style="flex:1;min-width:${Math.max(96, nParts * 62)}px;">${head}<div style="position:relative;height:${(BEL_H1 - BEL_H0) * BEL_HH}px;">${lanes}${blocks}</div></div>`;
@@ -149,6 +163,10 @@ function _belRender() {
     cols = `<div style="padding:30px;color:var(--text-2);text-align:center;">Noch ${BEL.kind === 'outdoor' ? 'kein Platz' : 'keine Halle'} angelegt.${admin ? '<div style="margin-top:14px;"><button class="bpl gr" onclick="belOpenVenues()">＋ ' + (BEL.kind === 'outdoor' ? 'Plätze' : 'Hallen') + ' anlegen und beschriften</button></div>' : ' Die Vereins-Leitung kann das unter „Plätze verwalten“ einrichten.'}</div>`;
   } else if (BEL.view === 'uebersicht') {
     nav = `<button class="bpl gy" onclick="belShift(-1)">◀</button><b style="min-width:110px;text-align:center;">${_belLabelDate(BEL.date)}</b><button class="bpl gy" onclick="belShift(1)">▶</button>`;
+  } else if (BEL.view === 'frei') {
+    const mon = _belAdd(BEL.date, -(_belWd(_belParse(BEL.date)) - 1));
+    nav = `<button class="bpl gy" onclick="belShift(-7)">◀</button><b style="min-width:110px;text-align:center;">${_belLabelDate(mon)} – ${_belLabelDate(_belAdd(mon, 6))}</b><button class="bpl gy" onclick="belShift(7)">▶</button>`;
+    cols = _belFreeWeek(venues);
   } else if (BEL.view === 'tag') {
     nav = `<button class="bpl gy" onclick="belShift(-1)">◀</button><b style="min-width:110px;text-align:center;">${_belLabelDate(BEL.date)}</b><button class="bpl gy" onclick="belShift(1)">▶</button>`;
     cols = venues.map(v => _belColumn(v, BEL.date, { title: v.name, sub: _belPartNames(v).length > 1 ? _belPartNames(v).map(n => n.replace(v.name, '').trim() || n).join(' · ') : '' })).join('<div style="width:6px;"></div>');
@@ -172,13 +190,13 @@ function _belRender() {
     </div>
     <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;flex-wrap:wrap;">
       ${_belSports().length > 1 ? _belSports().map(sp => `<button onclick="belSet('sport','${escJs(sp)}')" class="${BEL.sport === sp ? 'bpl gr' : 'bpl gy'}" style="padding:7px 14px;font-size:12px;">${esc(_sportLabel(sp))}</button>`).join('') + '<span style="width:8px;"></span>' : ''}${tab('outdoor', '☀ Outdoor (Plätze)')}${tab('indoor', '🏠 Indoor (Hallen)')}
-      <div style="flex:1;"></div>${sw('uebersicht', 'Übersicht')}${sw('tag', 'Tag')}${sw('woche', 'Woche')}${nav}
+      <div style="flex:1;"></div>${sw('uebersicht', 'Übersicht')}${sw('tag', 'Tag')}${sw('woche', 'Woche')}${sw('frei', 'Freie Fläche')}${nav}
     </div>
     <div style="flex:1;overflow:auto;padding:0 14px 20px;">
-      ${BEL.view === 'uebersicht' && BEL.ready && venues.length ? _belOverview(venues) : BEL.view === 'uebersicht' ? cols : `<div style="display:flex;min-width:min-content;"><div style="width:42px;flex:none;padding-top:40px;">${hours}</div><div style="display:flex;flex:1;position:relative;">${cols}</div></div>`}
+      ${BEL.view === 'frei' && BEL.ready && venues.length ? cols : BEL.view === 'uebersicht' && BEL.ready && venues.length ? _belOverview(venues) : BEL.view === 'uebersicht' ? cols : `<div style="display:flex;min-width:min-content;"><div style="width:42px;flex:none;padding-top:40px;">${hours}</div><div style="display:flex;flex:1;position:relative;">${cols}</div></div>`}
     </div>`;
   // Stundenlinien über alle Spalten legen
-  if (BEL.view !== 'uebersicht') o.querySelectorAll('div[style*="position:relative;height"]').forEach(el => el.insertAdjacentHTML('afterbegin', grid));
+  if (BEL.view !== 'uebersicht' && BEL.view !== 'frei') o.querySelectorAll('div[style*="position:relative;height"]').forEach(el => el.insertAdjacentHTML('afterbegin', grid));
 }
 
 function belSet(k, v) { BEL[k] = v; _belRender(); }
@@ -219,6 +237,7 @@ function belOpenForm(id) {
     <div id="bfMulti" style="display:${f.repeat_weekly ? 'block' : 'none'};"><label class="belL">An welchen Tagen</label><div id="bfWd" class="belRow">${BEL_WD.map((l, i) => chip(l, i + 1, (f.weekdays || []).includes(i + 1), 'belToggle')).join('')}</div>
       <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="belL">Gilt ab</label><input ${dis} id="bfFrom" type="date" class="fc" value="${esc(f.valid_from || '')}"></div><div style="flex:1;"><label class="belL">Bis (leer = unbefristet)</label><input ${dis} id="bfUntil" type="date" class="fc" value="${esc(f.valid_until || '')}"></div></div></div>
     <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="belL">Von (Uhrzeit)</label><input ${dis} id="bfStart" type="time" class="fc" value="${_belHm(f.start_time)}"></div><div style="flex:1;"><label class="belL">Bis (Uhrzeit)</label><input ${dis} id="bfEnd" type="time" class="fc" value="${_belHm(f.end_time)}"></div></div>
+    ${b && canEdit ? _belReleaseHtml(b) : ''}
     <div id="bfWarn" style="display:none;margin-top:10px;background:rgba(229,57,53,.15);border:1px solid #e53935;border-radius:10px;padding:8px 10px;font-size:12px;"></div>
     <div class="belAct" style="flex-wrap:wrap;">
       <button class="bpl gy" style="flex:1;" onclick="document.getElementById('belForm').remove()">${canEdit ? 'Abbrechen' : 'Schließen'}</button>
@@ -526,6 +545,7 @@ function _belFieldsOverlay(v, at, cols, rows, gh) {
 }
 function _belPitchHtml(v) {
   const names = _belPartNames(v), at = _belAt(v, BEL.date, BEL.t), out = v.kind === 'outdoor';
+  const rel = names.map((_, i) => _belRelBookings(v.id, BEL.date).find(b => _belMin(b.start_time) <= BEL.t && BEL.t < _belMin(b.end_time) && (b.parts || [0]).includes(i)));
   const cols = v.split === 'viertel' ? 2 : 1, rows = v.split === 'ganz' ? 1 : 2;
   const floor = out ? 'linear-gradient(135deg,#1f6f3f,#2a8a50)' : 'linear-gradient(135deg,#6b7a99,#8795b3)';
   const cells = names.map((n, i) => {
@@ -535,6 +555,7 @@ function _belPitchHtml(v) {
       ${compact ? (Math.min(...(first.parts || [0])) === i ? `<div style="background:rgba(0,0,0,.6);border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;line-height:1.25;max-width:96%;">${esc(_belTitle(first))} · ${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : '') : `<div style="${c ? 'background:rgba(0,0,0,.55);border-radius:8px;padding:3px 8px;max-width:94%;' : ''}">
       <div style="font-size:12px;opacity:.9;font-weight:700;">${esc(n)}</div>
       <div style="font-size:clamp(14px,1.6vw,18px);font-weight:800;line-height:1.2;">${first ? (bad ? '⚠ ' : '') + esc(_belTitle(first)) : '<span style="opacity:.55;font-weight:600;">frei</span>'}</div>
+      ${!first && rel[i] ? `<div style="font-size:11px;opacity:.85;color:#9be8bd;">freigegeben von ${esc(rel[i].team || _belTitle(rel[i]))}</div>` : ''}
       ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}${first && _belDimText(first) ? `<div style="font-size:11px;opacity:.8;">Feld ${_belDimText(first)}</div>` : ''}</div>`}</div>`;
   }).join('');
   const corner = (v, h) => `<div style="position:absolute;${v}:0;${h}:0;width:5%;aspect-ratio:1;border:2px solid rgba(255,255,255,.4);border-${v}-${h}-radius:0;border-${v === 'top' ? 'top' : 'bottom'}:0;border-${h}:0;border-radius:${v === 'top' ? (h === 'left' ? '0 0 100% 0' : '0 0 0 100%') : (h === 'left' ? '0 100% 0 0' : '100% 0 0 0')};"></div>`;
@@ -641,7 +662,7 @@ function belCalendarTeams() { return [...new Set(CALG.games.filter(_belCalVisibl
 function belCalendarGamesOn(iso, sport) {
   const wd = _belWd(_belParse(iso));
   return CALG.games.filter(b => {
-    if (!_belCalVisible(b)) return false;
+    if (!_belCalVisible(b) || (b.released_dates || []).includes(iso)) return false;
     const v = CALG.venues.find(x => x.id === b.venue_id);
     if (!v || (v.sport || 'fussball') !== sport) return false;
     return b.repeat_weekly ? (b.weekdays || []).includes(wd) && (!b.valid_from || b.valid_from <= iso) && (!b.valid_until || b.valid_until >= iso) : b.day === iso;
@@ -688,7 +709,7 @@ function _belFree(v, iso, t0, t1, group) { // frei, wenn kein Termin den Zeitrau
 function _belSearch(d0, d1, t0, t1, need, kind, sport, limit) {
   const venues = BEL.venues.filter(v => v.kind === kind && (v.sport || 'fussball') === sport), res = [];
   for (let d = d0, i = 0; d <= d1 && i < 62 && res.length < limit; d = _belAdd(d, 1), i++)
-    venues.forEach(v => { const names = _belPartNames(v); _belFindGroups(names.length, need).forEach(g => { if (_belFree(v, d, t0, t1, g)) res.push({ v, iso: d, g, label: names.length === 1 ? v.name : g.map(x => names[x]).join(' + ') }); }); });
+    venues.forEach(v => { const names = _belPartNames(v); _belFindGroups(names.length, need).forEach(g => { if (_belFree(v, d, t0, t1, g)) res.push({ v, iso: d, g, label: names.length === 1 ? v.name : g.map(x => names[x]).join(' + '), rel: _belRelBookings(v.id, d).filter(b => _belMin(b.start_time) < t1 && t0 < _belMin(b.end_time) && (b.parts || [0]).some(p => g.includes(p))).map(b => b.team || _belTitle(b))[0] || '' }); }); });
   return res;
 }
 function belRunFind() {
@@ -704,7 +725,7 @@ function belRunFind() {
     out.innerHTML = `<div style="background:rgba(229,57,53,.12);border:1px solid #e53935;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.6;"><b>Nichts frei</b> von ${t0s} bis ${t1s} im gewählten Zeitraum.${nx ? `<br>Nächster freier Termin: <a style="cursor:pointer;text-decoration:underline;" onclick="belFindPick(-1)"><b>${_belLabelDate(nx.iso)} · ${esc(nx.label)}</b></a>` : '<br>In den nächsten 60 Tagen ist ebenfalls nichts frei.'}</div>`;
     BEL._find.next = nx; return;
   }
-  out.innerHTML = `<div class="belHelp" style="margin-bottom:12px;"><b>${res.length >= 40 ? 'Die ersten 40 Treffer' : res.length + (res.length === 1 ? ' Treffer' : ' Treffer')}</b> – antippen, um ein Zeitfenster anzulegen:</div>` + res.map((r, i) => `<button type="button" class="bpl gy belHit" onclick="belFindPick(${i})"><span><span class="ok">● frei</span><b>${esc(r.label)}</b><small>${esc(r.v.name)}</small></span><span class="r">${_belLabelDate(r.iso)}<small>${t0s}–${t1s} Uhr</small></span></button>`).join('');
+  out.innerHTML = `<div class="belHelp" style="margin-bottom:12px;"><b>${res.length >= 40 ? 'Die ersten 40 Treffer' : res.length + (res.length === 1 ? ' Treffer' : ' Treffer')}</b> – antippen, um ein Zeitfenster anzulegen:</div>` + res.map((r, i) => `<button type="button" class="bpl gy belHit" onclick="belFindPick(${i})"><span><span class="ok">● frei</span><b>${esc(r.label)}</b><small>${esc(r.v.name)}</small>${r.rel ? `<small style="color:#2d9a5c;opacity:1;">freigegeben von ${esc(r.rel)}</small>` : ''}</span><span class="r">${_belLabelDate(r.iso)}<small>${t0s}–${t1s} Uhr</small></span></button>`).join('');
 }
 function belFindPick(i) {
   const f = BEL._find; if (!f) return; const r = i < 0 ? f.next : f.res[i]; if (!r) return;
@@ -776,4 +797,74 @@ async function belDeleteClosure(id) {
   if (error) { showToast('Löschen hat nicht geklappt.', 'err'); return; }
   showToast('Sperrzeit gelöscht');
   await _belAfterClosureChange();
+}
+
+// ── Termin freigeben (z. B. Training fällt aus) ───────────────────
+// Einzelne Tage eines Zeitfensters werden freigegeben (Spalte released_dates), die Serie bleibt. Freigegebene Zeiten gelten überall als frei.
+function _belIsOccurrence(b, iso) {
+  return b.repeat_weekly ? (b.weekdays || []).includes(_belWd(_belParse(iso))) && (!b.valid_from || b.valid_from <= iso) && (!b.valid_until || b.valid_until >= iso) : b.day === iso;
+}
+function _belReleaseHtml(b) {
+  const rel = [...(b.released_dates || [])].sort(), def = _belIsOccurrence(b, BEL.date) ? BEL.date : (b.repeat_weekly ? (() => { let d = _belIso(new Date()); for (let i = 0; i < 8 && !_belIsOccurrence(b, d); i++) d = _belAdd(d, 1); return d; })() : (b.day || BEL.date));
+  return `<label class="belL">Termin freigeben (z. B. Training fällt aus)</label>
+    <div class="belHelp">Die Zeit erscheint dann für alle als frei und taucht bei „Freie Plätze“ auf. ${b.repeat_weekly ? 'Die Serie bleibt bestehen.' : ''}</div>
+    <div style="display:flex;gap:12px;margin-top:12px;"><input id="bfRelDay" type="date" class="fc" style="flex:1;" value="${esc(def)}"><button type="button" class="bpl gy" style="flex:none;" onclick="belRelease('${escJs(b.id)}')">Freigeben</button></div>
+    ${rel.length ? `<div class="belRow" style="margin-top:12px;">${rel.map(d => `<span style="display:inline-flex;align-items:center;gap:8px;border:1px dashed rgba(45,154,92,.8);border-radius:10px;padding:6px 10px;font-size:13px;">freigegeben ${_belDe(d)} <a style="cursor:pointer;text-decoration:underline;" onclick="belUnrelease('${escJs(b.id)}','${d}')">zurücknehmen</a></span>`).join('')}</div>` : ''}`;
+}
+async function _belSaveReleased(b, arr) {
+  const { error } = await _supabase.from('club_bookings').update({ released_dates: arr }).eq('id', b.id);
+  if (error) { showToast('Speichern hat nicht geklappt (ist die Datenbank aktualisiert?).', 'err'); console.warn(error); return false; }
+  await _belLoad(); _belRender(); belOpenForm(b.id); return true;
+}
+async function belRelease(id) {
+  const b = BEL.bookings.find(x => x.id === id), iso = document.getElementById('bfRelDay').value; if (!b) return;
+  if (!iso || !_belIsOccurrence(b, iso)) { showToast('An diesem Tag findet das Zeitfenster nicht statt.', 'err'); return; }
+  if ((b.released_dates || []).includes(iso)) { showToast('Dieser Tag ist schon freigegeben.'); return; }
+  if (await _belSaveReleased(b, [...(b.released_dates || []), iso])) showToast('Freigegeben am ' + _belDe(iso));
+}
+async function belUnrelease(id, iso) {
+  const b = BEL.bookings.find(x => x.id === id); if (!b) return;
+  const clash = _belOcc(b.venue_id, iso).filter(o => o.id !== b.id && _belOverlap(o, b));
+  if (clash.length && !confirm('Die Zeit ist inzwischen belegt (' + clash.map(c => _belTitle(c)).join(', ') + '). Trotzdem zurücknehmen? Dann gibt es eine Doppelbelegung.')) return;
+  if (await _belSaveReleased(b, (b.released_dates || []).filter(d => d !== iso))) showToast('Freigabe zurückgenommen');
+}
+
+// ── Wochenübersicht „Freie Fläche“ ────────────────────────────────
+// Je Platz und Tag: Streifen in 30-Minuten-Schritten (grün = ganz frei, gelb = teilweise, rot = belegt/gesperrt), Prozent frei und große freie Fenster.
+function _belRuns(flags, t0, step, minMin) {
+  const res = []; let s = null;
+  flags.forEach((f, i) => { if (f && s === null) s = i; if ((!f || i === flags.length - 1) && s !== null) { const e = f ? i + 1 : i; if ((e - s) * step >= minMin) res.push({ s: t0 + s * step, e: t0 + e * step }); s = null; } });
+  return res;
+}
+function _belFreeWeek(venues) {
+  const mon = _belAdd(BEL.date, -(_belWd(_belParse(BEL.date)) - 1)), STEP = 30;
+  const cards = venues.map(v => {
+    const n = _belPartNames(v).length, names = _belPartNames(v), halves = n === 4 ? [[0, 1], [2, 3]] : n === 2 ? [[0], [1]] : [], rowsHtml = [];
+    let freeSum = 0, allSum = 0;
+    for (let i = 0; i < 7; i++) {
+      const iso = _belAdd(mon, i), wk = i >= 5, w0 = (wk ? 8 : 16) * 60, w1 = 22 * 60, occ = _belOcc(v.id, iso), cells = [];
+      for (let t = w0; t < w1; t += STEP) {
+        const busy = new Set(); occ.forEach(b => { if (_belMin(b.start_time) < t + STEP && t < _belMin(b.end_time)) (b.parts || [0]).forEach(p => busy.add(p)); });
+        cells.push(Array.from({ length: n }, (_, p) => !busy.has(p)));
+      }
+      const free = cells.reduce((a, c) => a + c.filter(Boolean).length, 0), all = cells.length * n; freeSum += free; allSum += all;
+      const strip = cells.map(c => { const k = c.filter(Boolean).length; return `<i style="background:${k === n ? 'rgba(45,154,92,.85)' : k === 0 ? 'rgba(229,57,53,.6)' : '#e5a028'};"></i>`; }).join('');
+      const chips = [];
+      _belRuns(cells.map(c => c.every(Boolean)), w0, STEP, 60).forEach(r => chips.push({ g: [...names.keys()], r, l: n > 1 ? 'ganzer Platz' : 'frei' }));
+      halves.forEach(h => _belRuns(cells.map(c => h.every(p => c[p]) && !c.every(Boolean)), w0, STEP, 60).forEach(r => chips.push({ g: h, r, l: h.map(p => names[p].replace(v.name, '').trim() || names[p]).join('+') })));
+      rowsHtml.push(`<div class="belFw"><div class="d">${_belLabelDate(iso)}</div><div class="p">${all ? Math.round(free / all * 100) : 0} % frei</div><div class="s">${strip}</div></div>
+        ${chips.length ? `<div class="belFc">${chips.sort((a, b) => a.r.s - b.r.s).map(c => `<button type="button" class="bpl gy" onclick="belFreePick('${escJs(v.id)}','${iso}','${c.g.join(',')}','${_belT(c.r.s)}','${_belT(c.r.e)}')">${esc(c.l)} · ${_belT(c.r.s)}–${_belT(c.r.e)}</button>`).join('')}</div>` : ''}`);
+    }
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 18px 8px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px;"><b style="font-size:18px;">${esc(v.name)}</b><span class="belHelp"><b style="color:#2d9a5c;font-size:15px;">${allSum ? Math.round(freeSum / allSum * 100) : 0} % frei</b> in dieser Woche</span></div>${rowsHtml.join('')}</div>`;
+  }).join('');
+  return `<div style="max-width:880px;margin:0 auto;"><div class="belHelp" style="margin:6px 0 14px;display:flex;gap:16px;flex-wrap:wrap;"><span><i class="belLg" style="background:rgba(45,154,92,.85);"></i>frei</span><span><i class="belLg" style="background:#e5a028;"></i>teilweise frei</span><span><i class="belLg" style="background:rgba(229,57,53,.6);"></i>belegt oder gesperrt</span><span>Werktags 16–22 Uhr, am Wochenende 8–22 Uhr. Freie Fenster antippen, um ein Zeitfenster anzulegen.</span></div>${cards}</div>`;
+}
+function belFreePick(venueId, iso, partsCsv, t0s, t1s) {
+  const v = BEL.venues.find(x => x.id === venueId); if (!v) return;
+  BEL.kind = v.kind; BEL.sport = v.sport || BEL.sport; BEL.venueId = venueId; BEL.date = iso; BEL.view = 'frei'; _belRender();
+  belOpenForm();
+  const m = document.getElementById('belForm'); if (!m) return;
+  document.getElementById('bfVenue').value = venueId; m._parts = new Set(partsCsv.split(',').map(Number)); m._half = undefined; belRenderParts();
+  document.getElementById('bfStart').value = t0s; document.getElementById('bfEnd').value = t1s; document.getElementById('bfDay').value = iso;
 }

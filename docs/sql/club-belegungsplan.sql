@@ -123,3 +123,6 @@ drop policy if exists club_closures_admin_write on public.club_closures;
 create policy club_closures_admin_write on public.club_closures for all
   using (club_id in (select club_id from public.profiles where id = auth.uid() and club_role = 'club_admin'))
   with check (club_id in (select club_id from public.profiles where id = auth.uid() and club_role = 'club_admin'));
+
+-- Termin freigeben: einzelne Tage eines Zeitfensters (z. B. Training fällt aus) gelten als frei, die Serie bleibt bestehen
+alter table public.club_bookings add column if not exists released_dates date[] not null default '{}';
