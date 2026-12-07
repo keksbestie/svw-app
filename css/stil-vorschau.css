@@ -433,7 +433,7 @@ html[data-mix] header .hr>*,html[data-mix] header .hr .lang-btn,html[data-mix] h
 html[data-mix] header .hr button,html[data-mix] header .hr .lang-btn,html[data-mix] header .hr .theme-btn,html[data-mix] header .hr .cfg-btn{height:36px!important;min-height:36px;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 html[data-mix] header .hr .theme-btn,html[data-mix] header .hr .cfg-btn,html[data-mix] header .hr .hbtn:not(.pri){min-width:36px}
 html[data-mix] header #authBtn{min-width:104px}
-html[data-mix] header #navKaderBtn,html[data-mix] header #navClubBtn,html[data-mix] header #hcnt{width:148px;padding-left:12px!important;padding-right:12px!important;gap:8px;font-size:11px!important;letter-spacing:.14em!important;text-transform:uppercase;font-weight:600!important}
+html[data-mix] header #navKaderBtn,html[data-mix] header #navClubBtn,html[data-mix] header #hcnt{min-width:148px;white-space:nowrap;padding-left:12px!important;padding-right:12px!important;gap:8px;font-size:11px!important;letter-spacing:.14em!important;text-transform:uppercase;font-weight:600!important}
 html[data-mix] header #navClubBtn img{width:22px;height:22px;border-radius:5px;flex:none}
 }
 @media (min-width:701px){html[data-mix] header #authBtn{font-size:11px!important;letter-spacing:.14em!important;text-transform:uppercase;font-weight:600!important;font-family:'Barlow',sans-serif!important}}
@@ -476,7 +476,7 @@ html[data-theme="light"] .club-chip{background:rgba(255,255,255,.7);border-color
 /* Verbindungsleiste (offline): schmale Pille oben mittig statt loser Text-Streifen */
 .apibar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;border-radius:99px;font:600 11px 'Barlow',sans-serif;letter-spacing:.08em;color:var(--text-1,#eef3f0);background:color-mix(in srgb,var(--bg,#05090d) 85%,transparent);border:1px solid rgba(255,170,60,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px -8px rgba(0,0,0,.6)}
 .apibar.h{display:none}
-@media (max-width:700px){.apibar{bottom:78px;max-width:calc(100% - 24px)}}
+@media (max-width:700px){.apibar{bottom:78px;width:max-content;max-width:calc(100% - 24px)}}
 .apibar .api-retry{font:inherit;letter-spacing:inherit;color:inherit;background:rgba(255,255,255,.08);border:0;border-radius:99px;padding:4px 10px;cursor:pointer}
 .apibar .api-retry:hover{background:rgba(255,255,255,.16)}
 
@@ -487,7 +487,7 @@ html[data-mix] header .hr button,html[data-mix] header .hr .lang-btn,html[data-m
 html[data-mix] header .hr .theme-btn,html[data-mix] header .hr .cfg-btn,html[data-mix] header .hr .hbtn:not(.pri){min-width:30px;padding-left:8px!important;padding-right:8px!important;background:transparent!important;border-color:transparent!important}
 html[data-mix] header .hr .theme-btn:hover,html[data-mix] header .hr .cfg-btn:hover,html[data-mix] header .hr .hbtn:not(.pri):hover,html[data-mix] header .hr .lang-btn:hover{background:var(--surface-2)!important}
 html[data-mix] header .hr .lang-btn{background:transparent!important;border-color:transparent!important;padding-left:8px!important;padding-right:8px!important}
-html[data-mix] header #navKaderBtn,html[data-mix] header #navClubBtn,html[data-mix] header #hcnt{width:116px;font-size:10px!important;letter-spacing:.12em!important}
+html[data-mix] header #navKaderBtn,html[data-mix] header #navClubBtn,html[data-mix] header #hcnt{min-width:116px;white-space:nowrap;font-size:10px!important;letter-spacing:.12em!important}
 html[data-mix] header #authBtn{min-width:84px;font-size:10px!important;background:transparent!important;color:var(--text-1)!important;border:1px solid var(--border-s)!important}
 html[data-mix] header #authBtn:hover{background:var(--surface-2)!important}
 html[data-mix] header #hcnt{background:transparent!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent)!important}

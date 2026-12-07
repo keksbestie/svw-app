@@ -94,7 +94,7 @@ function setCatalogView(v){ _catalogView=v; localStorage.setItem('catalogView',v
 
 function renderStbar(){
   if(!sectionVisible(activeSec))activeSec=0;
-  document.querySelectorAll('option[value="5"]').forEach(o=>{if(/Sondertraining/.test(o.textContent)){o.hidden=!hasAdvanced();o.disabled=!hasAdvanced();}});
+  document.querySelectorAll('option[value="5"]').forEach(o=>{{o.hidden=!hasAdvanced();o.disabled=!hasAdvanced();}});
   document.getElementById('stbar').innerHTML=SECS.map((s,i)=>!sectionVisible(i)?'':`
     <button class="st ${i===activeSec?'active':''}" style="--sc:${s.color}" onclick="switchSec(${i})">
       <span class="sn">${i+1}</span>${s.name}
@@ -262,6 +262,7 @@ function openExDetail(id){
       <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Tags</div>
       <div>${tags}</div>
     </div>`:''}
+    ${typeof simRelatedHTML==='function'?simRelatedHTML(e):''}
     <div id="detail-rating-${esc(e.id)}" style="margin-bottom:16px;">${_ratingHTML(e.id,true)}</div>
     <div style="display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
       <button onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},true)" style="flex:1;padding:12px;background:${s.color};color:#fff;border:none;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;">+ Zum Plan hinzufügen</button>
@@ -271,15 +272,27 @@ function openExDetail(id){
   openMod('exDetailMod');
 }
 
-// Gäste: weitere Karten als unscharfe Platzhalter ohne echte Inhalte (nicht anklickbar)
+// Karten über dem Limit der Stufe: unscharfe Platzhalter ohne echte Inhalte (Klick führt zu Anmeldung bzw. Angebote)
+function _tierLockedCount(sec){
+  const lim=exLimitPerSec();if(lim===Infinity)return 0;
+  const s=_curSportId();
+  const total=exercises.filter(e=>(e.sport||'fussball')===s&&e.section===sec&&(e.status==='approved'||!e.status)&&!_ownEx(e)).length;
+  return Math.max(total-lim,0);
+}
 function _lockedCardsHTML(sec,noFilter){
   if(!noFilter)return '';
-  const s=_curSportId();
-  const total=exercises.filter(e=>(e.sport||'fussball')===s&&e.section===sec&&(e.status==='approved'||!e.status)).length;
-  const n=Math.min(Math.max(total-GUEST_EX_PER_SEC,0),9);
+  const n=Math.min(_tierLockedCount(sec),9),guest=isGuest();
+  const act=guest?"showLoginRequired('Alle Übungen')":"goPage('angebote')";
   let h='';
-  for(let i=0;i<n;i++)h+=`<div class="card card-locked" aria-hidden="true" onclick="showLoginRequired('Alle Übungen')"><div class="cimg"><div class="cimg-field"><div class="cimg-field-lines"></div></div></div><div class="cbody"><div class="cname">Übung gesperrt</div><div class="cdesc">Melde dich an, um diese Übung zu sehen und alle Funktionen zu nutzen.</div></div></div>`;
+  for(let i=0;i<n;i++)h+=`<div class="card card-locked" aria-hidden="true" onclick="${act}"><div class="cimg"><div class="cimg-field"><div class="cimg-field-lines"></div></div></div><div class="cbody"><div class="cname">Übung gesperrt</div><div class="cdesc">${guest?'Melde dich an, um diese Übung zu sehen und alle Funktionen zu nutzen.':'Mit einer höheren Stufe siehst du mehr Übungen.'}</div></div></div>`;
   return h;
+}
+function _tierNoteHTML(sec){
+  if(!_tierLockedCount(sec))return '';
+  const lim=exLimitPerSec(),guest=isGuest(),name=TIER_NAMES[currentTier()];
+  const head=guest?`Du siehst ${lim} ${lim===1?'Übung':'Übungen'} pro Abschnitt.`:`Mit ${name} siehst du ${lim} Übungen pro Abschnitt, eigene Übungen immer zusätzlich.`;
+  const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
+  return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
 }
 function switchSec(idx){if(!sectionVisible(idx))idx=0;activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st').forEach((b,i)=>b.classList.toggle('active',i===idx));renderSection();}
 
@@ -306,7 +319,7 @@ function renderSection(){
 
   // ── FILTER: cluster (OR) + individual tags (AND) + text ──
   const filtered=sEx.filter(e=>{
-    const exTags=(e.tags||[]).map(t=>t.toUpperCase());
+    const exTags=TagCanon.normList(e.tags); // auch ältere Schreibweisen aus dem Offline-Cache gelten
     const tm=!q||[e.name,e.desc||'',...exTags].join(' ').toLowerCase().includes(q.toLowerCase());
     // cluster filter: OR — exercise must have AT LEAST ONE tag from cluster
     const cf=clusterFilterTags.length===0||clusterFilterTags.some(t=>exTags.includes(t.toUpperCase()));
@@ -333,7 +346,10 @@ function renderSection(){
   }).join('');
 
   const desc=sectionDescs[activeSec]||'';
-  const allTags=getSecTags(activeSec);
+  // Filterleiste: nie mehr als 10 Tags, angepasst an Kategorie, Suche, Alter und schon gewählte Tags
+  const _clU=clusterFilterTags.map(t=>t.toUpperCase());
+  const _pool=filtered.map(e=>(e.tags||[]).map(t=>t.toUpperCase()).filter(t=>!_clU.length||_clU.includes(t)));
+  const allTags=TagCanon.barTags(_pool,selectedTags,q,10);
 
   document.getElementById('scontent').innerHTML=`
   <div style="--sc:${col}">
@@ -341,12 +357,12 @@ function renderSection(){
       <div class="hero-in">
         <div class="hero-num">${activeSec+1}</div>
         <div class="hero-body">
-          <div class="hero-lbl">Abschnitt ${activeSec+1}</div>
+          <div class="hero-lbl">${i18nText("cat.section","Abschnitt")} ${activeSec+1}</div>
           <div class="hero-title">${s.name}</div>
-          <div class="hero-desc" id="heroDesc">${desc?esc(desc):'<em style="opacity:.45">Noch kein Text. Admins können diesen über „Bearbeiten" hinzufügen.</em>'}</div>
-          <button class="hero-tog" id="heroTog" onclick="toggleDesc()" style="display:none;">▼ Mehr</button>
+          <div class="hero-desc" id="heroDesc">${desc?esc(desc):`<em style="opacity:.45">${esc(i18nText("cat.no_text","Noch kein Text. Admins können diesen über „Bearbeiten“ hinzufügen."))}</em>`}</div>
+          <button class="hero-tog" id="heroTog" onclick="toggleDesc()" style="display:none;">${i18nText("cat.more","▼ Mehr")}</button>
         </div>
-        <button class="hero-edit-btn" onclick="openDescMod(${activeSec})">✏️ Bearbeiten</button>
+        <button class="hero-edit-btn" onclick="openDescMod(${activeSec})">${i18nText("cat.edit","✏️ Bearbeiten")}</button>
       </div>
     </div>
     <div class="inner" style="padding-top:0;">
@@ -359,7 +375,7 @@ function renderSection(){
         <div>
           <div class="fbar">
             <div class="ftop">
-              <input class="fin" id="ss${activeSec}" type="text" placeholder="In ${s.name} suchen…" value="${esc(q)}" oninput="renderSection()">
+              <input class="fin" id="ss${activeSec}" type="text" placeholder="${esc(i18nText("cat.search_in","In {s} suchen…").replace("{s}",s.name))}" value="${esc(q)}" oninput="renderSection()">
               <button class="gbtn" onclick="selectedTags=[];activeCluster=null;clusterFilterTags=[];ageFilter=null;renderSection()">✕ Reset</button>
               <div class="view-toggle">
                 <button class="view-toggle-btn ${_catalogView==='expanded'?'active':''}" onclick="setCatalogView('expanded')" title="Ausgeklappt">☰☰</button>
@@ -379,7 +395,7 @@ function renderSection(){
             }).join('')}
             ${!allTags.length?'<span style="font-size:10px;color:var(--gm);">Noch keine Tags</span>':''}
           </div>
-          ${isGuest()?`<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">Du siehst eine Auswahl von ${GUEST_EX_PER_SEC} Übungen pro Abschnitt.</strong> Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · <a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`:''}
+          ${_tierNoteHTML(activeSec)}
           <div style="font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gm);margin-bottom:11px;">${filtered.length} von ${sEx.length} Übungen</div>
           <div class="exgrid${_catalogView==='collapsed'?' collapsed':''}">
             ${filtered.length===0
@@ -428,7 +444,7 @@ function toggleDesc(){
   if(!d||!t)return;
   const exp=d.classList.contains('expanded');
   d.classList.toggle('collapsed',exp);d.classList.toggle('expanded',!exp);
-  t.textContent=exp?'▼ Mehr':'▲ Weniger';
+  t.textContent=exp?i18nText('cat.more','▼ Mehr'):'▲ '+(({en:'Less',es:'Menos',fr:'Moins',tr:'Daha az'})[currentLang]||'Weniger');
 }
 
 // ── CLUSTER TOGGLE — filter by tags that exist on exercises ──
@@ -574,7 +590,7 @@ async function _persistNewExercise(ex){
     name:ex.name,description:ex.desc||'',players:ex.players||'',material:ex.material||'',
     section:ex.section,difficulty:ex.difficulty||'',duration:ex.duration||null,
     tags:ex.tags||[],image:img,
-    canvas_objects:(ex.canvasObjects&&ex.canvasObjects.length)?ex.canvasObjects:null,
+    canvas_objects:(ex.canvasObjects&&ex.canvasObjects.length)?_cvJoin(ex.canvasObjects,ex.canvasSize):null,
     field_type:ex.fieldType||document.getElementById('fieldType')?.value||'small',
     created_by:currentUser.id,author_name:null,sport:ex.sport||'fussball',status:'approved',
     ...((ex.ageGroups&&ex.ageGroups.length)?{age_groups:ex.ageGroups}:{})
@@ -582,7 +598,7 @@ async function _persistNewExercise(ex){
   if(error){console.warn('Übung speichern fehlgeschlagen:',error);return null;}
   // Sicherheitsnetz: Zeichnung muss angekommen sein, sonst ist die Übung später nicht bearbeitbar
   const want=(ex.canvasObjects||[]).length;
-  if(want&&(data.canvas_objects||[]).length!==want){
+  if(want&&_cvSplit(data.canvas_objects).objs.length!==want){
     await _supabase.from('exercises').delete().eq('id',data.id).eq('created_by',currentUser.id);
     console.warn('Zeichnung nicht gespeichert, Übung zurückgenommen');return null;
   }
@@ -610,6 +626,10 @@ async function saveEx(){
   if(editingId&&!(ex.canvasObjects&&ex.canvasObjects.length)&&_prevEx.canvasObjects&&_prevEx.canvasObjects.length){
     ex.canvasObjects=JSON.parse(JSON.stringify(_prevEx.canvasObjects));
   }
+  // Größe des Zeichenfelds merken (damit das Feldbild später live neu gezeichnet werden kann): unveränderte Zeichnung behält die alte Größe
+  if(ex.canvasObjects&&ex.canvasObjects.length){
+    ex.canvasSize=(_prevEx.canvasSize&&JSON.stringify(_prevEx.canvasObjects)===JSON.stringify(ex.canvasObjects))?_prevEx.canvasSize:(canvasEl&&canvasEl.offsetWidth>0?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null);
+  }
   // Neue Übung: ZUERST in Supabase speichern, sonst wäre sie nur lokal vorhanden und für andere unsichtbar
   if(!editingId){
     if(!_supabase||!apiOnline){showToast('Keine Verbindung – Übung kann nicht für alle gespeichert werden','err');return;}
@@ -628,7 +648,7 @@ async function saveEx(){
     _supabase.from('exercises').update({
       name:ex.name,players:ex.players,material:ex.material,section:ex.section,
       difficulty:ex.difficulty,duration:ex.duration,description:ex.desc,tags:ex.tags,
-      image:img,canvas_objects:ex.canvasObjects||[],
+      image:img,canvas_objects:_cvJoin(ex.canvasObjects||[],ex.canvasSize),
       field_type:ex.fieldType||'small',
       ...((_prevAges.length||ex.ageGroups.length)?{age_groups:ex.ageGroups.length?ex.ageGroups:null}:{})
     }).eq('id',editingId).then(({error})=>{
@@ -688,7 +708,7 @@ function renderTrash(){
       </div>
     </div>`).join('');
 }
-function addMTag(){const v=document.getElementById('mTagIn').value.trim().toUpperCase();if(v&&!formTags.includes(v)){formTags.push(v);renderMTags();}document.getElementById('mTagIn').value='';}
+async function addMTag(){const raw=document.getElementById('mTagIn').value;document.getElementById('mTagIn').value='';const v=await tagGate(raw);if(v&&!formTags.includes(v)){formTags.push(v);renderMTags();}}
 function removeMTag(t){formTags=formTags.filter(x=>x!==t);renderMTags();}
 function renderMTags(){
   document.getElementById('mAtags').innerHTML=formTags.map(t=>`<span class="atag" style="${tagStyle(t)}">${esc(t)}<button onclick="removeMTag('${escJs(t)}')" style="color:inherit;">×</button></span>`).join('');

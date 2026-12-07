@@ -177,8 +177,37 @@ async function renderClubTab() {
 
 // ── Angebote-Seite: Buttons je nach Anmeldestatus ─────────────────
 function renderAngebote() {
-  const b = document.getElementById('offerTrainerBtn');
-  if (b) b.textContent = currentUser ? 'Du bist angemeldet' : 'Kostenlos registrieren';
+  const guest = !currentUser, t = currentTier();
+  const set = (id, tier, free, own) => {
+    const b = document.getElementById(id); if (!b) return;
+    b.textContent = guest ? free : (t === tier ? 'Deine Stufe' : own);
+    b.classList.toggle('offer-btn--current', !guest && t === tier);
+  };
+  set('offerTrainerBtn', 'basic', 'Kostenlos registrieren', 'Basic wählen');
+  set('offerPlusBtn', 'basic_plus', 'Basic + kostenlos sichern', 'Basic + wählen');
+  set('offerAdvBtn', 'advanced', 'Advanced kostenlos sichern', 'Advanced wählen');
+}
+// Stufe selbst wählen (Basic, Basic +, Advanced). Ohne Konto: erst registrieren.
+const SELECTABLE_TIERS = ['basic', 'basic_plus', 'advanced'];
+async function chooseTier(tier) {
+  if (!SELECTABLE_TIERS.includes(tier)) return;
+  if (!currentUser) { offerTrainerAction(); return; }
+  if (currentTier() === tier) return;
+  const { error } = await _supabase.from('profiles').update({ tier }).eq('id', currentUser.id);
+  if (error) { showToast('Stufe konnte nicht gespeichert werden', 'err'); return; }
+  USER_TIER = tier;
+  try { localStorage.setItem('ac_tier', tier); } catch (e) {}
+  renderStbar(); renderSection(); renderAngebote();
+  if (typeof renderAccountTier === 'function') renderAccountTier();
+  showToast('Deine Stufe: ' + TIER_NAMES[tier] + ' ✓');
+}
+function renderAccountTier() {
+  const box = document.getElementById('accTierBox'); if (!box) return;
+  const t = currentTier();
+  box.innerHTML = SELECTABLE_TIERS.map(k => {
+    const on = k === t, n = TIER_LIMITS[k];
+    return `<button class="bsc${on ? ' bpr' : ''}" ${on ? 'aria-pressed="true"' : ''} onclick="chooseTier('${k}')">${TIER_NAMES[k]} · ${n} Übungen pro Abschnitt${on ? ' (aktiv)' : ''}</button>`;
+  }).join('');
 }
 function offerTrainerAction() {
   if (currentUser) { goPage('submit'); return; }
