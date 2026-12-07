@@ -1,0 +1,47 @@
+/* Roadmap-Seite im Mix-Look */
+#page-roadmap .rm-wrap{max-width:900px;margin:0 auto;padding:8px 4px 70px}
+#page-roadmap .rm-k{font:600 10px 'Barlow',sans-serif;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+#page-roadmap h1{font-size:clamp(28px,4vw,44px);font-weight:600;letter-spacing:.02em;margin:0 0 10px;color:var(--text-1)}
+#page-roadmap .rm-lead{color:var(--text-2);font-size:15px;line-height:1.6;max-width:56ch;margin:0 0 26px}
+#page-roadmap .rm-note{margin-top:34px;color:var(--text-3);font-size:12px;line-height:1.6}
+.rm-now{--rc:var(--accent)}.rm-next{--rc:#e9a23b}.rm-later{--rc:#7f93ff}.rm-done{--rc:var(--text-3)}
+.rm-chip{display:inline-block;font:700 9px 'Barlow',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);border-radius:99px;padding:3px 9px;margin-bottom:8px;background:color-mix(in srgb,var(--rc) 10%,transparent)}
+.rm-card,.rm-row,.rm-vis{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+.rm-card{padding:16px 18px 14px;margin-bottom:12px}
+.rm-card h3{margin:0 0 6px;font-size:16px;font-weight:600;color:var(--text-1)}
+.rm-card p{margin:0;font-size:13px;line-height:1.55;color:var(--text-2)}
+.rm-gh{display:flex;align-items:center;gap:10px;font:600 11px 'Barlow',sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--rc);margin:26px 0 14px}
+.rm-gh i{width:8px;height:8px;border-radius:50%;background:var(--rc);box-shadow:0 0 14px var(--rc)}
+.rm-c-now{--rc:var(--accent)}.rm-c-next{--rc:#e9a23b}.rm-c-later{--rc:#7f93ff}.rm-c-done{--rc:var(--text-3)}
+/* 1 */
+.rm-tl{position:relative;padding-left:26px}
+.rm-tl::before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:2px;background:linear-gradient(var(--accent),#e9a23b 40%,#7f93ff 70%,var(--border))}
+.rm-it{position:relative}.rm-dot{position:absolute;left:-26px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--rc);box-shadow:0 0 0 4px var(--bg)}
+.rm-grp .rm-gh{margin-left:0}
+/* 2 */
+.rm-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.rm-col .rm-gh{margin-top:0}
+.rm-pills{display:flex;flex-wrap:wrap;gap:8px}
+.rm-pill{font-size:12px;color:var(--text-2);border:1px solid var(--border);border-radius:99px;padding:6px 12px;background:var(--surface)}
+.rm-done .rm-gh{margin-top:34px}
+/* 3 */
+.rm-vis{padding:26px 26px 22px;margin-bottom:22px;border-color:color-mix(in srgb,var(--accent) 45%,var(--border));box-shadow:0 30px 70px -40px color-mix(in srgb,var(--accent) 60%,transparent)}
+.rm-vk{font:600 10px 'Barlow',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.rm-vis h2{margin:0 0 8px;font-size:24px;font-weight:600;color:var(--text-1)}
+.rm-vis p{margin:0 0 20px;color:var(--text-2);font-size:14px}
+.rm-path{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.rm-sn{font-weight:600;color:var(--text-1);margin-bottom:8px}
+.rm-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.rm-bar b{display:block;height:100%;background:var(--accent);border-radius:99px}
+.rm-st{font-size:12px;color:var(--text-3);margin-top:8px}
+.rm-mini{display:grid;gap:10px;margin-bottom:20px}
+.rm-row{display:flex;gap:14px;align-items:flex-start;padding:14px 16px}
+.rm-row .rm-chip{margin:2px 0 0;flex:none;min-width:92px;text-align:center}
+.rm-row b{display:block;color:var(--text-1);font-weight:600;margin-bottom:3px}
+.rm-row div span{font-size:13px;color:var(--text-2);line-height:1.5}
+/* Umschalter (nur Vorschau) */
+.rm-bar2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.rm-bar2 button{font:600 11px 'Barlow',sans-serif;letter-spacing:.08em;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:7px 14px;cursor:pointer}
+.rm-bar2 button[aria-pressed="true"]{color:var(--text-1);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.rm-link{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+@media(max-width:760px){.rm-cols,.rm-path{grid-template-columns:1fr}.rm-row{flex-direction:column;gap:6px}}
