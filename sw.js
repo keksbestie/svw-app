@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v332';
+const CACHE = 'assistcoach-v333';
 const ASSETS = [
   '/',
   '/index.html',

@@ -29,8 +29,32 @@ function _belPartNames(v) {
   return Array.from({ length: n }, (_, i) => (a[i] && String(a[i]).trim()) || (n === 1 ? v.name : `${v.name} ${'ABCD'[i]}`));
 }
 
+// Gemeinsame Gestaltung aller Dialoge im Belegungsplan: luftig, klare Zeilen, große Tippflächen
+function _belCss() {
+  if (document.getElementById('belCss')) return;
+  const s = document.createElement('style'); s.id = 'belCss';
+  s.textContent = `.belDlg{margin:auto;background:var(--surface);border-radius:18px;width:100%;max-width:600px;padding:28px 28px 24px;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,.45);box-sizing:border-box}
+.belT{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:900;margin:0 0 6px;line-height:1.1}
+.belHelp{font-size:13px;color:var(--text-3);line-height:1.55}
+.belL{display:block;font-size:13px;color:var(--text-2);margin:22px 0 9px;font-weight:700}
+.belRow{display:flex;gap:10px;flex-wrap:wrap}
+.belDlg .belRow .bpl{padding:11px 18px!important;font-size:13px!important}
+.belDlg .fc{margin:0;width:100%;min-height:48px;padding:12px 14px;font-size:15px;box-sizing:border-box}
+.belGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.belGrid>div>.belL:first-child{margin-top:0}
+.belDlg [style*="display:flex;gap:8px"]{gap:16px!important}
+.belAct{display:flex;gap:14px;margin-top:28px}
+.belAct .bpl{flex:1;min-height:50px;font-size:13px}
+.belHit{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px!important;margin:0 0 12px;border-left:4px solid #2d9a5c!important;text-transform:none!important;letter-spacing:0!important}
+.belHit b{font-size:16px;display:block}.belHit small{display:block;font-size:12.5px;opacity:.75;margin-top:3px;font-weight:600}
+.belHit .r{text-align:right;white-space:nowrap;font-size:14px;font-weight:700}
+.belHit .ok{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2d9a5c;margin-bottom:3px}
+@media(max-width:520px){.belDlg{padding:22px 18px 20px;border-radius:16px}.belGrid.one{grid-template-columns:minmax(0,1fr)}.belT{font-size:23px}.belAct .bpl{min-height:52px}}`;
+  document.head.appendChild(s);
+}
 async function openBelegung() {
   if (!currentClub) return;
+  _belCss();
   document.getElementById('belOverlay')?.remove();
   BEL.date = BEL.date || _belIso(new Date());
   if (!BEL.sport) BEL.sport = (currentClub.sports || []).includes(window.currentSport?.id) ? window.currentSport.id : ((currentClub.sports || [])[0] || 'fussball');
@@ -164,8 +188,8 @@ function belOpenForm(id) {
   const dis = canEdit ? '' : 'disabled';
   const chip = (name, val, on, fn) => `<button type="button" ${dis} data-v="${esc(val)}" data-sel="${on ? 1 : 0}" onclick="${fn}(this)" class="belchip ${on ? 'bpl gr' : 'bpl gy'}" style="padding:7px 12px;font-size:12px;">${name}</button>`;
   const teams = [...new Set(BEL.bookings.map(x => x.team).filter(Boolean))];
-  m.innerHTML = `<div style="margin:auto;background:var(--surface);border-radius:16px;max-width:460px;width:100%;padding:20px;border:1px solid var(--border);">
-    <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;margin-bottom:4px;">${b ? 'Zeitfenster' : 'Zeitfenster anlegen'}</div>
+  m.innerHTML = `<div class="belDlg">
+    <div class="belT">${b ? 'Zeitfenster' : 'Zeitfenster anlegen'}</div>
     ${canEdit ? '' : '<div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">Dieses Zeitfenster hat jemand anderes eingetragen. Du kannst es nur ansehen.</div>'}
     <label class="belL">Art</label><div id="bfKind" class="belRow">${Object.entries(BEL_KINDS).map(([k, l]) => chip(l, k, f.kind === k, 'belPickKind')).join('')}</div>
     <div id="bfFormWrap" style="display:${f.kind === 'spiel' ? 'block' : 'none'};"><div style="display:${BEL.sport === 'fussball' ? 'block' : 'none'};"><label class="belL">Spielform</label><div id="bfForm" class="belRow">${Object.entries(BEL_FORMS).map(([k, l]) => chip(l, k, f.spielform === k, 'belPickForm')).join('')}</div></div>
@@ -176,19 +200,19 @@ function belOpenForm(id) {
     <div id="bfTitleWrap" style="display:${f.kind === 'sonstiges' ? 'block' : 'none'};"><label class="belL">Bezeichnung</label><input ${dis} id="bfTitle" class="fc" value="${esc(f.title || '')}"></div>
     <label class="belL">${BEL.kind === 'outdoor' ? 'Platz' : 'Halle'}</label>
     <select ${dis} id="bfVenue" class="fc" onchange="belVenueChanged()">${_belVenues().map(x => `<option value="${esc(x.id)}" ${x.id === f.venue_id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-    <label class="belL">Belegte Fläche (bei Spielen automatisch nach Spielform)</label><div id="bfParts" class="belRow"></div><div id="bfHint" style="font-size:11px;color:var(--text-3);margin-top:4px;"></div>
+    <label class="belL">Belegte Fläche (bei Spielen automatisch nach Spielform)</label><div id="bfParts" class="belRow"></div><div id="bfHint" style="font-size:13px;color:var(--text-3);margin-top:10px;line-height:1.5;"></div>
     <label class="belL">Wann</label><div id="bfRep" class="belRow">${chip('Einzeltermin', '0', !f.repeat_weekly, 'belPickRep')}${chip('Regelmäßig', '1', f.repeat_weekly, 'belPickRep')}</div>
     <div id="bfOnce" style="display:${f.repeat_weekly ? 'none' : 'block'};"><label class="belL">Datum</label><input ${dis} id="bfDay" type="date" class="fc" value="${esc(f.day || BEL.date)}"></div>
     <div id="bfMulti" style="display:${f.repeat_weekly ? 'block' : 'none'};"><label class="belL">An welchen Tagen</label><div id="bfWd" class="belRow">${BEL_WD.map((l, i) => chip(l, i + 1, (f.weekdays || []).includes(i + 1), 'belToggle')).join('')}</div>
       <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="belL">Gilt ab</label><input ${dis} id="bfFrom" type="date" class="fc" value="${esc(f.valid_from || '')}"></div><div style="flex:1;"><label class="belL">Bis (leer = unbefristet)</label><input ${dis} id="bfUntil" type="date" class="fc" value="${esc(f.valid_until || '')}"></div></div></div>
     <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="belL">Von (Uhrzeit)</label><input ${dis} id="bfStart" type="time" class="fc" value="${_belHm(f.start_time)}"></div><div style="flex:1;"><label class="belL">Bis (Uhrzeit)</label><input ${dis} id="bfEnd" type="time" class="fc" value="${_belHm(f.end_time)}"></div></div>
     <div id="bfWarn" style="display:none;margin-top:10px;background:rgba(229,57,53,.15);border:1px solid #e53935;border-radius:10px;padding:8px 10px;font-size:12px;"></div>
-    <div style="display:flex;gap:8px;margin-top:14px;">
+    <div class="belAct" style="flex-wrap:wrap;">
       <button class="bpl gy" style="flex:1;" onclick="document.getElementById('belForm').remove()">${canEdit ? 'Abbrechen' : 'Schließen'}</button>
       ${canEdit && b ? '<button class="bpl gy" style="color:#f87171;border-color:rgba(248,113,113,.45);" onclick="belDelete()">Löschen</button>' : ''}
       ${canEdit ? '<button class="bpl gr" id="bfSave" style="flex:1;" onclick="belSave()">Speichern</button>' : ''}
     </div></div>
-    <style>.belL{display:block;font-size:11px;color:var(--text-3);margin:10px 0 4px;font-weight:700}.belRow{display:flex;gap:6px;flex-wrap:wrap}</style>`;
+    `;
   document.body.appendChild(m);
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
   m._parts = new Set(f.parts || [0]);
@@ -316,27 +340,27 @@ function belRenderVenues() {
   const m = document.getElementById('belVenues'); if (!m) return;
   const out = BEL.kind === 'outdoor', one = out ? 'Platz' : 'Halle';
   const list = _belVenues().map(v => `
-    <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;">
-      <div style="display:flex;gap:6px;align-items:center;"><input class="fc" style="margin:0;flex:1;" id="vn_${esc(v.id)}" value="${esc(v.name)}" maxlength="60">
+    <div style="border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;"><input class="fc" style="margin:0;flex:1;" id="vn_${esc(v.id)}" value="${esc(v.name)}" maxlength="60">
         <select class="fc" style="margin:0;width:auto;" id="vs_${esc(v.id)}" onchange="belVenueSplitUi('${escJs(v.id)}')">${Object.entries(BEL_SPLITS).map(([k, l]) => `<option value="${k}" ${v.split === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <div id="vp_${esc(v.id)}" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${_belPartInputs(v.split, _belPartNames(v), v.id)}</div>
-      <div style="display:flex;gap:6px;margin-top:8px;"><button class="bpl gr" style="flex:1;" onclick="belSaveVenue('${escJs(v.id)}')">Speichern</button><button class="bpl gy" style="color:#f87171;border-color:rgba(248,113,113,.45);" onclick="belDeleteVenue('${escJs(v.id)}')">Löschen</button></div>
+      <div id="vp_${esc(v.id)}" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;">${_belPartInputs(v.split, _belPartNames(v), v.id)}</div>
+      <div style="display:flex;gap:12px;margin-top:14px;"><button class="bpl gr" style="flex:1;min-height:46px;" onclick="belSaveVenue('${escJs(v.id)}')">Speichern</button><button class="bpl gy" style="color:#f87171;border-color:rgba(248,113,113,.45);" onclick="belDeleteVenue('${escJs(v.id)}')">Löschen</button></div>
     </div>`).join('');
-  m.innerHTML = `<div style="margin:auto;background:var(--surface);border-radius:16px;max-width:480px;width:100%;padding:20px;border:1px solid var(--border);">
-    <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;margin-bottom:10px;">${out ? 'Plätze' : 'Hallen'} verwalten</div>
+  m.innerHTML = `<div class="belDlg">
+    <div class="belT" style="margin-bottom:16px;">${out ? 'Plätze' : 'Hallen'} verwalten</div>
     ${list || `<div style="font-size:13px;color:var(--text-2);margin-bottom:10px;">Noch nichts angelegt.</div>`}
-    <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:6px;">
-      <div style="font-size:12px;font-weight:800;margin-bottom:6px;">Neu anlegen</div>
-      <div style="display:flex;gap:6px;"><input class="fc" style="margin:0;flex:1;" id="nvName" placeholder="Name, z. B. ${one === 'Platz' ? 'Platz' : 'Halle'}" value="${one}"><input class="fc" style="margin:0;width:70px;" id="nvCount" type="number" min="1" max="12" value="1" title="Anzahl"></div>
-      <div style="font-size:11px;color:var(--text-3);margin:4px 0 6px;">Bei mehreren Stück werden sie durchnummeriert (z. B. ${one} 1, ${one} 2 …). Umbenennen kannst du sie danach einzeln.</div>
-      <select class="fc" id="nvSplit" style="margin:0 0 8px;">${Object.entries(BEL_SPLITS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
-      <button class="bpl gr" style="width:100%;" onclick="belAddVenues()">＋ Anlegen</button>
+    <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:10px;">
+      <div class="belL" style="margin-top:0;">Neu anlegen</div>
+      <div style="display:flex;gap:12px;"><input class="fc" style="margin:0;flex:1;" id="nvName" placeholder="Name, z. B. ${one === 'Platz' ? 'Platz' : 'Halle'}" value="${one}"><input class="fc" style="margin:0;width:70px;" id="nvCount" type="number" min="1" max="12" value="1" title="Anzahl"></div>
+      <div class="belHelp" style="margin:10px 0 12px;">Bei mehreren Stück werden sie durchnummeriert (z. B. ${one} 1, ${one} 2 …). Umbenennen kannst du sie danach einzeln.</div>
+      <select class="fc" id="nvSplit" style="margin:0 0 14px;">${Object.entries(BEL_SPLITS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <button class="bpl gr" style="width:100%;min-height:50px;" onclick="belAddVenues()">＋ Anlegen</button>
     </div>
-    <button class="bpl gy" style="width:100%;margin-top:12px;" onclick="document.getElementById('belVenues').remove()">Fertig</button></div>`;
+    <button class="bpl gy" style="width:100%;margin-top:18px;min-height:50px;" onclick="document.getElementById('belVenues').remove()">Fertig</button></div>`;
 }
 function _belPartInputs(split, names, id) {
   const n = split === 'viertel' ? 4 : split === 'haelfte' ? 2 : 0;
-  return Array.from({ length: n }, (_, i) => `<input class="fc" style="margin:0;width:calc(50% - 3px);" id="vpn_${esc(id)}_${i}" value="${esc(names[i] || '')}" maxlength="40" placeholder="Name Teil ${i + 1}">`).join('');
+  return Array.from({ length: n }, (_, i) => `<input class="fc" style="margin:0;width:calc(50% - 6px);" id="vpn_${esc(id)}_${i}" value="${esc(names[i] || '')}" maxlength="40" placeholder="Name Teil ${i + 1}">`).join('');
 }
 function belVenueSplitUi(id) {
   const v = BEL.venues.find(x => x.id === id), s = document.getElementById('vs_' + id).value, nm = document.getElementById('vn_' + id).value || v.name;
@@ -617,17 +641,20 @@ function belOpenFind() {
   const m = document.createElement('div'); m.id = 'belFind';
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9600;display:flex;overflow-y:auto;padding:14px;';
   const today = _belIso(new Date());
-  m.innerHTML = `<div style="margin:auto;background:var(--surface);border-radius:16px;max-width:520px;width:100%;padding:20px;border:1px solid var(--border);">
-    <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;margin-bottom:4px;">Freie Plätze finden</div>
-    <div style="font-size:12px;color:var(--text-3);">Zeigt, wo im gewählten Zeitraum noch Platz ist.</div>
-    <div style="display:flex;gap:8px;"><div style="flex:1;min-width:0;"><label class="belL">Von (Datum)</label><input id="bfsD0" type="date" class="fc" value="${esc(BEL.date || today)}"></div><div style="flex:1;min-width:0;"><label class="belL">Bis (Datum)</label><input id="bfsD1" type="date" class="fc" value="${esc(BEL.date || today)}"></div></div>
-    <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="belL">Von (Uhrzeit)</label><input id="bfsT0" type="time" class="fc" value="16:00"></div><div style="flex:1;"><label class="belL">Bis (Uhrzeit)</label><input id="bfsT1" type="time" class="fc" value="18:00"></div></div>
+  m.innerHTML = `<div class="belDlg">
+    <div class="belT">Freie Plätze finden</div>
+    <div class="belHelp">Zeigt, wo im gewählten Zeitraum noch Platz ist. Einmalige und regelmäßige Termine werden berücksichtigt.</div>
+    <label class="belL">Zeitraum (Datum)</label>
+    <div class="belGrid one"><div><span class="belHelp">Von</span><input id="bfsD0" type="date" class="fc" style="margin-top:6px;" value="${esc(BEL.date || today)}"></div><div><span class="belHelp">Bis</span><input id="bfsD1" type="date" class="fc" style="margin-top:6px;" value="${esc(BEL.date || today)}"></div></div>
+    <label class="belL">Uhrzeit</label>
+    <div class="belGrid"><div><span class="belHelp">Von</span><input id="bfsT0" type="time" class="fc" style="margin-top:6px;" value="16:00"></div><div><span class="belHelp">Bis</span><input id="bfsT1" type="time" class="fc" style="margin-top:6px;" value="18:00"></div></div>
     <label class="belL">Benötigte Fläche oder Spielform</label>
     <select id="bfsNeed" class="fc">${Object.entries(BEL_FIND_NEED).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
-    <div style="display:flex;gap:8px;"><div style="flex:1;"><label class="belL">Art</label><select id="bfsKind" class="fc"><option value="outdoor" ${BEL.kind === 'outdoor' ? 'selected' : ''}>Outdoor (Plätze)</option><option value="indoor" ${BEL.kind === 'indoor' ? 'selected' : ''}>Indoor (Hallen)</option></select></div>
-    ${_belSports().length > 1 ? `<div style="flex:1;"><label class="belL">Sportart</label><select id="bfsSport" class="fc">${_belSports().map(sp => `<option value="${esc(sp)}" ${BEL.sport === sp ? 'selected' : ''}>${esc(_sportLabel(sp))}</option>`).join('')}</select></div>` : ''}</div>
-    <div style="display:flex;gap:8px;margin-top:14px;"><button class="bpl gy" style="flex:1;" onclick="document.getElementById('belFind').remove()">Schließen</button><button class="bpl gr" style="flex:1;" onclick="belRunFind()">Suchen</button></div>
-    <div id="bfsRes" style="margin-top:14px;"></div></div>`;
+    <label class="belL">Art</label>
+    <select id="bfsKind" class="fc"><option value="outdoor" ${BEL.kind === 'outdoor' ? 'selected' : ''}>Outdoor (Plätze)</option><option value="indoor" ${BEL.kind === 'indoor' ? 'selected' : ''}>Indoor (Hallen)</option></select>
+    ${_belSports().length > 1 ? `<label class="belL">Sportart</label><select id="bfsSport" class="fc">${_belSports().map(sp => `<option value="${esc(sp)}" ${BEL.sport === sp ? 'selected' : ''}>${esc(_sportLabel(sp))}</option>`).join('')}</select>` : ''}
+    <div class="belAct"><button class="bpl gy" onclick="document.getElementById('belFind').remove()">Schließen</button><button class="bpl gr" onclick="belRunFind()">🔍 Suchen</button></div>
+    <div id="bfsRes" style="margin-top:22px;"></div></div>`;
   document.body.appendChild(m);
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
 }
@@ -659,10 +686,10 @@ function belRunFind() {
   BEL._find = { res, t0s, t1s, kind, sport };
   if (!res.length) {
     const nx = _belSearch(_belAdd(d1, 1), _belAdd(d1, 60), t0, t1, need, kind, sport, 1)[0];
-    out.innerHTML = `<div style="background:rgba(229,57,53,.12);border:1px solid #e53935;border-radius:10px;padding:10px 12px;font-size:13px;"><b>Nichts frei</b> von ${t0s} bis ${t1s} im gewählten Zeitraum.${nx ? `<br>Nächster freier Termin: <a style="cursor:pointer;text-decoration:underline;" onclick="belFindPick(-1)"><b>${_belLabelDate(nx.iso)} · ${esc(nx.label)}</b></a>` : '<br>In den nächsten 60 Tagen ist ebenfalls nichts frei.'}</div>`;
+    out.innerHTML = `<div style="background:rgba(229,57,53,.12);border:1px solid #e53935;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.6;"><b>Nichts frei</b> von ${t0s} bis ${t1s} im gewählten Zeitraum.${nx ? `<br>Nächster freier Termin: <a style="cursor:pointer;text-decoration:underline;" onclick="belFindPick(-1)"><b>${_belLabelDate(nx.iso)} · ${esc(nx.label)}</b></a>` : '<br>In den nächsten 60 Tagen ist ebenfalls nichts frei.'}</div>`;
     BEL._find.next = nx; return;
   }
-  out.innerHTML = `<div style="font-size:12px;color:var(--text-3);margin-bottom:6px;">${res.length >= 40 ? 'Die ersten 40 Treffer' : res.length + ' Treffer'} – antippen, um ein Zeitfenster anzulegen:</div>` + res.map((r, i) => `<button type="button" class="bpl gy" onclick="belFindPick(${i})" style="display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;margin-bottom:6px;text-transform:none;letter-spacing:0;"><span><b>${esc(r.label)}</b><br><span style="font-size:11px;opacity:.75;">${esc(r.v.name)}</span></span><span style="text-align:right;white-space:nowrap;">${_belLabelDate(r.iso)}<br><span style="font-size:11px;opacity:.75;">${t0s}–${t1s}</span></span></button>`).join('');
+  out.innerHTML = `<div class="belHelp" style="margin-bottom:12px;"><b>${res.length >= 40 ? 'Die ersten 40 Treffer' : res.length + (res.length === 1 ? ' Treffer' : ' Treffer')}</b> – antippen, um ein Zeitfenster anzulegen:</div>` + res.map((r, i) => `<button type="button" class="bpl gy belHit" onclick="belFindPick(${i})"><span><span class="ok">● frei</span><b>${esc(r.label)}</b><small>${esc(r.v.name)}</small></span><span class="r">${_belLabelDate(r.iso)}<small>${t0s}–${t1s} Uhr</small></span></button>`).join('');
 }
 function belFindPick(i) {
   const f = BEL._find; if (!f) return; const r = i < 0 ? f.next : f.res[i]; if (!r) return;
