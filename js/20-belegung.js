@@ -5,7 +5,7 @@
 const BEL = { kind: 'outdoor', sport: null, t: null, view: 'uebersicht', date: null, venueId: null, venues: [], bookings: [], uid: null, ready: true, formWarned: false, editId: null };
 const BEL_H0 = 7, BEL_H1 = 23, BEL_HH = 44; // sichtbarer Zeitraum und Höhe pro Stunde (px)
 const BEL_KINDS = { training: 'Training', spiel: 'Spiel', sonstiges: 'Sonstiges' };
-const BEL_FORMS = { '11er': '11er', '9er': '9er', '7er': '7er', spielfest: 'Spielfest', '5er_twin': '5er-Twin', '7er_twin': '7er-Twin', '9er_twin': '9er-Twin' };
+const BEL_FORMS = { '11er': '11er', '9er': '9er', '7er': '7er', spielfest: 'Spielfest', '5er_twin': '5er-Twin', '7er_twin': '7er-Twin' };
 const BEL_SPLITS = { ganz: 'Ganz', haelfte: 'In Hälften', viertel: 'In Vierteln' };
 const BEL_WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const BEL_COL = { training: ['rgba(26,127,75,.6)', '#2d9a5c'], spiel: ['rgba(229,160,40,.55)', '#e5a028'], sonstiges: ['rgba(120,130,150,.5)', '#8a96ad'], twin: ['rgba(70,140,230,.55)', '#4f8fe0'], fest: ['rgba(190,90,220,.55)', '#be5adc'] };
@@ -54,7 +54,7 @@ async function _belLoad() {
   ]);
   BEL.ready = !(v.error || b.error);
   BEL.venues = v.data || [];
-  BEL.bookings = b.data || [];
+  BEL.bookings = (b.data || []).map(x => x.spielform === '9er_twin' ? { ...x, spielform: '9er' } : x); // 9er-Twin gibt es nicht mehr → als 9er behandeln
 }
 
 // Alle Zeitfenster eines Tages (einmalige und regelmäßige), für eine Anlage
@@ -201,7 +201,7 @@ function belPickRep(c) { _belSel('bfRep', c.dataset.v); const r = c.dataset.v ==
 function belToggle(c) { _belOn(c, c.dataset.sel !== '1'); }
 function belHint() {
   const k = document.querySelector('#bfKind .belchip[data-sel="1"]')?.dataset.v, f = document.querySelector('#bfForm .belchip[data-sel="1"]')?.dataset.v;
-  const h = { '11er': 'Ein 11er-Spiel braucht meist den ganzen Platz.', '9er': 'Ein 9er-Spiel läuft meist auf einem halben Platz.', '7er': 'Ein 7er-Spiel läuft meist auf einem Viertel bis halben Platz.', spielfest: 'Beim Spielfest werden meist mehrere Teile oder der ganze Platz gebraucht.', '5er_twin': 'Twin = zwei Felder gleichzeitig: bitte beide Teile antippen.', '7er_twin': 'Twin = zwei Felder gleichzeitig: bitte beide Teile antippen.', '9er_twin': 'Twin = zwei Felder gleichzeitig: bitte beide Teile antippen.' };
+  const h = { '11er': 'Ein 11er-Spiel braucht meist den ganzen Platz.', '9er': 'Ein 9er-Spiel läuft meist auf einem halben Platz.', '7er': 'Ein 7er-Spiel läuft meist auf einem Viertel bis halben Platz.', spielfest: 'Beim Spielfest werden meist mehrere Teile oder der ganze Platz gebraucht.', '5er_twin': 'Twin = zwei Felder gleichzeitig: bitte beide Teile antippen.', '7er_twin': 'Twin = zwei Felder gleichzeitig: bitte beide Teile antippen.' };
   document.getElementById('bfHint').textContent = k === 'spiel' && f ? h[f] || '' : '';
 }
 function belVenueChanged() { document.getElementById('belForm')._parts = new Set([0]); belRenderParts(); }
@@ -363,11 +363,11 @@ function _belAt(venue, iso, minute) { // Belegung je Teil zu einer Uhrzeit
 //   9er (D9, Strafraum zu Strafraum): ca. 70 × 50 m · 7er D: 65 × 45 m (Halbfeld) · 7er E: 55 × 35 m · 7er F: 40 × 35 m · Bambini: 35 × 25 m
 //   Strafraum 12 m, Strafstoß 8 m, Mittelkreis 7 m (7er) bzw. 9,15 m (9er). Spielfest: vier 3er-Felder 25 × 20 m (DFB-Poster).
 //   Twin: zwei vollständige Felder mit 8 m Abstand (im PDF kein Maß genannt, Auslauf/Fanzone). Anordnung wie in den PDF-Grafiken (Hochformat-Großfeld): je Hälfte ein Feld, übereinander. Kinderfelder: einfache Rechtecke (Markierung laut PDF nicht erforderlich).
-//   Zuordnung: 7er richtet sich nach der Mannschaft (U12/U13/D = 65 × 45, U10/U11/E = 55 × 35, U8/U9/F = 40 × 35, sonst E); 5er-Twin = Bambini; 9er-Twin = zwei D9-Felder.
+//   Zuordnung: 7er richtet sich nach der Mannschaft (U12/U13/D = 65 × 45, U10/U11/E = 55 × 35, U8/U9/F = 40 × 35, sonst E); 5er-Twin = Bambini.
 // L = Länge zwischen den Toren, W = Breite; o: 'v' Tore oben/unten, 'h' Tore links/rechts.
 const BEL_FLD = {
   g11: { L: 105, W: 68, pd: 16.5, pw: 40.3, cr: 9.15 },
-  d9: { L: 70, W: 50, pd: 12, pw: 30, cr: 9.15 },
+  d9: { L: 72, W: 50, pd: 12, pw: 30, cr: 9.15 }, // L = 105 − 2 × 16,5 m: Grundlinien liegen exakt auf den vorderen Strafraumkanten des Großfelds (PDF: ca. 70 m)
   d7: { L: 65, W: 45, pd: 12, pw: 27, cr: 7 },
   e7: { L: 55, W: 35, pd: 12, pw: 21, cr: 7 },
   f7: { L: 40, W: 35, pd: 12, pw: 21, cr: 7 },
@@ -387,14 +387,14 @@ function _belAgeKey(team) {
 function _belLayout(form, team) {
   const F = (k, x, y, o) => ({ x, y, ...BEL_FLD[k], o, kid: ['d7', 'e7', 'f7', 'b7'].includes(k) });
   if (form === '11er') return { w: 68, h: 105, f: [F('g11', 0, 0, 'v')] };
-  if (form === '9er') return { w: 50, h: 70, f: [F('d9', 0, 0, 'v')] };
-  if (form === '9er_twin') return { w: 70, h: 108, f: [F('d9', 0, 0, 'h'), F('d9', 0, 58, 'h')] };
+  if (form === '9er') return { w: 50, h: 72, f: [F('d9', 0, 0, 'v')] };
   if (form === '7er' || form === '7er_twin') {
     const k = _belAgeKey(team), d = BEL_FLD[k];
     // 7er wird quer auf einer Platzhälfte (52,5 m) aufgebaut, die andere Hälfte bleibt frei; Twin: je Hälfte ein Feld
-    const x0 = Math.max(0, (68 - d.L) / 2), y0 = (52.5 - d.W) / 2;
-    if (form === '7er') return { w: 68, h: 52.5, half: true, f: [F(k, x0, y0, 'h')] };
-    return { w: 68, h: 105, f: [F(k, x0, y0, 'h'), F(k, x0, 52.5 + y0, 'h')] };
+    // Feldlänge = volle Platzbreite von Auslinie zu Auslinie (68 m), Tiefe = Breite der Altersstufe, zentriert in der Hälfte
+    const y0 = (52.5 - d.W) / 2, G = (k2, y) => ({ ...F(k2, 0, y, 'h'), L: 68, L0: d.L, full: true });
+    if (form === '7er') return { w: 68, h: 52.5, half: true, f: [G(k, y0)] };
+    return { w: 68, h: 105, f: [G(k, y0), G(k, 52.5 + y0)] };
   }
   if (form === '5er_twin') return { w: 35, h: 58, f: [F('b7', 0, 0, 'h'), F('b7', 0, 33, 'h')] };      // Bambini 35 × 25 m, zwei Felder übereinander
   if (form === 'spielfest') return { w: 40, h: 50, f: [0, 1].flatMap(r => [0, 1].map(c => F('k3', c * 20, r * 25, 'v'))) }; // vier 3-gegen-3-Felder
@@ -404,7 +404,7 @@ function _belDimText(b) {
   const lay = b && b.kind === 'spiel' ? _belLayout(b.spielform, b.team) : null;
   if (!lay) return '';
   const f = lay.f[0], n = lay.f.length;
-  return `${n > 1 ? n + ' × ' : ''}${f.L} × ${f.W} m`;
+  return `${n > 1 ? n + ' × ' : ''}${f.full ? 'bis zu ' : ''}${f.L} × ${f.W} m`;
 }
 function _belFieldSvg(lay, fill) {
   const st = 'fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.5" vector-effect="non-scaling-stroke"';
@@ -437,7 +437,7 @@ function _belFieldsOverlay(v, at, cols, rows, gh) {
     const lay = _belLayout(b.spielform, b.team);
     if (lay.half && (by1 - by0) > 0.75) by1 = by0 + (by1 - by0) / 2; // ganzer Platz: 7er auf die obere Hälfte
     const lw = lay.w / 68, lh = lay.h / 105 * gh;
-    const sc = Math.min(1, 0.9 * (bx1 - bx0) / lw, 0.9 * (by1 - by0) * gh / lh), fw = lw * sc, fh = lh * sc / gh;
+    const fit = Math.min((bx1 - bx0) / lw, (by1 - by0) * gh / lh), sc = fit >= 0.999 ? 1 : fit * 0.94, fw = lw * sc, fh = lh * sc / gh;
     const left = ((bx0 + bx1) / 2 - fw / 2) * 100, top = ((by0 + by1) / 2 - fh / 2) * 100;
     out.push(`<div style="position:absolute;left:${left}%;top:${top}%;width:${fw * 100}%;height:${fh * 100}%;pointer-events:none;z-index:0;">${_belFieldSvg(lay, _belBlockColor(b)[0])}</div>`);
   }));
@@ -456,12 +456,12 @@ function _belPitchHtml(v) {
       ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}${first && _belDimText(first) ? `<div style="font-size:11px;opacity:.8;">Feld ${_belDimText(first)}</div>` : ''}</div></div>`;
   }).join('');
   const corner = (v, h) => `<div style="position:absolute;${v}:0;${h}:0;width:5%;aspect-ratio:1;border:2px solid rgba(255,255,255,.4);border-${v}-${h}-radius:0;border-${v === 'top' ? 'top' : 'bottom'}:0;border-${h}:0;border-radius:${v === 'top' ? (h === 'left' ? '0 0 100% 0' : '0 0 0 100%') : (h === 'left' ? '0 100% 0 0' : '100% 0 0 0')};"></div>`;
-  const deco = out ? `<div style="position:absolute;inset:0;pointer-events:none;">${corner('top', 'left')}${corner('top', 'right')}${corner('bottom', 'left')}${corner('bottom', 'right')}<div style="position:absolute;top:50%;left:0;right:0;border-top:2px solid rgba(255,255,255,.3);"></div><div style="position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.3);border-radius:50%;"></div>${[0, 1].map(i => `<div style="position:absolute;left:22%;right:22%;${i ? 'bottom' : 'top'}:0;height:13%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div><div style="position:absolute;left:38%;right:38%;${i ? 'bottom' : 'top'}:0;height:5%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div>`).join('')}</div>` : '';
+  const deco = out ? `<div style="position:absolute;inset:0;pointer-events:none;">${corner('top', 'left')}${corner('top', 'right')}${corner('bottom', 'left')}${corner('bottom', 'right')}<div style="position:absolute;top:50%;left:0;right:0;border-top:2px solid rgba(255,255,255,.3);"></div><div style="position:absolute;left:50%;top:50%;width:26.9%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.3);border-radius:50%;"></div>${[0, 1].map(i => `<div style="position:absolute;left:20.35%;right:20.35%;${i ? 'bottom' : 'top'}:0;height:15.71%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div><div style="position:absolute;left:36.55%;right:36.55%;${i ? 'bottom' : 'top'}:0;height:5.24%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div>`).join('')}</div>` : '';
   const sel = v.id === BEL.venueId;
   return `<div style="background:var(--surface);border:1px solid ${sel ? 'var(--accent)' : 'var(--border)'};${sel ? 'box-shadow:0 0 0 1px var(--accent),0 0 16px rgba(47,208,143,.2);' : ''}border-radius:14px;padding:10px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;cursor:pointer;flex:1;" onclick="belPickVenue('${escJs(v.id)}')" title="Für den Zeitstrahl auswählen">${esc(v.name)}</b>${_belIsAdmin() ? '<button class="bpl gy" style="padding:4px 10px;" onclick="belOpenVenues()" title="Beschriften">Beschriften</button>' : ''}</div>
     <div style="position:relative;border:2px solid rgba(255,255,255,.55);border-radius:8px;background:${floor};overflow:hidden;">
-      ${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},minmax(84px,1fr));aspect-ratio:${v.split === 'viertel' ? '1/1.2' : '1/1.45'};">${cells}${out ? _belFieldsOverlay(v, at, cols, rows, v.split === 'viertel' ? 1.2 : 1.45) : ''}</div>
+      ${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},minmax(84px,1fr));aspect-ratio:68/105;">${cells}${out ? _belFieldsOverlay(v, at, cols, rows, 105 / 68) : ''}</div>
     </div></div>`;
 }
 function _belPitches(venues) {

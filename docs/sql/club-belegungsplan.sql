@@ -23,7 +23,7 @@ create table if not exists public.club_bookings (
   kind text not null default 'training' check (kind in ('training','spiel','sonstiges')),
   team text,
   title text,
-  spielform text check (spielform is null or spielform in ('11er','9er','7er','spielfest','5er_twin','7er_twin','9er_twin')),
+  spielform text check (spielform is null or spielform in ('11er','9er','7er','spielfest','5er_twin','7er_twin')),
   start_time time not null,
   end_time time not null,
   kickoff time,
@@ -83,3 +83,9 @@ create policy club_bookings_delete on public.club_bookings for delete
   using (club_id in (select club_id from public.profiles where id = auth.uid())
     and (created_by = auth.uid()
       or club_id in (select club_id from public.profiles where id = auth.uid() and club_role = 'club_admin')));
+
+-- Spielform „9er-Twin“ gibt es nicht mehr: vorhandene Zeilen auf 9er umstellen und Check-Constraint neu anlegen (mehrfach ausführbar)
+update public.club_bookings set spielform = '9er' where spielform = '9er_twin';
+alter table public.club_bookings drop constraint if exists club_bookings_spielform_check;
+alter table public.club_bookings add constraint club_bookings_spielform_check
+  check (spielform is null or spielform in ('11er','9er','7er','spielfest','5er_twin','7er_twin'));
