@@ -174,7 +174,7 @@ function belOpenForm(id) {
     <div id="bfTitleWrap" style="display:${f.kind === 'sonstiges' ? 'block' : 'none'};"><label class="belL">Bezeichnung</label><input ${dis} id="bfTitle" class="fc" value="${esc(f.title || '')}"></div>
     <label class="belL">${BEL.kind === 'outdoor' ? 'Platz' : 'Halle'}</label>
     <select ${dis} id="bfVenue" class="fc" onchange="belVenueChanged()">${_belVenues().map(x => `<option value="${esc(x.id)}" ${x.id === f.venue_id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-    <label class="belL">Anteil (Teile antippen, mehrere möglich)</label><div id="bfParts" class="belRow"></div><div id="bfHint" style="font-size:11px;color:var(--text-3);margin-top:4px;"></div>
+    <label class="belL">Belegte Fläche (bei Spielen automatisch nach Spielform)</label><div id="bfParts" class="belRow"></div><div id="bfHint" style="font-size:11px;color:var(--text-3);margin-top:4px;"></div>
     <label class="belL">Wann</label><div id="bfRep" class="belRow">${chip('Einzeltermin', '0', !f.repeat_weekly, 'belPickRep')}${chip('Regelmäßig', '1', f.repeat_weekly, 'belPickRep')}</div>
     <div id="bfOnce" style="display:${f.repeat_weekly ? 'none' : 'block'};"><label class="belL">Datum</label><input ${dis} id="bfDay" type="date" class="fc" value="${esc(f.day || BEL.date)}"></div>
     <div id="bfMulti" style="display:${f.repeat_weekly ? 'block' : 'none'};"><label class="belL">An welchen Tagen</label><div id="bfWd" class="belRow">${BEL_WD.map((l, i) => chip(l, i + 1, (f.weekdays || []).includes(i + 1), 'belToggle')).join('')}</div>
@@ -195,24 +195,52 @@ function belOpenForm(id) {
 
 function _belOn(c, on) { c.dataset.sel = on ? '1' : '0'; c.classList.toggle('gr', on); c.classList.toggle('gy', !on); }
 function _belSel(wrapId, val) { document.querySelectorAll(`#${wrapId} .belchip`).forEach(c => _belOn(c, c.dataset.v === String(val))); }
-function belPickKind(c) { _belSel('bfKind', c.dataset.v); document.getElementById('bfFormWrap').style.display = c.dataset.v === 'spiel' ? 'block' : 'none'; document.getElementById('bfTitleWrap').style.display = c.dataset.v === 'sonstiges' ? 'block' : 'none'; belHint(); }
-function belPickForm(c) { const was = c.dataset.sel === '1'; _belSel('bfForm', was ? '' : c.dataset.v); belHint(); }
+function belPickKind(c) { _belSel('bfKind', c.dataset.v); setTimeout(belApplyAuto); document.getElementById('bfFormWrap').style.display = c.dataset.v === 'spiel' ? 'block' : 'none'; document.getElementById('bfTitleWrap').style.display = c.dataset.v === 'sonstiges' ? 'block' : 'none'; belHint(); }
+function belPickForm(c) { const was = c.dataset.sel === '1'; _belSel('bfForm', was ? '' : c.dataset.v); belHint(); belApplyAuto(); }
 function belPickRep(c) { _belSel('bfRep', c.dataset.v); const r = c.dataset.v === '1'; document.getElementById('bfOnce').style.display = r ? 'none' : 'block'; document.getElementById('bfMulti').style.display = r ? 'block' : 'none'; }
 function belToggle(c) { _belOn(c, c.dataset.sel !== '1'); }
 function belHint() {
   const k = document.querySelector('#bfKind .belchip[data-sel="1"]')?.dataset.v, f = document.querySelector('#bfForm .belchip[data-sel="1"]')?.dataset.v;
-  const h = { '11er': 'Ein 11er-Spiel braucht meist den ganzen Platz.', '9er': 'Ein 9er-Spiel läuft meist auf einem halben Platz.', '7er': 'Ein 7er-Spiel läuft meist auf einem Viertel bis halben Platz.', spielfest: 'Beim Spielfest werden meist mehrere Teile oder der ganze Platz gebraucht.', '5er_twin': 'Twin = zwei Felder gleichzeitig: bitte beide Teile antippen.', '7er_twin': 'Twin = zwei Felder gleichzeitig: bitte beide Teile antippen.' };
+  const h = { '11er': 'Ein 11er-Spiel braucht meist den ganzen Platz.', '9er': 'Ein 9er-Spiel (Strafraum zu Strafraum) braucht den ganzen Platz.', '7er': 'Ein 7er-Spiel wird quer auf einer Platzhälfte gespielt.', spielfest: 'Das Spielfest (4 Felder zu je 3 gegen 3) braucht eine Platzhälfte.', '5er_twin': 'Beim 5er-Twin stehen zwei Felder nebeneinander auf einer Platzhälfte.', '7er_twin': 'Beim 7er-Twin ist auf jeder Platzhälfte ein Feld aufgebaut: ganzer Platz.' };
   document.getElementById('bfHint').textContent = k === 'spiel' && f ? h[f] || '' : '';
 }
-function belVenueChanged() { document.getElementById('belForm')._parts = new Set([0]); belRenderParts(); }
+function belVenueChanged() { const m = document.getElementById('belForm'); m._parts = new Set([0]); m._half = undefined; belRenderParts(); belApplyAuto(); }
+// Welche Fläche eine Spielform braucht: 'all' = ganzer Platz, 'half' = eine Hälfte
+const BEL_NEED = { '11er': 'all', '9er': 'all', '7er_twin': 'all', '7er': 'half', '5er_twin': 'half', spielfest: 'half' };
+function _belAutoParts(form, n, half) {
+  const need = BEL_NEED[form]; if (!need) return null;
+  if (need === 'all' || n === 1) return Array.from({ length: n }, (_, i) => i);
+  return n === 4 ? (half ? [2, 3] : [0, 1]) : [half ? 1 : 0];
+}
+// Belegt die Platzteile automatisch passend zur gewählten Spielform
+function belApplyAuto() {
+  const m = document.getElementById('belForm'); if (!m) return;
+  const v = BEL.venues.find(x => x.id === document.getElementById('bfVenue').value); if (!v) return;
+  const kind = document.querySelector('#bfKind .belchip[data-sel="1"]')?.dataset.v, form = document.querySelector('#bfForm .belchip[data-sel="1"]')?.dataset.v;
+  const n = _belPartNames(v).length;
+  if (kind !== 'spiel' || !form || BEL.sport !== 'fussball' || !BEL_NEED[form]) { m._auto = false; belRenderParts(); return; }
+  if (m._half === undefined) { const mn = Math.min(...(m._parts.size ? m._parts : [0])); m._half = n === 4 ? (mn >= 2 ? 1 : 0) : n === 2 ? mn : 0; }
+  m._auto = true; m._form = form;
+  m._parts = new Set(_belAutoParts(form, n, m._half));
+  belRenderParts();
+}
+function belPickHalf(h) { const m = document.getElementById('belForm'); m._half = h; belApplyAuto(); }
 function belRenderParts() {
   const m = document.getElementById('belForm'), v = BEL.venues.find(x => x.id === document.getElementById('bfVenue').value); if (!v) return;
   const names = _belPartNames(v), dis = document.getElementById('bfSave') ? '' : 'disabled';
   const all = names.length > 1 ? `<button type="button" ${dis} onclick="belAllParts()" class="bpl gy" style="padding:7px 12px;font-size:12px;border-style:dashed;">Ganzer ${BEL.kind === 'outdoor' ? 'Platz' : 'Halle'}</button>` : '';
+  if (m._auto) {
+    const n = names.length, half = BEL_NEED[m._form] === 'half' && n > 1;
+    const lbl = [...m._parts].sort().map(i => names[i]).join(' + ');
+    const ch = half ? (n === 4 ? [`${names[0]} + ${names[1]}`, `${names[2]} + ${names[3]}`] : names).map((t, h) => `<button type="button" ${dis} onclick="belPickHalf(${h})" class="${m._half === h ? 'bpl gr' : 'bpl gy'}" style="padding:7px 12px;font-size:12px;">${esc(t)}</button>`).join('') : '';
+    document.getElementById('bfParts').innerHTML = ch;
+    document.getElementById('bfHint').innerHTML = `<b>Automatisch belegt:</b> ${n === 1 ? esc(names[0]) : esc(lbl)}${m._parts.size === n && n > 1 ? ' (ganzer ' + (BEL.kind === 'outdoor' ? 'Platz' : 'Halle') + ')' : half ? ' (eine Hälfte – oben wählbar)' : ''}`;
+    return;
+  }
   document.getElementById('bfParts').innerHTML = names.map((n, i) => `<button type="button" ${dis} data-i="${i}" onclick="belTogglePart(${i})" class="${m._parts.has(i) ? 'bpl gr' : 'bpl gy'}" style="padding:7px 12px;font-size:12px;">${esc(n)}</button>`).join('') + all;
 }
-function belTogglePart(i) { const s = document.getElementById('belForm')._parts; s.has(i) ? s.delete(i) : s.add(i); if (!s.size) s.add(i); belRenderParts(); }
-function belAllParts() { const m = document.getElementById('belForm'), v = BEL.venues.find(x => x.id === document.getElementById('bfVenue').value); m._parts = new Set(_belPartNames(v).map((_, i) => i)); belRenderParts(); }
+function belTogglePart(i) { if (document.getElementById('belForm')._auto) return; const s = document.getElementById('belForm')._parts; s.has(i) ? s.delete(i) : s.add(i); if (!s.size) s.add(i); belRenderParts(); }
+function belAllParts() { if (document.getElementById('belForm')._auto) return; const m = document.getElementById('belForm'), v = BEL.venues.find(x => x.id === document.getElementById('bfVenue').value); m._parts = new Set(_belPartNames(v).map((_, i) => i)); belRenderParts(); }
 
 function _belReadForm() {
   const g = id => document.getElementById(id), sel = w => document.querySelector(`#${w} .belchip[data-sel="1"]`)?.dataset.v;
