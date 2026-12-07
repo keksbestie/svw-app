@@ -360,7 +360,7 @@ function _belAt(venue, iso, minute) { // Belegung je Teil zu einer Uhrzeit
 }
 function _belPitchHtml(v) {
   const names = _belPartNames(v), at = _belAt(v, BEL.date, BEL.t), out = v.kind === 'outdoor';
-  const cols = v.split === 'ganz' ? 1 : 2, rows = v.split === 'viertel' ? 2 : 1;
+  const cols = v.split === 'viertel' ? 2 : 1, rows = v.split === 'ganz' ? 1 : 2;
   const floor = out ? 'linear-gradient(135deg,#1f6f3f,#2a8a50)' : 'linear-gradient(135deg,#6b7a99,#8795b3)';
   const cells = names.map((n, i) => {
     const o = at[i], first = o[0], bad = o.length > 1, c = first ? (bad ? ['rgba(229,57,53,.75)', '#ff6b66'] : _belBlockColor(first)) : null;
@@ -369,15 +369,15 @@ function _belPitchHtml(v) {
       <div style="font-size:clamp(14px,1.6vw,18px);font-weight:800;line-height:1.2;">${first ? (bad ? '⚠ ' : '') + esc(_belTitle(first)) : '<span style="opacity:.55;font-weight:600;">frei</span>'}</div>
       ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}</div>`;
   }).join('');
-  const deco = out ? `<div style="position:absolute;inset:0;pointer-events:none;"><div style="position:absolute;left:50%;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.3);"></div><div style="position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.3);border-radius:50%;"></div>${[0, 1].map(i => `<div style="position:absolute;top:22%;bottom:22%;${i ? 'right' : 'left'}:0;width:13%;border:2px solid rgba(255,255,255,.3);${i ? 'border-right' : 'border-left'}:0;"></div><div style="position:absolute;top:38%;bottom:38%;${i ? 'right' : 'left'}:0;width:5%;border:2px solid rgba(255,255,255,.3);${i ? 'border-right' : 'border-left'}:0;"></div>`).join('')}</div>` : '';
+  const deco = out ? `<div style="position:absolute;inset:0;pointer-events:none;"><div style="position:absolute;top:50%;left:0;right:0;border-top:2px solid rgba(255,255,255,.3);"></div><div style="position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.3);border-radius:50%;"></div>${[0, 1].map(i => `<div style="position:absolute;left:22%;right:22%;${i ? 'bottom' : 'top'}:0;height:13%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div><div style="position:absolute;left:38%;right:38%;${i ? 'bottom' : 'top'}:0;height:5%;border:2px solid rgba(255,255,255,.3);${i ? 'border-bottom' : 'border-top'}:0;"></div>`).join('')}</div>` : '';
   return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;">${esc(v.name)}</b>${_belIsAdmin() ? '<button class="bpl gy" style="padding:4px 10px;" onclick="belOpenVenues()" title="Beschriften">Beschriften</button>' : ''}</div>
     <div style="position:relative;border:2px solid rgba(255,255,255,.55);border-radius:8px;background:${floor};overflow:hidden;">
-      ${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},minmax(84px,auto));aspect-ratio:${v.split === 'viertel' ? '1.9/1' : '2/1'};">${cells}</div>
+      ${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},minmax(84px,1fr));aspect-ratio:${v.split === 'viertel' ? '1/1.2' : '1/1.45'};">${cells}</div>
     </div></div>`;
 }
 function _belPitches(venues) {
-  return `<div id="belPitches" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${innerWidth < 700 ? 280 : 400}px,1fr));gap:12px;">${venues.map(_belPitchHtml).join('')}</div>`;
+  return `<div id="belPitches" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${innerWidth < 700 ? 150 : 260}px,320px));gap:12px;">${venues.map(_belPitchHtml).join('')}</div>`;
 }
 function _belOverview(venues) {
   const span = (BEL_H1 - BEL_H0) * 60, pct = m => ((m - BEL_H0 * 60) / span * 100);
