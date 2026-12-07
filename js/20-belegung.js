@@ -8,7 +8,7 @@ const BEL_KINDS = { training: 'Training', spiel: 'Spiel', sonstiges: 'Sonstiges'
 const BEL_FORMS = { '11er': '11er', '9er': '9er', '7er': '7er', spielfest: 'Spielfest', '5er_twin': '5er-Twin', '7er_twin': '7er-Twin' };
 const BEL_SPLITS = { ganz: 'Ganz', haelfte: 'In Hälften', viertel: 'In Vierteln' };
 const BEL_WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-const BEL_COL = { training: ['rgba(26,127,75,.6)', '#2d9a5c'], spiel: ['rgba(229,160,40,.55)', '#e5a028'], sonstiges: ['rgba(120,130,150,.5)', '#8a96ad'], twin: ['rgba(70,140,230,.55)', '#4f8fe0'], fest: ['rgba(190,90,220,.55)', '#be5adc'] };
+const BEL_COL = { training: ['rgba(26,127,75,.6)', '#2d9a5c'], spiel: ['rgba(229,160,40,.55)', '#e5a028'], sonstiges: ['rgba(120,130,150,.5)', '#8a96ad'], sperre: ['rgba(229,57,53,.5)', '#e53935'], twin: ['rgba(70,140,230,.55)', '#4f8fe0'], fest: ['rgba(190,90,220,.55)', '#be5adc'] };
 
 const _belIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const _belParse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -72,17 +72,28 @@ async function openBelegung() {
 function closeBelegung() { document.getElementById('belOverlay')?.remove(); }
 
 async function _belLoad() {
-  const [v, b] = await Promise.all([
+  const [v, b, cl] = await Promise.all([
     _supabase.from('club_venues').select('*').eq('club_id', currentClub.id).order('sort_order').order('created_at'),
-    _supabase.from('club_bookings').select('*').eq('club_id', currentClub.id)
+    _supabase.from('club_bookings').select('*').eq('club_id', currentClub.id),
+    _supabase.from('club_closures').select('*').eq('club_id', currentClub.id)
   ]);
+  BEL.closures = cl.error ? [] : (cl.data || []).filter(c => c.start_date && c.end_date); // Sperrzeiten (Tabelle optional)
   BEL.ready = !(v.error || b.error);
   BEL.venues = v.data || [];
   BEL.bookings = (b.data || []).map(x => x.spielform === '9er_twin' ? { ...x, spielform: '9er' } : x); // 9er-Twin gibt es nicht mehr → als 9er behandeln
 }
 
 // Alle Zeitfenster eines Tages (einmalige und regelmäßige), für eine Anlage
+// Sperrzeiten gelten wie Belegungen (Doppelbelegungs-Warnung, Übersicht, Zeitstrahl, Suche)
+function _belClosureBookings(venueId, iso) {
+  const v = BEL.venues.find(x => x.id === venueId); if (!v) return [];
+  return (BEL.closures || []).filter(c => c.start_date <= iso && iso <= c.end_date && (!(c.venue_ids || []).length || c.venue_ids.includes(venueId)))
+    .map(c => ({ id: 'cl_' + c.id, venue_id: venueId, kind: 'sperre', title: 'Gesperrt' + (c.reason ? ': ' + c.reason : ''), team: null, parts: _belPartNames(v).map((_, i) => i), start_time: c.start_time || '00:00', end_time: c.end_time || '23:59', isClosure: true, repeat_weekly: false, day: iso }));
+}
 function _belOcc(venueId, iso) {
+  return _belOccBookings(venueId, iso).concat(_belClosureBookings(venueId, iso));
+}
+function _belOccBookings(venueId, iso) {
   const d = _belParse(iso), wd = _belWd(d);
   return BEL.bookings.filter(b => b.venue_id === venueId && (b.repeat_weekly
     ? (b.weekdays || []).includes(wd) && (!b.valid_from || b.valid_from <= iso) && (!b.valid_until || b.valid_until >= iso)
@@ -155,6 +166,7 @@ function _belRender() {
       <div style="font-size:12px;color:var(--text-3);">${esc(currentClub.name)}</div>
       <div style="flex:1;"></div>
       ${venues.length ? '<button class="bpl gy" onclick="belOpenFind()">🔍 Freie Plätze</button>' : ''}
+      ${admin ? '<button class="bpl gy" onclick="belOpenClosures()">⛔ Sperrzeit</button>' : ''}
       ${admin ? '<button class="bpl gy" onclick="belOpenVenues()">⚙ Plätze verwalten</button>' : ''}
       ${venues.length ? '<button class="bpl gr" onclick="belOpenForm()">＋ Zeitfenster</button>' : ''}
     </div>
@@ -174,6 +186,7 @@ function belShift(n) { BEL.date = _belAdd(BEL.date, n); _belRender(); }
 
 // ── Zeitfenster anlegen / ändern ──────────────────────────────────
 function belOpenForm(id) {
+  if (String(id || '').startsWith('cl_')) { belOpenClosures(); return; } // Sperrzeit angetippt
   const venues = _belVenues();
   const b = id ? BEL.bookings.find(x => x.id === id) : null;
   if (!venues.length && !b) return;
@@ -603,17 +616,19 @@ function belPartTap(venueId, i) {
 // nichts wird doppelt gespeichert, Änderungen und Löschungen im Belegungsplan gelten sofort auch im Kalender.
 // Sichtbarkeit: Vereins-Leitung (club_admin) sieht die Spiele aller Mannschaften (Vereinskalender). Trainer sehen nur ihre Mannschaften:
 // die Mannschaften, für die sie selbst Zeitfenster eingetragen haben (es gibt keine feste Zuordnung Trainer → Mannschaft), plus ihre eigenen Spiele.
-let CALG = { venues: [], games: [], myTeams: [], uid: null };
+let CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [] };
 async function belLoadCalendarGames() {
-  CALG = { venues: [], games: [], myTeams: [], uid: null };
+  CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [] };
   if (!currentClub || !_supabase) return;
   try {
     CALG.uid = (await _supabase.auth.getUser()).data.user?.id || null;
     if (!_belIsAdmin() && CALG.uid) { const mine = await _supabase.from('club_bookings').select('team').eq('club_id', currentClub.id).eq('created_by', CALG.uid); CALG.myTeams = [...new Set((mine.data || []).map(x => x.team).filter(Boolean))]; }
-    const [v, b] = await Promise.all([
-      _supabase.from('club_venues').select('id,name,sport').eq('club_id', currentClub.id),
-      _supabase.from('club_bookings').select('*').eq('club_id', currentClub.id).eq('kind', 'spiel')
+    const [v, b, cl] = await Promise.all([
+      _supabase.from('club_venues').select('id,name,sport,kind').eq('club_id', currentClub.id),
+      _supabase.from('club_bookings').select('*').eq('club_id', currentClub.id).eq('kind', 'spiel'),
+      _supabase.from('club_closures').select('*').eq('club_id', currentClub.id)
     ]);
+    CALG.closures = cl.error ? [] : (cl.data || []).filter(c => c.start_date && c.end_date).sort((x, y) => x.start_date.localeCompare(y.start_date));
     if (v.error || b.error) return;
     CALG.venues = v.data || [];
     CALG.games = (b.data || []).filter(x => x.in_calendar !== false).map(x => x.spielform === '9er_twin' ? { ...x, spielform: '9er' } : x);
@@ -699,4 +714,66 @@ function belFindPick(i) {
   const m = document.getElementById('belForm'); if (!m) return;
   document.getElementById('bfVenue').value = r.v.id; m._parts = new Set(r.g); m._half = undefined; belRenderParts();
   document.getElementById('bfStart').value = f.t0s; document.getElementById('bfEnd').value = f.t1s; document.getElementById('bfDay').value = r.iso;
+}
+
+// ── Sperrzeiten (nur Vereins-Leitung trägt ein; alle Mitglieder sehen sie im Kalender und im Belegungsplan) ──
+const _belDe = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+function belClosureScope(c) { // lesbare Angabe, was gesperrt ist
+  const ids = c.venue_ids || [], all = (CALG.venues.length ? CALG.venues : BEL.venues);
+  if (!ids.length) return 'Ganze Anlage';
+  return ids.map(id => all.find(v => v.id === id)?.name).filter(Boolean).join(', ') || 'Einzelne Plätze';
+}
+async function belOpenClosures() {
+  if (!currentClub) return;
+  if (!CALG.venues.length) await belLoadCalendarGames();
+  document.getElementById('belClosures')?.remove();
+  _belCss();
+  const admin = _belIsAdmin(), m = document.createElement('div'); m.id = 'belClosures';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9700;display:flex;overflow-y:auto;padding:14px;';
+  const today = _belIso(new Date()), list = (CALG.closures || []).filter(c => c.end_date >= today);
+  const rows = list.length ? list.map(c => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-left:4px solid #e53935;border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+      <div style="min-width:0;"><b>${esc(belClosureScope(c))}</b><div class="belHelp">${_belDe(c.start_date)}${c.end_date !== c.start_date ? ' – ' + _belDe(c.end_date) : ''}${c.start_time ? ' · ' + _belHm(c.start_time) + '–' + _belHm(c.end_time || '23:59') : ''}${c.reason ? ' · ' + esc(c.reason) : ''}</div></div>
+      ${admin ? `<button class="bpl gy" style="color:#f87171;border-color:rgba(248,113,113,.45);padding:8px 14px;" onclick="belDeleteClosure('${escJs(c.id)}')">Löschen</button>` : ''}</div>`).join('') : '<div class="belHelp">Aktuell sind keine Sperrzeiten eingetragen.</div>';
+  const venues = (CALG.venues || []).slice().sort((a, b) => (a.kind || '').localeCompare(b.kind || '') || a.name.localeCompare(b.name));
+  m.innerHTML = `<div class="belDlg">
+    <div class="belT">Sperrzeiten</div>
+    <div class="belHelp">Ist ein Platz oder die ganze Anlage gesperrt (Ferien, Unwetter, Platzpflege), sehen das alle Trainer im Kalender und im Belegungsplan.</div>
+    <label class="belL">Eingetragen</label>${rows}
+    ${admin ? `<div style="border-top:1px solid var(--border);margin-top:18px;"></div>
+    <div class="belT" style="font-size:20px;margin-top:20px;">Neue Sperrzeit</div>
+    <label class="belL">Zeitraum</label>
+    <div class="belGrid one"><div><span class="belHelp">Von</span><input id="bclD0" type="date" class="fc" style="margin-top:6px;" value="${today}"></div><div><span class="belHelp">Bis</span><input id="bclD1" type="date" class="fc" style="margin-top:6px;" value="${today}"></div></div>
+    <label class="belL">Uhrzeit (optional, leer = ganztägig)</label>
+    <div class="belGrid"><div><span class="belHelp">Von</span><input id="bclT0" type="time" class="fc" style="margin-top:6px;"></div><div><span class="belHelp">Bis</span><input id="bclT1" type="time" class="fc" style="margin-top:6px;"></div></div>
+    <label class="belL">Was ist gesperrt?</label>
+    <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer;margin-bottom:8px;"><input id="bclAll" type="checkbox" checked onchange="document.querySelectorAll('.bclV').forEach(c=>{c.disabled=this.checked;if(this.checked)c.checked=false})" style="width:18px;height:18px;accent-color:#2d9a5c;"><b>Ganze Anlage</b> <span class="belHelp">(alle Plätze und Hallen)</span></label>
+    ${venues.map(v => `<label style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;"><input class="bclV" type="checkbox" value="${esc(v.id)}" disabled style="width:18px;height:18px;accent-color:#2d9a5c;">${esc(v.name)} <span class="belHelp">${v.kind === 'indoor' ? 'Halle' : 'Platz'}</span></label>`).join('')}
+    <label class="belL">Grund (optional)</label><input id="bclWhy" class="fc" list="bclWhyL" maxlength="80" placeholder="z. B. Winterpause, Unwetter, Platzpflege"><datalist id="bclWhyL"><option value="Ferien"><option value="Winterpause"><option value="Unwetter"><option value="Platzpflege"></datalist>` : ''}
+    <div class="belAct"><button class="bpl gy" onclick="document.getElementById('belClosures').remove()">${admin ? 'Abbrechen' : 'Schließen'}</button>${admin ? '<button class="bpl gr" onclick="belSaveClosure()">Sperrzeit eintragen</button>' : ''}</div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+}
+async function _belAfterClosureChange() {
+  document.getElementById('belClosures')?.remove();
+  await belLoadCalendarGames();
+  if (document.getElementById('belOverlay')) { await _belLoad(); _belRender(); }
+  if (document.getElementById('page-calendar')?.classList.contains('active') && typeof paintCalendar === 'function') paintCalendar();
+}
+async function belSaveClosure() {
+  const g = id => document.getElementById(id), d0 = g('bclD0').value, d1 = g('bclD1').value || d0, t0 = g('bclT0').value, t1 = g('bclT1').value;
+  if (!d0 || d1 < d0) { showToast('Bitte den Zeitraum prüfen (Bis nicht vor Von).', 'err'); return; }
+  if ((t0 || t1) && (!t0 || !t1 || t1 <= t0)) { showToast('Bitte beide Uhrzeiten angeben („Bis“ nach „Von“) oder beide leer lassen.', 'err'); return; }
+  const ids = g('bclAll').checked ? [] : [...document.querySelectorAll('.bclV:checked')].map(c => c.value);
+  if (!g('bclAll').checked && !ids.length) { showToast('Bitte „Ganze Anlage“ oder mindestens einen Platz wählen.', 'err'); return; }
+  const { error } = await _supabase.from('club_closures').insert({ club_id: currentClub.id, venue_ids: ids, start_date: d0, end_date: d1, start_time: t0 || null, end_time: t1 || null, reason: g('bclWhy').value.trim() || null });
+  if (error) { showToast('Speichern hat nicht geklappt (ist die Datenbank aktualisiert?).', 'err'); console.warn(error); return; }
+  showToast('Sperrzeit eingetragen');
+  await _belAfterClosureChange();
+}
+async function belDeleteClosure(id) {
+  if (!confirm('Diese Sperrzeit löschen?')) return;
+  const { error } = await _supabase.from('club_closures').delete().eq('id', id);
+  if (error) { showToast('Löschen hat nicht geklappt.', 'err'); return; }
+  showToast('Sperrzeit gelöscht');
+  await _belAfterClosureChange();
 }

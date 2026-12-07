@@ -92,3 +92,34 @@ alter table public.club_bookings add constraint club_bookings_spielform_check
 
 -- Spieltage im Kalender: Spiele erscheinen automatisch im Vereins-/Mannschaftskalender, solange das Häkchen gesetzt ist (Standard: an; bestehende Zeilen zählen als „an“)
 alter table public.club_bookings add column if not exists in_calendar boolean not null default true;
+
+-- Bundesland des Vereins (für automatisch angezeigte Feiertage und Schulferien im Kalender)
+alter table public.clubs add column if not exists bundesland text;
+
+-- Sperrzeiten: Plätze/Hallen oder die ganze Anlage sind in einem Zeitraum gesperrt (Ferien, Unwetter, Platzpflege …).
+-- venue_ids leer = ganze Anlage. Alle Vereinsmitglieder lesen, nur die Vereins-Leitung (club_admin) schreibt.
+create table if not exists public.club_closures (
+  id uuid primary key default gen_random_uuid(),
+  club_id uuid not null references public.clubs(id) on delete cascade,
+  venue_ids uuid[] not null default '{}',
+  start_date date not null,
+  end_date date not null,
+  start_time time,
+  end_time time,
+  reason text,
+  created_by uuid not null default auth.uid(),
+  created_at timestamptz not null default now(),
+  check (end_date >= start_date),
+  check ((start_time is null and end_time is null) or (start_time is not null and end_time is not null and end_time > start_time))
+);
+create index if not exists club_closures_club_idx on public.club_closures(club_id);
+alter table public.club_closures enable row level security;
+
+drop policy if exists club_closures_select on public.club_closures;
+create policy club_closures_select on public.club_closures for select
+  using (club_id in (select club_id from public.profiles where id = auth.uid()));
+
+drop policy if exists club_closures_admin_write on public.club_closures;
+create policy club_closures_admin_write on public.club_closures for all
+  using (club_id in (select club_id from public.profiles where id = auth.uid() and club_role = 'club_admin'))
+  with check (club_id in (select club_id from public.profiles where id = auth.uid() and club_role = 'club_admin'));

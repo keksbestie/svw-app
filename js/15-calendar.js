@@ -38,6 +38,7 @@ async function renderCalendar() {
     return;
   }
   root.innerHTML = '<div style="font-size:13px;color:var(--text-3);padding:30px 0;text-align:center;">Lädt …</div>';
+  await calEnsureHol(calMonth.getFullYear(), true);
   const ok = await loadCalendarEntries();
   if (typeof belLoadCalendarGames === 'function') await belLoadCalendarGames(); // Spieltage aus dem Belegungsplan
   if (!ok) {
@@ -62,11 +63,14 @@ function paintCalendar() {
   for (let i = 0; i < offset; i++) cells += '<div class="cal-cell cal-empty"></div>';
   for (let d = 1; d <= days; d++) {
     const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    const gl = gamesOn(iso), gm = gl.length, ne = (byDay[iso] || []).length, n = ne + gm;
-    const MAXD = 12, dots = Array.from({ length: ne }, () => '#e65100').concat(gl.map(g => _belBlockColor(g.b)[1])).slice(0, MAXD); // je Eintrag/Spiel ein Punkt, Farbe nach Kategorie
-    cells += '<button type="button" class="cal-cell cal-day' + (iso === today ? ' cal-today' : '') + (iso === calSelDay ? ' cal-sel' : '') + '" onclick="calSelect(\'' + iso + '\')" aria-label="' + _calDe(iso) + (n ? ', ' + n + ' Einheit' + (n > 1 ? 'en' : '') : '') + '">'
+    const gl = gamesOn(iso), gm = gl.length, ne = (byDay[iso] || []).length, hi = calDayInfo(iso), ns = hi.closures.length, n = ne + gm + ns;
+    const MAXD = 12, dots = Array.from({ length: ne }, () => '#e65100').concat(gl.map(g => _belBlockColor(g.b)[1]), Array.from({ length: ns }, () => '#e53935')).slice(0, MAXD); // je Eintrag/Spiel ein Punkt, Farbe nach Kategorie
+    cells += '<button type="button" class="cal-cell cal-day' + (iso === today ? ' cal-today' : '') + (iso === calSelDay ? ' cal-sel' : '') + hi.cls + '" title="' + esc(hi.title) + '" onclick="calSelect(\'' + iso + '\')" aria-label="' + esc(hi.title) + ' ' + _calDe(iso) + (n ? ', ' + n + ' Einheit' + (n > 1 ? 'en' : '') : '') + '">'
       + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dots">' + dots.map(c => '<i style="background:' + c + ';"></i>').join('') + (n > MAXD ? '<b>+' + (n - MAXD) + '</b>' : '') + '</span>' : '') + '</button>';
   }
+  const di = calDayInfo(calSelDay);
+  const infoHTML = di.hol.map(h => '<div class="cal-entry" style="cursor:default;border-left:3px solid ' + (h.t === 'p' ? '#e53935' : '#4f8fe0') + ';"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + (h.t === 'p' ? '🎉 Feiertag: ' : '🏖 Schulferien: ') + esc(h.n) + '</div>' + (h.t === 's' ? '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + _calDe(h.s) + ' – ' + _calDe(h.e) + '</div>' : '') + '</div></div>').join('')
+    + di.closures.map(c => '<div class="cal-entry" onclick="belOpenClosures()" style="border-left:3px solid #e53935;background:repeating-linear-gradient(135deg,rgba(229,57,53,.10) 0 8px,transparent 8px 16px);"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">⛔ Gesperrt: ' + esc(belClosureScope(c)) + (c.reason ? ' – ' + esc(c.reason) : '') + '</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + _calDe(c.start_date) + (c.end_date !== c.start_date ? ' – ' + _calDe(c.end_date) : '') + (c.start_time ? ' · ' + esc(_belHm(c.start_time)) + '–' + esc(_belHm(c.end_time || '23:59')) : '') + '</div></div><div style="color:var(--text-3);">›</div></div>').join('');
   const dayGames = gamesOn(calSelDay);
   const gameHTML = dayGames.map(g => '<div class="cal-entry" onclick="openBelegung()" style="border-left:3px solid #e5a028;">'
     + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">🏆 ' + esc(_belTitle(g.b)) + '</div>'
@@ -89,18 +93,18 @@ function paintCalendar() {
         + '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + cnt + ' Übung' + (cnt !== 1 ? 'en' : '') + (mins ? ' · ca. ' + mins + ' min' : '') + '</div></div>'
         + '<div style="color:var(--text-3);">›</div></div>';
     }).join('')
-    : (dayGames.length ? '' : '<div style="font-size:13px;color:var(--text-3);padding:10px 0;">Keine Einheit an diesem Tag.</div>');
+    : ((dayGames.length || infoHTML) ? '' : '<div style="font-size:13px;color:var(--text-3);padding:10px 0;">Keine Einheit an diesem Tag.</div>');
   const teamBar = (teams.length > 1 || (teams.length && belCalendarIsClubView())) ? '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:var(--text-3);flex-wrap:wrap;">' + (belCalendarIsClubView() ? 'Vereinskalender – Spieltage aller Mannschaften:' : 'Spieltage deiner Mannschaften:') + ' <select class="fc" style="max-width:200px;padding:6px 8px;font-size:12px;" onchange="calTeam=this.value;paintCalendar()"><option value="">Alle Mannschaften</option>' + teams.map(t => '<option value="' + esc(t) + '"' + (t === calTeam ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></div>' : '';
-  root.innerHTML = teamBar + '<div class="cal-head">'
+  root.innerHTML = calBarHtml() + teamBar + '<div class="cal-head">'
     + '<button type="button" class="cal-nav" onclick="calShift(-1)" aria-label="Vorheriger Monat">‹</button>'
     + '<div class="cal-title">' + CAL_MONTHS[m] + ' ' + y + '</div>'
     + '<button type="button" class="cal-nav" onclick="calShift(1)" aria-label="Nächster Monat">›</button>'
     + '<button type="button" class="bsc cal-todaybtn" onclick="calToday()">Heute</button></div>'
     + '<div class="cal-grid">' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => '<div class="cal-wd">' + d + '</div>').join('') + cells + '</div>'
-    + '<div class="cal-daypanel"><div class="cal-daytitle">' + _calDe(calSelDay) + '</div>' + gameHTML + listHTML + '</div>';
+    + '<div class="cal-daypanel"><div class="cal-daytitle">' + _calDe(calSelDay) + '</div>' + infoHTML + gameHTML + listHTML + calSourceNote() + '</div>';
 }
 
-function calShift(delta) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + delta, 1); paintCalendar(); }
+function calShift(delta) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + delta, 1); paintCalendar(); calEnsureHol(calMonth.getFullYear()).then(ch => { if (ch) paintCalendar(); }); }
 function calToday() { calMonth = new Date(); calSelDay = _calISO(new Date()); paintCalendar(); }
 function calSelect(iso) { calSelDay = iso; paintCalendar(); }
 
@@ -281,3 +285,43 @@ async function saveCalendarEntry(plan, dateISO) {
   if (error) { showToast('Im Kalender speichern fehlgeschlagen', 'err'); console.warn(error); return; }
   showToast('✓ Im Kalender am ' + _calDe(dateISO) + ' gespeichert');
 }
+
+// ── Feiertage und Schulferien (automatisch, nur Anzeige) ───────────
+// Quelle: OpenHolidays API (openholidaysapi.org, ohne Schlüssel, Antworten im Browser 7 Tage zwischengespeichert).
+// Das Bundesland kommt aus dem Verein (Vereins-Leitung wählt es), ohne Verein aus einer persönlichen Auswahl. Nichts wird in der Datenbank gespeichert.
+const CAL_STATES = { 'DE-BW': 'Baden-Württemberg', 'DE-BY': 'Bayern', 'DE-BE': 'Berlin', 'DE-BB': 'Brandenburg', 'DE-HB': 'Bremen', 'DE-HH': 'Hamburg', 'DE-HE': 'Hessen', 'DE-MV': 'Mecklenburg-Vorpommern', 'DE-NI': 'Niedersachsen', 'DE-NW': 'Nordrhein-Westfalen', 'DE-RP': 'Rheinland-Pfalz', 'DE-SL': 'Saarland', 'DE-SN': 'Sachsen', 'DE-ST': 'Sachsen-Anhalt', 'DE-SH': 'Schleswig-Holstein', 'DE-TH': 'Thüringen' };
+let calHolByYear = {}; // 'DE-NW|2026' → [{s,e,n,t:'p'|'s'}]
+const _calLs = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const calHolOn = () => _calLs.get('ac_cal_hol') !== '0';
+function calState() { return (currentClub && currentClub.bundesland) || (!currentClub ? (_calLs.get('ac_bundesland') || '') : ''); }
+async function calEnsureHol(year, quiet) { // true, wenn neue Daten geladen wurden
+  const st = calState(); if (!st || !calHolOn() || calHolByYear[st + '|' + year]) return false;
+  if (currentClub && currentClub.bundesland === undefined) { try { const r = await _supabase.from('clubs').select('bundesland').eq('id', currentClub.id).single(); currentClub.bundesland = r.data?.bundesland || null; } catch (e) { currentClub.bundesland = null; } if (!currentClub.bundesland) return false; return calEnsureHol(year, quiet); }
+  const key = 'ac_hol_' + st + '_' + year; let c = null; try { c = JSON.parse(_calLs.get(key) || 'null'); } catch (e) { }
+  if (c && Date.now() - c.t < 7 * 864e5) { calHolByYear[st + '|' + year] = c.d; return true; }
+  try {
+    const q = 'countryIsoCode=DE&languageIsoCode=DE&subdivisionCode=' + st + '&validFrom=' + year + '-01-01&validTo=' + year + '-12-31';
+    const [p, s] = await Promise.all(['PublicHolidays', 'SchoolHolidays'].map(ep => fetch('https://openholidaysapi.org/' + ep + '?' + q).then(r => r.ok ? r.json() : Promise.reject(new Error(ep)))));
+    const nm = x => (x.name.find(n => n.language === 'DE') || x.name[0] || {}).text || '';
+    const d = p.map(x => ({ s: x.startDate, e: x.endDate, n: nm(x), t: 'p' })).concat(s.map(x => ({ s: x.startDate, e: x.endDate, n: nm(x), t: 's' })));
+    _calLs.set(key, JSON.stringify({ t: Date.now(), d })); calHolByYear[st + '|' + year] = d; return true;
+  } catch (e) { console.warn('Feiertage nicht ladbar', e); if (c) { calHolByYear[st + '|' + year] = c.d; return true; } return false; } // offline: ältere Daten, sonst nichts
+}
+function calDayInfo(iso) {
+  const st = calState(), y = +iso.slice(0, 4), hol = [];
+  if (st && calHolOn()) [y - 1, y].forEach(yy => (calHolByYear[st + '|' + yy] || []).forEach(h => { if (h.s <= iso && iso <= h.e && !hol.some(x => x.n === h.n && x.s === h.s)) hol.push(h); }));
+  const closures = (typeof CALG !== 'undefined' && CALG.closures || []).filter(c => c.start_date <= iso && iso <= c.end_date);
+  const cls = (hol.some(h => h.t === 'p') ? ' cal-hol' : '') + (hol.some(h => h.t === 's') ? ' cal-fer' : '') + (closures.length ? ' cal-sperr' : '');
+  const title = hol.map(h => (h.t === 'p' ? 'Feiertag: ' : 'Schulferien: ') + h.n).concat(closures.map(c => 'Gesperrt: ' + (typeof belClosureScope === 'function' ? belClosureScope(c) : '') + (c.reason ? ' – ' + c.reason : ''))).join(' · ');
+  return { hol, closures, cls, title };
+}
+function calSetState(v) { if (currentClub) { _supabase.from('clubs').update({ bundesland: v || null }).eq('id', currentClub.id).then(r => { if (r.error) { showToast('Bundesland konnte nicht gespeichert werden (Datenbank aktualisiert?).', 'err'); return; } currentClub.bundesland = v || null; calEnsureHol(calMonth.getFullYear()).then(() => paintCalendar()); }); } else { _calLs.set('ac_bundesland', v); calEnsureHol(calMonth.getFullYear()).then(() => paintCalendar()); } }
+function calToggleHol(on) { _calLs.set('ac_cal_hol', on ? '1' : '0'); calEnsureHol(calMonth.getFullYear()).then(() => paintCalendar()); }
+function calBarHtml() {
+  const canPick = !currentClub || (typeof _belIsAdmin === 'function' && _belIsAdmin()), st = calState();
+  const sel = canPick ? '<select class="fc" style="max-width:220px;padding:6px 8px;font-size:12px;" onchange="calSetState(this.value)"><option value="">Bundesland wählen …</option>' + Object.entries(CAL_STATES).map(([k, l]) => '<option value="' + k + '"' + (k === st ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' : (st ? '<span>' + esc(CAL_STATES[st] || '') + '</span>' : '');
+  const closeBtn = currentClub && typeof _belIsAdmin === 'function' && _belIsAdmin() ? '<button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="belOpenClosures()">⛔ Sperrzeit eintragen</button>' : (currentClub && (CALG.closures || []).length ? '<button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="belOpenClosures()">⛔ Sperrzeiten ansehen</button>' : '');
+  return '<div style="display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:12px;color:var(--text-3);flex-wrap:wrap;">'
+    + '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ' + (calHolOn() ? 'checked' : '') + ' onchange="calToggleHol(this.checked)" style="accent-color:#2d9a5c;width:16px;height:16px;"> Feiertage &amp; Schulferien anzeigen</label>' + sel + closeBtn + '</div>';
+}
+function calSourceNote() { return calState() && calHolOn() ? '<div style="font-size:10px;color:var(--text-3);margin-top:14px;">Feiertage und Schulferien: OpenHolidays API (openholidaysapi.org)</div>' : ''; }

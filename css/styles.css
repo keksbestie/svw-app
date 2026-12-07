@@ -1665,3 +1665,8 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
 .cal-dots i { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.35); display: block; }
 .cal-dots b { font-size: 9px; font-weight: 800; color: var(--text-2); margin-left: 1px; }
 @media (max-width: 600px) { .cal-dots { left: 3px; right: 3px; bottom: 3px; gap: 2px; } .cal-dots i { width: 5px; height: 5px; } }
+/* Kalender: Feiertag, Schulferien, Sperrzeit */
+.cal-day.cal-hol .cal-num { color: #ff6b66; }
+.cal-day.cal-hol { box-shadow: inset 0 0 0 1px rgba(229,57,53,.55); }
+.cal-day.cal-fer { background-image: linear-gradient(rgba(79,143,224,.14), rgba(79,143,224,.14)); box-shadow: inset 0 3px 0 #4f8fe0; }
+.cal-day.cal-sperr { background-image: repeating-linear-gradient(135deg, rgba(229,57,53,.16) 0 6px, transparent 6px 12px); }
