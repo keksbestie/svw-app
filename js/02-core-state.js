@@ -69,7 +69,17 @@ function hideLS(){const l=document.getElementById('ls');l.classList.add('fade');
 function mapExercise(e){
   return {id:e.id,name:e.name,players:e.players,material:e.material,section:e.section,
     difficulty:e.difficulty,desc:e.description,tags:TagCanon.normList(e.tags),image:e.image,status:e.status,duration:e.duration,
-    canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null};
+    canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null};
+}
+// Größe des Zeichenfelds (optional) wird als zusätzlicher Eintrag {type:'_canvas',w,h} am Ende von canvas_objects gespeichert; ältere Übungen haben ihn nicht
+function _cvSplit(arr){
+  const a=Array.isArray(arr)?arr:[]; let size=null;
+  const objs=a.filter(o=>{ if(o&&o.type==='_canvas'){ if(o.w>0&&o.h>0) size={w:o.w,h:o.h}; return false; } return true; });
+  return {objs,size};
+}
+function _cvJoin(objs,size){
+  const a=Array.isArray(objs)?objs:[];
+  return (a.length&&size&&size.w>0&&size.h>0)?a.concat([{type:'_canvas',w:Math.round(size.w),h:Math.round(size.h)}]):a;
 }
 // Sportartfilter: Übungen ohne sport-Angabe gelten als Fußball
 function _curSportId(){return (window.currentSport&&window.currentSport.id)||'fussball';}
