@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v305';
+const CACHE = 'assistcoach-v306';
 const ASSETS = [
   '/',
   '/index.html',
@@ -14,6 +14,8 @@ const ASSETS = [
   '/css/schrift.css',
   '/css/spielerkarten.css',
   '/js/icons.js',
+  '/js/roadmap.js',
+  '/css/roadmap.css',
   '/icons/logo.svg',
   '/js/tag-canon.js',
   '/js/00-supabase.js',
