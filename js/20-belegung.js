@@ -379,8 +379,17 @@ function _belPitchHtml(v) {
 function _belPitches(venues) {
   return `<div id="belPitches" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${innerWidth < 700 ? 150 : 260}px,320px));gap:12px;">${venues.map(_belPitchHtml).join('')}</div>`;
 }
+// Zeitstrahl der Übersicht: Standard Mo–Fr 16–22 Uhr, Sa/So 8–22 Uhr; erweitert sich automatisch um Zeitfenster außerhalb
+function _belSetRange(venues) {
+  const wd = _belWd(_belParse(BEL.date));
+  let lo = (wd >= 6 ? 8 : 16) * 60, hi = 22 * 60;
+  venues.forEach(v => _belOcc(v.id, BEL.date).forEach(b => { lo = Math.min(lo, _belMin(b.start_time)); hi = Math.max(hi, _belMin(b.end_time)); }));
+  lo = Math.min(lo, BEL.t); hi = Math.max(hi, BEL.t + 15);
+  BEL.h0 = Math.max(BEL_H0, Math.floor(lo / 60)); BEL.h1 = Math.min(BEL_H1, Math.max(BEL.h0 + 1, Math.ceil(hi / 60)));
+}
 function _belOverview(venues) {
-  const span = (BEL_H1 - BEL_H0) * 60, pct = m => ((m - BEL_H0 * 60) / span * 100);
+  _belSetRange(venues);
+  const span = (BEL.h1 - BEL.h0) * 60, pct = m => ((m - BEL.h0 * 60) / span * 100);
   const rows = venues.flatMap(v => _belPartNames(v).map((n, i) => {
     const bl = _belOcc(v.id, BEL.date).filter(b => (b.parts || [0]).includes(i)).map(b => {
       const l = pct(_belMin(b.start_time)), w = pct(_belMin(b.end_time)) - l, bad = _belConflicts(_belOcc(v.id, BEL.date)).has(b.id);
@@ -388,38 +397,38 @@ function _belOverview(venues) {
     }).join('');
     return `<div style="display:flex;align-items:center;gap:6px;height:16px;"><div style="width:84px;flex:none;font-size:10px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;">${esc(n)}</div><div style="position:relative;flex:1;height:12px;background:rgba(128,128,128,.14);border-radius:3px;">${bl}</div></div>`;
   })).join('');
-  const ticks = []; for (let h = BEL_H0; h <= BEL_H1; h += 2) ticks.push(`<span style="position:absolute;left:${pct(h * 60)}%;transform:translateX(-50%);">${String(h).padStart(2, '0')}</span>`);
+  const ticks = []; for (let h = BEL.h0; h <= BEL.h1; h += 2) ticks.push(`<span style="position:absolute;left:${pct(h * 60)}%;transform:translateX(-50%);">${String(h).padStart(2, '0')}</span>`);
   const legend = [['training', 'Training'], ['spiel', 'Spiel'], ['twin', 'Twin'], ['fest', 'Spielfest']].map(([k, l]) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--text-2);"><i style="width:10px;height:10px;border-radius:3px;background:${BEL_COL[k][1]};display:inline-block;"></i>${l}</span>`).join('');
   return `${_belPitches(venues)}
   <div style="margin-top:16px;position:sticky;bottom:0;z-index:2;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 -6px 20px rgba(0,0,0,.35);">
     <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><b style="font-size:13px;">Belegung am ${_belLabelDate(BEL.date)}</b><div style="display:flex;gap:10px;">${legend}</div></div>
     <div style="position:relative;" id="belTrack">
       <div style="position:relative;" id="belMini" onclick="belMiniTap(event)">${rows || '<div style="font-size:12px;color:var(--text-3);">Noch nichts eingetragen.</div>'}
-        <div id="belCursor" style="position:absolute;top:-3px;bottom:-3px;left:calc(90px + (100% - 90px) * ${(BEL.t - BEL_H0 * 60) / span});width:2px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.6);pointer-events:none;"></div></div>
+        <div id="belCursor" style="position:absolute;top:-3px;bottom:-3px;left:calc(90px + (100% - 90px) * ${(BEL.t - BEL.h0 * 60) / span});width:2px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.6);pointer-events:none;"></div></div>
       <div style="margin:4px 0 0 90px;position:relative;height:14px;font-size:10px;color:var(--text-3);">${ticks.join('')}</div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
       <b id="belTimeLbl" style="font-size:20px;font-family:'Barlow Condensed',sans-serif;min-width:72px;">${_belT(BEL.t)}</b>
-      <input type="range" id="belRange" min="${BEL_H0 * 60}" max="${BEL_H1 * 60 - 15}" step="15" value="${BEL.t}" oninput="belSetTime(this.value)" style="flex:1;accent-color:var(--accent);">
+      <input type="range" id="belRange" min="${BEL.h0 * 60}" max="${BEL.h1 * 60 - 15}" step="15" value="${BEL.t}" oninput="belSetTime(this.value)" style="flex:1;accent-color:var(--accent);">
       <button class="bpl gy" onclick="belNow()">Jetzt</button>
     </div>
   </div>`;
 }
 function belSetTime(v) {
   BEL.t = +v;
-  const venues = _belVenues(), span = (BEL_H1 - BEL_H0) * 60;
+  const venues = _belVenues(), span = (BEL.h1 - BEL.h0) * 60;
   const pit = document.getElementById('belPitches'); if (pit) pit.outerHTML = _belPitches(venues);
-  const cur = document.getElementById('belCursor'); if (cur) cur.style.left = `calc(90px + (100% - 90px) * ${(BEL.t - BEL_H0 * 60) / span})`;
+  const cur = document.getElementById('belCursor'); if (cur) cur.style.left = `calc(90px + (100% - 90px) * ${(BEL.t - BEL.h0 * 60) / span})`;
   const lbl = document.getElementById('belTimeLbl'); if (lbl) lbl.textContent = _belT(BEL.t);
   const r = document.getElementById('belRange'); if (r && +r.value !== BEL.t) r.value = BEL.t;
 }
 function belMiniTap(e) {
   const m = document.getElementById('belMini').getBoundingClientRect(), x = e.clientX - m.left - 90;
   if (x < 0) return;
-  const span = (BEL_H1 - BEL_H0) * 60;
-  belSetTime(Math.max(BEL_H0 * 60, Math.min(BEL_H1 * 60 - 15, Math.round((BEL_H0 * 60 + x / (m.width - 90) * span) / 15) * 15)));
+  const span = (BEL.h1 - BEL.h0) * 60;
+  belSetTime(Math.max(BEL.h0 * 60, Math.min(BEL.h1 * 60 - 15, Math.round((BEL.h0 * 60 + x / (m.width - 90) * span) / 15) * 15)));
 }
-function belNow() { const n = new Date(); BEL.date = _belIso(n); belSetTime(Math.max(BEL_H0 * 60, Math.min(BEL_H1 * 60 - 15, Math.round((n.getHours() * 60 + n.getMinutes()) / 15) * 15))); _belRender(); }
+function belNow() { const n = new Date(); BEL.date = _belIso(n); BEL.t = Math.max(BEL_H0 * 60, Math.min(BEL_H1 * 60 - 15, Math.round((n.getHours() * 60 + n.getMinutes()) / 15) * 15)); _belRender(); }
 function belPartTap(venueId, i) { // Tipp auf einen Platzteil: vorhandenes Zeitfenster öffnen, sonst neues für diesen Teil
   const v = BEL.venues.find(x => x.id === venueId), b = _belAt(v, BEL.date, BEL.t)[i][0];
   if (b) { belOpenForm(b.id); return; }
