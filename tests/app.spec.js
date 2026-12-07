@@ -624,6 +624,26 @@ test('Übungsansicht zeigt ähnliche Varianten und Einreich-Warnung erscheint', 
   expect(errors).toEqual([]);
 });
 
+test('Kader: Spieler anderer Sportarten werden nicht verschluckt, Hinweis wechselt die Sportart', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    squadAll = [
+      { id: 'k1', name: 'Test Eins', number: '7', position: '', ageGroup: 'U14', sport: 'fussball' },
+      { id: 'k2', name: 'Test Zwei', number: '', position: '', ageGroup: '', sport: 'fussball' },
+    ];
+    saveSport(SPORTS.find(s => s.id === 'volleyball'));
+    goPage('kader'); renderKaderPage();
+    const hint = document.getElementById('kaderOtherSports');
+    const before = { cards: document.querySelectorAll('.kcard').length, hint: hint.style.display !== 'none' && hint.textContent.includes('Fußball') };
+    kcSwitchSport('fussball');
+    return { before, afterCards: document.querySelectorAll('.kcard').length, hintAfter: document.getElementById('kaderOtherSports').style.display };
+  });
+  expect(out.before).toEqual({ cards: 0, hint: true });
+  expect(out.afterCards).toBe(2);
+  expect(out.hintAfter).toBe('none');
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
@@ -673,5 +693,27 @@ test('Zurück mit offenem Fenster: Fenster geht zu, Bildschirmsperre ist weg, An
   await page.goBack();
   expect(await currentPage(page)).toBe('page-handbook');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Spielerkarten: immer nur eine Karte ist umgedreht', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    squadAll = [
+      { id: 'f1', name: 'Eins', number: '1', position: '', ageGroup: 'U14', sport: 'fussball' },
+      { id: 'f2', name: 'Zwei', number: '2', position: '', ageGroup: 'U14', sport: 'fussball' },
+    ];
+    refreshSquad(); goPage('kader'); renderKaderPage();
+    const [a, b] = document.querySelectorAll('.kcard');
+    kcFlip(a);
+    const first = [a.classList.contains('is-flipped'), b.classList.contains('is-flipped')];
+    kcFlip(b);
+    const second = [a.classList.contains('is-flipped'), b.classList.contains('is-flipped')];
+    kcFlip(b);
+    return { first, second, none: document.querySelectorAll('.kcard.is-flipped').length };
+  });
+  expect(out.first).toEqual([true, false]);
+  expect(out.second).toEqual([false, true]);
+  expect(out.none).toBe(0);
   expect(errors).toEqual([]);
 });
