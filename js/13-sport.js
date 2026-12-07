@@ -49,6 +49,12 @@ async function loadUserSports(userId) {
       const m = currentUser && currentUser.user_metadata && currentUser.user_metadata.primary_sport;
       if (_sportKnown(m)) prim = m;
     }
+    // Reviewer: Die Primärsportart ist immer ihre (erste) Reviewer-Sportart
+    if (typeof IS_REVIEWER !== 'undefined' && IS_REVIEWER && Array.isArray(REVIEWER_SPORTS) && REVIEWER_SPORTS.length) {
+      const rs = REVIEWER_SPORTS.filter(_sportKnown);
+      if (rs.length && !rs.includes(prim)) prim = rs[0];
+      rs.forEach(x => { if (!list.includes(x)) list.push(x); });
+    }
     if (prim && !list.includes(prim)) list.push(prim);
     PRIMARY_SPORT = prim; USER_SPORTS = list;
     try { localStorage.setItem(_sportCacheKey(userId), JSON.stringify({ primary: prim, list })); } catch {}
