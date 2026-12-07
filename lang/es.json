@@ -1705,5 +1705,10 @@
  "submit.zuruck_zum_login": "Volver al inicio de sesión",
  "submit.zuspielring": "Aro de pase",
  "account.sportarten": "Deportes",
- "submit.ahnliche_ubungen_im_katalog": "Comprobar ejercicios similares en el catálogo"
+ "submit.ahnliche_ubungen_im_katalog": "Comprobar ejercicios similares en el catálogo",
+ "about.roadmap_ansehen": "Ver hoja de ruta",
+ "home.roadmap": "Hoja de ruta",
+ "roadmap.das_kommt_als_nachstes": "Lo que viene a continuación",
+ "roadmap.du_hast_eine_idee_oder_einen": "¿Tienes una idea o un deseo? Escríbenos a través del feedback de la app.",
+ "roadmap.hier_siehst_du_woran_wir_arb": "Aquí ves en qué estamos trabajando y qué está planificado. El orden puede cambiar."
 }

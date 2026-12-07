@@ -1705,5 +1705,10 @@
  "submit.zuruck_zum_login": "Girişe dön",
  "submit.zuspielring": "Pas halkası",
  "account.sportarten": "Spor dalları",
- "submit.ahnliche_ubungen_im_katalog": "Katalogdaki benzer egzersizleri kontrol et"
+ "submit.ahnliche_ubungen_im_katalog": "Katalogdaki benzer egzersizleri kontrol et",
+ "about.roadmap_ansehen": "Yol haritasını gör",
+ "home.roadmap": "Yol haritası",
+ "roadmap.das_kommt_als_nachstes": "Sırada ne var",
+ "roadmap.du_hast_eine_idee_oder_einen": "Bir fikrin veya isteğin mi var? Uygulamadaki geri bildirim üzerinden bize yaz.",
+ "roadmap.hier_siehst_du_woran_wir_arb": "Burada neler üzerinde çalıştığımızı ve nelerin planlandığını görebilirsin. Sıra değişebilir."
 }

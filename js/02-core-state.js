@@ -641,6 +641,7 @@ function goPage(name,btn,noPush){
   if(name==='longterm')renderLtp();
   if(name==='submit')renderSubmitPage();
   if(name==='account')renderAccountPage();
+  if(name==='roadmap'&&typeof renderRoadmap==='function')renderRoadmap();
   if(name==='angebote'&&typeof renderAngebote==='function')renderAngebote();
   if(name==='calendar'&&typeof renderCalendar==='function')renderCalendar();
   if(name==='kader'&&typeof renderKaderPage==='function')renderKaderPage();
