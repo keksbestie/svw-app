@@ -12,7 +12,7 @@
   };
   function by(s) { return ITEMS.filter(function (i) { return i.s === s; }); }
   function chip(s) { return '<span class="rm-chip rm-' + s + '">' + ST[s].n + '</span>'; }
-  function card(i) { return '<div class="rm-card rm-c-' + i.s + '">' + chip(i.s) + '<h3>' + esc(i.t) + '</h3><p>' + esc(i.d) + '</p></div>'; }
+  function card(i) { return '<div class="rm-card rm-c-' + i.s + '">' + chip(i.s) + '<h3>' + esc(i.t) + '</h3>' + (i.d ? '<p>' + esc(i.d) + '</p>' : '') + '</div>'; }
 
   /* 1 Zeitleiste: oben was kommt, unten was fertig ist */
   function v1() {
