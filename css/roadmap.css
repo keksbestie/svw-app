@@ -70,3 +70,10 @@ html[data-theme="light"] .rm-ml{background:rgba(0,0,0,.14)}
 @media(max-width:900px){#rmMini{left:10px;top:auto;bottom:90px;transform:none}.rm-mt{height:240px}.rm-mp{top:auto;bottom:0;transform:translate(-8px,0)}#rmMini.open .rm-mp{transform:none}}
 html[data-anim="off"] .rm-run{animation:none;top:0}
 body:not(.on-home) #rmMini{display:none!important}
+/* Hover-Fenster: halbtransparenter Glas-Look */
+.rm-mp{background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),color-mix(in srgb,var(--surface,#0e161c) 42%,transparent);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(255,255,255,.2);box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18),0 0 40px color-mix(in srgb,var(--accent) 12%,transparent)}
+.rm-mi{border-top-color:rgba(255,255,255,.12)}
+.rm-mm{background:rgba(255,255,255,.06)}
+html[data-theme="light"] .rm-mp{background:linear-gradient(165deg,rgba(255,255,255,.75),rgba(255,255,255,.35)),color-mix(in srgb,var(--surface,#fff) 35%,transparent);border-color:rgba(255,255,255,.7);box-shadow:0 24px 60px rgba(15,35,28,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-theme="light"] .rm-mi{border-top-color:rgba(0,0,0,.08)}
+html[data-theme="light"] .rm-mm{background:rgba(255,255,255,.5)}
