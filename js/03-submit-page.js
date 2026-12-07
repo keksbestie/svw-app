@@ -28,6 +28,7 @@ async function _applyProfile(userId){
   REVIEWER_SPORTS=profile?.reviewer_sports||[];
   document.body.classList.toggle('admin',IS_ADMIN);
   document.body.classList.toggle('reviewer',IS_REVIEWER);
+  if(typeof loadUserSports==='function') await loadUserSports(userId);
   // Verein (Zuordnung, Farbe, Schwerpunkte) mitladen, sonst fehlt er nach dem Anmelden bis zum Neuladen der Seite
   if(typeof loadClubData==='function') await loadClubData(userId);
 }
@@ -147,12 +148,14 @@ function toggleRegisterMode(){
   if(isRegMode){
     usernameField.style.display='none';
     if(agbWrap)agbWrap.style.display='none';
+    document.getElementById('regSportWrap').style.display='none';
     loginBtn.textContent='Anmelden';
     loginBtn.onclick=doLogin;
     registerBtn.textContent='Neu registrieren';
   } else {
     usernameField.style.display='block';
     if(agbWrap)agbWrap.style.display='flex';
+    document.getElementById('regSportWrap').style.display='block';
     loginBtn.textContent='Registrieren';
     loginBtn.onclick=doRegister;
     registerBtn.textContent='Zurück zum Login';
@@ -169,7 +172,8 @@ async function doRegister(){
   const username=(document.getElementById('loginUsername').value||'').trim();
   if(!email||!pass||!username){showToast('Alle Felder ausfüllen','err');return;}
   if(!document.getElementById('agbCheck')?.checked){showToast('Bitte AGB und Datenschutzerklärung bestätigen','err');return;}
-  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
+  if(!_regSport){showToast('Bitte eine Sportart wählen','err');return;}
+  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,primary_sport:_regSport,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
   if(error){showToast('Registrierung fehlgeschlagen: '+error.message,'err');return;}
   // Show confirmation pending screen instead of toast
   document.getElementById('loginForm').style.display='none';
@@ -325,6 +329,7 @@ async function doLogout(){
   if(typeof blockLibrary!=='undefined') blockLibrary=blockLibrary.filter(b=>!b._dbId); // nur lokal noch nicht gesicherte Einträge behalten
   currentUser=null; IS_ADMIN=false; IS_REVIEWER=false; REVIEWER_SPORTS=[]; USER_TIER='basic'; try{localStorage.removeItem('ac_tier');}catch(e){}
   if(typeof _clearClubState==='function') _clearClubState(); // Verein, Vereinsfarbe und Schwerpunkte zurücksetzen
+  if(typeof clearUserSports==='function') clearUserSports();
   if(typeof renderSavedPlans==='function') renderSavedPlans();
   if(typeof renderLtp==='function') renderLtp();
   if(typeof renderLibrary==='function'&&typeof activeLtpTab!=='undefined'&&activeLtpTab===1) renderLibrary();
@@ -885,6 +890,7 @@ function renderAccountPage(){
   // public flag from metadata
   const pub=currentUser.user_metadata?.publicName===true;
   document.getElementById('accPublicName').checked=pub;
+  if(typeof renderAccountSports==='function') renderAccountSports();
 }
 
 async function saveAccountProfile(){
@@ -1014,9 +1020,10 @@ async function doRegisterMod(){
   const errEl=document.getElementById('loginModErr');
   const btn=document.getElementById('loginModBtn');
   if(!email||!pass||!username){errEl.textContent='Alle Felder ausfüllen.';errEl.style.display='block';return;}
+  if(!_regSport){errEl.textContent='Bitte eine Sportart wählen.';errEl.style.display='block';return;}
   if(!document.getElementById('loginModAgbCheck')?.checked){errEl.style.color='';errEl.textContent='Bitte AGB und Datenschutzerklärung bestätigen.';errEl.style.display='block';return;}
   btn.disabled=true;btn.textContent='Registrieren…';
-  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
+  const {error}=await _supabase.auth.signUp({email,password:pass,options:{data:{username,primary_sport:_regSport,terms_version:LEGAL_VERSION,terms_accepted_at:new Date().toISOString()}}});
   btn.disabled=false;btn.textContent='Registrieren';
   if(error){errEl.textContent=error.message;errEl.style.display='block';return;}
   errEl.style.color='#a5d6a7';errEl.textContent='Bestätigungs-E-Mail gesendet. Bitte E-Mail-Adresse bestätigen.';errEl.style.display='block';
