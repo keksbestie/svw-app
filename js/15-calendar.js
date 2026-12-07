@@ -62,9 +62,10 @@ function paintCalendar() {
   for (let i = 0; i < offset; i++) cells += '<div class="cal-cell cal-empty"></div>';
   for (let d = 1; d <= days; d++) {
     const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    const gm = gamesOn(iso).length, n = (byDay[iso] || []).length + gm;
+    const gl = gamesOn(iso), gm = gl.length, ne = (byDay[iso] || []).length, n = ne + gm;
+    const MAXD = 12, dots = Array.from({ length: ne }, () => '#e65100').concat(gl.map(g => _belBlockColor(g.b)[1])).slice(0, MAXD); // je Eintrag/Spiel ein Punkt, Farbe nach Kategorie
     cells += '<button type="button" class="cal-cell cal-day' + (iso === today ? ' cal-today' : '') + (iso === calSelDay ? ' cal-sel' : '') + '" onclick="calSelect(\'' + iso + '\')" aria-label="' + _calDe(iso) + (n ? ', ' + n + ' Einheit' + (n > 1 ? 'en' : '') : '') + '">'
-      + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dot"' + (gm && n === gm ? ' style="background:#e5a028;"' : '') + '>' + (n > 1 ? n : '') + '</span>' : '') + '</button>';
+      + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dots">' + dots.map(c => '<i style="background:' + c + ';"></i>').join('') + (n > MAXD ? '<b>+' + (n - MAXD) + '</b>' : '') + '</span>' : '') + '</button>';
   }
   const dayGames = gamesOn(calSelDay);
   const gameHTML = dayGames.map(g => '<div class="cal-entry" onclick="openBelegung()" style="border-left:3px solid #e5a028;">'
