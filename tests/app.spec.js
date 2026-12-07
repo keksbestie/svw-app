@@ -447,6 +447,31 @@ test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', asyn
   expect(errors).toEqual([]);
 });
 
+test('Feldbild: wird live aus den Zeichenobjekten neu gezeichnet, sonst bleibt das gespeicherte Bild', async ({ page }) => {
+  const errors = await openApp(page);
+  const res = await page.evaluate(async () => {
+    const objs = [{ type: 'player', x: 200, y: 200, label: '1', color: '#fff' }, { type: 'ball', x: 260, y: 200, scale: 0.5 }];
+    // Größe wird als zusätzlicher Eintrag gespeichert und beim Lesen wieder abgetrennt
+    const joined = _cvJoin(objs, { w: 900, h: 600 });
+    const back = _cvSplit(joined);
+    exercises = [
+      { id: 'live1', name: 'Mit Größe', section: 0, players: '4', material: '', difficulty: 'Leicht', desc: '', tags: [], status: 'approved', sport: 'fussball', ageGroups: [], image: 'icons/tennis-ball.png', canvasObjects: objs, canvasSize: { w: 900, h: 600 }, fieldType: 'blank' },
+      { id: 'old1', name: 'Ohne Größe', section: 0, players: '4', material: '', difficulty: 'Leicht', desc: '', tags: [], status: 'approved', sport: 'fussball', ageGroups: [], image: 'icons/sport-fussball.png', canvasObjects: objs, fieldType: 'blank' },
+    ];
+    activeSec = 0; renderSection();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 5000 && !Array.from(document.querySelectorAll('img')).some(i => i.src.startsWith('data:image/png'))) await new Promise(r => setTimeout(r, 100));
+    const imgs = Array.from(document.querySelectorAll('img')).map(i => i.getAttribute('src') || '');
+    return { joinedLen: joined.length, backLen: back.objs.length, size: back.size, live: imgs.filter(s => s.startsWith('data:image/png')).length, oldKept: imgs.some(s => s.includes('sport-fussball.png')) };
+  });
+  expect(res.joinedLen).toBe(3);
+  expect(res.backLen).toBe(2);
+  expect(res.size).toEqual({ w: 900, h: 600 });
+  expect(res.live).toBeGreaterThanOrEqual(1);
+  expect(res.oldKept).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Stufe selbst wählen: Account-Knopf speichert und ändert das Limit', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
