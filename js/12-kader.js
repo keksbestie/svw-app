@@ -371,9 +371,11 @@ async function kcPrint(id) {
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{margin:0;font-family:'Segoe UI',Arial,sans-serif;color:#111}
 .row{display:flex;gap:6mm;align-items:flex-start}
-.c{width:63mm;height:88mm;border:.5mm solid #0f8a5a;padding:4mm;display:flex;flex-direction:column;
-  border-radius:3mm;
-  background:linear-gradient(160deg,#eaf7f0,#fff 60%)}
+.c{--cut:9mm;width:63mm;height:88mm;padding:.5mm;background:linear-gradient(135deg,#0f8a5a,#9fe9c6 50%,#0f8a5a);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.ci{width:100%;height:100%;padding:4mm;display:flex;flex-direction:column;
+  clip-path:polygon(0 0,calc(100% - var(--cut) + .4mm) 0,100% calc(var(--cut) - .4mm),100% 100%,calc(var(--cut) - .4mm) 100%,0 calc(100% - var(--cut) + .4mm));
+  background:repeating-linear-gradient(135deg,transparent 0 2.5mm,rgba(15,138,90,.06) 2.5mm 2.8mm),linear-gradient(160deg,#e6f6ee,#fff 60%)}
 .num{font-size:26pt;font-weight:800;line-height:1;color:#0b6e48}
 .pos{font-size:9pt;font-weight:700;letter-spacing:.12em;color:#0f8a5a;margin-top:1mm}
 .ball{flex:1;display:flex;align-items:center;justify-content:center}.ball img{width:30mm;filter:brightness(0) opacity(.85)}
@@ -390,9 +392,9 @@ body{margin:0;font-family:'Segoe UI',Arial,sans-serif;color:#111}
 </style></head><body>
 <p class="hint">Karte ausdrucken (Strg+P), ausschneiden und falten oder beidseitig drucken.</p>
 <div class="row">
- <div class="c"><div><div class="num">${p.number ? esc(p.number) : '–'}</div><div class="pos">${esc(kcPosAbbr(p.position) || kcSportLabel(sp))}</div></div>
-  <div class="ball"><img src="${esc(ball)}" alt=""></div><div class="nm">${escH(p.name)}</div><div class="st">${stats}</div></div>
- <div class="c bk"><div class="hd"><b>${p.number ? esc(p.number) : '–'}</b><span>${escH(p.name)}</span></div><div class="t">Notizen</div>${noteHtml}</div>
+ <div class="c"><div class="ci"><div><div class="num">${p.number ? esc(p.number) : '–'}</div><div class="pos">${esc(kcPosAbbr(p.position) || kcSportLabel(sp))}</div></div>
+  <div class="ball"><img src="${esc(ball)}" alt=""></div><div class="nm">${escH(p.name)}</div><div class="st">${stats}</div></div></div>
+ <div class="c bk"><div class="ci"><div class="hd"><b>${p.number ? esc(p.number) : '–'}</b><span>${escH(p.name)}</span></div><div class="t">Notizen</div>${noteHtml}</div></div>
 </div>
 <script>window.addEventListener('load',function(){setTimeout(function(){window.print()},300)})<\/script>
 </body></html>`);
