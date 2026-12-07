@@ -39,8 +39,8 @@
     var home = document.getElementById('page-home'); if (!home || document.getElementById('rmMini')) return;
     var box = document.createElement('div'); box.id = 'rmMini';
     var h = '<button type="button" class="rm-mt" aria-label="Kommende Updates" aria-expanded="false"><span class="rm-ml"></span>';
-    ['now', 'next', 'later'].forEach(function (s) { h += '<span class="rm-md rm-' + s + '"></span>'; });
-    h += '</button><div class="rm-mp" role="region" aria-label="Kommende Updates"><div class="rm-mh">Kommende Updates</div>';
+    for (var q = 0; q < 12; q++) h += '<span class="rm-md" style="top:' + (q * 100 / 11) + '%"></span>';
+    h += '<span class="rm-run"></span></button><div class="rm-mp" role="region" aria-label="Kommende Updates"><div class="rm-mh">Kommende Updates</div>';
     ['now', 'next', 'later'].forEach(function (s) {
       by(s).forEach(function (i) { h += '<div class="rm-mi rm-' + s + '"><i></i><div><b>' + i.t + '</b><span>' + ST[s].n + '</span></div></div>'; });
     });
