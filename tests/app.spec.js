@@ -546,3 +546,23 @@ test('Übungsansicht zeigt ähnliche Varianten und Einreich-Warnung erscheint', 
   await expect(page.getByText('Gibt es schon ähnliche Übungen')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('Kader: Spieler anderer Sportarten werden nicht verschluckt, Hinweis wechselt die Sportart', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    squadAll = [
+      { id: 'k1', name: 'Test Eins', number: '7', position: '', ageGroup: 'U14', sport: 'fussball' },
+      { id: 'k2', name: 'Test Zwei', number: '', position: '', ageGroup: '', sport: 'fussball' },
+    ];
+    saveSport(SPORTS.find(s => s.id === 'volleyball'));
+    goPage('kader'); renderKaderPage();
+    const hint = document.getElementById('kaderOtherSports');
+    const before = { cards: document.querySelectorAll('.kcard').length, hint: hint.style.display !== 'none' && hint.textContent.includes('Fußball') };
+    kcSwitchSport('fussball');
+    return { before, afterCards: document.querySelectorAll('.kcard').length, hintAfter: document.getElementById('kaderOtherSports').style.display };
+  });
+  expect(out.before).toEqual({ cards: 0, hint: true });
+  expect(out.afterCards).toBe(2);
+  expect(out.hintAfter).toBe('none');
+  expect(errors).toEqual([]);
+});
