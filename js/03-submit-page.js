@@ -49,7 +49,7 @@ if(error){console.error('loadSubmissions error:',error);submissions=[];return;}
     duration:e.duration,material:e.material,section:e.section,
     intensity:e.difficulty,tags:TagCanon.normList(e.tags),diagram:e.image,
     canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',material:e.material||'',
-    author:e.author_name||e.created_by,status:e.status,sport:e.sport||'',ageGroups:e.age_groups||[],
+    author:e.author_name||e.created_by,status:e.status,variantReason:e.variant_reason||'',similarTo:e.similar_to||null,sport:e.sport||'',ageGroups:e.age_groups||[],
     submittedAt:new Date(e.created_at).toLocaleDateString('de-DE'),
     submittedTs:new Date(e.created_at).getTime()
   }));
@@ -490,6 +490,9 @@ async function submitExercise(alsoPlan){
 }
 async function _submitExerciseInner(alsoPlan){
   if(!getAgeSel('sAgePick').length){showToast('Bitte mindestens eine Altersstufe wählen','err');return;}
+  // Doppelungs-Kontrolle: ähnliche Übungen zeigen, bei „ist etwas anderes“ Begründung verlangen
+  const _dup=await simDupGate(simCandidateFromForm(),[submitReplacesId,submitCopyOf&&submitCopyOf.id].filter(Boolean));
+  if(!_dup.go)return;
   const sec=parseInt(document.getElementById('sSec').value);
   // Upload image to Storage (avoid storing large base64 in DB)
   let imageUrl=submitCanvasData||null;
@@ -498,7 +501,7 @@ async function _submitExerciseInner(alsoPlan){
     const uploaded=await uploadImageToStorage(submitCanvasData);
     if(uploaded)imageUrl=uploaded;
   }
-  const {data:_ins,error}=await _supabase.from('exercises').insert({
+  const _row={
     name:document.getElementById('sName').value.trim(),
     description:document.getElementById('sDesc').value.trim(),
     players:document.getElementById('sPlayers').value.trim(),
@@ -515,7 +518,13 @@ async function _submitExerciseInner(alsoPlan){
     field_type:submitFieldType||'small',
     age_groups:getAgeSel('sAgePick'),
     status:'pending'
-  }).select('id,canvas_objects').single();
+  };
+  if(_dup.reason){_row.variant_reason=_dup.reason;_row.similar_to=_dup.similarTo;}
+  let {data:_ins,error}=await _supabase.from('exercises').insert(_row).select('id,canvas_objects').single();
+  if(error&&/variant_reason|similar_to/.test(error.message||'')){ // Spalten noch nicht angelegt: ohne Begründung einreichen, damit nichts verloren geht
+    delete _row.variant_reason;delete _row.similar_to;
+    ({data:_ins,error}=await _supabase.from('exercises').insert(_row).select('id,canvas_objects').single());
+  }
   // Sicherheitsnetz: die Zeichnung muss wirklich in der Datenbank angekommen sein, sonst ist die Übung später nicht bearbeitbar
   if(!error && _ins && (submitCanvasObjs||[]).length && _cvSplit(_ins.canvas_objects).objs.length!==submitCanvasObjs.length){
     await _supabase.from('exercises').delete().eq('id',_ins.id).eq('created_by',currentUser.id);
@@ -635,7 +644,7 @@ async function openQueueSection(secIdx){
       <div class="sub-list-item" onclick="openReviewMod('${escJs(s.id)}')">
         <div class="sub-list-thumb">${s.diagram?`<img src="${esc(s.diagram)}" style="width:100%;height:100%;object-fit:cover;">`:_ballIcon()}</div>
         <div class="sub-list-info">
-          <div class="sub-list-name">${esc(s.name)}</div>
+          <div class="sub-list-name">${esc(s.name)}${simBadge(s)}</div>
           <div class="sub-list-meta">👤 ${esc(s.author)} · ${SECS[s.section].name}${s.sport?' · '+esc(s.sport):''} · ${esc(s.tags.slice(0,3).join(', '))}</div>
         </div>
         <div class="sub-list-date">${esc(s.submittedAt)}</div>
@@ -659,6 +668,7 @@ function openReviewMod(id){
   document.getElementById('rv-intensity').value = s.intensity||'Leicht';
   document.getElementById('rv-tags').value = (s.tags||[]).join(', ');
   renderAgePicker('rvAgePick', s.ageGroups||[], {sport:s.sport||undefined});
+  window._simVariantOf=null; simReviewPanel(id);
   // Show diagram
   const cw = document.getElementById('rv-canvas-wrap');
   if(s.diagram){ cw.innerHTML=`<img src="${esc(s.diagram)}" style="width:100%;display:block;border-radius:6px;">`; }
@@ -796,7 +806,11 @@ async function reviewAction(action){
     await _supabase.from('exercises').update({...updates,status:'review'}).eq('id',reviewingId);
     showToast('In Review markiert');
   } else if(action==='approve'){
-    await _supabase.from('exercises').update({...updates,status:'approved'}).eq('id',reviewingId);
+    const _upd={...updates,status:'approved'};
+    if(window._simVariantOf){_upd.similar_to=window._simVariantOf;}
+    let _r=await _supabase.from('exercises').update(_upd).eq('id',reviewingId);
+    if(_r.error&&_upd.similar_to){delete _upd.similar_to;await _supabase.from('exercises').update(_upd).eq('id',reviewingId);showToast('Freigegeben, aber Variante-Verweis fehlt: SQL für similar_to ausführen','err');}
+    window._simVariantOf=null;
     const {data}=await _supabase.from('exercises').select('*').eq('id',reviewingId);
     if(data&&data[0])exercises.push(mapExercise(data[0]));
     showToast('✓ Übung in den Katalog übernommen!');

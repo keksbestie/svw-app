@@ -567,6 +567,7 @@
         <button onclick="openTrash()" style="display:flex;align-items:center;gap:7px;padding:9px 16px;background:#fef2f2;border:1.5px solid #fca5a5;color:#b91c1c;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;" data-i18n="submit.papierkorb">🗑 Papierkorb</button>
       </div>
       <div class="queue-cards" id="queueCards"></div>
+      <div id="simCleanupWrap" style="margin-top:12px;"><button type="button" class="btn" onclick="openSimCleanup()">Ähnliche Übungen im Katalog prüfen</button></div>
     </div>
     <div id="adminBlockQueueWrap" class="page-section" style="display:none;">
       <div class="page-section-divider"></div>
@@ -2431,6 +2432,7 @@
     </div>
     <div class="mbody">
       <div class="review-author" id="reviewAuthorBar"><span>👤</span> <strong id="reviewAuthorName"></strong> &nbsp;·&nbsp; <span id="reviewDate"></span></div>
+      <div id="rvSimilar" style="margin-bottom:12px;"></div>
       <div class="fsec" data-i18n="submit.grunddaten">Grunddaten</div>
       <div class="fg"><label data-i18n="helpOverlay.name_2">Name</label><input class="fc" id="rv-name" type="text"></div>
       <div class="fg"><label data-i18n="helpOverlay.beschreibung">Beschreibung</label><textarea class="fc dta" id="rv-desc" rows="4" style="resize:vertical;"></textarea></div>
@@ -2497,9 +2499,11 @@
 <script src="data/exercises.default.js?v=20261008"></script>
 <script src="js/01-i18n-theme.js?v=20261008"></script>
 <script src="js/02-core-state.js?v=20261204"></script>
-<script src="js/03-submit-page.js?v=20261008"></script>
+<script src="js/ex-similarity.js?v=20261207"></script>
+<script src="js/ex-similarity-ui.js?v=20261207"></script>
+<script src="js/03-submit-page.js?v=20261207"></script>
 <script src="js/04-planner.js?v=20261127"></script>
-<script src="js/05-catalog.js?v=20261008"></script>
+<script src="js/05-catalog.js?v=20261207"></script>
 <script src="js/06-plan-save-load.js?v=20261008"></script>
 <script src="js/07-longterm-planning.js?v=20261008"></script>
 <script src="js/08-modals-toast.js?v=20261125"></script>
