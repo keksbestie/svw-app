@@ -575,6 +575,7 @@ async function migrateImagesToStorage(){
 // ══════════════════════════════════════════════════════
 // Browser-Verlauf: Jede Seite bekommt einen Eintrag, damit die Zurück-Taste innerhalb der App navigiert
 let _navCur='home';
+try{history.scrollRestoration='manual';}catch(e){}
 try{history.replaceState({ac:'home'},'');}catch(e){}
 function _navPush(name){
   try{
@@ -588,22 +589,46 @@ function appBack(){
   else goPage('home');
 }
 let _navDepth=0;
-window.addEventListener('popstate',function(e){
-  // Offene Fenster zuerst schließen und auf der Seite bleiben
+// Alles, was beim Start schon im Dokument steht (Kopfzeile, Navigation, feste Fenster). Was später dazukommt, sind Fenster, die per Skript geöffnet wurden.
+const _navStaticBody=new Set(Array.from(document.body.children));
+// Schließt alles Offene (Fenster, Menüs, Tour) und gibt die Bildschirmsperren frei. Liefert true, wenn etwas offen war.
+function closeOpenLayers(){
   let closed=false;
   const shown=id=>{const el=document.getElementById(id);return !!el&&el.isConnected&&getComputedStyle(el).display!=='none';};
   try{
     if(shown('fieldOverlay')&&typeof closeFieldOverlay==='function'){closeFieldOverlay();closed=true;}
     if(shown('helpOverlay')&&typeof closeHelpPanel==='function'){closeHelpPanel();closed=true;}
+    if(shown('imgLightbox')&&typeof closeImgLightbox==='function'){closeImgLightbox();closed=true;}
+    if(shown('tourBubble')&&typeof endTour==='function'){endTour();closed=true;}
     if(document.getElementById('moreSheet')){closeMoreSheet();closed=true;}
-    document.querySelectorAll('.mbg:not(.h)').forEach(m=>{if(m.id&&typeof closeMod==='function'){closeMod(m.id);closed=true;}});
+    document.querySelectorAll('.mbg:not(.h)').forEach(m=>{if(m.id&&typeof closeMod==='function')closeMod(m.id);else m.remove();closed=true;});
+    // Fenster, die per Skript angelegt wurden (Planer, Langzeitplanung, Kalender …)
+    Array.from(document.body.children).forEach(el=>{
+      if(_navStaticBody.has(el)||!el.isConnected) return;
+      const cs=getComputedStyle(el);
+      if(cs.position==='fixed'&&el.offsetWidth>=window.innerWidth*0.9&&el.offsetHeight>=window.innerHeight*0.9&&!el.classList.contains('toast')&&el.id!=='toast'){el.remove();closed=true;}
+    });
   }catch(_){}
-  if(closed){try{history.pushState({ac:_navCur},'');}catch(_){}return;}
+  // Gesperrtes Scrollen und verschobene Ansicht zurücksetzen
+  document.body.style.overflow='';
+  document.documentElement.style.overflow='';
+  return closed;
+}
+window.addEventListener('popstate',function(e){
+  // Offene Fenster zuerst schließen und auf der Seite bleiben
+  if(closeOpenLayers()){try{history.pushState({ac:_navCur},'');}catch(_){}return;}
   const p=e.state&&e.state.ac;
   if(!p)return;
   _navDepth=Math.max(0,_navDepth-1);
   goPage(p,null,true);
   _navCur=p;
+  // Ansicht nach dem Zurückgehen sauber ausrichten (Bildlauf, Zoom, Größe)
+  window.scrollTo(0,0);
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),50);
+});
+// Seite kommt aus dem Zwischenspeicher des Browsers zurück (Wischgeste „zurück“): alles Offene schließen, Größe neu berechnen
+window.addEventListener('pageshow',function(e){
+  if(e.persisted){ closeOpenLayers(); setTimeout(()=>window.dispatchEvent(new Event('resize')),50); }
 });
 function goPage(name,btn,noPush){
   const homeEl=document.getElementById('page-home');
