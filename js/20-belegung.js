@@ -358,13 +358,53 @@ function _belAt(venue, iso, minute) { // Belegung je Teil zu einer Uhrzeit
   _belOcc(venue.id, iso).forEach(b => { if (_belMin(b.start_time) <= minute && minute < _belMin(b.end_time)) (b.parts || [0]).forEach(p => { if (res[p]) res[p].push(b); }); });
   return res;
 }
+// Spielfeld je Wettkampfform, maßstabsgetreu auf dem Normalfeld 105 × 68 m (Hochformat).
+// Quelle: DFB-Poster „Kleinspielfelder im Kinderfußball“ 2023 (assets.dfb.de/uploads/000/288/681/original_dfb_poster_kleinspielfelder_2023.pdf):
+//   3 gegen 3: 25 × 20 m · 5 gegen 5: 40 × 25 m · 7 gegen 7: 55 × 35 m. 11er = ganzes Feld. 9er: von Strafraum zu Strafraum (105 − 2 × 16,5 = 72 m), volle Breite.
+//   Strafraumgrößen/Tore der Kleinfelder sind proportionale Richtwerte (Landesverbände weichen teils ab).
+// Bezugsplatz: 105 × 68 m (Hochformat). L = Länge zwischen den Toren, W = Breite. o: 'v' Tore oben/unten, 'h' Tore links/rechts.
+const BEL_F11 = { L: 105, W: 68 }, BEL_F9 = { L: 72, W: 68 }, BEL_F7 = { L: 55, W: 35 }, BEL_F3 = { L: 25, W: 20 }, BEL_F5 = { L: 40, W: 25 };
+const BEL_LAYOUTS = {
+  '11er': { w: 68, h: 105, f: [{ x: 0, y: 0, ...BEL_F11, o: 'v' }] },                       // ganzes Feld
+  '9er': { w: 68, h: 72, f: [{ x: 0, y: 0, ...BEL_F9, o: 'v' }] },                         // Strafraum zu Strafraum
+  '7er': { w: 55, h: 35, f: [{ x: 0, y: 0, ...BEL_F7, o: 'h' }] },                         // 55 × 35 m quer
+  '7er_twin': { w: 55, h: 70, f: [{ x: 0, y: 0, ...BEL_F7, o: 'h' }, { x: 0, y: 35, ...BEL_F7, o: 'h' }] },
+  '9er_twin': { w: 80, h: 60, f: [{ x: 0, y: 0, L: 60, W: 40, o: 'v' }, { x: 40, y: 0, L: 60, W: 40, o: 'v' }] },
+  '5er_twin': { w: 50, h: 40, f: [{ x: 0, y: 0, ...BEL_F5, o: 'v' }, { x: 25, y: 0, ...BEL_F5, o: 'v' }] },
+  spielfest: { w: 40, h: 50, f: [0, 1].flatMap(r => [0, 1].map(c => ({ x: c * 20, y: r * 25, ...BEL_F3, o: 'v' }))) } // vier 3-gegen-3-Felder
+};
+function _belFieldSvg(lay) {
+  const st = 'fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.8" vector-effect="non-scaling-stroke"';
+  const one = f => {
+    const W = f.W, L = f.L, big = L > 90, pd = Math.round(L * 0.157 * 10) / 10, pw = Math.round(W * 0.593 * 10) / 10, gw = big ? 7.32 : f.L < 30 ? 2 : 5;
+    const loc = `<rect x="0" y="0" width="${W}" height="${L}" ${st.replace('fill="none"', 'fill="rgba(0,0,0,.2)"')}/><line x1="0" y1="${L / 2}" x2="${W}" y2="${L / 2}" ${st}/><circle cx="${W / 2}" cy="${L / 2}" r="${Math.min(9.15, W * 0.13)}" ${st}/>`
+      + [0, 1].map(e => `<rect x="${(W - pw) / 2}" y="${e ? L - pd : 0}" width="${pw}" height="${pd}" ${st}/><line x1="${(W - gw) / 2}" y1="${e ? L : 0}" x2="${(W + gw) / 2}" y2="${e ? L : 0}" stroke="#fff" stroke-width="5" vector-effect="non-scaling-stroke"/>`).join('');
+    return f.o === 'v' ? `<g transform="translate(${f.x},${f.y})">${loc}</g>` : `<g transform="translate(${f.x},${f.y}) matrix(0,1,1,0,0,0)">${loc}</g>`;
+  };
+  return `<svg viewBox="0 0 ${lay.w} ${lay.h}" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;">${lay.f.map(one).join('')}</svg>`;
+}
+// Zeichnet für Spiele zur gewählten Uhrzeit das passende Spielfeld auf die belegten Platzteile
+function _belFieldsOverlay(v, at, cols, rows, gh) {
+  const seen = new Set(), out = [];
+  at.forEach(o => o.forEach(b => {
+    if (seen.has(b.id) || b.kind !== 'spiel' || !BEL_LAYOUTS[b.spielform]) return; seen.add(b.id);
+    const ps = (b.parts || [0]).filter(i => i < at.length), c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols));
+    if (!ps.length) return;
+    const bx0 = Math.min(...c) / cols, bx1 = (Math.max(...c) + 1) / cols, by0 = Math.min(...r) / rows, by1 = (Math.max(...r) + 1) / rows;
+    const lay = BEL_LAYOUTS[b.spielform], lw = lay.w / 68, lh = lay.h / 105 * gh;
+    const sc = Math.min(1, (bx1 - bx0) / lw, (by1 - by0) * gh / lh), fw = lw * sc, fh = lh * sc / gh;
+    const left = ((bx0 + bx1) / 2 - fw / 2) * 100, top = ((by0 + by1) / 2 - fh / 2) * 100;
+    out.push(`<div style="position:absolute;left:${left}%;top:${top}%;width:${fw * 100}%;height:${fh * 100}%;pointer-events:none;z-index:0;">${_belFieldSvg(lay)}</div>`);
+  }));
+  return out.join('');
+}
 function _belPitchHtml(v) {
   const names = _belPartNames(v), at = _belAt(v, BEL.date, BEL.t), out = v.kind === 'outdoor';
   const cols = v.split === 'viertel' ? 2 : 1, rows = v.split === 'ganz' ? 1 : 2;
   const floor = out ? 'linear-gradient(135deg,#1f6f3f,#2a8a50)' : 'linear-gradient(135deg,#6b7a99,#8795b3)';
   const cells = names.map((n, i) => {
     const o = at[i], first = o[0], bad = o.length > 1, c = first ? (bad ? ['rgba(229,57,53,.75)', '#ff6b66'] : _belBlockColor(first)) : null;
-    return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:relative;border:1px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;min-height:44px;cursor:pointer;background:${c ? c[0] : 'transparent'};color:#fff;-webkit-text-fill-color:#fff;">
+    return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:relative;z-index:1;border:1px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px;min-height:44px;cursor:pointer;background:${c ? c[0] : 'transparent'};color:#fff;-webkit-text-fill-color:#fff;">
       <div style="font-size:12px;opacity:.9;font-weight:700;">${esc(n)}</div>
       <div style="font-size:clamp(14px,1.6vw,18px);font-weight:800;line-height:1.2;">${first ? (bad ? '⚠ ' : '') + esc(_belTitle(first)) : '<span style="opacity:.55;font-weight:600;">frei</span>'}</div>
       ${first ? `<div style="font-size:12px;opacity:.95;">${_belHm(first.start_time)}–${_belHm(first.end_time)}</div>` : ''}</div>`;
@@ -374,7 +414,7 @@ function _belPitchHtml(v) {
   return `<div style="background:var(--surface);border:1px solid ${sel ? 'var(--accent)' : 'var(--border)'};${sel ? 'box-shadow:0 0 0 1px var(--accent),0 0 16px rgba(47,208,143,.2);' : ''}border-radius:14px;padding:10px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;cursor:pointer;flex:1;" onclick="belPickVenue('${escJs(v.id)}')" title="Für den Zeitstrahl auswählen">${esc(v.name)}</b>${_belIsAdmin() ? '<button class="bpl gy" style="padding:4px 10px;" onclick="belOpenVenues()" title="Beschriften">Beschriften</button>' : ''}</div>
     <div style="position:relative;border:2px solid rgba(255,255,255,.55);border-radius:8px;background:${floor};overflow:hidden;">
-      ${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},minmax(84px,1fr));aspect-ratio:${v.split === 'viertel' ? '1/1.2' : '1/1.45'};">${cells}</div>
+      ${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},minmax(84px,1fr));aspect-ratio:${v.split === 'viertel' ? '1/1.2' : '1/1.45'};">${cells}${out ? _belFieldsOverlay(v, at, cols, rows, v.split === 'viertel' ? 1.2 : 1.45) : ''}</div>
     </div></div>`;
 }
 function _belPitches(venues) {
