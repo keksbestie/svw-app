@@ -572,3 +572,29 @@ test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an 
   expect(tbLeft).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('Zurück mit offenem Fenster: Fenster geht zu, Bildschirmsperre ist weg, Ansicht bleibt passend', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('handbook'); goPage('planner'); });
+  // per Skript angelegtes Fenster (wie im Planer) + gesperrter Bildlauf (wie beim Hilfe-Fenster / bei der Tour)
+  await page.evaluate(() => {
+    const m = document.createElement('div'); m.id = 'testModal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);';
+    document.body.appendChild(m); document.body.style.overflow = 'hidden';
+  });
+  await page.goBack();
+  await expect(page.locator('#testModal')).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+  expect(await currentPage(page)).toBe('page-planner');
+  // Hilfe-Fenster offen, Zurück schließt es
+  await page.evaluate(() => openHelpPanel());
+  await page.goBack();
+  expect(await page.evaluate(() => document.getElementById('helpOverlay').style.display)).toBe('none');
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+  // danach normal weiter zurück, ohne seitlichen Überlauf
+  await page.goBack();
+  expect(await currentPage(page)).toBe('page-handbook');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
