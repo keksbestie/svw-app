@@ -546,3 +546,55 @@ test('Übungsansicht zeigt ähnliche Varianten und Einreich-Warnung erscheint', 
   await expect(page.getByText('Gibt es schon ähnliche Übungen')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('submit'); openFieldOverlay('submit'); });
+  await page.waitForTimeout(400);
+  const before = await page.evaluate(() => {
+    const W = canvasEl.offsetWidth, H = canvasEl.offsetHeight;
+    canvasObjects = [{ type: 'player', x: W * 0.25, y: H * 0.5, label: '1', color: '#fff' }, { type: 'pass', x1: W * 0.1, y1: H * 0.2, x2: W * 0.9, y2: H * 0.8, label: '' }];
+    redraw();
+    return { W, H };
+  });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(600);
+  const after = await page.evaluate(() => ({ W: canvasEl.offsetWidth, H: canvasEl.offsetHeight, p: canvasObjects[0], l: canvasObjects[1] }));
+  expect(after.W).toBeGreaterThan(after.H); // Querformat: breites Feld
+  expect(after.W).toBeGreaterThan(before.W);
+  expect(Math.abs(after.p.x / after.W - 0.25)).toBeLessThan(0.01);
+  expect(Math.abs(after.p.y / after.H - 0.5)).toBeLessThan(0.01);
+  expect(Math.abs(after.l.x2 / after.W - 0.9)).toBeLessThan(0.01);
+  expect(Math.abs(after.l.y2 / after.H - 0.8)).toBeLessThan(0.01);
+  // Querformat: Werkzeugleiste liegt links neben dem Feld
+  const tbLeft = await page.evaluate(() => document.getElementById('fieldOverlay').firstElementChild.getBoundingClientRect().right <= canvasEl.getBoundingClientRect().left + 1);
+  expect(tbLeft).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Zurück mit offenem Fenster: Fenster geht zu, Bildschirmsperre ist weg, Ansicht bleibt passend', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('handbook'); goPage('planner'); });
+  // per Skript angelegtes Fenster (wie im Planer) + gesperrter Bildlauf (wie beim Hilfe-Fenster / bei der Tour)
+  await page.evaluate(() => {
+    const m = document.createElement('div'); m.id = 'testModal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);';
+    document.body.appendChild(m); document.body.style.overflow = 'hidden';
+  });
+  await page.goBack();
+  await expect(page.locator('#testModal')).toHaveCount(0);
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+  expect(await currentPage(page)).toBe('page-planner');
+  // Hilfe-Fenster offen, Zurück schließt es
+  await page.evaluate(() => openHelpPanel());
+  await page.goBack();
+  expect(await page.evaluate(() => document.getElementById('helpOverlay').style.display)).toBe('none');
+  expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
+  // danach normal weiter zurück, ohne seitlichen Überlauf
+  await page.goBack();
+  expect(await currentPage(page)).toBe('page-handbook');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
