@@ -69,7 +69,17 @@ function hideLS(){const l=document.getElementById('ls');l.classList.add('fade');
 function mapExercise(e){
   return {id:e.id,name:e.name,players:e.players,material:e.material,section:e.section,
     difficulty:e.difficulty,desc:e.description,tags:TagCanon.normList(e.tags),image:e.image,status:e.status,duration:e.duration,
-    canvasObjects:e.canvas_objects||[],fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null};
+    canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null,similarTo:e.similar_to||null};
+}
+// Größe des Zeichenfelds (optional) wird als zusätzlicher Eintrag {type:'_canvas',w,h} am Ende von canvas_objects gespeichert; ältere Übungen haben ihn nicht
+function _cvSplit(arr){
+  const a=Array.isArray(arr)?arr:[]; let size=null;
+  const objs=a.filter(o=>{ if(o&&o.type==='_canvas'){ if(o.w>0&&o.h>0) size={w:o.w,h:o.h}; return false; } return true; });
+  return {objs,size};
+}
+function _cvJoin(objs,size){
+  const a=Array.isArray(objs)?objs:[];
+  return (a.length&&size&&size.w>0&&size.h>0)?a.concat([{type:'_canvas',w:Math.round(size.w),h:Math.round(size.h)}]):a;
 }
 // Sportartfilter: Übungen ohne sport-Angabe gelten als Fußball
 function _curSportId(){return (window.currentSport&&window.currentSport.id)||'fussball';}
@@ -310,6 +320,7 @@ async function loadAPI(){
     if(!user&&res.error&&_isNetErr(res.error)){
       // Server nicht erreichbar: angemeldet bleiben (Sitzung aus dem lokalen Speicher), aber offline arbeiten
       currentUser=await _offlineSessionUser();
+      if(currentUser&&typeof _restoreCachedSports==='function'){ _restoreCachedSports(currentUser.id); if(typeof _enforceSport==='function') _enforceSport(); }
       throw res.error;
     }
     currentUser=user; IS_ADMIN=false;
@@ -323,6 +334,7 @@ async function loadAPI(){
       }catch(e){}
       IS_REVIEWER=profile?.role==='reviewer';
       REVIEWER_SPORTS=profile?.reviewer_sports||[];
+      if(typeof loadUserSports==='function') await loadUserSports(user.id);
       if(typeof loadClubData==='function') await loadClubData(user.id);
       if(typeof checkPendingToken==='function') await checkPendingToken(user.id);
     }

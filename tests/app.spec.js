@@ -447,6 +447,31 @@ test('Felddiagramm: Spielfeld wechseln behält die Zeichnung unverändert', asyn
   expect(errors).toEqual([]);
 });
 
+test('Feldbild: wird live aus den Zeichenobjekten neu gezeichnet, sonst bleibt das gespeicherte Bild', async ({ page }) => {
+  const errors = await openApp(page);
+  const res = await page.evaluate(async () => {
+    const objs = [{ type: 'player', x: 200, y: 200, label: '1', color: '#fff' }, { type: 'ball', x: 260, y: 200, scale: 0.5 }];
+    // Größe wird als zusätzlicher Eintrag gespeichert und beim Lesen wieder abgetrennt
+    const joined = _cvJoin(objs, { w: 900, h: 600 });
+    const back = _cvSplit(joined);
+    exercises = [
+      { id: 'live1', name: 'Mit Größe', section: 0, players: '4', material: '', difficulty: 'Leicht', desc: '', tags: [], status: 'approved', sport: 'fussball', ageGroups: [], image: 'icons/tennis-ball.png', canvasObjects: objs, canvasSize: { w: 900, h: 600 }, fieldType: 'blank' },
+      { id: 'old1', name: 'Ohne Größe', section: 0, players: '4', material: '', difficulty: 'Leicht', desc: '', tags: [], status: 'approved', sport: 'fussball', ageGroups: [], image: 'icons/sport-fussball.png', canvasObjects: objs, fieldType: 'blank' },
+    ];
+    activeSec = 0; renderSection();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 5000 && !Array.from(document.querySelectorAll('img')).some(i => i.src.startsWith('data:image/png'))) await new Promise(r => setTimeout(r, 100));
+    const imgs = Array.from(document.querySelectorAll('img')).map(i => i.getAttribute('src') || '');
+    return { joinedLen: joined.length, backLen: back.objs.length, size: back.size, live: imgs.filter(s => s.startsWith('data:image/png')).length, oldKept: imgs.some(s => s.includes('sport-fussball.png')) };
+  });
+  expect(res.joinedLen).toBe(3);
+  expect(res.backLen).toBe(2);
+  expect(res.size).toEqual({ w: 900, h: 600 });
+  expect(res.live).toBeGreaterThanOrEqual(1);
+  expect(res.oldKept).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Stufe selbst wählen: Account-Knopf speichert und ändert das Limit', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
@@ -492,5 +517,32 @@ test('Zurück-Taste des Browsers navigiert innerhalb der App und schließt zuers
   await page.evaluate(() => goPage('impressum'));
   await page.evaluate(() => appBack());
   await page.waitForFunction(() => document.getElementById('page-longterm').classList.contains('active'));
+  expect(errors).toEqual([]);
+});
+
+test('Ähnlichkeit: Doppelung hoch, anderer Ablauf niedrig, anderer Abschnitt nie', async () => {
+  const S = require('../js/ex-similarity.js');
+  const mk = (id, name, desc, players, tags, section = 1) => ({ id, name, desc, players, tags, section, sport: 'fussball', status: 'approved' });
+  const base = mk(1, 'Rondo 4vs2', 'Vier Spieler bilden ein Quadrat und passen den Ball im Kreis. Zwei Spieler in der Mitte versuchen den Ball zu erobern. Bei Ballverlust tauscht der Passgeber mit dem Gegner in der Mitte. Zwei Kontakte erlaubt.', '6', ['PASSSPIEL', 'BALLBESITZ']);
+  const copy = mk(2, 'Rondo Quadrat', base.desc, '6', ['PASSSPIEL', 'BALLBESITZ']);
+  const diff = mk(3, 'Rondo 5vs2 Zwei-Ball', 'Fünf Spieler spielen im Kreis mit zwei Bällen gleichzeitig. Zwei Verteidiger jagen beide Bälle. Wer einen Ball verliert, geht in die Mitte. Pässe in den Rücken geben Zusatzpunkte.', '7', ['PASSSPIEL', 'BALLBESITZ']);
+  const other = mk(4, 'Rondo', base.desc, '6', ['PASSSPIEL', 'BALLBESITZ'], 2);
+  expect(S.findSimilar(base, [copy], { min: S.T_DUP }).length).toBe(1);
+  expect(S.compare(base, diff, {}).score).toBeLessThan(S.T_WARN);
+  expect(S.findSimilar(base, [other], { min: 0 }).length).toBe(0);
+});
+
+test('Übungsansicht zeigt ähnliche Varianten und Einreich-Warnung erscheint', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    const d = 'Vier Spieler bilden ein Quadrat und passen den Ball im Kreis. Zwei Spieler in der Mitte versuchen den Ball zu erobern. Zwei Kontakte erlaubt.';
+    exercises.push({ id: 'r1', name: 'Rondo A', players: '6', desc: d, tags: ['PASSSPIEL'], section: 0, sport: 'fussball', status: 'approved' },
+                   { id: 'r2', name: 'Rondo B', players: '6', desc: d + ' Wechsel bei Ballverlust.', tags: ['PASSSPIEL'], section: 0, sport: 'fussball', status: 'approved' });
+    openExDetail('r1');
+    return document.getElementById('exDetailBody').textContent.includes('Rondo B');
+  });
+  expect(out).toBe(true);
+  await page.evaluate(() => { simDupGate({ id: '__new__', name: 'Rondo C', desc: exercises.find(e => e.id === 'r1').desc, players: '6', tags: ['PASSSPIEL'], section: 0, sport: 'fussball' }); });
+  await expect(page.getByText('Gibt es schon ähnliche Übungen')).toBeVisible();
   expect(errors).toEqual([]);
 });

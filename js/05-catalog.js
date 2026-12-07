@@ -262,6 +262,7 @@ function openExDetail(id){
       <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Tags</div>
       <div>${tags}</div>
     </div>`:''}
+    ${typeof simRelatedHTML==='function'?simRelatedHTML(e):''}
     <div id="detail-rating-${esc(e.id)}" style="margin-bottom:16px;">${_ratingHTML(e.id,true)}</div>
     <div style="display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
       <button onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},true)" style="flex:1;padding:12px;background:${s.color};color:#fff;border:none;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;">+ Zum Plan hinzufügen</button>
@@ -589,7 +590,7 @@ async function _persistNewExercise(ex){
     name:ex.name,description:ex.desc||'',players:ex.players||'',material:ex.material||'',
     section:ex.section,difficulty:ex.difficulty||'',duration:ex.duration||null,
     tags:ex.tags||[],image:img,
-    canvas_objects:(ex.canvasObjects&&ex.canvasObjects.length)?ex.canvasObjects:null,
+    canvas_objects:(ex.canvasObjects&&ex.canvasObjects.length)?_cvJoin(ex.canvasObjects,ex.canvasSize):null,
     field_type:ex.fieldType||document.getElementById('fieldType')?.value||'small',
     created_by:currentUser.id,author_name:null,sport:ex.sport||'fussball',status:'approved',
     ...((ex.ageGroups&&ex.ageGroups.length)?{age_groups:ex.ageGroups}:{})
@@ -597,7 +598,7 @@ async function _persistNewExercise(ex){
   if(error){console.warn('Übung speichern fehlgeschlagen:',error);return null;}
   // Sicherheitsnetz: Zeichnung muss angekommen sein, sonst ist die Übung später nicht bearbeitbar
   const want=(ex.canvasObjects||[]).length;
-  if(want&&(data.canvas_objects||[]).length!==want){
+  if(want&&_cvSplit(data.canvas_objects).objs.length!==want){
     await _supabase.from('exercises').delete().eq('id',data.id).eq('created_by',currentUser.id);
     console.warn('Zeichnung nicht gespeichert, Übung zurückgenommen');return null;
   }
@@ -625,6 +626,10 @@ async function saveEx(){
   if(editingId&&!(ex.canvasObjects&&ex.canvasObjects.length)&&_prevEx.canvasObjects&&_prevEx.canvasObjects.length){
     ex.canvasObjects=JSON.parse(JSON.stringify(_prevEx.canvasObjects));
   }
+  // Größe des Zeichenfelds merken (damit das Feldbild später live neu gezeichnet werden kann): unveränderte Zeichnung behält die alte Größe
+  if(ex.canvasObjects&&ex.canvasObjects.length){
+    ex.canvasSize=(_prevEx.canvasSize&&JSON.stringify(_prevEx.canvasObjects)===JSON.stringify(ex.canvasObjects))?_prevEx.canvasSize:(canvasEl&&canvasEl.offsetWidth>0?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null);
+  }
   // Neue Übung: ZUERST in Supabase speichern, sonst wäre sie nur lokal vorhanden und für andere unsichtbar
   if(!editingId){
     if(!_supabase||!apiOnline){showToast('Keine Verbindung – Übung kann nicht für alle gespeichert werden','err');return;}
@@ -643,7 +648,7 @@ async function saveEx(){
     _supabase.from('exercises').update({
       name:ex.name,players:ex.players,material:ex.material,section:ex.section,
       difficulty:ex.difficulty,duration:ex.duration,description:ex.desc,tags:ex.tags,
-      image:img,canvas_objects:ex.canvasObjects||[],
+      image:img,canvas_objects:_cvJoin(ex.canvasObjects||[],ex.canvasSize),
       field_type:ex.fieldType||'small',
       ...((_prevAges.length||ex.ageGroups.length)?{age_groups:ex.ageGroups.length?ex.ageGroups:null}:{})
     }).eq('id',editingId).then(({error})=>{

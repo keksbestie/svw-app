@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v299';
+const CACHE = 'assistcoach-v306';
 const ASSETS = [
   '/',
   '/index.html',
@@ -12,6 +12,7 @@ const ASSETS = [
   '/fonts/bricolage-grotesque-latin.woff2',
   '/fonts/bricolage-grotesque-latin-ext.woff2',
   '/css/schrift.css',
+  '/css/spielerkarten.css',
   '/js/icons.js',
   '/js/roadmap.js',
   '/css/roadmap.css',
@@ -20,6 +21,8 @@ const ASSETS = [
   '/js/00-supabase.js',
   '/js/01-i18n-theme.js',
   '/js/02-core-state.js',
+  '/js/ex-similarity.js',
+  '/js/ex-similarity-ui.js',
   '/js/03-submit-page.js',
   '/js/04-planner.js',
   '/js/05-catalog.js',
