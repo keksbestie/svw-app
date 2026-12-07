@@ -164,7 +164,8 @@ function belOpenForm(id) {
     ${canEdit ? '' : '<div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">Dieses Zeitfenster hat jemand anderes eingetragen. Du kannst es nur ansehen.</div>'}
     <label class="belL">Art</label><div id="bfKind" class="belRow">${Object.entries(BEL_KINDS).map(([k, l]) => chip(l, k, f.kind === k, 'belPickKind')).join('')}</div>
     <div id="bfFormWrap" style="display:${f.kind === 'spiel' ? 'block' : 'none'};"><label class="belL">Spielform</label><div id="bfForm" class="belRow">${Object.entries(BEL_FORMS).map(([k, l]) => chip(l, k, f.spielform === k, 'belPickForm')).join('')}</div>
-      <label class="belL">Anstoß (optional)</label><input ${dis} id="bfKick" type="time" class="fc" value="${f.kickoff ? _belHm(f.kickoff) : ''}"></div>
+      <label class="belL">Anstoß (optional)</label><input ${dis} id="bfKick" type="time" class="fc" value="${f.kickoff ? _belHm(f.kickoff) : ''}">
+    <label class="belL">Spiel-ID von fussball.de (optional)</label><input ${dis} id="bfFid" class="fc" placeholder="z. B. 02ABC123…" maxlength="60" value="${esc(f.fussball_de_id || '')}"></div>
     <label class="belL">Team / Mannschaft</label><input ${dis} id="bfTeam" class="fc" list="bfTeams" placeholder="z. B. U13" value="${esc(f.team || '')}"><datalist id="bfTeams">${teams.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
     <div id="bfTitleWrap" style="display:${f.kind === 'sonstiges' ? 'block' : 'none'};"><label class="belL">Bezeichnung</label><input ${dis} id="bfTitle" class="fc" value="${esc(f.title || '')}"></div>
     <label class="belL">${BEL.kind === 'outdoor' ? 'Platz' : 'Halle'}</label>
@@ -216,7 +217,7 @@ function _belReadForm() {
   return {
     club_id: currentClub.id, venue_id: g('bfVenue').value, parts: [...g('belForm')._parts].sort(), kind,
     team: g('bfTeam').value.trim() || null, title: kind === 'sonstiges' ? (g('bfTitle').value.trim() || null) : null,
-    spielform: kind === 'spiel' ? (sel('bfForm') || null) : null, kickoff: kind === 'spiel' && g('bfKick').value ? g('bfKick').value : null,
+    spielform: kind === 'spiel' ? (sel('bfForm') || null) : null, kickoff: kind === 'spiel' && g('bfKick').value ? g('bfKick').value : null, fussball_de_id: kind === 'spiel' ? (g('bfFid').value.trim() || null) : null,
     start_time: g('bfStart').value, end_time: g('bfEnd').value, repeat_weekly: rep,
     day: rep ? null : g('bfDay').value || null,
     weekdays: rep ? [...document.querySelectorAll('#bfWd .belchip[data-sel="1"]')].map(c => +c.dataset.v) : null,
