@@ -429,17 +429,25 @@ function _belFieldSvg(lay, fill) {
 // Zeichnet für Spiele zur gewählten Uhrzeit das passende Spielfeld auf die belegten Platzteile
 function _belFieldsOverlay(v, at, cols, rows, gh) {
   const seen = new Set(), out = [];
-  at.forEach(o => o.forEach(b => {
-    if (seen.has(b.id) || b.kind !== 'spiel' || !_belLayout(b.spielform, b.team)) return; seen.add(b.id);
-    const ps = (b.parts || [0]).filter(i => i < at.length), c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols));
-    if (!ps.length) return;
-    let bx0 = Math.min(...c) / cols, bx1 = (Math.max(...c) + 1) / cols, by0 = Math.min(...r) / rows, by1 = (Math.max(...r) + 1) / rows;
-    const lay = _belLayout(b.spielform, b.team);
-    if (lay.half && (by1 - by0) > 0.75) by1 = by0 + (by1 - by0) / 2; // ganzer Platz: 7er auf die obere Hälfte
+  const put = (b, lay, bx0, bx1, by0, by1) => {
     const lw = lay.w / 68, lh = lay.h / 105 * gh;
     const fit = Math.min((bx1 - bx0) / lw, (by1 - by0) * gh / lh), sc = fit >= 0.999 ? 1 : fit * 0.94, fw = lw * sc, fh = lh * sc / gh;
     const left = ((bx0 + bx1) / 2 - fw / 2) * 100, top = ((by0 + by1) / 2 - fh / 2) * 100;
     out.push(`<div style="position:absolute;left:${left}%;top:${top}%;width:${fw * 100}%;height:${fh * 100}%;pointer-events:none;z-index:0;">${_belFieldSvg(lay, _belBlockColor(b)[0])}</div>`);
+  };
+  at.forEach(o => o.forEach(b => {
+    if (seen.has(b.id) || b.kind !== 'spiel' || !_belLayout(b.spielform, b.team)) return; seen.add(b.id);
+    const ps = (b.parts || [0]).filter(i => i < at.length), c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols));
+    if (!ps.length) return;
+    if (b.spielform === '7er' || b.spielform === '7er_twin') {
+      // 7er liegt immer quer über die volle Platzbreite (Auslinie zu Auslinie) auf einer Platzhälfte, Twin: je Hälfte ein Feld
+      const half = _belLayout('7er', b.team), R = [...new Set(r)].sort();
+      const halves = rows === 1 ? (b.spielform === '7er_twin' ? [0, 1] : [0]) : (b.spielform === '7er_twin' ? R : [R[0]]);
+      halves.forEach(h => put(b, half, 0, 1, h * 0.5, h * 0.5 + 0.5));
+      return;
+    }
+    const lay = _belLayout(b.spielform, b.team);
+    put(b, lay, Math.min(...c) / cols, (Math.max(...c) + 1) / cols, Math.min(...r) / rows, (Math.max(...r) + 1) / rows);
   }));
   return out.join('');
 }
