@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v302';
+const CACHE = 'assistcoach-v305';
 const ASSETS = [
   '/',
   '/index.html',
@@ -12,6 +12,7 @@ const ASSETS = [
   '/fonts/bricolage-grotesque-latin.woff2',
   '/fonts/bricolage-grotesque-latin-ext.woff2',
   '/css/schrift.css',
+  '/css/spielerkarten.css',
   '/js/icons.js',
   '/icons/logo.svg',
   '/js/tag-canon.js',
