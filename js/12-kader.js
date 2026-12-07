@@ -417,6 +417,8 @@ async function kcLoadCounts() {
 function kcFlip(card) {
   if (!card) return;
   const on = !card.classList.contains('is-flipped');
+  // Es ist immer nur eine Karte umgedreht: andere drehen zurück
+  if (on) document.querySelectorAll('.kcard.is-flipped').forEach(c => { if (c !== card) kcFlip(c); });
   card.classList.toggle('is-flipped', on);
   card.setAttribute('aria-pressed', on ? 'true' : 'false');
   const front = card.querySelector('.kc-front'), back = card.querySelector('.kc-back');

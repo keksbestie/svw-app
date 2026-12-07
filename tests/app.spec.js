@@ -618,3 +618,25 @@ test('Zurück mit offenem Fenster: Fenster geht zu, Bildschirmsperre ist weg, An
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('Spielerkarten: immer nur eine Karte ist umgedreht', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    squadAll = [
+      { id: 'f1', name: 'Eins', number: '1', position: '', ageGroup: 'U14', sport: 'fussball' },
+      { id: 'f2', name: 'Zwei', number: '2', position: '', ageGroup: 'U14', sport: 'fussball' },
+    ];
+    refreshSquad(); goPage('kader'); renderKaderPage();
+    const [a, b] = document.querySelectorAll('.kcard');
+    kcFlip(a);
+    const first = [a.classList.contains('is-flipped'), b.classList.contains('is-flipped')];
+    kcFlip(b);
+    const second = [a.classList.contains('is-flipped'), b.classList.contains('is-flipped')];
+    kcFlip(b);
+    return { first, second, none: document.querySelectorAll('.kcard.is-flipped').length };
+  });
+  expect(out.first).toEqual([true, false]);
+  expect(out.second).toEqual([false, true]);
+  expect(out.none).toBe(0);
+  expect(errors).toEqual([]);
+});
