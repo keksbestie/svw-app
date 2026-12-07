@@ -47,13 +47,16 @@
     var box = document.createElement('div'); box.id = 'rmMini';
     var h = '<button type="button" class="rm-mt" aria-label="Kommende Updates" aria-expanded="false"><span class="rm-ml"></span>';
     for (var q = 0; q < 5; q++) h += '<span class="rm-md" style="top:' + (q * 100 / 4) + '%"></span>';
-    h += '<span class="rm-run"></span></button><div class="rm-mp" role="region" aria-label="Kommende Updates"><div class="rm-mh">Kommende Updates</div>';
+    h += '<span class="rm-run"><img alt=""></span></button><div class="rm-mp" role="region" aria-label="Kommende Updates"><div class="rm-mh">Kommende Updates</div>';
     ['now', 'next', 'later'].forEach(function (s) {
       by(s).forEach(function (i) { h += '<div class="rm-mi rm-' + s + '"><i></i><div><b>' + i.t + '</b><span>' + ST[s].n + '</span></div></div>'; });
     });
     h += '<button type="button" class="rm-mm" onclick="goPage(\'roadmap\')">Alles ansehen</button></div>';
     box.innerHTML = h; home.appendChild(box);
     var tg = box.querySelector('.rm-mt');
+    var rimg = box.querySelector('.rm-run img'), last = '';
+    function ball() { var id = (window.currentSport && window.currentSport.id) || 'fussball'; if (id !== last) { last = id; rimg.src = 'icons/sport-' + id + '-w.png'; } }
+    ball(); setInterval(ball, 1500);
     tg.onclick = function (e) { var o = box.classList.toggle('open'); tg.setAttribute('aria-expanded', o); e.stopPropagation(); };
     document.addEventListener('click', function (e) { if (!box.contains(e.target)) { box.classList.remove('open'); tg.setAttribute('aria-expanded', 'false'); } });
   }
