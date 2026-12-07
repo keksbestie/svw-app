@@ -4,7 +4,7 @@
   "description": "Dein digitaler Trainingskatalog für Fußball",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#0f1a10",
   "theme_color": "#22a05f",
   "lang": "de",
