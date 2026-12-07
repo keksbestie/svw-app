@@ -1,14 +1,9 @@
 /* Roadmap: Übersicht kommender Updates als Zeitstrahl. Abgeschlossenes wird nicht aufgezählt. */
 (function () {
   /* status: done | now | next | later */
-  var ITEMS = [
-    { s: 'now',   t: 'Automatische Übersetzung der Übungen', d: 'Übungen und Tags erscheinen automatisch auf Englisch, Spanisch, Französisch und Türkisch.' },
-    { s: 'now',   t: 'Stufen wählen und später bezahlen', d: 'Gast, Basic, Basic+ und Advanced. Die Bezahlung wird danach angeschlossen.' },
-    { s: 'next',  t: 'Zu- und Absage für Spieler', d: 'Spieler sagen für Training und Spiel selbst zu oder ab. Trainer sehen sofort, wer kommt.' },
-    { s: 'next',  t: 'Bereich für Spieler', d: 'Spieler bekommen eigene Ansichten: Termine, Kader und Zu-/Absage.' },
-    { s: 'later', t: 'Alles in einer App', d: 'Trainer, Verantwortliche und Spieler arbeiten zusammen in AssistCoach, ohne zweite App.' },
-    { s: 'later', t: 'Mehr Rollen für Vereine', d: 'Verantwortliche im Verein verwalten Teams und Trainer.' }
-  ];
+  var ITEMS = []; /* kommt aus data/roadmap.json; Einträge mit Status done werden nicht angezeigt */
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
   var ST = {
     done:  { n: 'Fertig',       h: 'Schon umgesetzt' },
     now:   { n: 'In Arbeit',    h: 'Daran arbeiten wir gerade' },
@@ -17,7 +12,7 @@
   };
   function by(s) { return ITEMS.filter(function (i) { return i.s === s; }); }
   function chip(s) { return '<span class="rm-chip rm-' + s + '">' + ST[s].n + '</span>'; }
-  function card(i) { return '<div class="rm-card rm-c-' + i.s + '">' + chip(i.s) + '<h3>' + i.t + '</h3><p>' + i.d + '</p></div>'; }
+  function card(i) { return '<div class="rm-card rm-c-' + i.s + '">' + chip(i.s) + '<h3>' + esc(i.t) + '</h3><p>' + esc(i.d) + '</p></div>'; }
 
   /* 1 Zeitleiste: oben was kommt, unten was fertig ist */
   function v1() {
@@ -29,14 +24,26 @@
     });
     return h + '</div>';
   }
+  var loaded = null;
+  function load() {
+    if (loaded) return loaded;
+    loaded = fetch('data/roadmap.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+      ITEMS = (j.items || []).filter(function (i) { return ST[i.status] && i.status !== 'done'; }).map(function (i) { return { s: i.status, t: i.title, d: i.text }; });
+    }).catch(function () { ITEMS = []; loaded = null; });
+    return loaded;
+  }
   function render() {
-    var el = document.getElementById('roadmapBody'); if (el) el.innerHTML = v1();
+    var el = document.getElementById('roadmapBody'); if (!el) return;
+    load().then(function () { el.innerHTML = ITEMS.length ? v1() : '<p class="rm-lead">Gerade ist nichts Neues angekündigt.</p>'; });
   }
   window.renderRoadmap = render;
 
   /* Mini-Zeitstrahl auf der Startseite: ohne Text, animiert; Maus drüber (oder Tippen) öffnet die kommenden Updates */
   function initMini() {
     var home = document.getElementById('page-home'); if (!home || document.getElementById('rmMini')) return;
+    load().then(function () { if (document.getElementById('rmMini') || !ITEMS.length) return; buildMini(home); });
+  }
+  function buildMini(home) {
     var box = document.createElement('div'); box.id = 'rmMini';
     var h = '<button type="button" class="rm-mt" aria-label="Kommende Updates" aria-expanded="false"><span class="rm-ml"></span>';
     for (var q = 0; q < 5; q++) h += '<span class="rm-md" style="top:' + (q * 100 / 4) + '%"></span>';
