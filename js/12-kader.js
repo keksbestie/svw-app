@@ -338,11 +338,65 @@ function kcardHTML(p) {
         <div class="kc-notes" data-pid="${pid}"></div>
         <div class="kc-bfoot">
           <button type="button" class="kc-bbtn" onclick="event.stopPropagation();openPlayerModal('${pj}')">Bearbeiten</button>
+          <button type="button" class="kc-bbtn kc-bprint" title="Karte drucken" aria-label="Karte drucken" onclick="event.stopPropagation();kcPrint('${pj}')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button>
           <button type="button" class="kc-bbtn" onclick="event.stopPropagation();kcFlip(this.closest('.kcard'))">Zurück</button>
         </div>
       </div>
     </div>
   </div></div>`;
+}
+
+// ── Karte drucken: Vorder- und Rückseite in Kartengröße (63 × 88 mm) nebeneinander zum Ausschneiden.
+// Helle, tintensparende Fassung (dunkle Flächen würden beim Drucken viel Tinte kosten und grau werden).
+async function kcPrint(id) {
+  const p = squad.find(x => x.id === id); if (!p) return;
+  let notes = [];
+  if (_supabase && currentUser) {
+    try {
+      const { data } = await _supabase.from('player_notes').select('note_date,text,created_at')
+        .eq('player_id', id).eq('owner_id', currentUser.id)
+        .order('note_date', { ascending: false }).order('created_at', { ascending: false });
+      notes = data || [];
+    } catch (e) { console.warn('Notizen für Druck nicht verfügbar', e); }
+  }
+  const sp = kcSport(p);
+  const ball = new URL('icons/sport-' + sp + '-w.png', location.href).href;
+  const stats = kcFields(p).filter(f => !f.cls).map(f => `<div><b>${esc(f.value)}</b><span>${esc(f.label)}</span></div>`).join('')
+    + `<div><b>${notes.length}</b><span>Notizen</span></div>`;
+  const noteHtml = notes.length ? notes.map(n => `<div class="n"><time>${esc(_noteDateLabel(n.note_date))}</time><p>${esc(n.text)}</p></div>`).join('') : '<p class="e">Noch keine Notizen.</p>';
+  const w = window.open('', '_blank', 'width=760,height=620');
+  if (!w) { showToast('Pop-ups sind blockiert – bitte erlauben', 'err'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(p.name)}</title><style>
+@page{size:A4;margin:14mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;color:#111}
+.row{display:flex;gap:6mm;align-items:flex-start}
+.c{width:63mm;height:88mm;border:.5mm solid #0f8a5a;padding:4mm;display:flex;flex-direction:column;
+  border-radius:3mm;
+  background:linear-gradient(160deg,#eaf7f0,#fff 60%)}
+.num{font-size:26pt;font-weight:800;line-height:1;color:#0b6e48}
+.pos{font-size:9pt;font-weight:700;letter-spacing:.12em;color:#0f8a5a;margin-top:1mm}
+.ball{flex:1;display:flex;align-items:center;justify-content:center}.ball img{width:30mm;filter:brightness(0) opacity(.85)}
+.nm{text-align:center;font-size:12pt;font-weight:800;margin-bottom:2mm;word-break:break-word}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:1mm;text-align:center;border-top:.3mm solid #0f8a5a;padding-top:2mm}
+.st b{display:block;font-size:9pt}.st span{font-size:6pt;letter-spacing:.1em;text-transform:uppercase;color:#0b6e48}
+.bk h3{margin:0 0 1mm;font-size:11pt}.bk .hd{display:flex;gap:2mm;align-items:baseline;border-bottom:.3mm solid #0f8a5a;padding-bottom:1.5mm;margin-bottom:2mm}
+.bk .hd b{font-size:15pt;color:#0b6e48}.bk .hd span{font-size:10pt;font-weight:700}
+.bk .t{font-size:6.5pt;letter-spacing:.14em;text-transform:uppercase;color:#0b6e48;font-weight:700;margin-bottom:1.5mm}
+.n{border:.2mm solid #b9d8c9;border-radius:1.5mm;padding:1.5mm 2mm;margin-bottom:1.5mm;break-inside:avoid}
+.n time{display:block;font-size:6.5pt;font-weight:700;color:#0b6e48}.n p{margin:0;font-size:7.5pt;line-height:1.35;white-space:pre-wrap;word-break:break-word}
+.e{font-size:8pt;color:#555}.bk{overflow:hidden}
+.hint{font-size:9pt;color:#666;margin:0 0 5mm}@media print{.hint{display:none}}
+</style></head><body>
+<p class="hint">Karte ausdrucken (Strg+P), ausschneiden und falten oder beidseitig drucken.</p>
+<div class="row">
+ <div class="c"><div><div class="num">${p.number ? esc(p.number) : '–'}</div><div class="pos">${esc(kcPosAbbr(p.position) || kcSportLabel(sp))}</div></div>
+  <div class="ball"><img src="${esc(ball)}" alt=""></div><div class="nm">${escH(p.name)}</div><div class="st">${stats}</div></div>
+ <div class="c bk"><div class="hd"><b>${p.number ? esc(p.number) : '–'}</b><span>${escH(p.name)}</span></div><div class="t">Notizen</div>${noteHtml}</div>
+</div>
+<script>window.addEventListener('load',function(){setTimeout(function(){window.print()},300)})<\/script>
+</body></html>`);
+  w.document.close();
 }
 
 // Anzahl der Notizen je Spieler (nur Zahlen; die Texte liegen nur in der Datenbank und werden erst beim Umdrehen geladen)
