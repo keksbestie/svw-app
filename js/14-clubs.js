@@ -441,6 +441,8 @@ async function _renderAdminView(wrap) {
       <div class="club-slots-list">${requestRows}</div>
     </div>
 
+    ${belegungCardHtml()}
+
     <div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="club-section-label">Trainer-Slots</div>
       ${sportSlotsHtml || '<div class="slot-free">Noch keine Sportart aktiv.</div>'}
@@ -519,6 +521,7 @@ async function _renderTrainerView(wrap) {
       ${mySport ? `<div style="display:inline-block;padding:4px 12px;background:var(--accent);color:#fff;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:14px;">Sportart: ${esc(_sportLabel(mySport))}</div>` : ''}
       <button class="slot-btn slot-btn-remove" style="margin-top:8px;" onclick="leaveClub()">Verein verlassen</button>
     </div>
+    <div style="margin-top:14px;">${belegungCardHtml()}</div>
     <div style="margin-top:14px;">${_focusCardHtml(_clubFocusItems(), false)}</div>`;
 }
 
