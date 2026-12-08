@@ -632,8 +632,8 @@ window.addEventListener('pageshow',function(e){
 });
 function goPage(name,btn,noPush){
   if(name==='belegung'){ // Platzbelegung öffnet den Belegungsplan des Vereins (Vollbild-Ansicht)
-    if(typeof currentClub==='undefined'||!currentClub||typeof openBelegung!=='function'){showToast('Die Platzbelegung gibt es für Vereinsmitglieder. Tritt einem Verein bei oder lege einen an.','err');return;}
-    openBelegung();return;
+    if(typeof openBelegung!=='function'){showToast('Die Platzbelegung ist gerade nicht verfügbar.','err');return;}
+    openBelegung();return; // ohne Verein zeigt openBelegung eine Info „nur für Vereinsmitglieder“
   }
   const homeEl=document.getElementById('page-home');
   if(GUEST_PAGES[name]&&isGuest()){showLoginRequired(GUEST_PAGES[name]);return;}

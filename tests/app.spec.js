@@ -810,3 +810,49 @@ test('Belegungsplan: gewählte Karte wird an ihrer Stelle groß, Reihenfolge der
   expect(out).toEqual({ f0: true, f2: true, f3: true });
   expect(errors).toEqual([]);
 });
+
+test('Belegungsplan: Hallen und Beachfelder gemeinsam auf einer Seite, „Neues Feld“ legt sofort an', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['volleyball'] }; currentClubRole = 'club_admin'; window.currentSport = { id: 'volleyball' };
+    const DB = [{ id: 'h1', club_id: 'c1', kind: 'indoor', sport: 'volleyball', name: 'Halle', split: 'ganz', part_names: [], sort_order: 0 }];
+    let inserted = null;
+    _supabase = { auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: () => ({ insert: async rows => { inserted = rows; rows.forEach((r, i) => DB.push({ ...r, id: 'n' + i })); return { error: null }; } }) };
+    _belLoad = async () => { BEL.venues = DB.slice(); BEL.closures = []; BEL.bookings = []; BEL.ready = true; };
+    belLoadCalendarGames = async () => { CALG.venues = DB; CALG.closures = []; };
+    BEL.sport = null; BEL.kind = 'indoor'; BEL.t = 1020; BEL.venueId = null; await openBelegung();
+    const r = { tabsBefore: [...document.querySelectorAll('#belOverlay button')].some(b => /Beach \(|Indoor \(|Outdoor \(/.test(b.textContent)) };
+    belOpenNewVenue();
+    const sel = document.getElementById('nvKind'); sel.value = 'outdoor'; belNvKind();
+    r.name = document.getElementById('nvName').value; r.splits = [...document.querySelectorAll('#nvSplit option')].map(o => o.value);
+    document.getElementById('nvCount').value = '2'; await belNewVenueSave();
+    r.rows = inserted.map(x => x.name + ':' + x.kind + ':' + x.split);
+    r.dialogGone = !document.getElementById('belNewVenue');
+    const txt = document.getElementById('belPitches').innerText;
+    r.sichtbar = txt.includes('Halle') && txt.includes('Beachfeld 1') && txt.includes('Beachfeld 2');
+    return r;
+  });
+  expect(out.tabsBefore).toBe(false);
+  expect(out.name).toBe('Beachfeld');
+  expect(out.splits).toEqual(['ganz', 'haelfte']);
+  expect(out.rows).toEqual(['Beachfeld 1:outdoor:ganz', 'Beachfeld 2:outdoor:ganz']);
+  expect(out.dialogGone).toBe(true);
+  expect(out.sichtbar).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Belegungsplan: Trainer ohne Verein bekommen die Info „nur für Vereinsmitglieder“', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    currentClub = null; goPage('belegung');
+    const d = document.getElementById('belNoClub');
+    const r = { da: !!d, text: d ? d.innerText : '', keinPlan: !document.getElementById('belOverlay') };
+    document.querySelector('#belNoClub button').click(); r.zu = !document.getElementById('belNoClub');
+    return r;
+  });
+  expect(out.da).toBe(true);
+  expect(out.text).toContain('nur als Vereinsmitglied nutzbar');
+  expect(out.keinPlan).toBe(true);
+  expect(out.zu).toBe(true);
+  expect(errors).toEqual([]);
+});
