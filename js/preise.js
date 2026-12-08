@@ -3,6 +3,7 @@
 (function () {
   var P = {
     plans: { 'BASIC +': { m: 3.99, y: 39.90 }, 'ADVANCED': { m: 6.99, y: 67.10 } },
+    freeBaseAbove: 10,  // mehr als 10 Teams: keine Grundgebühr
     verein: { base: 5.99, baseY: 59.90, teamBasicPlus: 3.00, teamAdvanced: 6.00 },
     tiers: [[20, 40], [15, 30], [10, 20], [5, 10], [1, 0]]  // ab Teams gesamt -> Rabatt %
   };
@@ -45,12 +46,12 @@
     });
   }
   function calc() {
-    var v = P.verein, n = cfg.bp + cfg.adv, d = disc(n);
+    var v = P.verein, n = cfg.bp + cfg.adv, d = disc(n), base = n > P.freeBaseAbove ? 0 : v.base;
     var list = round2(cfg.bp * v.teamBasicPlus + cfg.adv * v.teamAdvanced), after = round2(list * (100 - d) / 100);
-    var monthly = round2(v.base + after);
+    var monthly = round2(base + after);
     var yearTotal = round2(10 * monthly);  // Jahr = 10 Monate zahlen
     var fullMonth12 = round2(12 * (v.base + list));  // Monatszahlung ohne Staffel, 12 Monate
-    return { n: n, d: d, list: list, after: after, monthly: monthly, yearTotal: yearTotal, fullMonth12: fullMonth12 };
+    return { base: base, n: n, d: d, list: list, after: after, monthly: monthly, yearTotal: yearTotal, fullMonth12: fullMonth12 };
   }
   function stepper(id, label, val) {
     return '<div class="pr-row"><span>' + label + '</span><span class="pr-step"><button type="button" data-k="' + id + '" data-st="-1" aria-label="weniger">−</button><b>' + val + '</b><button type="button" data-k="' + id + '" data-st="1" aria-label="mehr">+</button></span></div>';
@@ -64,7 +65,7 @@
       stepper('adv', 'Teams mit Advanced <i>(' + eur(v.teamAdvanced) + ' je Team/Monat)</i>', cfg.adv) +
       '<div class="pr-quick"><span>Schnellwahl für</span><button type="button" data-qt="bp" aria-pressed="' + (cfg.qt === 'bp') + '">Basic +</button><button type="button" data-qt="adv" aria-pressed="' + (cfg.qt === 'adv') + '">Advanced</button><span class="pr-sp"></span>' + [1, 5, 10, 15, 20].map(function (n) { return '<button type="button" data-q="' + n + '">' + n + ' Teams</button>'; }).join('') + '</div>' +
       '<div class="pr-sum">' +
-      '<div><span>Grundgebühr</span><span>' + eur(v.base) + '</span></div>' +
+      (c.base ? '<div><span>Grundgebühr</span><span>' + eur(c.base) + '</span></div>' : '<div class="pr-good"><span>Grundgebühr entfällt (mehr als ' + P.freeBaseAbove + ' Teams)</span><span>− ' + eur(v.base) + '</span></div>') +
       '<div><span>Teams (' + c.n + ')</span><span>' + eur(c.list) + '</span></div>' +
       (c.d ? '<div class="pr-good"><span>Staffelrabatt ' + c.d + ' %</span><span>− ' + eur(round2(c.list - c.after)) + '</span></div>' : '') +
       '<div class="pr-tot"><span>Pro Monat</span><span>' + eur(c.monthly) + '</span></div>' +
@@ -75,6 +76,7 @@
     h += '<div class="pr-save pr-big-save"><b>' + pct(listAll, base12) + ' % günstiger</b> · du sparst ' + eur(round2(listAll - base12)) +
       ' im Jahr (' + (c.d ? 'Staffel ' + c.d + ' %' : 'ohne Staffel') + (yearly ? ' + Jahreszahlung' : '') + ')</div>';
     if (!yearly) h += '<div class="pr-hint">Mit Jahreszahlung sparst du noch mehr: ' + eur(c.yearTotal) + ' statt ' + eur(round2(c.monthly * 12)) + ' (' + pct(round2(c.monthly * 12), c.yearTotal) + ' % günstiger).</div>';
+    if (c.n <= P.freeBaseAbove) h += '<div class="pr-hint">Ab ' + (P.freeBaseAbove + 1) + ' Teams entfällt die Grundgebühr (' + eur(v.base) + ' im Monat).</div>';
     if (nt) h += '<div class="pr-hint">Noch ' + (nt[0] - c.n) + ' Team' + (nt[0] - c.n > 1 ? 's' : '') + ' bis ' + nt[1] + ' % Rabatt.</div>';
     h += '<button type="button" class="ag-cta hero" data-club="1">Verein anlegen</button>';
     box.innerHTML = h;
