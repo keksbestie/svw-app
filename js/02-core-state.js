@@ -91,7 +91,9 @@ function _ballIcon(){const s=_curSportId();return s==='volleyball'?'🏐':s==='t
 const TIER_LIMITS={guest:1,basic:6,basic_plus:12,advanced:20,pro:Infinity};
 const TIER_NAMES={guest:'Gast',basic:'Basic',basic_plus:'Basic +',advanced:'Advanced',pro:'Pro'};
 const GUEST_FIXED_IDS=[];
-const SEC_SONDER=5; // Reiter „Sondertraining“: erst ab Advanced
+const SEC_SONDER=5; // Reiter „Sondertraining“: immer sichtbar; ohne Advanced nur unscharfe Karten
+const OPEN_UNTIL='2027-06-30'; // Bis einschließlich diesem Tag sehen angemeldete Konten das Sondertraining komplett (danach greifen die Stufen). Nur hier ändern.
+function openPeriod(){const d=new Date(),p=n=>String(n).padStart(2,'0');return (d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()))<=OPEN_UNTIL;}
 let USER_TIER=(()=>{try{return localStorage.getItem('ac_tier')||'basic';}catch(e){return 'basic';}})(); // Stufe des angemeldeten Kontos (profiles.tier); ohne Spalte in der Datenbank bleibt es Basic
 let _authPending=true; // true, bis init() den Anmeldestatus geklärt hat
 function _likelyMember(){ // Es liegt eine gespeicherte Sitzung vor: nicht kurz als Gast anzeigen
@@ -100,18 +102,20 @@ function _likelyMember(){ // Es liegt eine gespeicherte Sitzung vor: nicht kurz 
 }
 function isGuest(){return !currentUser&&!(_authPending&&_likelyMember());}
 function currentTier(){return isGuest()?'guest':(TIER_LIMITS[USER_TIER]!==undefined?USER_TIER:'basic');}
-function exLimitPerSec(){return IS_ADMIN?Infinity:TIER_LIMITS[currentTier()];}
+function exLimitPerSec(sec){
+  if(IS_ADMIN)return Infinity;
+  if(sec===SEC_SONDER){if(hasAdvanced())return TIER_LIMITS[currentTier()];return (!isGuest()&&openPeriod())?Infinity:0;}
+  return TIER_LIMITS[currentTier()];
+}
 function _ownEx(e){return !!(currentUser&&e.createdBy&&e.createdBy===currentUser.id);}
 function hasAdvanced(){return !!(IS_ADMIN||USER_TIER==='advanced'||USER_TIER==='pro')&&!isGuest();}
-function sectionVisible(i){return i!==SEC_SONDER||hasAdvanced();}
+function sectionVisible(i){return true;} // alle Reiter sichtbar; Sperren laufen über exLimitPerSec
 // Ids der Übungen, die das Konto laut Stufe sehen darf (ohne die eigenen, die immer zusätzlich sichtbar sind)
 function tierAllowedIds(){
-  const lim=exLimitPerSec();
-  if(lim===Infinity)return null;
   const fixed=new Set(GUEST_FIXED_IDS.map(String)),bySec={};
   exercises.filter(e=>(e.status==='approved'||!e.status)&&!_ownEx(e)).forEach(e=>{const k=(e.sport||'fussball')+'|'+e.section;(bySec[k]=bySec[k]||[]).push(e);});
   const ids=new Set();
-  Object.values(bySec).forEach(l=>l.sort((a,b)=>(fixed.has(String(b.id))-fixed.has(String(a.id)))||String(a.name).localeCompare(String(b.name),'de')).slice(0,lim).forEach(e=>ids.add(String(e.id))));
+  Object.values(bySec).forEach(l=>{const lim=exLimitPerSec(l[0].section);if(lim===Infinity){l.forEach(e=>ids.add(String(e.id)));return;}l.sort((a,b)=>(fixed.has(String(b.id))-fixed.has(String(a.id)))||String(a.name).localeCompare(String(b.name),'de')).slice(0,lim).forEach(e=>ids.add(String(e.id)));});
   return ids;
 }
 function sportExercises(){
