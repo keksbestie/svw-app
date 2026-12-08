@@ -1562,7 +1562,7 @@
  "hilfe26.sp_s4": "Los deportes que aún no existen aparecen como «próximamente»",
  "hilfe26.sp_titel": "Deporte y deporte principal",
  "hilfe26.sr_intro": "AssistCoach está disponible en alemán, inglés, español, francés y turco.",
- "hilfe26.sr_s1": "Toca la bandera arriba a la derecha (también en la página de inicio) y elige un idioma",
+ "hilfe26.sr_s1": "Toca el selector de idioma «DE» arriba a la derecha (también en la página de inicio) y elige un idioma",
  "hilfe26.sr_s2": "La app recuerda tu elección",
  "hilfe26.sr_s3": "Los textos de ejercicios y las etiquetas se traducen poco a poco de forma automática; hasta entonces pueden seguir en alemán. Condiciones, privacidad y aviso legal siguen en alemán",
  "hilfe26.sr_titel": "Cambiar idioma",
@@ -1775,12 +1775,9 @@
  "submit.zuruck_zum_login": "Volver al inicio de sesión",
  "submit.zuspielring": "Aro de pase",
  "tour.platzbelegung_text": "En tu club ves aquí quién entrena o juega y cuándo, en qué campo o pabellón. Puedes encontrar horarios libres y añadir tus propias franjas.",
- "tour.platzbelegung_text_mobil": "En Más encuentras la ocupación de campos. En tu club ves quién entrena o juega y cuándo, en qué campo o pabellón, y puedes añadir tus propias franjas.",
  "tour.platzbelegung_titel": "Ocupación de campos",
  "tour.spielerkarten_text": "En Mi plantilla tus jugadores parecen cromos. Toca una tarjeta: se da la vuelta y muestra las notas. Ahí también puedes imprimir la tarjeta.",
  "tour.spielerkarten_titel": "Tarjetas de jugadores",
- "tour.sportart_text": "Aquí ves para qué deporte planificas ahora. Al registrarte eliges tu deporte principal; los demás los desbloqueas en tu cuenta. Con «cambiar» cambias de deporte.",
- "tour.sportart_titel": "Tu deporte",
- "tour.sprache_text": "Con la bandera cambias el idioma: alemán, inglés, español, francés o turco.",
+ "tour.sprache_text": "Aquí cambias el idioma de la app: alemán, inglés, español, francés o turco.",
  "tour.sprache_titel": "Idioma"
 }

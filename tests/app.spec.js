@@ -868,3 +868,18 @@ test('Suchleiste zeigt immer den Ball der gewählten Sportart, auch wenn die Spo
   }
   expect(errors).toEqual([]);
 });
+
+test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt danach alles zurück', async ({ page }) => {
+  const errors = await openApp(page, { guest: true });
+  await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour(); });
+  // Demo-Ansicht aktiv: Kader mit Karten, Belegungsplan mit Beispiel-Verein
+  await page.evaluate(() => { for (let i = 0; i < 8; i++) tourStep(1); });
+  await expect(page.locator('#tourTitle')).toHaveText('Spielerkarten');
+  await expect(page.locator('.kcard').first()).toBeVisible();
+  await page.evaluate(() => { tourStep(-1); tourStep(-1); });
+  await expect(page.locator('#belOverlay')).toBeVisible({ timeout: 5000 });
+  await page.evaluate(() => endTour());
+  await expect(page.locator('#belOverlay')).toHaveCount(0);
+  expect(await page.evaluate(() => [currentUser, currentClub, squad.length])).toEqual([null, null, 0]);
+  expect(errors).toEqual([]);
+});
