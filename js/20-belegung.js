@@ -634,8 +634,8 @@ function _belPitchHtml(v, mini) {
       if (seen.has(b.id)) return; seen.add(b.id);
       const ps = at.map((x, i) => (x.length === 1 && x[0].id === b.id ? i : -1)).filter(i => i >= 0); if (!ps.length) return;
       if (geo) { // Halle/Beach/Tennis: Kasten in der Feldhälfte links vom Netz bzw. der Mittellinie, über der belegten Fläche
-        const rs = ps.map(i => geo.rect(i)), top = Math.min(...rs.map(q => q.y)), bot = Math.max(...rs.map(q => q.y + spec.ch)), cx = Math.min(...rs.map(q => q.x)) + spec.cw / 4;
-        out2.push(`<div style="position:absolute;left:${cx / geo.W * 100}%;top:${(top + bot) / 2 / geo.H * 100}%;transform:translate(-50%,-50%);width:max-content;max-width:${(spec.cw / 2 + spec.m / 2) / geo.W * 100}%;z-index:3;pointer-events:none;text-align:center;background:rgba(0,0,0,.6);border-radius:8px;padding:3px 8px;color:#fff;-webkit-text-fill-color:#fff;"><div style="font-size:clamp(13px,1.5vw,18px);font-weight:800;line-height:1.2;">${esc(_belTitle(b))}</div><div style="font-size:12px;opacity:.95;">${_belHm(b.start_time)}–${_belHm(b.end_time)}</div></div>`);
+        const rs = ps.map(i => geo.rect(i)), x0 = Math.min(...rs.map(q => q.x)), x1 = Math.max(...rs.map(q => q.x + geo.pw)), top = Math.min(...rs.map(q => q.y)), cx = (x0 + x1) / 2, cyy = top + geo.ph * 0.3;
+        out2.push(`<div style="position:absolute;left:${cx / geo.W * 100}%;top:${cyy / geo.H * 100}%;transform:translate(-50%,-50%);width:max-content;max-width:${(x1 - x0) / geo.W * 100 - 2}%;z-index:3;pointer-events:none;text-align:center;background:rgba(0,0,0,.6);border-radius:8px;padding:${geo.cols >= 3 || names.length >= 4 ? '2px 4px' : '3px 8px'};color:#fff;-webkit-text-fill-color:#fff;"><div style="font-size:${geo.cols >= 3 || names.length >= 4 ? 'clamp(11px,1.1vw,15px)' : 'clamp(13px,1.5vw,18px)'};font-weight:800;line-height:1.15;">${esc(_belTitle(b))}</div><div style="font-size:${geo.cols >= 3 || names.length >= 4 ? '10px' : '12px'};opacity:.95;">${_belHm(b.start_time)}–${_belHm(b.end_time)}</div></div>`);
         return;
       }
       const c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols)), x0 = Math.min(...c), x1 = Math.max(...c) + 1, y0 = Math.min(...r), y1 = Math.max(...r) + 1;
@@ -657,8 +657,8 @@ function _belPitchHtml(v, mini) {
   };
   const hallHtml = isMini => {
     const colors = names.map((n, i) => { const o = at[i], first = o[0]; return first ? (o.length > 1 ? 'rgba(229,57,53,.7)' : _belBlockColor(first)[0]) : null; });
-    const cl = names.map((n, i) => { const r = geo.rect(i); return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:absolute;left:${r.x / geo.W * 100}%;top:${r.y / geo.H * 100}%;width:${spec.cw / geo.W * 100}%;height:${spec.ch / geo.H * 100}%;display:flex;align-items:center;justify-content:center;cursor:pointer;">${cellText(n, i)}</div>`; }).join('');
-    return `<div style="position:relative;width:min(100%,${(66 * geo.W / geo.H).toFixed(1)}vh);aspect-ratio:${geo.W}/${geo.H};margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2);">${_belHallSvg(spec, geo, names.length, colors)}${cl}${isMini ? '' : bookLabels()}</div>`;
+    const cl = names.map((n, i) => { const r = geo.rect(i); return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:absolute;left:${r.x / geo.W * 100}%;top:${r.y / geo.H * 100}%;width:${geo.pw / geo.W * 100}%;height:${geo.ph / geo.H * 100}%;display:flex;align-items:center;justify-content:center;cursor:pointer;">${cellText(n, i)}</div>`; }).join('');
+    return `<div style="position:relative;width:min(100%,${(72 * geo.W / geo.H).toFixed(1)}vh);aspect-ratio:${geo.W}/${geo.H};margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2);">${_belHallSvg(spec, geo, names.length, colors)}${cl}${isMini ? '' : bookLabels()}</div>`;
   };
   const cells = mode !== 'pitch' ? '' : names.map((n, i) => {
     const o = at[i], first = o[0], bad = o.length > 1, c = first ? (bad ? ['rgba(229,57,53,.75)', '#ff6b66'] : _belBlockColor(first)) : null, own = first && !bad && out && first.kind === 'spiel' && _belLayout(first.spielform, first.team);
@@ -1035,15 +1035,15 @@ function _bTennis(x0, y0) {
     <line x1="${mx - 6.4}" y1="${y0 + a}" x2="${mx - 6.4}" y2="${y0 + W - a}" ${_bL}/><line x1="${mx + 6.4}" y1="${y0 + a}" x2="${mx + 6.4}" y2="${y0 + W - a}" ${_bL}/>
     <line x1="${mx - 6.4}" y1="${y0 + W / 2}" x2="${mx + 6.4}" y2="${y0 + W / 2}" ${_bL}/><line x1="${mx}" y1="${y0 - .6}" x2="${mx}" y2="${y0 + W + .6}" ${_bNet}/>`;
 }
-// Anordnung der Felder in der Halle: 1–3 Felder untereinander, 4 als 2 × 2; Feldabstand = Auslauf
+// Anordnung der Felder: hochkant (Netz quer), 1–3 Felder nebeneinander, 4 als 2 × 2; ein einzelnes Feld füllt die Fläche fast ganz (kleiner Rand)
 function _belHallGeo(spec, n) {
-  const cols = n === 4 ? 2 : 1, rows = Math.ceil(n / cols), m = spec.m, W = 2 * m + cols * spec.cw + (cols - 1) * m, H = 2 * m + rows * spec.ch + (rows - 1) * m;
-  return { W, H, cols, rows, rect: i => ({ x: m + (i % cols) * (spec.cw + m), y: m + Math.floor(i / cols) * (spec.ch + m) }) };
+  const cols = n === 4 ? 2 : n, rows = n === 4 ? 2 : 1, pw = spec.ch, ph = spec.cw, g = Math.min(spec.m, 1), m = g; // Felder füllen die Grafik, nur schmaler Rand und Abstand
+  return { W: 2 * m + cols * pw + (cols - 1) * g, H: 2 * m + rows * ph + (rows - 1) * g, cols, rows, pw, ph, rect: i => ({ x: m + (i % cols) * (pw + g), y: m + Math.floor(i / cols) * (ph + g) }) };
 }
 // colors[i] = Belegungsfarbe des Teils i (färbt nur das Spielfeld, der Hallenboden bleibt neutral)
 function _belHallSvg(spec, geo, n, colors) {
   let b = `<rect width="${geo.W}" height="${geo.H}" fill="${spec.floor}"/>`;
-  for (let i = 0; i < n; i++) { const r = geo.rect(i), c = colors && colors[i]; b += `<rect x="${r.x}" y="${r.y}" width="${spec.cw}" height="${spec.ch}" fill="${spec.court}"/>${c ? `<rect x="${r.x}" y="${r.y}" width="${spec.cw}" height="${spec.ch}" fill="${c}"/>` : ''}${spec.lines(r.x, r.y)}`; }
+  for (let i = 0; i < n; i++) { const r = geo.rect(i), c = colors && colors[i]; b += `<rect x="${r.x}" y="${r.y}" width="${geo.pw}" height="${geo.ph}" fill="${spec.court}"/>${c ? `<rect x="${r.x}" y="${r.y}" width="${geo.pw}" height="${geo.ph}" fill="${c}"/>` : ''}<g transform="translate(${r.x},${r.y}) matrix(0,1,1,0,0,0)">${spec.lines(0, 0)}</g>`; }
   return `<svg viewBox="0 0 ${geo.W} ${geo.H}" preserveAspectRatio="none" style="position:absolute;inset:0;display:block;width:100%;height:100%;" aria-hidden="true">${b}</svg>`;
 }
 function _belCourtSpec(v) {
