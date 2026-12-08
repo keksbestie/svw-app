@@ -660,7 +660,7 @@ function _belPitchHtml(v, mini) {
   const hallHtml = isMini => {
     const colors = names.map((n, i) => { const o = at[i], first = o[0]; return first ? (o.length > 1 ? 'rgba(229,57,53,.7)' : _belBlockColor(first)[0]) : null; });
     const cl = names.map((n, i) => { const r = geo.rect(i); return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:absolute;left:${r.x / geo.W * 100}%;top:${r.y / geo.H * 100}%;width:${r.w / geo.W * 100}%;height:${r.h / geo.H * 100}%;display:flex;align-items:center;justify-content:center;cursor:pointer;">${cellText(n, i)}</div>`; }).join('');
-    return `<div style="position:relative;width:min(100%,${(72 * geo.W / geo.H).toFixed(1)}vh);aspect-ratio:${geo.W}/${geo.H};margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2);">${_belHallSvg(spec, geo, names.length, colors)}${cl}${isMini ? '' : bookLabels()}</div>`;
+    return `<div style="position:relative;width:min(100%,${(58 * geo.W / geo.H).toFixed(1)}vh);aspect-ratio:${geo.W}/${geo.H};margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2);">${_belHallSvg(spec, geo, names.length, colors)}${cl}${isMini ? '' : bookLabels()}</div>`;
   };
   const cells = mode !== 'pitch' ? '' : names.map((n, i) => {
     const o = at[i], first = o[0], bad = o.length > 1, c = first ? (bad ? ['rgba(229,57,53,.75)', '#ff6b66'] : _belBlockColor(first)) : null, own = first && !bad && out && first.kind === 'spiel' && _belLayout(first.spielform, first.team);
@@ -1022,7 +1022,7 @@ const _bPost = (x, y) => `<circle cx="${x}" cy="${y}" r=".3" fill="#d8dde6"/>`;
 const BEL_CT = {
   vbHall: { cw: 18, ch: 9, m: 3, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="18" height="9" ${_bL}/><line x1="${x + 6}" y1="${y}" x2="${x + 6}" y2="${y + 9}" ${_bL}/><line x1="${x + 12}" y1="${y}" x2="${x + 12}" y2="${y + 9}" ${_bL}/><line x1="${x + 9}" y1="${y - .5}" x2="${x + 9}" y2="${y + 9.5}" ${_bNet}/>${_bPost(x + 9, y - .5)}${_bPost(x + 9, y + 9.5)}` },
-  beach: { cw: 16, ch: 8, m: 3, floor: '#161a1e', court: '#4d4c45', lines: (x, y) =>
+  beach: { cw: 16, ch: 8, m: 3, floor: '#a8964f', court: '#d9c27a', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="16" height="8" stroke="rgba(110,160,235,.85)" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/><line x1="${x + 8}" y1="${y - .5}" x2="${x + 8}" y2="${y + 8.5}" ${_bNet}/>${_bPost(x + 8, y - .5)}${_bPost(x + 8, y + 8.5)}` },
   futsal: { cw: 40, ch: 20, m: 2, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="40" height="20" ${_bL}/><line x1="${x + 20}" y1="${y}" x2="${x + 20}" y2="${y + 20}" ${_bL}/><circle cx="${x + 20}" cy="${y + 10}" r="3" ${_bL}/>
@@ -1039,7 +1039,7 @@ function _bTennis(x0, y0) {
 }
 // Ein Feld, hochkant (Netz quer): Teile sind Abschnitte dieses Feldes – 2 = obere/untere Hälfte, 3 = Streifen, 4 = 2 × 2. Das Feld füllt die Fläche (1 m Rand).
 function _belHallGeo(spec, n) {
-  const m = 1, pw = spec.ch, ph = spec.cw, cols = n === 4 ? 2 : 1, rows = n === 4 ? 2 : n;
+  const m = 1.5, pw = spec.ch, ph = spec.cw, cols = n === 4 ? 2 : 1, rows = n === 4 ? 2 : n;
   return { W: pw + 2 * m, H: ph + 2 * m, cols, rows, pw, ph, m, rect: i => ({ x: m + (i % cols) * pw / cols, y: m + Math.floor(i / cols) * ph / rows, w: pw / cols, h: ph / rows }) };
 }
 // colors[i] = Belegungsfarbe des Teils i (färbt nur das Spielfeld, der Hallenboden bleibt neutral)
