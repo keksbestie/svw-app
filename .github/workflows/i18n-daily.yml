@@ -1,0 +1,38 @@
+name: Texte taeglich uebersetzen
+
+# Jeden Tag neue feste Texte suchen und mit DeepL uebersetzen. Ohne Secret DEEPL_API_KEY passiert nichts.
+# Ergebnis: ein Pull Request nach dev (nie nach master), den Niklas mergt.
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - name: Neue Texte uebersetzen
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+        run: python3 tools/i18n_autotranslate.py
+      - name: Pull Request nach dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Keine Aenderungen."; exit 0; fi
+          B="auto/uebersetzung-$(date +%Y%m%d)"
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b "$B"
+          git add -A
+          git commit -m "Neue Texte automatisch uebersetzt (DeepL)"
+          git push origin "$B"
+          gh pr create --base dev --head "$B" --title "Neue Texte automatisch uebersetzt" --body "Taegliche Auto-Uebersetzung neuer fester Texte (DeepL). Bitte kurz ansehen und auf dev mergen."
