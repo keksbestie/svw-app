@@ -261,6 +261,7 @@ function renderKaderPage() {
   }
 
   renderCoachList();
+  renderOtherSportsHint();
   if (!squad.length) {
     list.innerHTML = '';
     if (empty) empty.style.display = '';
@@ -416,6 +417,8 @@ async function kcLoadCounts() {
 function kcFlip(card) {
   if (!card) return;
   const on = !card.classList.contains('is-flipped');
+  // Es ist immer nur eine Karte umgedreht: andere drehen zurück
+  if (on) document.querySelectorAll('.kcard.is-flipped').forEach(c => { if (c !== card) kcFlip(c); });
   card.classList.toggle('is-flipped', on);
   card.setAttribute('aria-pressed', on ? 'true' : 'false');
   const front = card.querySelector('.kc-front'), back = card.querySelector('.kc-back');
@@ -446,6 +449,25 @@ function kcRefreshAfterModal() {
   if (!document.querySelector('.kcard')) return;
   kcLoadCounts();
   document.querySelectorAll('.kcard.is-flipped').forEach(kcLoadNotes);
+}
+
+// Spieler gehören zu einer Sportart. Hat das Konto Spieler in anderen Sportarten, zeigt ein Hinweis, wo sie stehen (mit Wechsel-Knopf).
+function renderOtherSportsHint() {
+  const box = document.getElementById('kaderOtherSports'); if (!box) return;
+  const sp = currentSportId(), counts = {};
+  squadAll.forEach(p => { const k = p.sport || 'fussball'; if (k !== sp) counts[k] = (counts[k] || 0) + 1; });
+  const ids = Object.keys(counts);
+  if (!ids.length || !currentUser) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = '';
+  box.innerHTML = '<div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">Weitere Spieler gehören zu anderen Sportarten:</div><div style="display:flex;flex-wrap:wrap;gap:8px;">'
+    + ids.map(id => `<button type="button" class="bsc" onclick="kcSwitchSport('${escJs(id)}')" style="padding:7px 14px;">${esc(kcSportLabel(id))} <span style="opacity:.7;">${counts[id]}</span></button>`).join('') + '</div>';
+}
+function kcSwitchSport(id) {
+  const sport = (typeof SPORTS !== 'undefined' ? SPORTS : []).find(x => x.id === id);
+  if (!sport) return;
+  if (typeof isSportAvailable === 'function' && typeof isSportUnlocked === 'function' && isSportAvailable(id) && isSportUnlocked(id)) {
+    saveSport(sport); renderHomeSportState(); renderKaderPage();
+  } else if (typeof selectSport === 'function') selectSport(id); // zeigt den passenden Hinweis (bald verfügbar / im Konto freischalten)
 }
 
 function renderCoachList() {
