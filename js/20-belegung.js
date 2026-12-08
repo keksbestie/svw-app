@@ -48,6 +48,21 @@ function belTimeLink(a, b, changed) {
   else belSetT(a, _belT(Math.max(0, _belMin(B.value) - 15)));
 }
 const _belT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+// Aktuelle Sportart des Belegungsplans: nur sie wird angeboten (Plätze, Hallen, Teilungen, Sperren, Suche)
+const _belCurSport = () => BEL.sport || ((currentClub.sports || []).includes(window.currentSport?.id) ? window.currentSport.id : ((currentClub.sports || [])[0] || 'fussball'));
+// Von/Bis-Datum koppeln: Von gesetzt oder geändert → Bis zieht auf denselben Tag nach (bzw. nie davor); Vergangenheit nicht wählbar (bestehende, schon vergangene Werte bleiben stehen)
+function _belDateLink(id0, id1) {
+  const a = document.getElementById(id0), b = document.getElementById(id1); if (!a || !b) return;
+  const today = _belIso(new Date()), keep = x => x.value && x.value < today;
+  if (!keep(a)) a.min = today; if (!keep(b)) b.min = keep(a) ? a.value : (a.value && a.value > today ? a.value : today);
+  let prev = a.value;
+  a.addEventListener('change', () => {
+    if (a.value && a.value < today) a.value = today;
+    if (a.value) { if (!b.value || b.value < a.value || b.value === prev) b.value = a.value; b.min = a.value > today ? a.value : today; }
+    prev = a.value;
+  });
+  b.addEventListener('change', () => { if (b.value && b.value < today) b.value = today; if (a.value && b.value && b.value < a.value) b.value = a.value; });
+}
 const _belSports = () => (currentClub.sports && currentClub.sports.length ? currentClub.sports : ['fussball']);
 
 function _belPartNames(v) {
@@ -218,7 +233,7 @@ function _belRender() {
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;padding:8px 14px;">
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      ${_belSports().length > 1 ? _belSports().map(sp => `<button onclick="belSet('sport','${escJs(sp)}')" class="${BEL.sport === sp ? 'bpl gr' : 'bpl gy'}" style="padding:7px 14px;font-size:12px;">${esc(_sportLabel(sp))}</button>`).join('') + '<span style="width:8px;"></span>' : ''}${_belKinds(BEL.sport).length > 1 ? _belKinds(BEL.sport).map(k => tab(k, _belKindLabel(k, BEL.sport))).join('') : ''}
+      ${_belKinds(BEL.sport).length > 1 ? _belKinds(BEL.sport).map(k => tab(k, _belKindLabel(k, BEL.sport))).join('') : ''}
      </div>
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;">${sw('uebersicht', 'Übersicht')}${sw('tag', 'Tag')}${sw('woche', 'Woche')}${sw('frei', 'Freie Fläche')}</div>
@@ -252,7 +267,7 @@ function belOpenForm(id) {
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9500;display:flex;overflow-y:auto;padding:14px;';
   const dis = canEdit ? '' : 'disabled';
   const chip = (name, val, on, fn) => `<button type="button" ${dis} data-v="${esc(val)}" data-sel="${on ? 1 : 0}" onclick="${fn}(this)" class="belchip ${on ? 'bpl gr' : 'bpl gy'}" style="padding:7px 12px;font-size:12px;">${name}</button>`;
-  const teams = [...new Set(BEL.bookings.map(x => x.team).filter(Boolean))];
+  const teams = [...new Set(BEL.bookings.filter(x => BEL.venues.some(v => v.id === x.venue_id && (v.sport || 'fussball') === BEL.sport)).map(x => x.team).filter(Boolean))];
   m.innerHTML = `<div class="belDlg">
     <div class="belT">${b ? 'Zeitfenster' : 'Zeitfenster anlegen'}</div>
     ${canEdit ? '' : '<div style="font-size:12px;color:var(--text-3);margin-bottom:8px;">Dieses Zeitfenster hat jemand anderes eingetragen. Du kannst es nur ansehen.</div>'}
@@ -283,6 +298,8 @@ function belOpenForm(id) {
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
   m._parts = new Set(f.parts || [0]);
   belRenderParts();
+  _belDateLink('bfFrom', 'bfUntil');
+  { const d = document.getElementById('bfDay'); if (d && !(d.value && d.value < _belIso(new Date()))) d.min = _belIso(new Date()); d?.addEventListener('change', () => { if (d.value && d.value < _belIso(new Date())) { d.value = _belIso(new Date()); showToast('Das Datum liegt in der Vergangenheit – auf heute gesetzt.', 'err'); } }); }
 }
 
 function _belOn(c, on) { c.dataset.sel = on ? '1' : '0'; c.classList.toggle('gr', on); c.classList.toggle('gy', !on); }
@@ -365,6 +382,13 @@ async function belSave() {
   const row = _belReadForm(), w = document.getElementById('bfWarn');
   if (!row.start_time || !row.end_time || row.end_time <= row.start_time) { showToast('Bitte Uhrzeit prüfen: „Bis“ muss nach „Von“ liegen.', 'err'); return; }
   if (row.repeat_weekly ? !row.weekdays.length : !row.day) { showToast(row.repeat_weekly ? 'Bitte mindestens einen Wochentag wählen.' : 'Bitte ein Datum wählen.', 'err'); return; }
+  { const today = _belIso(new Date()), orig = BEL.editId ? BEL.bookings.find(x => x.id === BEL.editId) : null;
+    if (!row.repeat_weekly && row.day < today && (!orig || orig.day !== row.day)) { showToast('Das Datum liegt in der Vergangenheit. Bitte heute oder später wählen.', 'err'); return; }
+    if (row.repeat_weekly) {
+      if (row.valid_from < today && (!orig || orig.valid_from !== row.valid_from)) { showToast('„Gilt ab“ liegt in der Vergangenheit. Bitte heute oder später wählen.', 'err'); return; }
+      if (row.valid_until && row.valid_until < row.valid_from) { showToast('„Bis“ darf nicht vor „Gilt ab“ liegen.', 'err'); return; }
+      if (row.valid_until && row.valid_until < today && (!orig || orig.valid_until !== row.valid_until)) { showToast('„Bis“ liegt in der Vergangenheit. Bitte heute oder später wählen.', 'err'); return; }
+    } }
   if (row.kind === 'spiel' && BEL.sport === 'fussball' && !row.spielform) { showToast('Bitte die Spielform wählen (11er, 9er, 7er …).', 'err'); return; }
   const hits = _belFindConflicts(row);
   if (hits.length && !BEL.formWarned) {
@@ -824,11 +848,11 @@ function belOpenFind() {
     <select id="bfsNeed" class="fc"></select>
     <label class="belL">Art</label>
     <select id="bfsKind" class="fc"></select>
-    ${_belSports().length > 1 ? `<label class="belL">Sportart</label><select id="bfsSport" class="fc" onchange="belFindSport()">${_belSports().map(sp => `<option value="${esc(sp)}" ${BEL.sport === sp ? 'selected' : ''}>${esc(_sportLabel(sp))}</option>`).join('')}</select>` : ''}
     <div class="belAct"><button class="bpl gy" onclick="document.getElementById('belFind').remove()">Schließen</button><button class="bpl gr" onclick="belRunFind()">🔍 Suchen</button></div>
     <div id="bfsRes" style="margin-top:22px;"></div></div>`;
   document.body.appendChild(m);
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  _belDateLink('bfsD0', 'bfsD1');
   belFindSport(BEL.kind);
 }
 // Fläche/Art passend zur Sportart (nur Fußball hat Spielformen)
@@ -894,11 +918,11 @@ async function belOpenClosures() {
   _belCss();
   const admin = _belIsAdmin(), m = document.createElement('div'); m.id = 'belClosures';
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9700;display:flex;overflow-y:auto;padding:14px;';
-  const today = _belIso(new Date()), list = (CALG.closures || []).filter(c => c.end_date >= today);
+  const today = _belIso(new Date()), sport = _belCurSport(), sIds = (CALG.venues || []).filter(v => (v.sport || 'fussball') === sport).map(v => v.id), list = (CALG.closures || []).filter(c => c.end_date >= today && (!(c.venue_ids || []).length || c.venue_ids.some(id => sIds.includes(id))));
   const rows = list.length ? list.map(c => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-left:4px solid #e53935;border-radius:12px;padding:12px 14px;margin-bottom:10px;">
       <div style="min-width:0;"><b>${esc(belClosureScope(c))}</b><div class="belHelp">${_belDe(c.start_date)}${c.end_date !== c.start_date ? ' – ' + _belDe(c.end_date) : ''}${c.start_time ? ' · ' + _belHm(c.start_time) + '–' + _belHm(c.end_time || '23:59') : ''}${c.reason ? ' · ' + esc(c.reason) : ''}</div></div>
       ${admin ? `<button class="bpl gy" style="color:#f87171;border-color:rgba(248,113,113,.45);padding:8px 14px;" onclick="belDeleteClosure('${escJs(c.id)}')">Löschen</button>` : ''}</div>`).join('') : '<div class="belHelp">Aktuell sind keine Sperrzeiten eingetragen.</div>';
-  const venues = (CALG.venues || []).slice().sort((a, b) => (a.sport || 'fussball').localeCompare(b.sport || 'fussball') || (a.kind || '').localeCompare(b.kind || '') || a.name.localeCompare(b.name));
+  const venues = (CALG.venues || []).filter(v => (v.sport || 'fussball') === sport).sort((a, b) => (a.sport || 'fussball').localeCompare(b.sport || 'fussball') || (a.kind || '').localeCompare(b.kind || '') || a.name.localeCompare(b.name));
   m.innerHTML = `<div class="belDlg">
     <div class="belT">Sperrzeiten</div>
     <div class="belHelp">Ist ein Platz oder die ganze Anlage gesperrt (Ferien, Unwetter, Platzpflege), sehen das alle Trainer im Kalender und im Belegungsplan.</div>
@@ -910,12 +934,13 @@ async function belOpenClosures() {
     <label class="belL">Uhrzeit (optional, leer = ganztägig)</label>
     <div class="belGrid"><div><span class="belHelp">Von</span>${_belTsel('bclT0', '', { style: 'margin-top:6px;', empty: true })}</div><div><span class="belHelp">Bis</span>${_belTsel('bclT1', '', { style: 'margin-top:6px;', empty: true })}</div></div>
     <label class="belL">Was ist gesperrt?</label>
-    <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer;margin-bottom:8px;"><input id="bclAll" type="checkbox" checked onchange="document.querySelectorAll('.bclV').forEach(c=>{c.disabled=this.checked;if(this.checked)c.checked=false})" style="width:18px;height:18px;accent-color:#2d9a5c;"><b>Ganze Anlage</b> <span class="belHelp">(alle Plätze und Hallen)</span></label>
+    <label style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;cursor:pointer;margin-bottom:8px;"><input id="bclAll" type="checkbox" checked onchange="document.querySelectorAll('.bclV').forEach(c=>{c.disabled=this.checked;if(this.checked)c.checked=false})" style="width:18px;height:18px;accent-color:#2d9a5c;"><b>Ganze Anlage</b> <span class="belHelp">(alle ${esc(_sportLabel(sport))}-Plätze und -Hallen)</span></label>
     ${venues.map((v, i) => (i === 0 || (venues[i - 1].sport || 'fussball') !== (v.sport || 'fussball') ? `<div class="belHelp" style="margin:14px 0 2px;font-weight:700;">${esc(_sportLabel(v.sport || 'fussball'))}</div>` : '') + `<label style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;"><input class="bclV" type="checkbox" value="${esc(v.id)}" disabled style="width:18px;height:18px;accent-color:#2d9a5c;">${esc(v.name)} <span class="belHelp">${_belNoun(v.kind, v.sport).art}</span></label>`).join('')}
     <label class="belL">Grund (optional)</label><input id="bclWhy" class="fc" list="bclWhyL" maxlength="80" placeholder="z. B. Winterpause, Unwetter, Platzpflege"><datalist id="bclWhyL"><option value="Ferien"><option value="Winterpause"><option value="Unwetter"><option value="Platzpflege"></datalist>` : ''}
     <div class="belAct"><button class="bpl gy" onclick="document.getElementById('belClosures').remove()">${admin ? 'Abbrechen' : 'Schließen'}</button>${admin ? '<button class="bpl gr" onclick="belSaveClosure()">Sperrzeit eintragen</button>' : ''}</div></div>`;
   document.body.appendChild(m);
   m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  _belDateLink('bclD0', 'bclD1');
 }
 async function _belAfterClosureChange() {
   document.getElementById('belClosures')?.remove();
@@ -926,8 +951,10 @@ async function _belAfterClosureChange() {
 async function belSaveClosure() {
   const g = id => document.getElementById(id), d0 = g('bclD0').value, d1 = g('bclD1').value || d0, t0 = g('bclT0').value, t1 = g('bclT1').value;
   if (!d0 || d1 < d0) { showToast('Bitte den Zeitraum prüfen (Bis nicht vor Von).', 'err'); return; }
+  if (d0 < _belIso(new Date())) { showToast('Eine Sperrzeit kann nicht in der Vergangenheit beginnen. Bitte heute oder später wählen.', 'err'); return; }
   if ((t0 || t1) && (!t0 || !t1 || t1 <= t0)) { showToast('Bitte beide Uhrzeiten angeben („Bis“ nach „Von“) oder beide leer lassen.', 'err'); return; }
-  const ids = g('bclAll').checked ? [] : [...document.querySelectorAll('.bclV:checked')].map(c => c.value);
+  const sport = _belCurSport(), mine = (CALG.venues || []).filter(v => (v.sport || 'fussball') === sport).map(v => v.id), multi = new Set((CALG.venues || []).map(v => v.sport || 'fussball')).size > 1;
+  const ids = g('bclAll').checked ? (multi ? mine : []) : [...document.querySelectorAll('.bclV:checked')].map(c => c.value);
   if (!g('bclAll').checked && !ids.length) { showToast('Bitte „Ganze Anlage“ oder mindestens einen Platz wählen.', 'err'); return; }
   const { error } = await _supabase.from('club_closures').insert({ club_id: currentClub.id, venue_ids: ids, start_date: d0, end_date: d1, start_time: t0 || null, end_time: t1 || null, reason: g('bclWhy').value.trim() || null });
   if (error) { showToast('Speichern hat nicht geklappt (ist die Datenbank aktualisiert?).', 'err'); console.warn(error); return; }
