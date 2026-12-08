@@ -4,7 +4,7 @@
   var P = {
     plans: { 'BASIC +': { m: 3.99, y: 39.90 }, 'ADVANCED': { m: 6.99, y: 67.10 } },
     verein: { base: 5.99, baseY: 59.90, teamBasicPlus: 3.00, teamAdvanced: 6.00 },
-    tiers: [[20, 20], [15, 15], [10, 10], [5, 5], [1, 0]]  // ab Teams gesamt -> Rabatt %
+    tiers: [[20, 40], [15, 30], [10, 20], [5, 10], [1, 0]]  // ab Teams gesamt -> Rabatt %
   };
   window.AC_PRICING = P;
   var yearly = true, cfg = { bp: 5, adv: 0, qt: 'bp' }, built = false, box = null, toggle = null;
@@ -27,7 +27,7 @@
     var v = P.verein, base = yearly ? v.baseY : v.base;
     return '<div class="pr-pre">voraussichtlich</div><div class="pr-big">ab ~' + eur(base) + '<small> / ' + (yearly ? 'Jahr' : 'Monat') + '</small></div>' +
       '<div class="pr-note">Grundgebühr, dazu Teams ab ' + eur(v.teamBasicPlus) + ' im Monat</div>' +
-      '<div class="pr-save"><b>Bis zu 20 % Staffelrabatt</b>' + (yearly ? ' · 2 Monate gratis bei Jahreszahlung' : '') + ' · unten selbst zusammenstellen</div>';
+      '<div class="pr-save"><b>Bis zu 40 % Staffelrabatt</b>' + (yearly ? ' · 2 Monate gratis bei Jahreszahlung' : '') + ' · unten selbst zusammenstellen</div>';
   }
   function decorate() {
     var cards = document.querySelectorAll('#agVar .ag-sc');
