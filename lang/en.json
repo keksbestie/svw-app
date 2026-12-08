@@ -1562,7 +1562,7 @@
  "hilfe26.sp_s4": "Sports that do not exist yet are marked “coming soon”",
  "hilfe26.sp_titel": "Sport and main sport",
  "hilfe26.sr_intro": "AssistCoach is available in German, English, Spanish, French and Turkish.",
- "hilfe26.sr_s1": "Tap the flag at the top right (also on the start page) and choose a language",
+ "hilfe26.sr_s1": "Tap the language selector “DE” at the top right (also on the start page) and choose a language",
  "hilfe26.sr_s2": "The app remembers your choice",
  "hilfe26.sr_s3": "Exercise texts and tags are translated automatically over time; until then they may still be in German. Terms, privacy policy and imprint stay in German",
  "hilfe26.sr_titel": "Change language",
@@ -1775,12 +1775,9 @@
  "submit.zuruck_zum_login": "Back to login",
  "submit.zuspielring": "Passing ring",
  "tour.platzbelegung_text": "In your club you see here who trains or plays on which pitch or in which hall, and when. You can find free times and add your own time slots.",
- "tour.platzbelegung_text_mobil": "Under More you find the pitch and hall booking. In your club you see who trains or plays on which pitch or in which hall, and when, and you can add your own time slots.",
  "tour.platzbelegung_titel": "Pitch and hall booking",
  "tour.spielerkarten_text": "In My squad your players look like collector cards. Tap a card: it flips over and shows the notes. There you can also print the card.",
  "tour.spielerkarten_titel": "Player cards",
- "tour.sportart_text": "Here you see which sport you are currently planning for. When you sign up you choose your main sport; you unlock more in your account. Use “change” to switch.",
- "tour.sportart_titel": "Your sport",
- "tour.sprache_text": "Use the flag to change the language: German, English, Spanish, French or Turkish.",
+ "tour.sprache_text": "Here you change the language of the app: German, English, Spanish, French or Turkish.",
  "tour.sprache_titel": "Language"
 }
