@@ -117,3 +117,4 @@
 .pr-cc-steps{list-style:none;margin:0 0 18px;padding:0}
 .pr-cc-steps li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:14px;line-height:1.45;color:var(--text-1)}
 .pr-cc-steps b{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2fd08f,#4f8bff);color:#04130c;font-size:13px}
+.pr-step button:disabled{opacity:.35;cursor:not-allowed}

@@ -84,16 +84,17 @@
   P.quote = quote; P.eur = eur;
   function calc() { return quote(cfg.bp, cfg.adv); }
   function stepper(id, label, val) {
-    return '<div class="pr-row"><span>' + label + '</span><span class="pr-step"><button type="button" data-k="' + id + '" data-st="-1" aria-label="weniger">−</button><b>' + val + '</b><button type="button" data-k="' + id + '" data-st="1" aria-label="mehr">+</button></span></div>';
+    var minDis = (cfg.bp + cfg.adv <= P.minTeams || val <= 0) ? ' disabled' : '';
+    return '<div class="pr-row"><span>' + label + '</span><span class="pr-step"><button type="button" data-k="' + id + '" data-st="-1" aria-label="weniger"' + minDis + '>−</button><b>' + val + '</b><button type="button" data-k="' + id + '" data-st="1" aria-label="mehr">+</button></span></div>';
   }
   function renderCfg() {
     if (!box) return;
     var v = P.verein, c = calc(), nt = nextTier(c.n);
     var h = '<div class="pr-cfg-h">Verein zusammenstellen</div><div class="pr-pre">alle Preise geplant (voraussichtlich), Änderungen vorbehalten</div>' +
-      '<div class="pr-cfg-sub">Grundgebühr plus die Teams, die du brauchst. Je mehr Teams, desto günstiger wird jedes einzelne.</div>' +
+      '<div class="pr-cfg-sub">Grundgebühr plus die Teams, die du brauchst. Je mehr Teams, desto günstiger wird jedes einzelne. Ein Verein besteht aus mindestens ' + P.minTeams + ' Teams (z. B. 1 × Basic + und 1 × Advanced).</div>' +
       stepper('bp', 'Teams mit Basic + <i>(' + eur(v.teamBasicPlus) + ' je Team/Monat)</i>', cfg.bp) +
       stepper('adv', 'Teams mit Advanced <i>(' + eur(v.teamAdvanced) + ' je Team/Monat)</i>', cfg.adv) +
-      '<div class="pr-quick"><span>Schnellwahl für</span><button type="button" data-qt="bp" aria-pressed="' + (cfg.qt === 'bp') + '">Basic +</button><button type="button" data-qt="adv" aria-pressed="' + (cfg.qt === 'adv') + '">Advanced</button><span class="pr-sp"></span>' + [1, 5, 10, 15, 20].map(function (n) { return '<button type="button" data-q="' + n + '">' + n + ' Teams</button>'; }).join('') + '</div>' +
+      '<div class="pr-quick"><span>Schnellwahl für</span><button type="button" data-qt="bp" aria-pressed="' + (cfg.qt === 'bp') + '">Basic +</button><button type="button" data-qt="adv" aria-pressed="' + (cfg.qt === 'adv') + '">Advanced</button><span class="pr-sp"></span>' + [2, 5, 10, 15, 20].map(function (n) { return '<button type="button" data-q="' + n + '">' + n + ' Teams</button>'; }).join('') + '</div>' +
       '<div class="pr-sum">' +
       (c.base ? '<div><span>Grundgebühr</span><span>' + eur(c.base) + '</span></div>' : (c.n < P.minTeams ? '<div><span>Grundgebühr (erst ab ' + P.minTeams + ' Teams)</span><span>' + eur(0) + '</span></div>' : '<div class="pr-good"><span>Grundgebühr entfällt (ab ' + P.freeFrom + ' Teams)</span><span>− ' + eur(v.base) + '</span></div>')) +
       '<div><span>Teams (' + c.n + ')</span><span>' + eur(c.list) + '</span></div>' +
@@ -138,7 +139,10 @@
     box.addEventListener('click', function (e) {
       e.stopPropagation();
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.k) cfg[b.dataset.k] = Math.max(0, Math.min(99, cfg[b.dataset.k] + +b.dataset.st));
+      if (b.dataset.k) {
+        var nv = Math.max(0, Math.min(99, cfg[b.dataset.k] + +b.dataset.st)), other = b.dataset.k === 'bp' ? cfg.adv : cfg.bp;
+        if (nv + other >= P.minTeams) cfg[b.dataset.k] = nv;  // ein Verein besteht aus mindestens 2 Teams
+      }
       else if (b.dataset.qt) cfg.qt = b.dataset.qt;
       else if (b.dataset.q) { cfg.bp = 0; cfg.adv = 0; cfg[cfg.qt] = +b.dataset.q; }
       else if (b.dataset.club) { if (typeof offerClubAction === 'function') offerClubAction(true); return; }
