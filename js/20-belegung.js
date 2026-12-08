@@ -1039,7 +1039,7 @@ function _bTennis(x0, y0) {
 }
 // Ein Feld, hochkant (Netz quer): Teile sind Abschnitte dieses Feldes – 2 = obere/untere Hälfte, 3 = Streifen, 4 = 2 × 2. Das Feld füllt die Fläche (1 m Rand).
 function _belHallGeo(spec, n) {
-  const m = 1.5, pw = spec.ch, ph = spec.cw, cols = n === 4 ? 2 : 1, rows = n === 4 ? 2 : n;
+  const m = 0.8, pw = spec.ch, ph = spec.cw, cols = n === 4 ? 2 : 1, rows = n === 4 ? 2 : n;
   return { W: pw + 2 * m, H: ph + 2 * m, cols, rows, pw, ph, m, rect: i => ({ x: m + (i % cols) * pw / cols, y: m + Math.floor(i / cols) * ph / rows, w: pw / cols, h: ph / rows }) };
 }
 // colors[i] = Belegungsfarbe des Teils i (färbt nur das Spielfeld, der Hallenboden bleibt neutral)
