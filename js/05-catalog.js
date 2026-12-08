@@ -274,7 +274,7 @@ function openExDetail(id){
 
 // Karten über dem Limit der Stufe: unscharfe Platzhalter ohne echte Inhalte (Klick führt zu Anmeldung bzw. Angebote)
 function _tierLockedCount(sec){
-  const lim=exLimitPerSec();if(lim===Infinity)return 0;
+  const lim=exLimitPerSec(sec);if(lim===Infinity)return 0;
   const s=_curSportId();
   const total=exercises.filter(e=>(e.sport||'fussball')===s&&e.section===sec&&(e.status==='approved'||!e.status)&&!_ownEx(e)).length;
   return Math.max(total-lim,0);
@@ -289,7 +289,8 @@ function _lockedCardsHTML(sec,noFilter){
 }
 function _tierNoteHTML(sec){
   if(!_tierLockedCount(sec))return '';
-  const lim=exLimitPerSec(),guest=isGuest(),name=TIER_NAMES[currentTier()];
+  const lim=exLimitPerSec(sec),guest=isGuest(),name=TIER_NAMES[currentTier()];
+  if(sec===SEC_SONDER&&lim===0)return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">Sondertraining gibt es ab der Stufe Advanced.</strong> ${guest?'<a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':''}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
   const head=guest?`Du siehst ${lim} ${lim===1?'Übung':'Übungen'} pro Abschnitt.`:`Mit ${name} siehst du ${lim} Übungen pro Abschnitt, eigene Übungen immer zusätzlich.`;
   const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
   return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
@@ -403,7 +404,7 @@ function renderSection(){
                 ?`<div class="empty-grid"><div class="ei">${window.currentSport&&window.currentSport.icon?`<img src="${window.currentSport.icon}" style="width:48px;opacity:.4;">`:'🏗️'}</div><h3>Noch keine Inhalte</h3><p>Für <strong>${window.currentSport?window.currentSport.label:''}</strong> werden hier bald Übungen verfügbar sein.</p></div>`
                 :`<div class="empty-grid"><div class="ei">${window.currentSport&&window.currentSport.icon?`<img src="${window.currentSport.icon}" style="width:48px;opacity:.4;">`:'⚽'}</div><h3>Keine Übungen gefunden</h3><p>${IS_ADMIN?'Über „+ Übung" hinzufügen.':'Filter anpassen.'}</p></div>`)
               :_applyRatingOrder(filtered).map(e=>cardHTML(e,col)).join('')
-            }${isGuest()?_lockedCardsHTML(activeSec,filtered.length===sEx.length):''}
+            }${(isGuest()||activeSec===SEC_SONDER)?_lockedCardsHTML(activeSec,filtered.length===sEx.length):''}
             ${''            }
           </div>
         </div>

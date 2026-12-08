@@ -156,7 +156,30 @@ test('Gast: nur 1 Übung pro Abschnitt, Planer und Sondertraining gesperrt', asy
     const prompt = !!document.getElementById('loginRequiredModal');
     return { guestTotal, tabs, locked, prompt, onPlanner: document.getElementById('page-planner').classList.contains('active') };
   });
-  expect(r).toEqual({ guestTotal: 5, tabs: 5, locked: 9, prompt: true, onPlanner: false });
+  expect(r).toEqual({ guestTotal: 5, tabs: 6, locked: 9, prompt: true, onPlanner: false });
+  expect(errors).toEqual([]);
+});
+
+test('Sondertraining: Reiter immer da; bis 30.06.2027 für Konten offen, danach nur unscharf ohne Advanced, Admin immer alles', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    exercises = [];
+    for (let i = 0; i < 8; i++) exercises.push({ id: 's' + i, name: 'S' + i, section: 5, status: 'approved', sport: 'fussball', tags: [] });
+    const cnt = () => sportExercises().filter(e => e.section === 5).length;
+    USER_TIER = 'basic'; renderStbar();
+    const tabs = document.querySelectorAll('.st').length;
+    const open = cnt();
+    const until = OPEN_UNTIL;
+    openPeriod = () => false;
+    const closed = cnt();
+    switchSec(5);
+    const locked = document.querySelectorAll('.card-locked').length;
+    const note = /Advanced/.test(document.body.innerText);
+    USER_TIER = 'advanced'; const adv = cnt();
+    USER_TIER = 'basic'; IS_ADMIN = true; const admin = cnt();
+    return { tabs, open, until, closed, locked, note, adv, admin };
+  });
+  expect(r).toEqual({ tabs: 6, open: 8, until: '2027-06-30', closed: 0, locked: 8, note: true, adv: 8, admin: 8 });
   expect(errors).toEqual([]);
 });
 
