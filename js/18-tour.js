@@ -42,6 +42,12 @@
       mob:{target:'#bnavMore',pos:'top',text:'Beim Speichern eines Plans kannst du die Einheit im <strong>Kalender</strong> ablegen (unter <strong>Mehr</strong>). Dort siehst du später, was du an welchem Tag trainiert hast, öffnest den ganzen Plan und kopierst ihn auf einen neuen Tag.'}
     },
     {
+      page:'handbook',target:'.mb[data-page="belegung"]',pos:'bottom',
+      title:'Platzbelegung',
+      text:'Im Verein siehst du hier, wer wann auf welchem Platz oder in welcher Halle trainiert oder spielt. Du findest freie Zeiten und trägst eigene Zeitfenster ein.',
+      mob:{target:'#bnavMore',pos:'top',text:'Unter Mehr findest du die Platzbelegung. Im Verein siehst du dort, wer wann auf welchem Platz oder in welcher Halle trainiert oder spielt, und trägst eigene Zeitfenster ein.'}
+    },
+    {
       page:'handbook',target:'#navKaderBtn',pos:'bottom',
       title:'Mein Kader',
       text:'Mit Konto findest du <strong>Mein Kader</strong> oben bzw. im Einstellungsmenü: Dort legst du Spieler:innen (mit Notizen in einer eigenen Kartei) und dein Trainerteam an und wählst vor dem Training aus, wer heute dabei ist.',
@@ -49,7 +55,26 @@
       mob:{target:'#bnavMore',pos:'top',text:'Unter <strong>Mehr</strong> findest du <strong>Mein Kader</strong>: Dort legst du Spieler:innen (mit Notizen in einer eigenen Kartei) und dein Trainerteam an und wählst vor dem Training aus, wer heute dabei ist.'}
     },
     {
-      page:'home',target:'#offersBtn, .home-card--offers',pos:'bottom',
+      page:'handbook',target:'#navKaderBtn',pos:'bottom',
+      title:'Spielerkarten',
+      text:'In Mein Kader sehen deine Spieler:innen wie Sammelkarten aus. Tippe eine Karte an: Sie dreht sich um und zeigt die Notizen. Dort kannst du die Karte auch drucken.',
+      fallbackTarget:'#cfgBtn, .topbar .cfg-row',
+      mob:{target:'#bnavMore',pos:'top'}
+    },
+    {
+      page:'home',target:'#homeSportBadge',pos:'bottom',
+      title:'Deine Sportart',
+      text:'Hier siehst du, für welche Sportart du gerade planst. Bei der Anmeldung wählst du deine Hauptsportart, weitere schaltest du im Konto frei. Mit „ändern“ wechselst du.',
+      fallbackTarget:'#homeSportGrid'
+    },
+    {
+      page:'home',target:'#langBtn, #homeLangSel .lang-btn',pos:'bottom',
+      title:'Sprache',
+      text:'Mit der Flagge wechselst du die Sprache: Deutsch, Englisch, Spanisch, Französisch oder Türkisch.',
+      fallbackTarget:'#homeLangSel'
+    },
+    {
+      page:'home',ring:true,target:'#offersBtn, .home-card--offers',pos:'bottom',
       title:'Angebote',
       text:'Hier findest du die <strong>Angebote</strong> (auch über das Zahnrad oben rechts): Gäste, Basic, Basic +, Advanced, Pro und Verein. Gäste und Basic sind immer kostenlos, Basic +, Advanced und Verein bis 30.06.2027.',
       fallbackTarget:'#cfgBtn',
@@ -159,7 +184,9 @@
     setTimeout(function(){
       _updateContent();
       if(s.page&&typeof goPage==='function') goPage(s.page);
-      const _ring=(s.page==='home'&&window._ringFocus&&window._ringFocus('.home-card--offers'));
+      // Gäste: Das „Bitte zuerst anmelden“-Fenster, das beim Wechsel zum Trainingsplan aufgeht, würde die Tour verdecken
+      var _lr=document.getElementById('loginRequiredModal'); if(_lr)_lr.remove();
+      const _ring=(s.page==='home'&&s.ring&&window._ringFocus&&window._ringFocus('.home-card--offers'));
       const t0=Date.now();
       (function wait(){
         const ready=_ring?(window._ringSettled&&window._ringSettled()||Date.now()-t0>5000):Date.now()-t0>(s.page?500:0);
