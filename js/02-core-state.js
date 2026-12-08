@@ -355,6 +355,7 @@ async function loadAPI(){
     }
     if(typeof loadRatings==='function') await loadRatings();
     apiOnline=true; setStat('ok'); cacheLocal(); _lastSyncAt=Date.now();
+    if(typeof ctAfterLoad==='function') ctAfterLoad();
     // Rolle (Admin/Reviewer) und Übungen sind jetzt bekannt → Sportkarten sofort neu bewerten
     if(typeof refreshSportAvailability==='function') refreshSportAvailability();
     return true;
@@ -630,6 +631,10 @@ window.addEventListener('pageshow',function(e){
   if(e.persisted){ closeOpenLayers(); setTimeout(()=>window.dispatchEvent(new Event('resize')),50); }
 });
 function goPage(name,btn,noPush){
+  if(name==='belegung'){ // Platzbelegung öffnet den Belegungsplan des Vereins (Vollbild-Ansicht)
+    if(typeof openBelegung!=='function'){showToast('Die Platzbelegung ist gerade nicht verfügbar.','err');return;}
+    openBelegung();return; // ohne Verein zeigt openBelegung eine Info „nur für Vereinsmitglieder“
+  }
   const homeEl=document.getElementById('page-home');
   if(GUEST_PAGES[name]&&isGuest()){showLoginRequired(GUEST_PAGES[name]);return;}
   if(!noPush){if(_navCur!==name)_navDepth++;_navPush(name);}

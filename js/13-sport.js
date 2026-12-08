@@ -223,6 +223,8 @@ function saveSport(sport) {
   const prevId = window.currentSport && window.currentSport.id;
   try { localStorage.setItem(SPORT_KEY, JSON.stringify(sport)); } catch {}
   window.currentSport = sport;
+  // Ball in der Suchleiste und Sport-Symbole sofort passend zur Sportart (egal wie die Sportart gesetzt wurde: Auswahl, Konto, Wiederherstellen)
+  try { _updateHelpSport(); } catch (e) { /* Anzeige bleibt */ }
   if (prevId !== (sport && sport.id)) { _resetSportScopedState(); if (typeof refreshSquad === 'function') { refreshSquad(); if (typeof renderKaderPage === 'function') renderKaderPage(); } if (typeof renderSavedPlans === 'function') renderSavedPlans(); }
 }
 

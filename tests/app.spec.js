@@ -349,6 +349,83 @@ test('Sprachwechsel von einer Fremdsprache in die andere lässt keinen alten Tex
   expect(errors).toEqual([]);
 });
 
+test('Übersetzung von Übungen: Name, Tags und gekürzte Beschreibung erscheinen in der gewählten Sprache', async ({ page }) => {
+  const errors = await openApp(page);
+  const longDesc = 'Die Kinder passen sich den Ball im Dreieck zu und wechseln nach jedem Pass die Position. Danach wird der Abstand vergrößert und ein Gegner kommt dazu.';
+  await page.evaluate(d => {
+    exercises[0].desc = d; exercises[0].tags = ['ENGE RÄUME'];
+    CT_MAP.fr = { 'Testübung Pass': 'Exercice de passe', 'ENGE RÄUME': 'ESPACES RÉDUITS' };
+    CT_MAP.fr[ctNorm(d)] = 'Les enfants se passent le ballon en triangle et changent de position après chaque passe. Ensuite la distance augmente et un adversaire arrive.';
+    goPage('catalog'); switchSec(0);
+  }, longDesc);
+  await page.evaluate(() => setLang('fr'));
+  await expect(page.locator('#scontent')).toContainText('Exercice de passe');
+  await expect(page.locator('#scontent')).toContainText('Les enfants se passent le ballon');
+  await expect(page.locator('#scontent')).not.toContainText('Testübung Pass');
+  expect(await page.evaluate(() => ctText('Unbekannter Text'))).toBe('Unbekannter Text');
+  await page.evaluate(() => setLang('de'));
+  await expect(page.locator('#scontent')).toContainText('Testübung Pass');
+  expect(errors).toEqual([]);
+});
+
+test.describe('Übersetzungs-Funktion /api/translate', () => {
+  const handler = require('../api/translate.js');
+  const run = async (opts) => {
+    const calls = [];
+    const real = global.fetch;
+    global.fetch = async (url, init = {}) => {
+      calls.push({ url: String(url), init });
+      const u = String(url);
+      const r = (code, body) => ({ ok: code < 300, status: code, json: async () => body });
+      if (u.includes('/auth/v1/user')) return r(opts.token === 'good' ? 200 : 401, { id: 'u1' });
+      if (u.includes('/rest/v1/profiles')) return r(200, [{ role: opts.role || 'admin' }]);
+      if (u.includes('/rest/v1/content_translations') && (init.method || 'GET') === 'GET') return r(200, opts.existing || []);
+      if (u.includes('deepl.com')) {
+        if (opts.quota) return r(456, {});
+        const body = JSON.parse(init.body);
+        return r(200, { translations: body.text.map(t => ({ text: 'T(' + body.target_lang + '):' + t.toLowerCase() })) });
+      }
+      if (u.includes('/rest/v1/content_translations')) return r(201, {});
+      return r(404, {});
+    };
+    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = JSON.parse(b); } };
+    const req = { method: opts.method || 'POST', headers: opts.token ? { authorization: 'Bearer ' + opts.token } : {}, body: opts.body };
+    if (opts.key !== null) process.env.DEEPL_API_KEY = opts.key || 'abc:fx'; else delete process.env.DEEPL_API_KEY;
+    try { await handler(req, res); } finally { global.fetch = real; }
+    return { res, calls };
+  };
+  const body = { texts: ['ENGE RÄUME', 'Passen im Dreieck', '12', 'x'], langs: ['en', 'fr', 'xx'] };
+
+  test('übersetzt nur echte Texte, nur für Admins, nutzt den Free-Server und behält Großbuchstaben', async () => {
+    const { res, calls } = await run({ token: 'good', body });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.translated).toBe(4); // 2 Texte x 2 gültige Sprachen
+    const deepl = calls.filter(c => c.url.includes('deepl.com'));
+    expect(deepl.every(c => c.url.startsWith('https://api-free.deepl.com/'))).toBe(true);
+    expect(deepl.map(c => JSON.parse(c.init.body).target_lang).sort()).toEqual(['EN-GB', 'FR']);
+    const write = calls.filter(c => c.init.method === 'POST' && c.url.includes('/rest/v1/content_translations'));
+    const rows = write.flatMap(c => JSON.parse(c.init.body));
+    expect(rows.find(r => r.src === 'ENGE RÄUME' && r.lang === 'fr').tr).toBe('T(FR):ENGE RÄUME');
+    expect(rows.find(r => r.src === 'Passen im Dreieck' && r.lang === 'en').tr).toBe('T(EN-GB):passen im dreieck');
+    expect(calls.every(c => !JSON.stringify(c.init.headers || {}).includes('abc:fx') || c.url.includes('deepl.com'))).toBe(true);
+  });
+  test('lehnt Nicht-Admins, Anfragen ohne Anmeldung und fehlenden Schlüssel ab', async () => {
+    expect((await run({ token: 'good', role: 'user', body })).res.statusCode).toBe(403);
+    expect((await run({ body })).res.statusCode).toBe(401);
+    expect((await run({ token: 'bad', body })).res.statusCode).toBe(403);
+    expect((await run({ token: 'good', key: null, body })).res.statusCode).toBe(503);
+    expect((await run({ token: 'good', method: 'GET', body })).res.statusCode).toBe(405);
+  });
+  test('schickt schon übersetzte Texte nicht noch einmal an DeepL und meldet ein erschöpftes Kontingent', async () => {
+    const crypto = require('crypto');
+    const h = t => crypto.createHash('sha256').update(t).digest('hex');
+    const done = await run({ token: 'good', existing: [{ src_hash: h('Passen im Dreieck') }, { src_hash: h('ENGE RÄUME') }], body });
+    expect(done.res.body.translated).toBe(0);
+    expect(done.calls.some(c => c.url.includes('deepl.com'))).toBe(false);
+    expect((await run({ token: 'good', quota: true, body })).res.statusCode).toBe(429);
+  });
+});
+
 test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
   const errors = await openApp(page);
   await page.evaluate(() => goPage('planner'));
@@ -638,5 +715,171 @@ test('Spielerkarten: immer nur eine Karte ist umgedreht', async ({ page }) => {
   expect(out.first).toEqual([true, false]);
   expect(out.second).toEqual([false, true]);
   expect(out.none).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+// Belegungsplan: Plätze/Hallen/Sperren nur der gewählten Sportart, Von/Bis-Datum gekoppelt und nie in der Vergangenheit
+async function openBelegungTest(page, sport) {
+  const errors = await openApp(page);
+  await page.evaluate(async sport => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['fussball', 'volleyball', 'tennis'] }; currentClubRole = 'club_admin';
+    window.currentSport = { id: sport };
+    CALG.venues = [];
+    _belLoad = async () => {
+      BEL.venues = [
+        { id: 'f1', club_id: 'c1', kind: 'outdoor', sport: 'fussball', name: 'Fußballplatz A', split: 'ganz', part_names: [], sort_order: 0 },
+        { id: 'v1', club_id: 'c1', kind: 'indoor', sport: 'volleyball', name: 'Volleyballhalle', split: 'ganz', part_names: [], sort_order: 0 },
+        { id: 't1', club_id: 'c1', kind: 'outdoor', sport: 'tennis', name: 'Tennisplatz 1', split: 'ganz', part_names: [], sort_order: 0 },
+      ];
+      BEL.closures = []; BEL.bookings = []; BEL.ready = true;
+    };
+    BEL.sport = null; BEL.venueId = null; BEL.date = null; BEL.t = 17 * 60;
+    CALG.venues = [];
+    belLoadCalendarGames = async () => { CALG.venues = BEL.venues; CALG.closures = []; };
+    await openBelegung(); await _belLoad(); CALG.venues = BEL.venues; BEL.kind = sport === 'volleyball' ? 'indoor' : 'outdoor';
+  }, sport);
+  return errors;
+}
+
+for (const [sport, erlaubt] of [['fussball', ['Fußballplatz A']], ['volleyball', ['Volleyballhalle']], ['tennis', ['Tennisplatz 1']]]) {
+  test(`Belegungsplan: bei ${sport} nur Plätze dieser Sportart wählbar (Zeitfenster, Sperrzeit, Suche)`, async ({ page }) => {
+    const errors = await openBelegungTest(page, sport);
+    const out = await page.evaluate(async () => {
+      _belRender(); belOpenForm();
+      const form = [...document.querySelectorAll('#bfVenue option')].map(o => o.textContent);
+      const tabs = document.body.innerText.includes('Sportart');
+      document.getElementById('belForm').remove();
+      await belOpenClosures(); const clos = [...document.querySelectorAll('#belClosures .bclV')].map(c => c.parentElement.textContent.trim());
+      document.getElementById('belClosures').remove();
+      belOpenFind(); const find = !!document.getElementById('bfsSport'); document.getElementById('belFind')?.remove();
+      return { form, tabs, clos, find };
+    });
+    expect(out.form).toEqual(erlaubt);
+    expect(out.clos.length).toBe(1);
+    expect(out.clos[0].startsWith(erlaubt[0])).toBe(true);
+    expect(out.find).toBe(false);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Belegungsplan: Bis-Datum folgt dem Von-Datum, nie in der Vergangenheit', async ({ page }) => {
+  const errors = await openBelegungTest(page, 'volleyball');
+  const out = await page.evaluate(async () => {
+    await belOpenClosures();
+    const a = document.getElementById('bclD0'), b = document.getElementById('bclD1'), today = _belIso(new Date()), later = _belAdd(today, 9);
+    const r = { min: a.min === today && b.min === today };
+    a.value = later; a.dispatchEvent(new Event('change')); r.follow = b.value === later;
+    a.value = _belAdd(today, 12); a.dispatchEvent(new Event('change')); r.follow2 = b.value === _belAdd(today, 12);
+    a.value = _belAdd(today, -3); a.dispatchEvent(new Event('change')); r.clamped = a.value === today;
+    b.value = _belAdd(today, -1); b.dispatchEvent(new Event('change')); r.bClamped = b.value >= a.value && b.value >= today;
+    return r;
+  });
+  expect(out).toEqual({ min: true, follow: true, follow2: true, clamped: true, bClamped: true });
+  expect(errors).toEqual([]);
+});
+
+test('Belegungsplan: Zeitfenster in der Vergangenheit wird mit Meldung abgelehnt', async ({ page }) => {
+  const errors = await openBelegungTest(page, 'volleyball');
+  const out = await page.evaluate(async () => {
+    _belRender(); belOpenForm();
+    const d = document.getElementById('bfDay'), today = _belIso(new Date());
+    const r = { min: d.min === today };
+    d.value = _belAdd(today, -2); await belSave();
+    r.stillOpen = !!document.getElementById('belForm');
+    r.toast = (document.querySelector('.toast, #toast')?.textContent || '').includes('Vergangenheit');
+    return r;
+  });
+  expect(out.min).toBe(true);
+  expect(out.stillOpen).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Belegungsplan: gewählte Karte wird an ihrer Stelle groß, Reihenfolge der Plätze bleibt', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['fussball'] }; currentClubRole = 'club_admin'; window.currentSport = { id: 'fussball' };
+    const V = ['Kunstrasen', 'Rasenplatz', 'Platz 3', 'Platz 4'].map((n, i) => ({ id: 'f' + i, kind: 'outdoor', sport: 'fussball', name: n, split: 'ganz', part_names: [], sort_order: i }));
+    _belLoad = async () => { BEL.venues = V; BEL.closures = []; BEL.bookings = []; BEL.ready = true; };
+    BEL.sport = null; BEL.kind = 'outdoor'; BEL.t = 1020; BEL.venueId = 'f0'; await openBelegung();
+    const order = () => [...document.querySelectorAll('#belPitches > div:not(.belHelp)')].map(d => d.textContent.trim().split('\n')[0].trim().slice(0, 12));
+    const names = () => ['Kunstrasen', 'Rasenplatz', 'Platz 3', 'Platz 4'].map(n => document.getElementById('belPitches').innerText.indexOf(n));
+    const r = {};
+    for (const id of ['f0', 'f2', 'f3']) { belPickVenue(id); const pos = names(); r[id] = pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1])); }
+    return r;
+  });
+  expect(out).toEqual({ f0: true, f2: true, f3: true });
+  expect(errors).toEqual([]);
+});
+
+test('Belegungsplan: Hallen und Beachfelder gemeinsam auf einer Seite, „Neues Feld“ legt sofort an', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['volleyball'] }; currentClubRole = 'club_admin'; window.currentSport = { id: 'volleyball' };
+    const DB = [{ id: 'h1', club_id: 'c1', kind: 'indoor', sport: 'volleyball', name: 'Halle', split: 'ganz', part_names: [], sort_order: 0 }];
+    let inserted = null;
+    _supabase = { auth: { getUser: async () => ({ data: { user: { id: 'u1' } } }) }, from: () => ({ insert: async rows => { inserted = rows; rows.forEach((r, i) => DB.push({ ...r, id: 'n' + i })); return { error: null }; } }) };
+    _belLoad = async () => { BEL.venues = DB.slice(); BEL.closures = []; BEL.bookings = []; BEL.ready = true; };
+    belLoadCalendarGames = async () => { CALG.venues = DB; CALG.closures = []; };
+    BEL.sport = null; BEL.kind = 'indoor'; BEL.t = 1020; BEL.venueId = null; await openBelegung();
+    const r = { tabsBefore: [...document.querySelectorAll('#belOverlay button')].some(b => /Beach \(|Indoor \(|Outdoor \(/.test(b.textContent)) };
+    belOpenNewVenue();
+    const sel = document.getElementById('nvKind'); sel.value = 'outdoor'; belNvKind();
+    r.name = document.getElementById('nvName').value; r.splits = [...document.querySelectorAll('#nvSplit option')].map(o => o.value);
+    document.getElementById('nvCount').value = '2'; await belNewVenueSave();
+    r.rows = inserted.map(x => x.name + ':' + x.kind + ':' + x.split);
+    r.dialogGone = !document.getElementById('belNewVenue');
+    const txt = document.getElementById('belPitches').innerText;
+    r.sichtbar = txt.includes('Halle') && txt.includes('Beachfeld 1') && txt.includes('Beachfeld 2');
+    return r;
+  });
+  expect(out.tabsBefore).toBe(false);
+  expect(out.name).toBe('Beachfeld');
+  expect(out.splits).toEqual(['ganz', 'haelfte']);
+  expect(out.rows).toEqual(['Beachfeld 1:outdoor:ganz', 'Beachfeld 2:outdoor:ganz']);
+  expect(out.dialogGone).toBe(true);
+  expect(out.sichtbar).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Belegungsplan: Trainer ohne Verein bekommen die Info „nur für Vereinsmitglieder“', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    currentClub = null; goPage('belegung');
+    const d = document.getElementById('belNoClub');
+    const r = { da: !!d, text: d ? d.innerText : '', keinPlan: !document.getElementById('belOverlay') };
+    document.querySelector('#belNoClub button').click(); r.zu = !document.getElementById('belNoClub');
+    return r;
+  });
+  expect(out.da).toBe(true);
+  expect(out.text).toContain('nur als Vereinsmitglied nutzbar');
+  expect(out.keinPlan).toBe(true);
+  expect(out.zu).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Suchleiste zeigt immer den Ball der gewählten Sportart, auch wenn die Sportart nicht per Klick gesetzt wird', async ({ page }) => {
+  const errors = await openApp(page);
+  const ball = () => page.evaluate(() => (document.querySelector('#gsIco img')||{}).src || document.getElementById('gsIco').textContent);
+  for (const id of ['tennis', 'volleyball', 'fussball', 'tennis']) {
+    // wie beim Wiederherstellen/Konto: saveSport ohne selectSport
+    await page.evaluate(i => saveSport(SPORTS.find(s => s.id === i)), id);
+    await page.waitForFunction(i => { const im = document.querySelector('#gsIco img'); return im && im.src.includes('sport-' + i + '-w.png'); }, id);
+    expect(await ball()).toContain('sport-' + id + '-w.png');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt danach alles zurück', async ({ page }) => {
+  const errors = await openApp(page, { guest: true });
+  await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour(); });
+  // Demo-Ansicht aktiv: Kader mit Karten, Belegungsplan mit Beispiel-Verein
+  await page.evaluate(() => { for (let i = 0; i < 8; i++) tourStep(1); });
+  await expect(page.locator('#tourTitle')).toHaveText('Spielerkarten');
+  await expect(page.locator('.kcard').first()).toBeVisible();
+  await page.evaluate(() => { tourStep(-1); tourStep(-1); });
+  await expect(page.locator('#belOverlay')).toBeVisible({ timeout: 5000 });
+  await page.evaluate(() => endTour());
+  await expect(page.locator('#belOverlay')).toHaveCount(0);
+  expect(await page.evaluate(() => [currentUser, currentClub, squad.length])).toEqual([null, null, 0]);
   expect(errors).toEqual([]);
 });

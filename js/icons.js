@@ -38,6 +38,9 @@
     ball: '<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4zM12 8V3M15.5 10.5L20 9M14.2 14.5l2.8 3.5M9.8 14.5L7 18M8.5 10.5L4 9"/>',
     vball: '<circle cx="12" cy="12" r="9"/><path d="M12 3c-1 5 1 10 7 12M3.5 14c6 0 9-3 10-8.5M7 19.5c1-4 4-7 9.500-8"/>',
     tball: '<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5c4 3 4 10 0 13M18.500 5.500c-4 3-4 10 0 13"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    cards: '<rect x="4" y="6" width="11" height="15" rx="2"/><path d="M9 3h8a3 3 0 0 1 3 3v11"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
     dot: '<circle cx="12" cy="12" r="5"/>',
     bolt: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
     pin: '<path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/>',
@@ -54,7 +57,7 @@
   };
   var MAP = {
     '📋': 'list', '📝': 'list', '📄': 'doc', '📅': 'cal', '🗓': 'cal', '👤': 'user', '👥': 'users', '🧑': 'user',
-    '🧑‍🏫': 'coach', '🏫': 'coach', '✏': 'pencil', '🗑': 'trash', '🔒': 'lock', '🔐': 'lock', '🔑': 'key', '🔍': 'search',
+    '🧑‍🏫': 'coach', '🏫': 'coach', '✏': 'pencil', '🗑': 'trash', '🔒': 'lock', '🔐': 'lock', '🔑': 'key', '🔍': 'search', '🔎': 'search', '🌐': 'globe', '🃏': 'cards', '🧭': 'compass',
     '📚': 'book', '📖': 'book', '🏠': 'home', '⏱': 'clock', '⏰': 'clock', '⏳': 'hourglass', '💾': 'save', '⚠': 'warn',
     '⭐': 'star', '🏷': 'tag', '💬': 'chat', '⚙': 'gear', '🌙': 'moon', '☀': 'sun', '🏆': 'trophy', '🏅': 'trophy',
     '☕': 'cup', '🏟': 'stadium', '🏗': 'stadium', '🎯': 'target', '📬': 'mail', '🖼': 'img', '📲': 'phone', '📱': 'phone',
