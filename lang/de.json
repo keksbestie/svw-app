@@ -1562,7 +1562,7 @@
  "hilfe26.sp_s4": "Sportarten, die es noch nicht gibt, stehen als „Bald verfügbar“ da",
  "hilfe26.sp_titel": "Sportart & Hauptsportart",
  "hilfe26.sr_intro": "AssistCoach gibt es auf Deutsch, Englisch, Spanisch, Französisch und Türkisch.",
- "hilfe26.sr_s1": "Flagge oben rechts antippen (auf der Startseite gibt es sie auch) und eine Sprache wählen",
+ "hilfe26.sr_s1": "Oben rechts die Sprachwahl „DE“ antippen (auf der Startseite gibt es sie auch) und eine Sprache wählen",
  "hilfe26.sr_s2": "Die App merkt sich deine Wahl",
  "hilfe26.sr_s3": "Übungstexte und Tags werden nach und nach automatisch übersetzt, bis dahin können sie noch Deutsch sein. AGB, Datenschutz und Impressum bleiben Deutsch",
  "hilfe26.sr_titel": "Sprache wechseln",
@@ -1775,12 +1775,9 @@
  "submit.zuruck_zum_login": "Zurück zum Login",
  "submit.zuspielring": "Zuspielring",
  "tour.platzbelegung_text": "Im Verein siehst du hier, wer wann auf welchem Platz oder in welcher Halle trainiert oder spielt. Du findest freie Zeiten und trägst eigene Zeitfenster ein.",
- "tour.platzbelegung_text_mobil": "Unter Mehr findest du die Platzbelegung. Im Verein siehst du dort, wer wann auf welchem Platz oder in welcher Halle trainiert oder spielt, und trägst eigene Zeitfenster ein.",
  "tour.platzbelegung_titel": "Platzbelegung",
  "tour.spielerkarten_text": "In Mein Kader sehen deine Spieler:innen wie Sammelkarten aus. Tippe eine Karte an: Sie dreht sich um und zeigt die Notizen. Dort kannst du die Karte auch drucken.",
  "tour.spielerkarten_titel": "Spielerkarten",
- "tour.sportart_text": "Hier siehst du, für welche Sportart du gerade planst. Bei der Anmeldung wählst du deine Hauptsportart, weitere schaltest du im Konto frei. Mit „ändern“ wechselst du.",
- "tour.sportart_titel": "Deine Sportart",
- "tour.sprache_text": "Mit der Flagge wechselst du die Sprache: Deutsch, Englisch, Spanisch, Französisch oder Türkisch.",
+ "tour.sprache_text": "Hier änderst du die Sprache der App: Deutsch, Englisch, Spanisch, Französisch oder Türkisch.",
  "tour.sprache_titel": "Sprache"
 }

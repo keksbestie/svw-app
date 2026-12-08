@@ -1562,7 +1562,7 @@
  "hilfe26.sp_s4": "Henüz olmayan sporlar „yakında“ olarak görünür",
  "hilfe26.sp_titel": "Spor dalı ve ana spor",
  "hilfe26.sr_intro": "AssistCoach Almanca, İngilizce, İspanyolca, Fransızca ve Türkçe olarak mevcuttur.",
- "hilfe26.sr_s1": "Sağ üstteki bayrağa dokun (ana sayfada da var) ve bir dil seç",
+ "hilfe26.sr_s1": "Sağ üstteki dil seçimine „DE“ dokun (ana sayfada da var) ve bir dil seç",
  "hilfe26.sr_s2": "Uygulama seçimini hatırlar",
  "hilfe26.sr_s3": "Alıştırma metinleri ve etiketler zamanla otomatik çevrilir; o zamana kadar Almanca kalabilir. Şartlar, gizlilik ve künye Almanca kalır",
  "hilfe26.sr_titel": "Dili değiştir",
@@ -1775,12 +1775,9 @@
  "submit.zuruck_zum_login": "Girişe dön",
  "submit.zuspielring": "Pas halkası",
  "tour.platzbelegung_text": "Kulübünde burada kimin ne zaman hangi sahada veya salonda antrenman yaptığını ya da maç oynadığını görürsün. Boş saatleri bulur ve kendi zaman aralıklarını eklersin.",
- "tour.platzbelegung_text_mobil": "Daha Fazla altında saha doluluğunu bulursun. Kulübünde kimin ne zaman hangi sahada veya salonda antrenman yaptığını ya da maç oynadığını görür ve kendi zaman aralıklarını eklersin.",
  "tour.platzbelegung_titel": "Saha doluluğu",
  "tour.spielerkarten_text": "Kadrom bölümünde oyuncuların koleksiyon kartı gibi görünür. Bir karta dokun: Kart döner ve notları gösterir. Kartı orada yazdırabilirsin.",
  "tour.spielerkarten_titel": "Oyuncu kartları",
- "tour.sportart_text": "Burada şu anda hangi spor için plan yaptığını görürsün. Kayıt olurken ana sporunu seçersin, diğerlerini hesabında açarsın. „değiştir“ ile değiştirirsin.",
- "tour.sportart_titel": "Spor dalın",
- "tour.sprache_text": "Bayrakla dili değiştirirsin: Almanca, İngilizce, İspanyolca, Fransızca veya Türkçe.",
+ "tour.sprache_text": "Burada uygulamanın dilini değiştirirsin: Almanca, İngilizce, İspanyolca, Fransızca veya Türkçe.",
  "tour.sprache_titel": "Dil"
 }
