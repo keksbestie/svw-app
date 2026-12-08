@@ -6,7 +6,9 @@ const BEL = { kind: 'outdoor', sport: null, t: null, view: 'uebersicht', date: n
 const BEL_H0 = 7, BEL_H1 = 23, BEL_HH = 44; // sichtbarer Zeitraum und Höhe pro Stunde (px)
 const BEL_KINDS = { training: 'Training', spiel: 'Spiel', sonstiges: 'Sonstiges' };
 const BEL_FORMS = { '11er': '11er', '9er': '9er', '7er': '7er', spielfest: 'Spielfest', '5er_twin': '5er-Twin', '7er_twin': '7er-Twin' };
-const BEL_SPLITS = { ganz: 'Ganz', haelfte: 'In Hälften', drittel: 'In Dritteln', viertel: 'In Vierteln' };
+const BEL_SPLITS = { ganz: 'Ganz', haelfte: 'In Hälften', viertel: 'In Vierteln' };
+// Wählbare Teilung: Volleyball/Tennis nur ganz oder halb, Fußball zusätzlich Viertel (ein vorhandener anderer Wert bleibt auswählbar)
+const _belSplitOpts = (sport, cur) => [...new Set([...Object.keys(BEL_SPLITS).filter(k => sport === 'fussball' || k !== 'viertel'), cur])];
 const BEL_WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const BEL_COL = { training: ['rgba(26,127,75,.6)', '#2d9a5c'], spiel: ['rgba(229,160,40,.55)', '#e5a028'], sonstiges: ['rgba(120,130,150,.5)', '#8a96ad'], sperre: ['rgba(229,57,53,.5)', '#e53935'], twin: ['rgba(70,140,230,.55)', '#4f8fe0'], fest: ['rgba(190,90,220,.55)', '#be5adc'] };
 
@@ -429,7 +431,7 @@ function belRenderVenues() {
     return `<div id="belv_${esc(it.id)}" style="border:1px solid ${it.isNew ? 'rgba(45,154,92,.7)' : 'var(--border)'};border-radius:14px;padding:16px;margin-bottom:14px;${it.deleted ? 'opacity:.45;' : ''}">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <input class="fc" style="flex:1;min-width:140px;" value="${esc(it.name)}" maxlength="60" ${it.deleted ? 'disabled' : ''} oninput="belvSet('${escJs(it.id)}','name',this.value)">
-        <select class="fc" style="width:auto;" ${it.deleted ? 'disabled' : ''} onchange="belvSplit('${escJs(it.id)}',this.value)">${Object.entries(BEL_SPLITS).map(([k, l]) => `<option value="${k}" ${it.split === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <select class="fc" style="width:auto;" ${it.deleted ? 'disabled' : ''} onchange="belvSplit('${escJs(it.id)}',this.value)">${_belSplitOpts(BEL.sport, it.split).map(k => `<option value="${k}" ${it.split === k ? 'selected' : ''}>${BEL_SPLITS[k] || 'In Dritteln'}</option>`).join('')}</select>
         <button type="button" class="bpl gy" style="padding:10px 12px;" ${idx === 0 ? 'disabled' : ''} onclick="belvMove('${escJs(it.id)}',-1)" title="Nach oben">▲</button>
         <button type="button" class="bpl gy" style="padding:10px 12px;" ${idx === sameKind.length - 1 ? 'disabled' : ''} onclick="belvMove('${escJs(it.id)}',1)" title="Nach unten">▼</button>
         <button type="button" class="bpl gy" style="padding:10px 12px;color:#f87171;border-color:rgba(248,113,113,.45);" onclick="belvDel('${escJs(it.id)}')" title="${it.deleted ? 'Löschen rückgängig' : 'Löschen'}">${it.deleted ? '↩' : '✕'}</button></div>
@@ -449,7 +451,7 @@ function belRenderVenues() {
       ${kindSel}
       <div style="display:flex;gap:12px;"><input class="fc" style="flex:1;" id="nvName" placeholder="Name" value="${esc(one)}"><input class="fc" style="width:80px;" id="nvCount" type="number" min="1" max="12" value="1" title="Anzahl"></div>
       <div class="belHelp" style="margin:10px 0 12px;">Bei mehreren Stück werden sie durchnummeriert (z. B. ${esc(one)} 1, ${esc(one)} 2 …). Umbenennen kannst du sie danach hier einzeln.</div>
-      <select class="fc" id="nvSplit" style="margin:0 0 14px;">${Object.entries(BEL_SPLITS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+      <select class="fc" id="nvSplit" style="margin:0 0 14px;">${_belSplitOpts(BEL.sport, 'ganz').map(k => `<option value="${k}">${BEL_SPLITS[k]}</option>`).join('')}</select>
       <button type="button" class="bpl gy" style="width:100%;min-height:50px;" onclick="belvAdd()">＋ Zur Liste hinzufügen</button>
     </div>
     <div class="belAct"><button type="button" class="bpl gy" onclick="belvClose()">Abbrechen</button><button type="button" class="bpl gr" id="belvDone" style="border-radius:999px;" onclick="belvSave()">Fertig${dirty ? ' – speichern' : ''}</button></div></div>`;
@@ -634,8 +636,8 @@ function _belPitchHtml(v, mini) {
       if (seen.has(b.id)) return; seen.add(b.id);
       const ps = at.map((x, i) => (x.length === 1 && x[0].id === b.id ? i : -1)).filter(i => i >= 0); if (!ps.length) return;
       if (geo) { // Halle/Beach/Tennis: Kasten in der Feldhälfte links vom Netz bzw. der Mittellinie, über der belegten Fläche
-        const rs = ps.map(i => geo.rect(i)), x0 = Math.min(...rs.map(q => q.x)), x1 = Math.max(...rs.map(q => q.x + geo.pw)), top = Math.min(...rs.map(q => q.y)), cx = (x0 + x1) / 2, cyy = top + geo.ph * 0.3;
-        out2.push(`<div style="position:absolute;left:${cx / geo.W * 100}%;top:${cyy / geo.H * 100}%;transform:translate(-50%,-50%);width:max-content;max-width:${(x1 - x0) / geo.W * 100 - 2}%;z-index:3;pointer-events:none;text-align:center;background:rgba(0,0,0,.6);border-radius:8px;padding:${geo.cols >= 3 || names.length >= 4 ? '2px 4px' : '3px 8px'};color:#fff;-webkit-text-fill-color:#fff;"><div style="font-size:${geo.cols >= 3 || names.length >= 4 ? 'clamp(11px,1.1vw,15px)' : 'clamp(13px,1.5vw,18px)'};font-weight:800;line-height:1.15;">${esc(_belTitle(b))}</div><div style="font-size:${geo.cols >= 3 || names.length >= 4 ? '10px' : '12px'};opacity:.95;">${_belHm(b.start_time)}–${_belHm(b.end_time)}</div></div>`);
+        const rs = ps.map(i => geo.rect(i)), x0 = Math.min(...rs.map(q => q.x)), x1 = Math.max(...rs.map(q => q.x + q.w)), top = Math.min(...rs.map(q => q.y)), bot = Math.max(...rs.map(q => q.y + q.h)), cx = (x0 + x1) / 2, cyy = top + (bot - top) * 0.3;
+        out2.push(`<div style="position:absolute;left:${cx / geo.W * 100}%;top:${cyy / geo.H * 100}%;transform:translate(-50%,-50%);width:max-content;max-width:${(x1 - x0) / geo.W * 100 - 2}%;z-index:3;pointer-events:none;text-align:center;background:rgba(0,0,0,.6);border-radius:8px;padding:${names.length >= 4 ? '2px 4px' : '3px 8px'};color:#fff;-webkit-text-fill-color:#fff;"><div style="font-size:${names.length >= 4 ? 'clamp(11px,1.1vw,15px)' : 'clamp(13px,1.5vw,18px)'};font-weight:800;line-height:1.15;">${esc(_belTitle(b))}</div><div style="font-size:${names.length >= 4 ? '10px' : '12px'};opacity:.95;">${_belHm(b.start_time)}–${_belHm(b.end_time)}</div></div>`);
         return;
       }
       const c = ps.map(i => i % cols), r = ps.map(i => Math.floor(i / cols)), x0 = Math.min(...c), x1 = Math.max(...c) + 1, y0 = Math.min(...r), y1 = Math.max(...r) + 1;
@@ -657,7 +659,7 @@ function _belPitchHtml(v, mini) {
   };
   const hallHtml = isMini => {
     const colors = names.map((n, i) => { const o = at[i], first = o[0]; return first ? (o.length > 1 ? 'rgba(229,57,53,.7)' : _belBlockColor(first)[0]) : null; });
-    const cl = names.map((n, i) => { const r = geo.rect(i); return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:absolute;left:${r.x / geo.W * 100}%;top:${r.y / geo.H * 100}%;width:${geo.pw / geo.W * 100}%;height:${geo.ph / geo.H * 100}%;display:flex;align-items:center;justify-content:center;cursor:pointer;">${cellText(n, i)}</div>`; }).join('');
+    const cl = names.map((n, i) => { const r = geo.rect(i); return `<div onclick="belPartTap('${escJs(v.id)}',${i})" style="position:absolute;left:${r.x / geo.W * 100}%;top:${r.y / geo.H * 100}%;width:${r.w / geo.W * 100}%;height:${r.h / geo.H * 100}%;display:flex;align-items:center;justify-content:center;cursor:pointer;">${cellText(n, i)}</div>`; }).join('');
     return `<div style="position:relative;width:min(100%,${(72 * geo.W / geo.H).toFixed(1)}vh);aspect-ratio:${geo.W}/${geo.H};margin:0 auto;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2);">${_belHallSvg(spec, geo, names.length, colors)}${cl}${isMini ? '' : bookLabels()}</div>`;
   };
   const cells = mode !== 'pitch' ? '' : names.map((n, i) => {
@@ -1018,16 +1020,16 @@ const _bL = 'stroke="rgba(255,255,255,.55)" stroke-width="1" fill="none" vector-
 const _bNet = 'stroke="rgba(255,255,255,.9)" stroke-width="2" vector-effect="non-scaling-stroke"';
 const _bPost = (x, y) => `<circle cx="${x}" cy="${y}" r=".3" fill="#d8dde6"/>`;
 const BEL_CT = {
-  vbHall: { cw: 18, ch: 9, m: 3, floor: '#2b2620', court: '#3a3228', lines: (x, y) =>
+  vbHall: { cw: 18, ch: 9, m: 3, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="18" height="9" ${_bL}/><line x1="${x + 6}" y1="${y}" x2="${x + 6}" y2="${y + 9}" ${_bL}/><line x1="${x + 12}" y1="${y}" x2="${x + 12}" y2="${y + 9}" ${_bL}/><line x1="${x + 9}" y1="${y - .5}" x2="${x + 9}" y2="${y + 9.5}" ${_bNet}/>${_bPost(x + 9, y - .5)}${_bPost(x + 9, y + 9.5)}` },
-  beach: { cw: 16, ch: 8, m: 3, floor: '#3b3527', court: '#51472f', lines: (x, y) =>
+  beach: { cw: 16, ch: 8, m: 3, floor: '#161a1e', court: '#4d4c45', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="16" height="8" stroke="rgba(110,160,235,.85)" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/><line x1="${x + 8}" y1="${y - .5}" x2="${x + 8}" y2="${y + 8.5}" ${_bNet}/>${_bPost(x + 8, y - .5)}${_bPost(x + 8, y + 8.5)}` },
-  futsal: { cw: 40, ch: 20, m: 2, floor: '#222e3a', court: '#2c3d4f', lines: (x, y) =>
+  futsal: { cw: 40, ch: 20, m: 2, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="40" height="20" ${_bL}/><line x1="${x + 20}" y1="${y}" x2="${x + 20}" y2="${y + 20}" ${_bL}/><circle cx="${x + 20}" cy="${y + 10}" r="3" ${_bL}/>
     <path d="M${x} ${y + 4}A6 6 0 0 1 ${x + 6} ${y + 10}A6 6 0 0 1 ${x} ${y + 16}" ${_bL}/><path d="M${x + 40} ${y + 4}A6 6 0 0 0 ${x + 34} ${y + 10}A6 6 0 0 0 ${x + 40} ${y + 16}" ${_bL}/>
     <rect x="${x - 1}" y="${y + 8.5}" width="1" height="3" ${_bL}/><rect x="${x + 40}" y="${y + 8.5}" width="1" height="3" ${_bL}/>` },
-  tennis: { cw: 23.77, ch: 10.97, m: 4, floor: '#3a2a25', court: '#4d332b', lines: (x, y) => _bTennis(x, y) },
-  tennisIn: { cw: 23.77, ch: 10.97, m: 4, floor: '#232d3b', court: '#2c3d52', lines: (x, y) => _bTennis(x, y) }
+  tennis: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) },
+  tennisIn: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) }
 };
 function _bTennis(x0, y0) {
   const L = 23.77, W = 10.97, mx = x0 + L / 2, a = 1.37;
@@ -1035,15 +1037,16 @@ function _bTennis(x0, y0) {
     <line x1="${mx - 6.4}" y1="${y0 + a}" x2="${mx - 6.4}" y2="${y0 + W - a}" ${_bL}/><line x1="${mx + 6.4}" y1="${y0 + a}" x2="${mx + 6.4}" y2="${y0 + W - a}" ${_bL}/>
     <line x1="${mx - 6.4}" y1="${y0 + W / 2}" x2="${mx + 6.4}" y2="${y0 + W / 2}" ${_bL}/><line x1="${mx}" y1="${y0 - .6}" x2="${mx}" y2="${y0 + W + .6}" ${_bNet}/>`;
 }
-// Anordnung der Felder: hochkant (Netz quer), 1–3 Felder nebeneinander, 4 als 2 × 2; ein einzelnes Feld füllt die Fläche fast ganz (kleiner Rand)
+// Ein Feld, hochkant (Netz quer): Teile sind Abschnitte dieses Feldes – 2 = obere/untere Hälfte, 3 = Streifen, 4 = 2 × 2. Das Feld füllt die Fläche (1 m Rand).
 function _belHallGeo(spec, n) {
-  const cols = n === 4 ? 2 : n, rows = n === 4 ? 2 : 1, pw = spec.ch, ph = spec.cw, g = Math.min(spec.m, 1), m = g; // Felder füllen die Grafik, nur schmaler Rand und Abstand
-  return { W: 2 * m + cols * pw + (cols - 1) * g, H: 2 * m + rows * ph + (rows - 1) * g, cols, rows, pw, ph, rect: i => ({ x: m + (i % cols) * (pw + g), y: m + Math.floor(i / cols) * (ph + g) }) };
+  const m = 1, pw = spec.ch, ph = spec.cw, cols = n === 4 ? 2 : 1, rows = n === 4 ? 2 : n;
+  return { W: pw + 2 * m, H: ph + 2 * m, cols, rows, pw, ph, m, rect: i => ({ x: m + (i % cols) * pw / cols, y: m + Math.floor(i / cols) * ph / rows, w: pw / cols, h: ph / rows }) };
 }
 // colors[i] = Belegungsfarbe des Teils i (färbt nur das Spielfeld, der Hallenboden bleibt neutral)
 function _belHallSvg(spec, geo, n, colors) {
-  let b = `<rect width="${geo.W}" height="${geo.H}" fill="${spec.floor}"/>`;
-  for (let i = 0; i < n; i++) { const r = geo.rect(i), c = colors && colors[i]; b += `<rect x="${r.x}" y="${r.y}" width="${geo.pw}" height="${geo.ph}" fill="${spec.court}"/>${c ? `<rect x="${r.x}" y="${r.y}" width="${geo.pw}" height="${geo.ph}" fill="${c}"/>` : ''}<g transform="translate(${r.x},${r.y}) matrix(0,1,1,0,0,0)">${spec.lines(0, 0)}</g>`; }
+  let b = `<rect width="${geo.W}" height="${geo.H}" fill="${spec.floor}"/><rect x="${geo.m}" y="${geo.m}" width="${geo.pw}" height="${geo.ph}" fill="${spec.court}"/>`;
+  for (let i = 0; i < n; i++) { const r = geo.rect(i), c = colors && colors[i]; if (c) b += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${c}"/>`; }
+  b += `<g transform="translate(${geo.m},${geo.m}) matrix(0,1,1,0,0,0)">${spec.lines(0, 0)}</g>`;
   return `<svg viewBox="0 0 ${geo.W} ${geo.H}" preserveAspectRatio="none" style="position:absolute;inset:0;display:block;width:100%;height:100%;" aria-hidden="true">${b}</svg>`;
 }
 function _belCourtSpec(v) {

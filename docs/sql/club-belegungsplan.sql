@@ -9,7 +9,7 @@ create table if not exists public.club_venues (
   club_id uuid not null references public.clubs(id) on delete cascade,
   kind text not null check (kind in ('outdoor','indoor')),
   name text not null check (char_length(name) between 1 and 60),
-  split text not null default 'ganz' check (split in ('ganz','haelfte','drittel','viertel')),
+  split text not null default 'ganz' check (split in ('ganz','haelfte','viertel')),
   part_names jsonb not null default '[]'::jsonb check (jsonb_typeof(part_names) = 'array' and jsonb_array_length(part_names) <= 4),
   sort_order int not null default 0,
   created_at timestamptz not null default now()
@@ -126,7 +126,3 @@ create policy club_closures_admin_write on public.club_closures for all
 
 -- Termin freigeben: einzelne Tage eines Zeitfensters (z. B. Training fällt aus) gelten als frei, die Serie bleibt bestehen
 alter table public.club_bookings add column if not exists released_dates date[] not null default '{}';
-
--- Hallen in Dritteln (Dreifachhalle: drei vollständige Felder)
-alter table public.club_venues drop constraint if exists club_venues_split_check;
-alter table public.club_venues add constraint club_venues_split_check check (split in ('ganz','haelfte','drittel','viertel'));
