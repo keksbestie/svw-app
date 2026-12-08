@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="de"><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{width:1400px;height:900px;background:#0c100d;color:#e8ede8;font:14px 'Segoe UI',sans-serif;padding:28px;display:flex;gap:24px}
+.glass{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;backdrop-filter:blur(8px)}
+h1{font-size:22px;font-weight:800}.sub{color:#9aaa9a;font-size:12px}
+.main{flex:1;padding:18px;display:flex;flex-direction:column}
+.tabs{display:flex;gap:8px;margin:10px 0 14px}.tab{padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.06);font-size:12px}.tab.on{background:#1a7f4b;font-weight:700}
+.grid{position:relative;flex:1;display:grid;grid-template-columns:54px repeat(7,1fr);grid-template-rows:34px repeat(8,1fr)}
+.hd{font-size:11px;color:#9aaa9a;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);padding-top:4px}.hd b{display:block;color:#e8ede8;font-size:12px}
+.t{font-size:11px;color:#5a6a5a;border-top:1px solid rgba(255,255,255,.06);padding-top:2px}
+.c{border-top:1px solid rgba(255,255,255,.06);border-left:1px dashed rgba(255,255,255,.07)}
+.b{margin:2px;border-radius:9px;padding:6px 8px;font-size:11px;font-weight:600;line-height:1.3;overflow:hidden}
+.tr{background:rgba(26,127,75,.55);border:1px solid #2d9a5c}.sp{background:rgba(229,160,40,.5);border:1px solid #e5a028}.tw{background:rgba(70,140,230,.5);border:1px solid #4f8fe0}.fest{background:rgba(190,90,220,.5);border:1px solid #be5adc}
+.warn{background:repeating-linear-gradient(45deg,rgba(229,57,53,.5),rgba(229,57,53,.5) 6px,rgba(229,57,53,.3) 6px,rgba(229,57,53,.3) 12px);border:1px solid #e53935}
+.b small{display:block;font-weight:400;opacity:.85}
+.side{width:340px;padding:18px;display:flex;flex-direction:column;gap:11px}
+label{font-size:11px;color:#9aaa9a;display:block;margin-bottom:3px}.f{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:8px 10px;font-size:13px}
+.row{display:flex;gap:8px}.row>*{flex:1}.chip{padding:7px;border-radius:9px;text-align:center;background:rgba(255,255,255,.07);font-size:12px;border:1px solid rgba(255,255,255,.1)}.chip.on{background:#1a7f4b;border-color:#2d9a5c;font-weight:700}
+.btn{background:#1a7f4b;border-radius:10px;padding:10px;text-align:center;font-weight:800;margin-top:4px}
+.al{background:rgba(229,57,53,.18);border:1px solid #e53935;border-radius:10px;padding:8px 10px;font-size:12px}
+</style><body>
+<div class="glass main">
+<div style="display:flex;justify-content:space-between;align-items:end"><div><h1>Belegungsplan</h1><div class="sub">SV Musterstadt · Outdoor · Woche 14.–20. Dez</div></div><div class="sub">◀ Heute ▶ &nbsp; Tag | <b style="color:#fff">Woche</b></div></div>
+<div class="tabs"><span class="tab on">☀ Outdoor (Plätze)</span><span class="tab">🏠 Indoor (Hallen)</span><span class="tab">Filter: alle Teams</span></div>
+<div class="grid"><div></div><div class="hd"><b>Platz 1</b>Hauptplatz</div><div class="hd"><b>Platz 2 · A</b>Hälfte</div><div class="hd"><b>Platz 2 · B</b>Hälfte</div><div class="hd"><b>Platz 3 · A</b>Viertel</div><div class="hd"><b>Platz 3 · B</b>Viertel</div><div class="hd"><b>Platz 3 · C</b>Viertel</div><div class="hd"><b>Platz 3 · D</b>Viertel</div><div class="t" style="grid-row:2;grid-column:1">16:00</div><div class="t" style="grid-row:3;grid-column:1">17:00</div><div class="t" style="grid-row:4;grid-column:1">18:00</div><div class="t" style="grid-row:5;grid-column:1">19:00</div><div class="t" style="grid-row:6;grid-column:1">20:00</div><div class="t" style="grid-row:7;grid-column:1">21:00</div><div class="t" style="grid-row:8;grid-column:1">22:00</div><div class="t" style="grid-row:9;grid-column:1">23:00</div><div style="grid-row:2/10;grid-column:2/9;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(12.5% - 1px),rgba(255,255,255,.07) calc(12.5% - 1px),rgba(255,255,255,.07) 12.5%)"></div><div style="grid-row:2/4;grid-column:2/3"><div class="b tr" style="height:calc(100% - 4px)">Training U9<small>16:00–17:30 · ganzer Platz</small></div></div><div style="grid-row:3/5;grid-column:3/4"><div class="b tr" style="height:calc(100% - 4px)">Training U11<small>17:00–18:30 · ½ Platz</small></div></div><div style="grid-row:3/5;grid-column:4/5"><div class="b tr" style="height:calc(100% - 4px)">Training U12<small>17:00–18:30 · ½ Platz</small></div></div><div style="grid-row:4/7;grid-column:2/3"><div class="b sp" style="height:calc(100% - 4px)">Spiel U15 · 11er<small>18:00–21:00 · ganzer Platz<br>Anstoß 18:30</small></div></div><div style="grid-row:4/6;grid-column:5/6"><div class="b tr" style="height:calc(100% - 4px)">Training U7<small>18:00–19:30 · ¼ (3 A)</small></div></div><div style="grid-row:4/6;grid-column:7/8"><div class="b tr" style="height:calc(100% - 4px)">Training U8<small>18:00–19:30 · ¼ (3 C)</small></div></div><div style="grid-row:5/7;grid-column:3/4"><div class="b warn" style="height:calc(100% - 4px)">⚠ Überschneidung<small>19:00–20:30 · Training Herren und Spiel U17 (9er) wollen beide Hälfte A</small></div></div><div style="grid-row:6/8;grid-column:5/9"><div class="b tw" style="height:calc(100% - 4px)">7er-Twin U11<small>19:30–21:00 · zwei Felder, je ¼ Platz (3 A–D)</small></div></div></div></div>
+<div class="glass side">
+<h1 style="font-size:18px">Zeitfenster anlegen</h1>
+<div><label>Art</label><div class="row"><div class="chip">Training</div><div class="chip on">Spiel</div><div class="chip">Sonstiges</div></div></div>
+<div><label>Spielform</label><div class="row"><div class="chip">11er</div><div class="chip on">9er</div><div class="chip">7er</div></div><div class="row" style="margin-top:6px"><div class="chip">Spielfest</div><div class="chip">5er-Twin</div><div class="chip">7er-Twin</div><div class="chip">9er-Twin</div></div></div>
+<div><label>Team</label><div class="f">U13 · Kreisliga</div></div>
+<div class="row"><div><label>Datum</label><div class="f">Sa, 19.12.</div></div><div><label>Von – bis</label><div class="f">10:00–12:00</div></div></div>
+<div><label>Platz</label><div class="f">Platz 2 (Kunstrasen)</div></div>
+<div><label>Anteil des Platzes</label><div class="row"><div class="chip">¼</div><div class="chip on">½</div><div class="chip">Ganz</div></div><div class="sub" style="margin-top:4px">Vorschlag für 9er: ½ Platz · Teil A oder B wählen</div></div>
+<div><label>Wiederholen</label><div class="f">jede Woche bis 28.03.</div></div>
+<div class="al">⚠ Hälfte A ist 10:00–11:00 schon durch „Training Herren“ belegt. Trotzdem speichern oder anderen Teil wählen.</div>
+<div class="btn">Speichern</div></div>
+</body></html>
