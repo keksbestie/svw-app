@@ -30,7 +30,9 @@ function _belKinds(sport) {
   return ['outdoor', 'indoor'];
 }
 function _belFixKind() { const ks = _belKinds(BEL.sport); if (!ks.includes(BEL.kind)) BEL.kind = ks[0]; }
-const _belVenues = () => BEL.venues.filter(v => v.kind === BEL.kind && (v.sport || 'fussball') === BEL.sport);
+const _belVenues = () => BEL.venues.filter(v => (v.sport || 'fussball') === BEL.sport); // alle Plätze und Hallen der Sportart auf einer Seite
+const _belNounAll = sport => sport === 'volleyball' ? 'Halle / Beachfeld' : 'Platz / Halle';
+const _belTypeHint = v => _belNoun(v.kind, v.sport || 'fussball').art;
 // Uhrzeit-Auswahl in 15-Minuten-Schritten (Liste statt Durchscrollen aller Minuten); krumme Bestandszeiten (z. B. 17:10) bleiben erhalten
 const _belQ = t => { if (!t) return ''; const m = Math.round(_belMin(t) / 15) * 15; return _belT(Math.min(m, 23 * 60 + 45)); };
 function _belTsel(id, val, o) {
@@ -100,8 +102,21 @@ function _belCss() {
 @media(max-width:520px){.belDlg{padding:22px 18px 20px;border-radius:16px}.belGrid.one{grid-template-columns:minmax(0,1fr)}.belT{font-size:23px}.belAct .bpl{min-height:52px}}`;
   document.head.appendChild(s);
 }
+// Info für Trainer ohne Verein: Der Belegungsplan gehört zum Verein
+function belNoClubInfo() {
+  document.getElementById('belNoClub')?.remove(); _belCss();
+  const m = document.createElement('div'); m.id = 'belNoClub';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9800;display:flex;overflow-y:auto;padding:14px;';
+  m.innerHTML = `<div class="belDlg" role="dialog" aria-modal="true" style="text-align:center;">
+    <div style="font-size:44px;line-height:1;margin-bottom:10px;">🏟️</div>
+    <div class="belT">Nur für Vereinsmitglieder</div>
+    <div style="font-size:15px;line-height:1.55;color:var(--text-2);margin:6px 0 20px;">Der Belegungsplan ist nur als Vereinsmitglied nutzbar. Tritt einem Verein bei oder lass dich von deiner Vereins-Leitung einladen.</div>
+    <div class="belAct" style="justify-content:center;"><button type="button" class="bpl gr" style="min-width:160px;" onclick="document.getElementById('belNoClub').remove()">Verstanden</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+}
 async function openBelegung() {
-  if (!currentClub) return;
+  if (typeof currentClub === 'undefined' || !currentClub) { belNoClubInfo(); return; }
   _belCss();
   document.getElementById('belOverlay')?.remove();
   BEL.date = BEL.date || _belIso(new Date());
@@ -203,7 +218,7 @@ function _belRender() {
   if (!BEL.ready) {
     cols = '<div style="padding:30px;color:var(--text-2);text-align:center;">Der Belegungsplan ist noch nicht eingerichtet. Die Datenbank-Tabellen fehlen noch.</div>';
   } else if (!venues.length) {
-    cols = `<div style="padding:30px;color:var(--text-2);text-align:center;">Noch ${BEL.kind === 'outdoor' ? (BEL.sport === 'volleyball' ? 'kein Beachfeld' : 'kein Platz') : 'keine Halle'} angelegt.${admin ? '<div style="margin-top:14px;"><button class="bpl gr" onclick="belOpenVenues()">＋ ' + (BEL.kind === 'outdoor' ? 'Plätze' : 'Hallen') + ' anlegen und beschriften</button></div>' : ' Die Vereins-Leitung kann das unter „Plätze verwalten“ einrichten.'}</div>`;
+    cols = `<div style="padding:30px;color:var(--text-2);text-align:center;">Noch kein Platz bzw. keine Halle angelegt.${admin ? '<div style="margin-top:14px;"><button class="bpl gr" onclick="belOpenNewVenue()">＋ Neues Feld anlegen</button></div>' : ' Die Vereins-Leitung kann das mit „Neues Feld“ einrichten.'}</div>`;
   } else if (BEL.view === 'uebersicht') {
     nav = `<button class="bpl gy" onclick="belShift(-1)">◀</button><b style="min-width:110px;text-align:center;">${_belLabelDate(BEL.date)}</b><button class="bpl gy" onclick="belShift(1)">▶</button>`;
   } else if (BEL.view === 'frei') {
@@ -228,12 +243,12 @@ function _belRender() {
       <div style="flex:1;"></div>
       ${venues.length ? '<button class="bpl gy" onclick="belOpenFind()">🔍 Freie Plätze</button>' : ''}
       ${admin ? '<button class="bpl gy" onclick="belOpenClosures()">⛔ Sperrzeit</button>' : ''}
-      ${admin ? '<button class="bpl gy" onclick="belOpenVenues()">⚙ Plätze verwalten</button>' : ''}
+      ${admin ? '<button class="bpl gy" onclick="belOpenNewVenue()">＋ Neues Feld</button>' : ''}
+      ${admin && venues.length ? '<button class="bpl gy" onclick="belOpenVenues()">⚙ Bearbeiten</button>' : ''}
       ${venues.length ? '<button class="bpl gr" onclick="belOpenForm()">＋ Zeitfenster</button>' : ''}
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;padding:8px 14px;">
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      ${_belKinds(BEL.sport).length > 1 ? _belKinds(BEL.sport).map(k => tab(k, _belKindLabel(k, BEL.sport))).join('') : ''}
      </div>
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;">${sw('uebersicht', 'Übersicht')}${sw('tag', 'Tag')}${sw('woche', 'Woche')}${sw('frei', 'Freie Fläche')}</div>
@@ -278,7 +293,7 @@ function belOpenForm(id) {
       <label style="display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;"><input ${dis} id="bfCal" type="checkbox" style="margin-top:2px;accent-color:var(--accent,#2d9a5c);width:18px;height:18px;flex-shrink:0;" ${f.in_calendar === false ? '' : 'checked'}><span style="font-size:13px;line-height:1.35;"><b>Im Kalender eintragen</b><br><span style="font-size:11px;color:var(--text-3);">Der Spieltag erscheint automatisch im Kalender der Mannschaft und des Vereins. Häkchen entfernen, wenn er dort nicht stehen soll.</span></span></label></div>
     <label class="belL">Team / Mannschaft</label><input ${dis} id="bfTeam" class="fc" list="bfTeams" placeholder="z. B. U13" value="${esc(f.team || '')}"><datalist id="bfTeams">${teams.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
     <div id="bfTitleWrap" style="display:${f.kind === 'sonstiges' ? 'block' : 'none'};"><label class="belL">Bezeichnung</label><input ${dis} id="bfTitle" class="fc" value="${esc(f.title || '')}"></div>
-    <label class="belL">${_belNoun(BEL.kind, BEL.sport).one}</label>
+    <label class="belL">${_belNounAll(BEL.sport)}</label>
     <select ${dis} id="bfVenue" class="fc" onchange="belVenueChanged()">${_belVenues().map(x => `<option value="${esc(x.id)}" ${x.id === f.venue_id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
     <label class="belL">Belegte Fläche (bei Spielen automatisch nach Spielform)</label><div id="bfParts" class="belRow"></div><div id="bfHint" style="font-size:13px;color:var(--text-3);margin-top:10px;line-height:1.5;"></div>
     <label class="belL">Wann</label><div id="bfRep" class="belRow">${chip('Einzeltermin', '0', !f.repeat_weekly, 'belPickRep')}${chip('Regelmäßig', '1', f.repeat_weekly, 'belPickRep')}</div>
@@ -337,13 +352,13 @@ function belPickHalf(h) { const m = document.getElementById('belForm'); m._half 
 function belRenderParts() {
   const m = document.getElementById('belForm'), v = BEL.venues.find(x => x.id === document.getElementById('bfVenue').value); if (!v) return;
   const names = _belPartNames(v), dis = document.getElementById('bfSave') ? '' : 'disabled';
-  const all = names.length > 1 ? `<button type="button" ${dis} onclick="belAllParts()" class="bpl gy" style="padding:7px 12px;font-size:12px;border-style:dashed;">Ganzer ${_belNoun(BEL.kind, BEL.sport).one === 'Beachfeld' ? 'Beachfeld' : BEL.kind === 'outdoor' ? 'Platz' : 'Halle'}</button>` : '';
+  const all = names.length > 1 ? `<button type="button" ${dis} onclick="belAllParts()" class="bpl gy" style="padding:7px 12px;font-size:12px;border-style:dashed;">Ganzer ${_belNoun(v.kind, BEL.sport).one}</button>` : '';
   if (m._auto) {
     const n = names.length, half = BEL_NEED[m._form] === 'half' && n > 1;
     const lbl = [...m._parts].sort().map(i => names[i]).join(' + ');
     const ch = half ? (n === 4 ? [`${names[0]} + ${names[1]}`, `${names[2]} + ${names[3]}`] : names).map((t, h) => `<button type="button" ${dis} onclick="belPickHalf(${h})" class="${m._half === h ? 'bpl gr' : 'bpl gy'}" style="padding:7px 12px;font-size:12px;">${esc(t)}</button>`).join('') : '';
     document.getElementById('bfParts').innerHTML = ch;
-    document.getElementById('bfHint').innerHTML = `<b>Automatisch belegt:</b> ${n === 1 ? esc(names[0]) : esc(lbl)}${m._parts.size === n && n > 1 ? ' (ganzer ' + _belNoun(BEL.kind, BEL.sport).one + ')' : half ? ' (eine Hälfte – oben wählbar)' : ''}`;
+    document.getElementById('bfHint').innerHTML = `<b>Automatisch belegt:</b> ${n === 1 ? esc(names[0]) : esc(lbl)}${m._parts.size === n && n > 1 ? ' (ganzer ' + _belNoun(v.kind, BEL.sport).one + ')' : half ? ' (eine Hälfte – oben wählbar)' : ''}`;
     return;
   }
   document.getElementById('bfParts').innerHTML = names.map((n, i) => `<button type="button" ${dis} data-i="${i}" onclick="belTogglePart(${i})" class="${m._parts.has(i) ? 'bpl gr' : 'bpl gy'}" style="padding:7px 12px;font-size:12px;">${esc(n)}</button>`).join('') + all;
@@ -441,6 +456,45 @@ function belOpenVenues(focusId) {
   belRenderVenues();
   if (focusId) document.getElementById('belv_' + focusId)?.scrollIntoView({ block: 'center' });
 }
+// ── Neues Feld: Typ wählen, Name, Anzahl, Teilung – „Anlegen“ speichert sofort ──
+const _belNvTypes = sport => sport === 'volleyball' ? [['indoor', 'Halle', 'Halle'], ['outdoor', 'Beachfeld', 'Beachfeld']] : sport === 'tennis' ? [['outdoor', 'Tennisplatz', 'Platz'], ['indoor', 'Tennishalle', 'Halle']] : [['outdoor', 'Fußballplatz', 'Platz'], ['indoor', 'Halle (Fußball)', 'Halle']];
+function belOpenNewVenue() {
+  if (!_belIsAdmin()) return;
+  document.getElementById('belNewVenue')?.remove(); _belCss();
+  const sport = BEL.sport, types = _belNvTypes(sport), m = document.createElement('div');
+  m.id = 'belNewVenue'; m._def = types[0][2];
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9500;display:flex;overflow-y:auto;padding:14px;';
+  m.innerHTML = `<div class="belDlg">
+    <div class="belT">Neues Feld anlegen</div>
+    <div class="belHelp">${esc(_sportLabel(sport))} · wird sofort angelegt und erscheint auf der Übersicht.</div>
+    <label class="belL">Typ</label>
+    <select class="fc" id="nvKind" onchange="belNvKind()">${types.map(t => `<option value="${t[0]}" data-name="${esc(t[2])}">${esc(t[1])}</option>`).join('')}</select>
+    <label class="belL">Name</label>
+    <div style="display:flex;gap:12px;"><input class="fc" style="flex:1;" id="nvName" maxlength="60" value="${esc(types[0][2])}"><input class="fc" style="width:80px;" id="nvCount" type="number" min="1" max="12" value="1" title="Anzahl"></div>
+    <div class="belHelp" style="margin:10px 0 12px;">Bei mehreren Stück werden sie durchnummeriert (z. B. ${esc(types[0][2])} 1, ${esc(types[0][2])} 2 …).</div>
+    <label class="belL">Teilung</label>
+    <select class="fc" id="nvSplit">${_belSplitOpts(sport, 'ganz').map(k => `<option value="${k}">${BEL_SPLITS[k]}</option>`).join('')}</select>
+    <div class="belAct"><button type="button" class="bpl gy" onclick="document.getElementById('belNewVenue').remove()">Abbrechen</button><button type="button" class="bpl gr" id="nvSave" onclick="belNewVenueSave()">Anlegen</button></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+}
+function belNvKind() { // Standardname folgt dem Typ, solange er nicht selbst geändert wurde
+  const m = document.getElementById('belNewVenue'), sel = document.getElementById('nvKind'), nm = document.getElementById('nvName'), def = sel.selectedOptions[0].dataset.name;
+  if (nm.value.trim() === m._def) nm.value = def; m._def = def;
+}
+async function belNewVenueSave() {
+  const g = id => document.getElementById(id), m = g('belNewVenue'); if (!m) return;
+  const kind = g('nvKind').value, name = g('nvName').value.trim(), cnt = Math.max(1, Math.min(12, +g('nvCount').value || 1)), split = g('nvSplit').value, sport = BEL.sport;
+  if (!name) { showToast('Bitte einen Namen eingeben.', 'err'); return; }
+  const n = _belvN(split), base = Math.max(-1, ...BEL.venues.filter(v => (v.sport || 'fussball') === sport).map(v => v.sort_order ?? 0)) + 1;
+  const rows = Array.from({ length: cnt }, (_, i) => { const nm = cnt > 1 ? `${name} ${i + 1}` : name; return { club_id: currentClub.id, kind, sport, name: nm, split, part_names: n ? Array.from({ length: n }, (_, k) => `${nm} ${'ABCD'[k]}`) : [], sort_order: base + i }; });
+  const btn = g('nvSave'); if (btn) { btn.disabled = true; btn.textContent = 'Lege an …'; }
+  const r = await _supabase.from('club_venues').insert(rows);
+  if (r.error) { if (btn) { btn.disabled = false; btn.textContent = 'Anlegen'; } showToast('Anlegen hat nicht geklappt: ' + (r.error.message || 'Fehler'), 'err'); return; }
+  m.remove(); await _belLoad();
+  const first = BEL.venues.find(v => (v.sport || 'fussball') === sport && v.name === rows[0].name); if (first) { BEL.venueId = first.id; BEL.kind = first.kind; }
+  _belRender(); showToast(cnt > 1 ? cnt + ' Felder angelegt' : 'Feld angelegt');
+}
 function belvClose(force) {
   if (!force && _belvDirty() && !confirm('Es gibt ungespeicherte Änderungen. Wirklich verwerfen?')) return;
   document.getElementById('belVenues')?.remove();
@@ -467,17 +521,9 @@ function belRenderVenues() {
   const nk = BEL.kind, kindSel = `<select class="fc" id="nvKind" style="margin:0 0 12px;">${kinds.map(k => `<option value="${k}" ${k === nk ? 'selected' : ''}>${BEL.sport === 'fussball' && k === 'outdoor' ? 'Fußballplatz' : BEL.sport === 'fussball' ? 'Halle (Fußball)' : _belNoun(k, BEL.sport).art}</option>`).join('')}</select>`;
   const one = _belNoun(nk, BEL.sport).one, dirty = _belvDirty();
   m.innerHTML = `<div class="belDlg">
-    <div class="belT" style="margin-bottom:6px;">Plätze und Hallen verwalten</div>
+    <div class="belT" style="margin-bottom:6px;">Plätze und Hallen bearbeiten</div>
     <div class="belHelp">${esc(_sportLabel(BEL.sport))} · Änderungen werden gesammelt und mit „Fertig“ einmal gespeichert.</div>
     ${sections || '<div class="belHelp" style="margin:18px 0;">Noch nichts angelegt.</div>'}
-    <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:10px;">
-      <div class="belL" style="margin-top:0;">Neu anlegen</div>
-      ${kindSel}
-      <div style="display:flex;gap:12px;"><input class="fc" style="flex:1;" id="nvName" placeholder="Name" value="${esc(one)}"><input class="fc" style="width:80px;" id="nvCount" type="number" min="1" max="12" value="1" title="Anzahl"></div>
-      <div class="belHelp" style="margin:10px 0 12px;">Bei mehreren Stück werden sie durchnummeriert (z. B. ${esc(one)} 1, ${esc(one)} 2 …). Umbenennen kannst du sie danach hier einzeln.</div>
-      <select class="fc" id="nvSplit" style="margin:0 0 14px;">${_belSplitOpts(BEL.sport, 'ganz').map(k => `<option value="${k}">${BEL_SPLITS[k]}</option>`).join('')}</select>
-      <button type="button" class="bpl gy" style="width:100%;min-height:50px;" onclick="belvAdd()">＋ Zur Liste hinzufügen</button>
-    </div>
     <div class="belAct"><button type="button" class="bpl gy" onclick="belvClose()">Abbrechen</button><button type="button" class="bpl gr" id="belvDone" style="border-radius:999px;" onclick="belvSave()">Fertig${dirty ? ' – speichern' : ''}</button></div></div>`;
 }
 function _belvItem(id) { return BELV.items.find(i => i.id === id); }
@@ -698,12 +744,12 @@ function _belPitchHtml(v, mini) {
     const n = at.length, used = at.filter(o => o.length).length, closed = at.some(o => o.some(b => b.isClosure)), bad2 = at.some(o => o.length > 1);
     const st = closed ? ['gesperrt', '#ef5350'] : bad2 ? ['Konflikt', '#ef5350'] : used === 0 ? ['frei', '#2d9a5c'] : used === n ? ['belegt', '#e5a028'] : ['teils belegt', '#e5a028'];
     return `<div onclick="belPickVenue('${escJs(v.id)}')" style="flex:none;width:${innerWidth < 700 ? 112 : 128}px;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;">
-      <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">${esc(v.name)}</div>
+      <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">${esc(v.name)}</div><div style="font-size:10px;color:var(--text-3);margin:-4px 0 5px;">${esc(_belTypeHint(v))}</div>
       <div style="${mode === 'pitch' ? 'pointer-events:none;' : 'pointer-events:none;'}">${mode !== 'pitch' ? hallHtml(true) : `<div style="position:relative;border:1px solid rgba(255,255,255,.5);border-radius:6px;background:${floor};overflow:hidden;">${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr);aspect-ratio:68/105;">${cells}${out && sport === 'fussball' ? _belFieldsOverlay(v, at, cols, rows, 105 / 68) : ''}</div></div>`}</div>
       <div style="display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;color:var(--text-2);"><i style="width:8px;height:8px;border-radius:50%;background:${st[1]};display:inline-block;"></i>${st[0]}</div></div>`;
   }
   return `<div style="background:var(--surface);border:1px solid ${sel ? 'var(--accent)' : 'var(--border)'};${sel ? 'box-shadow:0 0 0 1px var(--accent),0 0 16px rgba(47,208,143,.2);' : ''}border-radius:14px;padding:10px;width:100%;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;cursor:pointer;flex:1;" onclick="belPickVenue('${escJs(v.id)}')" title="Für den Zeitstrahl auswählen">${esc(v.name)}</b>${_belIsAdmin() ? '<button class="bpl gy" style="padding:4px 10px;" onclick="belOpenVenues(&quot;'+escJs(v.id)+'&quot;)" title="Beschriften">Beschriften</button>' : ''}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><b style="font-size:16px;cursor:pointer;flex:1;" onclick="belPickVenue('${escJs(v.id)}')" title="Für den Zeitstrahl auswählen">${esc(v.name)} <span style="font-size:11px;font-weight:600;color:var(--text-3);">${esc(_belTypeHint(v))}</span></b>${_belIsAdmin() ? '<button class="bpl gy" style="padding:4px 10px;" onclick="belOpenVenues(&quot;'+escJs(v.id)+'&quot;)" title="Beschriften">Beschriften</button>' : ''}</div>
     ${mode !== 'pitch' ? hallHtml(false) : `<div style="position:relative;border:2px solid rgba(255,255,255,.55);border-radius:8px;background:${floor};overflow:hidden;">
       ${deco}<div style="position:relative;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},minmax(84px,1fr));aspect-ratio:68/105;">${cells}${out && sport === 'fussball' ? _belFieldsOverlay(v, at, cols, rows, 105 / 68) : ''}${bookLabels()}</div>
     </div>`}</div>`;
@@ -847,8 +893,6 @@ function belOpenFind() {
     <div class="belGrid"><div><span class="belHelp">Von</span>${_belTsel('bfsT0', '16:00', { style: 'margin-top:6px;', link: ['bfsT0', 'bfsT1'] })}</div><div><span class="belHelp">Bis</span>${_belTsel('bfsT1', '18:00', { style: 'margin-top:6px;', link: ['bfsT0', 'bfsT1'] })}</div></div>
     <label class="belL">Benötigte Fläche oder Spielform</label>
     <select id="bfsNeed" class="fc"></select>
-    <label class="belL">Art</label>
-    <select id="bfsKind" class="fc"></select>
     <div class="belAct"><button class="bpl gy" onclick="document.getElementById('belFind').remove()">Schließen</button><button class="bpl gr" onclick="belRunFind()">🔍 Suchen</button></div>
     <div id="bfsRes" style="margin-top:22px;"></div></div>`;
   document.body.appendChild(m);
@@ -858,8 +902,7 @@ function belOpenFind() {
 }
 // Fläche/Art passend zur Sportart (nur Fußball hat Spielformen)
 function belFindSport(keepKind) {
-  const sp = document.getElementById('bfsSport')?.value || BEL.sport, ks = _belKinds(sp), cur = keepKind || document.getElementById('bfsKind').value;
-  document.getElementById('bfsKind').innerHTML = ks.map(k => `<option value="${k}" ${k === (ks.includes(cur) ? cur : ks[0]) ? 'selected' : ''}>${_belKindLabel(k, sp).replace(/^\S+ /, '')}</option>`).join('');
+  const sp = BEL.sport;
   document.getElementById('bfsNeed').innerHTML = Object.entries(BEL_FIND_NEED).filter(([k]) => sp === 'fussball' || ['any', 'quarter', 'half', 'all'].includes(k)).map(([k, l]) => `<option value="${k}">${k === 'all' ? (sp === 'fussball' ? l : 'Ganze Anlage') : l}</option>`).join('');
 }
 // Teile-Gruppen, die für den gewünschten Bedarf in Frage kommen
@@ -875,7 +918,7 @@ function _belFree(v, iso, t0, t1, group) { // frei, wenn kein Termin den Zeitrau
   return !_belOcc(v.id, iso).some(b => _belMin(b.start_time) < t1 && t0 < _belMin(b.end_time) && (b.parts || [0]).some(p => group.includes(p)));
 }
 function _belSearch(d0, d1, t0, t1, need, kind, sport, limit) {
-  const venues = BEL.venues.filter(v => v.kind === kind && (v.sport || 'fussball') === sport), res = [];
+  const venues = BEL.venues.filter(v => (kind === 'any' || v.kind === kind) && (v.sport || 'fussball') === sport), res = [];
   for (let d = d0, i = 0; d <= d1 && i < 62 && res.length < limit; d = _belAdd(d, 1), i++)
     venues.forEach(v => { const names = _belPartNames(v); _belFindGroups(names.length, need).forEach(g => { if (_belFree(v, d, t0, t1, g)) res.push({ v, iso: d, g, label: names.length === 1 ? v.name : g.map(x => names[x]).join(' + '), rel: _belRelBookings(v.id, d).filter(b => _belMin(b.start_time) < t1 && t0 < _belMin(b.end_time) && (b.parts || [0]).some(p => g.includes(p))).map(b => b.team || _belTitle(b))[0] || '' }); }); });
   return res;
@@ -884,8 +927,8 @@ function belRunFind() {
   const g = id => document.getElementById(id), out = g('bfsRes');
   const d0 = g('bfsD0').value, d1 = g('bfsD1').value || d0, t0s = g('bfsT0').value, t1s = g('bfsT1').value;
   if (!d0 || !t0s || !t1s || d1 < d0 || t1s <= t0s) { out.innerHTML = '<div style="color:#f87171;font-size:13px;">Bitte Datum und Uhrzeit prüfen („Bis“ muss nach „Von“ liegen).</div>'; return; }
-  const kind = g('bfsKind').value, sport = g('bfsSport')?.value || BEL.sport, need = g('bfsNeed').value, t0 = _belMin(t0s), t1 = _belMin(t1s);
-  if (!BEL.venues.some(v => v.kind === kind && (v.sport || 'fussball') === sport)) { out.innerHTML = '<div style="font-size:13px;color:var(--text-2);">Dafür ist noch kein Platz bzw. keine Halle angelegt.</div>'; return; }
+  const kind = 'any', sport = BEL.sport, need = g('bfsNeed').value, t0 = _belMin(t0s), t1 = _belMin(t1s);
+  if (!BEL.venues.some(v => (v.sport || 'fussball') === sport)) { out.innerHTML = '<div style="font-size:13px;color:var(--text-2);">Dafür ist noch kein Platz bzw. keine Halle angelegt.</div>'; return; }
   const res = _belSearch(d0, d1, t0, t1, need, kind, sport, 40);
   BEL._find = { res, t0s, t1s, kind, sport };
   if (!res.length) {
@@ -898,7 +941,7 @@ function belRunFind() {
 function belFindPick(i) {
   const f = BEL._find; if (!f) return; const r = i < 0 ? f.next : f.res[i]; if (!r) return;
   document.getElementById('belFind')?.remove();
-  BEL.kind = f.kind; BEL.sport = f.sport; BEL.venueId = r.v.id; BEL.date = r.iso; _belRender();
+  BEL.kind = r.v.kind; BEL.sport = f.sport; BEL.venueId = r.v.id; BEL.date = r.iso; _belRender();
   belOpenForm();
   const m = document.getElementById('belForm'); if (!m) return;
   document.getElementById('bfVenue').value = r.v.id; m._parts = new Set(r.g); m._half = undefined; belRenderParts();
