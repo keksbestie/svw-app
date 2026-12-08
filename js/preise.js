@@ -2,7 +2,7 @@
    Zahlung ist noch nicht eingebaut: bis 30.06.2027 ist alles kostenlos nutzbar. */
 (function () {
   var P = {
-    plans: { 'BASIC +': { m: 3.99, y: 39.90 }, 'ADVANCED': { m: 6.99, y: 69.90 } },
+    plans: { 'BASIC +': { m: 3.99, y: 39.90 }, 'ADVANCED': { m: 6.99, y: 67.10 } },
     verein: { base: 5.99, baseY: 59.90, teamBasicPlus: 3.00, teamAdvanced: 6.00 },
     tiers: [[20, 20], [15, 15], [10, 10], [5, 5], [1, 0]]  // ab Teams gesamt -> Rabatt %
   };
