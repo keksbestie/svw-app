@@ -45,7 +45,7 @@
       slot.innerHTML = key === 'VEREIN' ? veinCardHtml() : priceHtml(key);
       if (key === 'VEREIN' && !c.querySelector('.pr-ribbon')) {
         var rb = document.createElement('div'); rb.className = 'pr-ribbon-box';
-        rb.innerHTML = '<div class="pr-ribbon"><span>Ab ' + P.freeFrom + ' Teams<br>keine Grundgebühr</span></div>';
+        rb.innerHTML = '<div class="pr-ribbon"><span>Ab ' + P.freeFrom + ' Teams</span><small>keine Grundgebühr</small></div>';
         c.appendChild(rb);
       }
       if (key === 'VEREIN' && !c.querySelector('.pr-more-btn')) {
