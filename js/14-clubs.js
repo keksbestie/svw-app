@@ -214,7 +214,10 @@ function offerTrainerAction() {
   openLoginMod();
   if (typeof toggleLoginModMode === 'function') toggleLoginModMode();
 }
-function offerClubAction() {
+function offerClubAction(direct) {
+  // Noch kein Verein: erst zum Abschnitt "Verein anlegen – so geht's" weiter unten auf der Angebote-Seite
+  const guide = document.getElementById('prClubCta');
+  if (!direct && !currentClub && guide) { guide.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (!currentUser) { showToast('Bitte zuerst registrieren oder anmelden', ''); openLoginMod(); return; }
   goPage('account');
   setTimeout(() => { if (typeof switchAccTab === 'function') switchAccTab('club'); }, 50);
@@ -506,7 +509,9 @@ function _slotCounts(slots) {
 function _quoteTableHtml(q) {
   const P = window.AC_PRICING, v = P.verein, e = P.eur;
   const rows = [];
-  rows.push(q.base ? `<div class="pr-line"><span>Grundgebühr</span><span>${e(q.base)}</span></div>` : `<div class="pr-line pr-good"><span>Grundgebühr entfällt (ab ${P.freeFrom} Slots)</span><span>0,00 € statt ${e(v.base)}</span></div>`);
+  rows.push(q.base ? `<div class="pr-line"><span>Grundgebühr</span><span>${e(q.base)}</span></div>` : (q.n < P.minTeams
+    ? `<div class="pr-line"><span>Grundgebühr (erst ab ${P.minTeams} Slots/Teams)</span><span>${e(0)}</span></div>`
+    : `<div class="pr-line pr-good"><span>Grundgebühr entfällt (ab ${P.freeFrom} Slots)</span><span>0,00 € statt ${e(v.base)}</span></div>`));
   if (q.bp) rows.push(`<div class="pr-line"><span>${q.bp} × Basic + à ${e(v.teamBasicPlus)}</span><span>${e(q.bp * v.teamBasicPlus)}</span></div>`);
   if (q.adv) rows.push(`<div class="pr-line"><span>${q.adv} × Advanced à ${e(v.teamAdvanced)}</span><span>${e(q.adv * v.teamAdvanced)}</span></div>`);
   if (q.d) rows.push(`<div class="pr-line pr-good"><span>Staffelrabatt ${q.d} % (${q.n} Slots)</span><span>− ${e(q.list - q.after)}</span></div>`);
@@ -521,7 +526,7 @@ function _clubCostCardHtml(slots) {
   const c = _slotCounts(slots), q = window.AC_PRICING.quote(c.bp, c.adv);
   return `<div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
     <div class="club-section-label">Tarif und Kosten <span style="font-weight:600;color:var(--gd2);">(voraussichtlich)</span></div>
-    <div style="font-size:12px;color:var(--gd2);margin-bottom:10px;">Dein Verein hat ${slots.length} Slot${slots.length === 1 ? '' : 's'} (${c.bp} Basic +, ${c.adv} Advanced). Bis 30.06.2027 ist alles kostenlos, danach gelten diese Preise. Weitere Slots werden automatisch nach der Staffel berechnet.</div>
+    <div style="font-size:12px;color:var(--gd2);margin-bottom:10px;">Dein Verein hat ${slots.length} Slot${slots.length === 1 ? '' : 's'} (${c.bp} Basic +, ${c.adv} Advanced). Bis 30.06.2027 ist alles kostenlos, danach gelten diese Preise. Weitere Slots werden automatisch nach der Staffel berechnet. Ein Verein braucht mindestens ${window.AC_PRICING.minTeams} Teams, vorher wird keine Grundgebühr erhoben.</div>
     <div class="pr-lines">${_quoteTableHtml(q)}</div>
   </div>`;
 }
