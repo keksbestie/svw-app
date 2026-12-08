@@ -349,6 +349,83 @@ test('Sprachwechsel von einer Fremdsprache in die andere lässt keinen alten Tex
   expect(errors).toEqual([]);
 });
 
+test('Übersetzung von Übungen: Name, Tags und gekürzte Beschreibung erscheinen in der gewählten Sprache', async ({ page }) => {
+  const errors = await openApp(page);
+  const longDesc = 'Die Kinder passen sich den Ball im Dreieck zu und wechseln nach jedem Pass die Position. Danach wird der Abstand vergrößert und ein Gegner kommt dazu.';
+  await page.evaluate(d => {
+    exercises[0].desc = d; exercises[0].tags = ['ENGE RÄUME'];
+    CT_MAP.fr = { 'Testübung Pass': 'Exercice de passe', 'ENGE RÄUME': 'ESPACES RÉDUITS' };
+    CT_MAP.fr[ctNorm(d)] = 'Les enfants se passent le ballon en triangle et changent de position après chaque passe. Ensuite la distance augmente et un adversaire arrive.';
+    goPage('catalog'); switchSec(0);
+  }, longDesc);
+  await page.evaluate(() => setLang('fr'));
+  await expect(page.locator('#scontent')).toContainText('Exercice de passe');
+  await expect(page.locator('#scontent')).toContainText('Les enfants se passent le ballon');
+  await expect(page.locator('#scontent')).not.toContainText('Testübung Pass');
+  expect(await page.evaluate(() => ctText('Unbekannter Text'))).toBe('Unbekannter Text');
+  await page.evaluate(() => setLang('de'));
+  await expect(page.locator('#scontent')).toContainText('Testübung Pass');
+  expect(errors).toEqual([]);
+});
+
+test.describe('Übersetzungs-Funktion /api/translate', () => {
+  const handler = require('../api/translate.js');
+  const run = async (opts) => {
+    const calls = [];
+    const real = global.fetch;
+    global.fetch = async (url, init = {}) => {
+      calls.push({ url: String(url), init });
+      const u = String(url);
+      const r = (code, body) => ({ ok: code < 300, status: code, json: async () => body });
+      if (u.includes('/auth/v1/user')) return r(opts.token === 'good' ? 200 : 401, { id: 'u1' });
+      if (u.includes('/rest/v1/profiles')) return r(200, [{ role: opts.role || 'admin' }]);
+      if (u.includes('/rest/v1/content_translations') && (init.method || 'GET') === 'GET') return r(200, opts.existing || []);
+      if (u.includes('deepl.com')) {
+        if (opts.quota) return r(456, {});
+        const body = JSON.parse(init.body);
+        return r(200, { translations: body.text.map(t => ({ text: 'T(' + body.target_lang + '):' + t.toLowerCase() })) });
+      }
+      if (u.includes('/rest/v1/content_translations')) return r(201, {});
+      return r(404, {});
+    };
+    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = JSON.parse(b); } };
+    const req = { method: opts.method || 'POST', headers: opts.token ? { authorization: 'Bearer ' + opts.token } : {}, body: opts.body };
+    if (opts.key !== null) process.env.DEEPL_API_KEY = opts.key || 'abc:fx'; else delete process.env.DEEPL_API_KEY;
+    try { await handler(req, res); } finally { global.fetch = real; }
+    return { res, calls };
+  };
+  const body = { texts: ['ENGE RÄUME', 'Passen im Dreieck', '12', 'x'], langs: ['en', 'fr', 'xx'] };
+
+  test('übersetzt nur echte Texte, nur für Admins, nutzt den Free-Server und behält Großbuchstaben', async () => {
+    const { res, calls } = await run({ token: 'good', body });
+    expect(res.statusCode).toBe(200);
+    expect(res.body.translated).toBe(4); // 2 Texte x 2 gültige Sprachen
+    const deepl = calls.filter(c => c.url.includes('deepl.com'));
+    expect(deepl.every(c => c.url.startsWith('https://api-free.deepl.com/'))).toBe(true);
+    expect(deepl.map(c => JSON.parse(c.init.body).target_lang).sort()).toEqual(['EN-GB', 'FR']);
+    const write = calls.filter(c => c.init.method === 'POST' && c.url.includes('/rest/v1/content_translations'));
+    const rows = write.flatMap(c => JSON.parse(c.init.body));
+    expect(rows.find(r => r.src === 'ENGE RÄUME' && r.lang === 'fr').tr).toBe('T(FR):ENGE RÄUME');
+    expect(rows.find(r => r.src === 'Passen im Dreieck' && r.lang === 'en').tr).toBe('T(EN-GB):passen im dreieck');
+    expect(calls.every(c => !JSON.stringify(c.init.headers || {}).includes('abc:fx') || c.url.includes('deepl.com'))).toBe(true);
+  });
+  test('lehnt Nicht-Admins, Anfragen ohne Anmeldung und fehlenden Schlüssel ab', async () => {
+    expect((await run({ token: 'good', role: 'user', body })).res.statusCode).toBe(403);
+    expect((await run({ body })).res.statusCode).toBe(401);
+    expect((await run({ token: 'bad', body })).res.statusCode).toBe(403);
+    expect((await run({ token: 'good', key: null, body })).res.statusCode).toBe(503);
+    expect((await run({ token: 'good', method: 'GET', body })).res.statusCode).toBe(405);
+  });
+  test('schickt schon übersetzte Texte nicht noch einmal an DeepL und meldet ein erschöpftes Kontingent', async () => {
+    const crypto = require('crypto');
+    const h = t => crypto.createHash('sha256').update(t).digest('hex');
+    const done = await run({ token: 'good', existing: [{ src_hash: h('Passen im Dreieck') }, { src_hash: h('ENGE RÄUME') }], body });
+    expect(done.res.body.translated).toBe(0);
+    expect(done.calls.some(c => c.url.includes('deepl.com'))).toBe(false);
+    expect((await run({ token: 'good', quota: true, body })).res.statusCode).toBe(429);
+  });
+});
+
 test('Vereinsfarbe: Trainingsplan-Knopf in der Kopfzeile hat die Akzentfarbe als Schrift (alle Farben, hell und dunkel)', async ({ page }) => {
   const errors = await openApp(page);
   await page.evaluate(() => goPage('planner'));
