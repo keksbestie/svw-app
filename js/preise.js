@@ -4,7 +4,7 @@
   var P = {
     plans: { 'BASIC +': { m: 3.99, y: 39.90 }, 'ADVANCED': { m: 6.99, y: 67.10 } },
     freeFrom: 10,  // ab dem 10. Team: keine Grundgebühr
-    verein: { base: 5.99, baseY: 59.90, teamBasicPlus: 3.00, teamAdvanced: 6.00 },
+    verein: { base: 5.99, baseY: 59.90, teamBasicPlus: 3.00, teamAdvanced: 6.00, highlights: 4 },
     tiers: [[20, 40], [15, 30], [10, 20], [5, 10], [1, 0]]  // ab Teams gesamt -> Rabatt %
   };
   window.AC_PRICING = P;
@@ -47,6 +47,28 @@
         var rb = document.createElement('div'); rb.className = 'pr-ribbon-box';
         rb.innerHTML = '<div class="pr-ribbon"><span>Ab ' + P.freeFrom + ' Teams<br>keine Grundgebühr</span></div>';
         c.appendChild(rb);
+      }
+      if (key === 'VEREIN' && !c.querySelector('.pr-more-btn')) {
+        var lis = c.querySelectorAll('.ag-list li');
+        if (lis.length > P.verein.highlights) {
+          for (var i = P.verein.highlights; i < lis.length; i++) lis[i].classList.add('pr-more');
+          var mb = document.createElement('button'); mb.type = 'button'; mb.className = 'ag-link pr-more-btn';
+          mb.textContent = 'Vollständige Liste anzeigen ▾';
+          c.querySelector('.ag-list').insertAdjacentElement('afterend', mb);
+          mb.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var open = c.classList.toggle('pr-open');
+            mb.textContent = open ? 'Liste einklappen ▴' : 'Vollständige Liste anzeigen ▾';
+            window.dispatchEvent(new Event('resize'));
+          });
+        }
+        var cta = c.querySelector('.ag-ctas');
+        if (cta && !cta.querySelector('.pr-down')) {
+          var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'ag-link pr-down';
+          dn.textContent = 'So legst du einen Verein an ↓';
+          dn.addEventListener('click', function (e) { e.stopPropagation(); var t = document.getElementById('prClubCta'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+          cta.appendChild(dn);
+        }
       }
     });
   }
@@ -102,6 +124,14 @@
     root.insertBefore(toggle, stage);
     box = document.createElement('div'); box.className = 'pr-cfg'; box.id = 'prCfg';
     root.appendChild(box);
+    var cs = document.createElement('div'); cs.className = 'pr-club-cta'; cs.id = 'prClubCta';
+    cs.innerHTML = '<div class="pr-cc-h">Verein anlegen – so geht\'s</div>' +
+      '<ol class="pr-cc-steps"><li><b>1</b><span>Konto mit <strong>Basic +</strong> oder höher (bis 30.06.2027 kostenlos)</span></li>' +
+      '<li><b>2</b><span><strong>Verein anlegen</strong>: Name und Sportarten wählen, du wirst Vereinsadmin</span></li>' +
+      '<li><b>3</b><span><strong>Slots (Teams) buchen</strong>, Trainer per Link einladen, Platzbelegung einrichten. Die Kosten siehst du jederzeit im Vereinsbereich.</span></li></ol>' +
+      '<button type="button" class="ag-cta hero" data-club="1">Jetzt Verein anlegen</button>';
+    root.appendChild(cs);
+    cs.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('[data-club]') && typeof offerClubAction === 'function') offerClubAction(); });
     toggle.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; yearly = b.dataset.m === 'y'; refresh(); });
     box.addEventListener('click', function (e) {
       e.stopPropagation();

@@ -108,3 +108,11 @@
 .pr-line.pr-good{color:#14653a;font-weight:700}
 [data-theme="dark"] .pr-line.pr-good{color:#86efac}
 .pr-line.pr-total{border-top:1px solid var(--border);margin-top:3px;padding-top:7px;font-weight:800}
+.ag-sc .ag-list li.pr-more{display:none}
+.ag-sc.pr-open .ag-list li.pr-more{display:flex}
+.pr-more-btn{display:block;margin:6px 0 14px}
+.pr-club-cta{max-width:560px;margin:26px auto 0;padding:26px;border:1.5px solid transparent;border-radius:16px;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#2fd08f,#4f8bff 55%,#a874ff) border-box}
+.pr-cc-h{font:700 20px 'Barlow',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-1);margin-bottom:14px}
+.pr-cc-steps{list-style:none;margin:0 0 18px;padding:0}
+.pr-cc-steps li{display:flex;gap:12px;align-items:flex-start;padding:7px 0;font-size:14px;line-height:1.45;color:var(--text-1)}
+.pr-cc-steps b{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2fd08f,#4f8bff);color:#04130c;font-size:13px}
