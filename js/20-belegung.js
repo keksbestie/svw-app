@@ -709,11 +709,12 @@ function _belPitchHtml(v, mini) {
     </div>`}</div>`;
 }
 function _belPitches(venues) {
-  const main = venues.find(x => x.id === BEL.venueId) || venues[0], others = venues.filter(x => x !== main), wide = innerWidth >= 900;
+  const main = venues.find(x => x.id === BEL.venueId) || venues[0], wide = innerWidth >= 900;
   const big = _belCourtSpec(main) ? 560 : Math.round(Math.max(250, Math.min(400, (innerHeight - (_belBarOpen() ? 230 : 90) - 250) * 68 / 105))); // Hauptplatz passt möglichst ohne Scrollen
-  return `<div id="belPitches" style="display:flex;gap:14px;align-items:flex-start;flex-direction:${wide ? 'row' : 'column'};">
-    <div style="width:${wide ? big + 'px' : '100%'};max-width:100%;flex:none;">${_belPitchHtml(main)}</div>
-    ${others.length ? `<div style="${wide ? 'display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;flex:1;min-width:0;' : 'display:flex;gap:10px;overflow-x:auto;width:100%;padding-bottom:6px;'}"><div class="belHelp" style="${wide ? 'width:100%;' : 'display:none;'}">Weitere ${esc(_belNoun(main.kind, main.sport || 'fussball').many)} – antippen zum Vergrößern</div>${others.map(x => _belPitchHtml(x, true)).join('')}</div>` : ''}</div>`;
+  // Feste Reihenfolge: die gewählte Karte wird an ihrer Stelle groß, alle anderen bleiben klein drumherum und rutschen nicht mehr um
+  return `<div id="belPitches" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;">
+    ${venues.length > 1 ? `<div class="belHelp" style="width:100%;">Antippen zum Vergrößern</div>` : ''}
+    ${venues.map(x => x === main ? `<div style="width:${wide ? big + 'px' : '100%'};max-width:100%;flex:none;">${_belPitchHtml(x)}</div>` : _belPitchHtml(x, true)).join('')}</div>`;
 }
 // Zeitstrahl der Übersicht: Standard Mo–Fr 16–22 Uhr, Sa/So 8–22 Uhr; erweitert sich automatisch um Zeitfenster außerhalb
 function _belSetRange(venues) {

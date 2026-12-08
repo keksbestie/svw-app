@@ -793,3 +793,20 @@ test('Belegungsplan: Zeitfenster in der Vergangenheit wird mit Meldung abgelehnt
   expect(out.stillOpen).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('Belegungsplan: gewählte Karte wird an ihrer Stelle groß, Reihenfolge der Plätze bleibt', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['fussball'] }; currentClubRole = 'club_admin'; window.currentSport = { id: 'fussball' };
+    const V = ['Kunstrasen', 'Rasenplatz', 'Platz 3', 'Platz 4'].map((n, i) => ({ id: 'f' + i, kind: 'outdoor', sport: 'fussball', name: n, split: 'ganz', part_names: [], sort_order: i }));
+    _belLoad = async () => { BEL.venues = V; BEL.closures = []; BEL.bookings = []; BEL.ready = true; };
+    BEL.sport = null; BEL.kind = 'outdoor'; BEL.t = 1020; BEL.venueId = 'f0'; await openBelegung();
+    const order = () => [...document.querySelectorAll('#belPitches > div:not(.belHelp)')].map(d => d.textContent.trim().split('\n')[0].trim().slice(0, 12));
+    const names = () => ['Kunstrasen', 'Rasenplatz', 'Platz 3', 'Platz 4'].map(n => document.getElementById('belPitches').innerText.indexOf(n));
+    const r = {};
+    for (const id of ['f0', 'f2', 'f3']) { belPickVenue(id); const pos = names(); r[id] = pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1])); }
+    return r;
+  });
+  expect(out).toEqual({ f0: true, f2: true, f3: true });
+  expect(errors).toEqual([]);
+});
