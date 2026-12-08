@@ -53,17 +53,17 @@ const _belT = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m 
 // Aktuelle Sportart des Belegungsplans: nur sie wird angeboten (Plätze, Hallen, Teilungen, Sperren, Suche)
 const _belCurSport = () => BEL.sport || ((currentClub.sports || []).includes(window.currentSport?.id) ? window.currentSport.id : ((currentClub.sports || [])[0] || 'fussball'));
 // Von/Bis-Datum koppeln: Von gesetzt oder geändert → Bis zieht auf denselben Tag nach (bzw. nie davor); Vergangenheit nicht wählbar (bestehende, schon vergangene Werte bleiben stehen)
-function _belDateLink(id0, id1) {
+function _belDateLink(id0, id1, noMin) {
   const a = document.getElementById(id0), b = document.getElementById(id1); if (!a || !b) return;
-  const today = _belIso(new Date()), keep = x => x.value && x.value < today;
-  if (!keep(a)) a.min = today; if (!keep(b)) b.min = keep(a) ? a.value : (a.value && a.value > today ? a.value : today);
+  const today = noMin ? '0000-00-00' : _belIso(new Date()), keep = x => x.value && x.value < today;
+  if (!noMin) { if (!keep(a)) a.min = today; if (!keep(b)) b.min = keep(a) ? a.value : (a.value && a.value > today ? a.value : today); }
   let prev = a.value;
   a.addEventListener('change', () => {
-    if (a.value && a.value < today) a.value = today;
-    if (a.value) { if (!b.value || b.value < a.value || b.value === prev) b.value = a.value; b.min = a.value > today ? a.value : today; }
+    if (!noMin && a.value && a.value < today) a.value = today;
+    if (a.value) { if (!b.value || b.value < a.value || b.value === prev) b.value = a.value; b.min = noMin ? a.value : (a.value > today ? a.value : today); }
     prev = a.value;
   });
-  b.addEventListener('change', () => { if (b.value && b.value < today) b.value = today; if (a.value && b.value && b.value < a.value) b.value = a.value; });
+  b.addEventListener('change', () => { if (!noMin && b.value && b.value < today) b.value = today; if (a.value && b.value && b.value < a.value) b.value = a.value; });
 }
 const _belSports = () => (currentClub.sports && currentClub.sports.length ? currentClub.sports : ['fussball']);
 
@@ -844,18 +844,20 @@ function belPartTap(venueId, i) {
 // nichts wird doppelt gespeichert, Änderungen und Löschungen im Belegungsplan gelten sofort auch im Kalender.
 // Sichtbarkeit: Vereins-Leitung (club_admin) sieht die Spiele aller Mannschaften (Vereinskalender). Trainer sehen nur ihre Mannschaften:
 // die Mannschaften, für die sie selbst Zeitfenster eingetragen haben (es gibt keine feste Zuordnung Trainer → Mannschaft), plus ihre eigenen Spiele.
-let CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [] };
+let CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [], semesters: [] };
 async function belLoadCalendarGames() {
-  CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [] };
+  CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [], semesters: [] };
   if (!currentClub || !_supabase) return;
   try {
     CALG.uid = (await _supabase.auth.getUser()).data.user?.id || null;
     if (!_belIsAdmin() && CALG.uid) { const mine = await _supabase.from('club_bookings').select('team').eq('club_id', currentClub.id).eq('created_by', CALG.uid); CALG.myTeams = [...new Set((mine.data || []).map(x => x.team).filter(Boolean))]; }
-    const [v, b, cl] = await Promise.all([
+    const [v, b, cl, sm] = await Promise.all([
       _supabase.from('club_venues').select('id,name,sport,kind').eq('club_id', currentClub.id),
       _supabase.from('club_bookings').select('*').eq('club_id', currentClub.id).eq('kind', 'spiel'),
-      _supabase.from('club_closures').select('*').eq('club_id', currentClub.id)
+      _supabase.from('club_closures').select('*').eq('club_id', currentClub.id),
+      _supabase.from('club_semesters').select('*').eq('club_id', currentClub.id)
     ]);
+    CALG.semesters = sm.error ? [] : (sm.data || []).filter(x => x.start_date && x.end_date).sort((x, y) => x.start_date.localeCompare(y.start_date)); // Tabelle optional
     CALG.closures = cl.error ? [] : (cl.data || []).filter(c => c.start_date && c.end_date).sort((x, y) => x.start_date.localeCompare(y.start_date));
     if (v.error || b.error) return;
     CALG.venues = v.data || [];
@@ -990,6 +992,55 @@ async function _belAfterClosureChange() {
   document.getElementById('belClosures')?.remove();
   await belLoadCalendarGames();
   if (document.getElementById('belOverlay')) { await _belLoad(); _belRender(); }
+  if (document.getElementById('page-calendar')?.classList.contains('active') && typeof paintCalendar === 'function') paintCalendar();
+}
+// ── Semester-/Vorlesungszeiten (Vereins-Leitung trägt die Zeiten ihrer Hochschule selbst ein) ──
+async function belOpenSemesters() {
+  if (!currentClub) return;
+  if (!CALG.venues.length && !(CALG.semesters || []).length) await belLoadCalendarGames();
+  document.getElementById('belSemesters')?.remove(); _belCss();
+  const admin = _belIsAdmin(), list = CALG.semesters || [], lastHs = (list[list.length - 1] || {}).hochschule || '';
+  const m = document.createElement('div'); m.id = 'belSemesters';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9700;display:flex;overflow-y:auto;padding:14px;';
+  const rows = list.length ? list.map(x => `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--border);border-left:4px solid ${x.kind === 'frei' ? 'rgba(142,99,217,.55)' : '#8e63d9'};border-radius:12px;padding:12px 14px;margin-bottom:10px;">
+      <div style="min-width:0;"><b>${esc(x.name)}</b><div class="belHelp">${x.hochschule ? esc(x.hochschule) + ' · ' : ''}${x.kind === 'frei' ? 'vorlesungsfrei' : 'Vorlesungszeit'} · ${_belDe(x.start_date)} – ${_belDe(x.end_date)}</div></div>
+      ${admin ? `<button class="bpl gy" style="color:#f87171;border-color:rgba(248,113,113,.45);padding:8px 14px;" onclick="belDeleteSemester('${escJs(x.id)}')">Löschen</button>` : ''}</div>`).join('') : '<div class="belHelp">Noch keine Semesterzeiten eingetragen.</div>';
+  m.innerHTML = `<div class="belDlg">
+    <div class="belT">Semester- und Vorlesungszeiten</div>
+    <div class="belHelp">Termine bitte von der Seite deiner Hochschule übernehmen. Alle Vereinsmitglieder sehen sie im Kalender, wenn das Häkchen „Semester-/Vorlesungszeiten anzeigen“ gesetzt ist.</div>
+    <label class="belL">Eingetragen</label>${rows}
+    ${admin ? `<div style="border-top:1px solid var(--border);margin-top:18px;"></div>
+    <div class="belT" style="font-size:20px;margin-top:20px;">Neuer Zeitraum</div>
+    <label class="belL">Hochschule (optional)</label><input id="bsmHs" class="fc" maxlength="80" placeholder="z. B. Universität Musterstadt" value="${esc(lastHs)}">
+    <label class="belL">Bezeichnung</label><input id="bsmName" class="fc" maxlength="80" placeholder="z. B. Vorlesungszeit WS 26/27">
+    <label class="belL">Art</label><select id="bsmKind" class="fc"><option value="vorlesung">Vorlesungszeit</option><option value="frei">Vorlesungsfreie Zeit</option></select>
+    <label class="belL">Zeitraum</label>
+    <div class="belGrid one"><div><span class="belHelp">Von</span><input id="bsmD0" type="date" class="fc" style="margin-top:6px;"></div><div><span class="belHelp">Bis</span><input id="bsmD1" type="date" class="fc" style="margin-top:6px;"></div></div>` : ''}
+    <div class="belAct"><button class="bpl gy" onclick="document.getElementById('belSemesters').remove()">${admin ? 'Abbrechen' : 'Schließen'}</button>${admin ? '<button class="bpl gr" id="bsmSave" onclick="belSaveSemester()">Eintragen</button>' : ''}</div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+  _belDateLink('bsmD0', 'bsmD1', true); // Semester laufen: Von darf auch in der Vergangenheit liegen, Bis nie vor Von
+}
+async function belSaveSemester() {
+  if (!_belIsAdmin()) return;
+  const g = id => document.getElementById(id), name = g('bsmName').value.trim(), d0 = g('bsmD0').value, d1 = g('bsmD1').value || d0;
+  if (!name) { showToast('Bitte eine Bezeichnung eingeben (z. B. Vorlesungszeit WS 26/27).', 'err'); return; }
+  if (!d0) { showToast('Bitte ein Von-Datum wählen.', 'err'); return; }
+  if (d1 < d0) { showToast('„Bis“ darf nicht vor „Von“ liegen.', 'err'); return; }
+  const btn = g('bsmSave'); if (btn) { btn.disabled = true; btn.textContent = 'Speichere …'; }
+  const { error } = await _supabase.from('club_semesters').insert({ club_id: currentClub.id, hochschule: g('bsmHs').value.trim() || null, name, kind: g('bsmKind').value, start_date: d0, end_date: d1 });
+  if (error) { if (btn) { btn.disabled = false; btn.textContent = 'Eintragen'; } showToast('Speichern hat nicht geklappt (ist die Datenbank aktualisiert?).', 'err'); console.warn(error); return; }
+  showToast('Zeitraum eingetragen'); await _belAfterSemesterChange();
+}
+async function belDeleteSemester(id) {
+  if (!_belIsAdmin() || !confirm('Diesen Zeitraum löschen?')) return;
+  const { error } = await _supabase.from('club_semesters').delete().eq('id', id);
+  if (error) { showToast('Löschen hat nicht geklappt.', 'err'); return; }
+  showToast('Gelöscht'); await _belAfterSemesterChange();
+}
+async function _belAfterSemesterChange() {
+  document.getElementById('belSemesters')?.remove();
+  await belLoadCalendarGames();
   if (document.getElementById('page-calendar')?.classList.contains('active') && typeof paintCalendar === 'function') paintCalendar();
 }
 async function belSaveClosure() {

@@ -69,7 +69,8 @@ function paintCalendar() {
       + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dots">' + dots.map(c => '<i style="background:' + c + ';"></i>').join('') + (n > MAXD ? '<b>+' + (n - MAXD) + '</b>' : '') + '</span>' : '') + '</button>';
   }
   const di = calDayInfo(calSelDay);
-  const infoHTML = di.hol.map(h => '<div class="cal-entry" style="cursor:default;border-left:3px solid ' + (h.t === 'p' ? '#e53935' : '#4f8fe0') + ';"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + (h.t === 'p' ? '🎉 Feiertag: ' : '🏖 Schulferien: ') + esc(h.n) + '</div>' + (h.t === 's' ? '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + _calDe(h.s) + ' – ' + _calDe(h.e) + '</div>' : '') + '</div></div>').join('')
+  const semHTML = (di.sem || []).map(x => '<div class="cal-entry" ' + (typeof _belIsAdmin === 'function' && _belIsAdmin() ? 'onclick="belOpenSemesters()" ' : '') + 'style="border-left:3px solid ' + (x.kind === 'frei' ? 'rgba(142,99,217,.55)' : '#8e63d9') + ';"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">🎓 ' + (x.kind === 'frei' ? 'Vorlesungsfreie Zeit: ' : 'Vorlesungszeit: ') + esc(x.name) + '</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + (x.hochschule ? esc(x.hochschule) + ' · ' : '') + _calDe(x.start_date) + ' – ' + _calDe(x.end_date) + '</div></div></div>').join('');
+  const infoHTML = semHTML + di.hol.map(h => '<div class="cal-entry" style="cursor:default;border-left:3px solid ' + (h.t === 'p' ? '#e53935' : '#4f8fe0') + ';"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + (h.t === 'p' ? '🎉 Feiertag: ' : '🏖 Schulferien: ') + esc(h.n) + (h.t === 's' && calState() ? ' · ' + esc(calState().replace('DE-', '')) : '') + '</div>' + (h.t === 's' ? '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + esc(CAL_STATES[calState()] || '') + ' · ' + _calDe(h.s) + ' – ' + _calDe(h.e) + '</div>' : '') + '</div></div>').join('')
     + di.closures.map(c => '<div class="cal-entry" onclick="belOpenClosures()" style="border-left:3px solid #e53935;background:repeating-linear-gradient(135deg,rgba(229,57,53,.10) 0 8px,transparent 8px 16px);"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">⛔ Gesperrt: ' + esc(belClosureScope(c)) + (c.reason ? ' – ' + esc(c.reason) : '') + '</div><div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + _calDe(c.start_date) + (c.end_date !== c.start_date ? ' – ' + _calDe(c.end_date) : '') + (c.start_time ? ' · ' + esc(_belHm(c.start_time)) + '–' + esc(_belHm(c.end_time || '23:59')) : '') + '</div></div><div style="color:var(--text-3);">›</div></div>').join('');
   const dayGames = gamesOn(calSelDay);
   const gameHTML = dayGames.map(g => '<div class="cal-entry" onclick="openBelegung()" style="border-left:3px solid #e5a028;">'
@@ -295,6 +296,7 @@ const CAL_STATES = { 'DE-BW': 'Baden-Württemberg', 'DE-BY': 'Bayern', 'DE-BE': 
 let calHolByYear = {}; // 'DE-NW|2026' → [{s,e,n,t:'p'|'s'}]
 const _calLs = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
 const calHolOn = () => _calLs.get('ac_cal_hol') !== '0';
+const calUniOn = () => _calLs.get('ac_cal_uni') !== '0'; // Semester-/Vorlesungszeiten: Häkchen wird pro Nutzer gemerkt
 function calState() { return (currentClub && currentClub.bundesland) || (!currentClub ? (_calLs.get('ac_bundesland') || '') : ''); }
 async function calEnsureHol(year, quiet) { // true, wenn neue Daten geladen wurden
   const st = calState(); if (!st || !calHolOn() || calHolByYear[st + '|' + year]) return false;
@@ -313,17 +315,29 @@ function calDayInfo(iso) {
   const st = calState(), y = +iso.slice(0, 4), hol = [];
   if (st && calHolOn()) [y - 1, y].forEach(yy => (calHolByYear[st + '|' + yy] || []).forEach(h => { if (h.s <= iso && iso <= h.e && !hol.some(x => x.n === h.n && x.s === h.s)) hol.push(h); }));
   const closures = (typeof CALG !== 'undefined' && CALG.closures || []).filter(c => c.start_date <= iso && iso <= c.end_date);
-  const cls = (hol.some(h => h.t === 'p') ? ' cal-hol' : '') + (hol.some(h => h.t === 's') ? ' cal-fer' : '') + (closures.length ? ' cal-sperr' : '');
-  const title = hol.map(h => (h.t === 'p' ? 'Feiertag: ' : 'Schulferien: ') + h.n).concat(closures.map(c => 'Gesperrt: ' + (typeof belClosureScope === 'function' ? belClosureScope(c) : '') + (c.reason ? ' – ' + c.reason : ''))).join(' · ');
-  return { hol, closures, cls, title };
+  const sem = calUniOn() ? (typeof CALG !== 'undefined' && CALG.semesters || []).filter(x => x.start_date <= iso && iso <= x.end_date) : [];
+  const cls = (sem.some(x => x.kind !== 'frei') ? ' cal-sem' : sem.length ? ' cal-semfrei' : '') + (hol.some(h => h.t === 'p') ? ' cal-hol' : '') + (hol.some(h => h.t === 's') ? ' cal-fer' : '') + (closures.length ? ' cal-sperr' : '');
+  const title = hol.map(h => (h.t === 'p' ? 'Feiertag: ' : 'Schulferien: ') + h.n + (h.t === 's' && st ? ' · ' + st.replace('DE-', '') : '')).concat(sem.map(x => (x.kind === 'frei' ? 'Vorlesungsfrei: ' : 'Vorlesungszeit: ') + x.name)).concat(closures.map(c => 'Gesperrt: ' + (typeof belClosureScope === 'function' ? belClosureScope(c) : '') + (c.reason ? ' – ' + c.reason : ''))).join(' · ');
+  return { hol, closures, sem, cls, title };
 }
 function calSetState(v) { if (currentClub) { _supabase.from('clubs').update({ bundesland: v || null }).eq('id', currentClub.id).then(r => { if (r.error) { showToast('Bundesland konnte nicht gespeichert werden (Datenbank aktualisiert?).', 'err'); return; } currentClub.bundesland = v || null; calEnsureHol(calMonth.getFullYear()).then(() => paintCalendar()); }); } else { _calLs.set('ac_bundesland', v); calEnsureHol(calMonth.getFullYear()).then(() => paintCalendar()); } }
+function calToggleUni(on) { _calLs.set('ac_cal_uni', on ? '1' : '0'); paintCalendar(); }
 function calToggleHol(on) { _calLs.set('ac_cal_hol', on ? '1' : '0'); calEnsureHol(calMonth.getFullYear()).then(() => paintCalendar()); }
 function calBarHtml() {
   const canPick = !currentClub || (typeof _belIsAdmin === 'function' && _belIsAdmin()), st = calState();
   const sel = canPick ? '<select class="fc" style="max-width:220px;padding:6px 8px;font-size:12px;" onchange="calSetState(this.value)"><option value="">Bundesland wählen …</option>' + Object.entries(CAL_STATES).map(([k, l]) => '<option value="' + k + '"' + (k === st ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' : (st ? '<span>' + esc(CAL_STATES[st] || '') + '</span>' : '');
   const closeBtn = currentClub && typeof _belIsAdmin === 'function' && _belIsAdmin() ? '<button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="belOpenClosures()">⛔ Sperrzeit eintragen</button>' : (currentClub && (CALG.closures || []).length ? '<button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="belOpenClosures()">⛔ Sperrzeiten ansehen</button>' : '');
+  const semBtn = currentClub && typeof _belIsAdmin === 'function' && _belIsAdmin() ? '<button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="belOpenSemesters()">🎓 Semesterzeiten eintragen</button>' : '';
+  const uniChk = currentClub && (semBtn || (CALG.semesters || []).length) ? '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ' + (calUniOn() ? 'checked' : '') + ' onchange="calToggleUni(this.checked)" style="accent-color:#8e63d9;width:16px;height:16px;"> Semester-/Vorlesungszeiten anzeigen</label>' : '';
   return '<div style="display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:12px;color:var(--text-3);flex-wrap:wrap;">'
-    + '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ' + (calHolOn() ? 'checked' : '') + ' onchange="calToggleHol(this.checked)" style="accent-color:#2d9a5c;width:16px;height:16px;"> Feiertage &amp; Schulferien anzeigen</label>' + sel + closeBtn + '</div>';
+    + '<label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" ' + (calHolOn() ? 'checked' : '') + ' onchange="calToggleHol(this.checked)" style="accent-color:#2d9a5c;width:16px;height:16px;"> Feiertage &amp; Schulferien anzeigen</label>' + uniChk + sel + closeBtn + semBtn + '</div>';
 }
-function calSourceNote() { return calState() && calHolOn() ? '<div style="font-size:10px;color:var(--text-3);margin-top:14px;">Feiertage und Schulferien: OpenHolidays API (openholidaysapi.org)</div>' : ''; }
+function calLegendHtml() {
+  const it = (c, t, l) => '<span style="display:inline-flex;align-items:center;gap:5px;"><i style="display:inline-block;width:' + (l ? '16px' : '10px') + ';height:' + (l ? '4px' : '10px') + ';border-radius:' + (l ? '2px' : '50%') + ';background:' + c + ';"></i>' + t + '</span>';
+  const a = [];
+  if (calState() && calHolOn()) a.push(it('#e53935', 'Feiertag'), it('#4f8fe0', 'Schulferien ' + (calState() || '').replace('DE-', ''), 1));
+  if (calUniOn() && (CALG.semesters || []).length) a.push(it('#8e63d9', 'Vorlesungszeit', 1));
+  if ((CALG.closures || []).length) a.push(it('#e53935', 'Sperrzeit'));
+  return a.length ? '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text-3);margin-top:12px;">' + a.join('') + '</div>' : '';
+}
+function calSourceNote() { return calLegendHtml() + (calState() && calHolOn() ? '<div style="font-size:10px;color:var(--text-3);margin-top:14px;">Feiertage und Schulferien: OpenHolidays API (openholidaysapi.org)</div>' : ''); }

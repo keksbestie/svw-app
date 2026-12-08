@@ -1668,5 +1668,11 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
 /* Kalender: Feiertag, Schulferien, Sperrzeit */
 .cal-day.cal-hol .cal-num { color: #ff6b66; }
 .cal-day.cal-hol { box-shadow: inset 0 0 0 1px rgba(229,57,53,.55); }
-.cal-day.cal-fer { background-image: linear-gradient(rgba(79,143,224,.14), rgba(79,143,224,.14)); box-shadow: inset 0 3px 0 #4f8fe0; }
 .cal-day.cal-sperr { background-image: repeating-linear-gradient(135deg, rgba(229,57,53,.16) 0 6px, transparent 6px 12px); }
+/* Kalender: Semester-/Vorlesungszeiten (violett, vom Blau der Schulferien unterscheidbar) */
+
+/* Schulferien (blau, unten) und Vorlesungszeit (violett, oben) als schlanke Balken – unabhängig vom Theme-Hintergrund */
+.cal-day.cal-fer::after, .cal-day.cal-sem::after, .cal-day.cal-semfrei::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; background: var(--cb-top, none) top / 100% 4px no-repeat, var(--cb-bot, none) bottom / 100% 4px no-repeat; }
+.cal-day.cal-sem { --cb-top: linear-gradient(#8e63d9, #8e63d9); }
+.cal-day.cal-semfrei { --cb-top: linear-gradient(rgba(142,99,217,.45), rgba(142,99,217,.45)); }
+.cal-day.cal-fer { --cb-bot: linear-gradient(#4f8fe0, #4f8fe0); }
