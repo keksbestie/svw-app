@@ -1020,16 +1020,16 @@ const _bL = 'stroke="rgba(255,255,255,.55)" stroke-width="1" fill="none" vector-
 const _bNet = 'stroke="rgba(255,255,255,.9)" stroke-width="2" vector-effect="non-scaling-stroke"';
 const _bPost = (x, y) => `<circle cx="${x}" cy="${y}" r=".3" fill="#d8dde6"/>`;
 const BEL_CT = {
-  vbHall: { cw: 18, ch: 9, m: 3, sx: 3, by: 3, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
+  vbHall: { cw: 18, ch: 9, m: 3, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="18" height="9" ${_bL}/><line x1="${x + 6}" y1="${y}" x2="${x + 6}" y2="${y + 9}" ${_bL}/><line x1="${x + 12}" y1="${y}" x2="${x + 12}" y2="${y + 9}" ${_bL}/><line x1="${x + 9}" y1="${y - .5}" x2="${x + 9}" y2="${y + 9.5}" ${_bNet}/>${_bPost(x + 9, y - .5)}${_bPost(x + 9, y + 9.5)}` },
-  beach: { cw: 16, ch: 8, m: 3, sx: 3, by: 3, floor: '#a8964f', court: '#d9c27a', lines: (x, y) =>
+  beach: { cw: 16, ch: 8, m: 3, floor: '#a8964f', court: '#d9c27a', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="16" height="8" stroke="rgba(110,160,235,.85)" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/><line x1="${x + 8}" y1="${y - .5}" x2="${x + 8}" y2="${y + 8.5}" ${_bNet}/>${_bPost(x + 8, y - .5)}${_bPost(x + 8, y + 8.5)}` },
-  futsal: { cw: 40, ch: 20, m: 2, sx: 2, by: 2, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
+  futsal: { cw: 40, ch: 20, m: 2, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) =>
     `<rect x="${x}" y="${y}" width="40" height="20" ${_bL}/><line x1="${x + 20}" y1="${y}" x2="${x + 20}" y2="${y + 20}" ${_bL}/><circle cx="${x + 20}" cy="${y + 10}" r="3" ${_bL}/>
     <path d="M${x} ${y + 4}A6 6 0 0 1 ${x + 6} ${y + 10}A6 6 0 0 1 ${x} ${y + 16}" ${_bL}/><path d="M${x + 40} ${y + 4}A6 6 0 0 0 ${x + 34} ${y + 10}A6 6 0 0 0 ${x + 40} ${y + 16}" ${_bL}/>
     <rect x="${x - 1}" y="${y + 8.5}" width="1" height="3" ${_bL}/><rect x="${x + 40}" y="${y + 8.5}" width="1" height="3" ${_bL}/>` },
-  tennis: { cw: 23.77, ch: 10.97, m: 4, sx: 3.66, by: 6.4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) },
-  tennisIn: { cw: 23.77, ch: 10.97, m: 4, sx: 3.66, by: 6.4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) }
+  tennis: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) },
+  tennisIn: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) }
 };
 function _bTennis(x0, y0) {
   const L = 23.77, W = 10.97, mx = x0 + L / 2, a = 1.37;
@@ -1039,14 +1039,14 @@ function _bTennis(x0, y0) {
 }
 // Ein Feld, hochkant (Netz quer): Teile sind Abschnitte dieses Feldes – 2 = obere/untere Hälfte, 3 = Streifen, 4 = 2 × 2. Das Feld füllt die Fläche (1 m Rand).
 function _belHallGeo(spec, n) {
-  const m = spec.by, pw = spec.ch, ph = spec.cw, cols = n === 4 ? 2 : 1, rows = n === 4 ? 2 : n, H = ph + 2 * m, mx = Math.max(spec.sx, (H * 0.66 - pw) / 2); // realistischer Auslauf, seitlich ggf. mehr, damit die Grafik nicht zu schmal wirkt (Feld bleibt maßstabsgetreu)
-  return { W: pw + 2 * mx, H, cols, rows, pw, ph, m, mx, rect: i => ({ x: mx + (i % cols) * pw / cols, y: m + Math.floor(i / cols) * ph / rows, w: pw / cols, h: ph / rows }) };
+  const m = 1.5, pw = spec.ch, ph = spec.cw, cols = n === 4 ? 2 : 1, rows = n === 4 ? 2 : n;
+  return { W: pw + 2 * m, H: ph + 2 * m, cols, rows, pw, ph, m, rect: i => ({ x: m + (i % cols) * pw / cols, y: m + Math.floor(i / cols) * ph / rows, w: pw / cols, h: ph / rows }) };
 }
 // colors[i] = Belegungsfarbe des Teils i (färbt nur das Spielfeld, der Hallenboden bleibt neutral)
 function _belHallSvg(spec, geo, n, colors) {
-  let b = `<rect width="${geo.W}" height="${geo.H}" fill="${spec.floor}"/><rect x="${geo.mx}" y="${geo.m}" width="${geo.pw}" height="${geo.ph}" fill="${spec.court}"/>`;
+  let b = `<rect width="${geo.W}" height="${geo.H}" fill="${spec.floor}"/><rect x="${geo.m}" y="${geo.m}" width="${geo.pw}" height="${geo.ph}" fill="${spec.court}"/>`;
   for (let i = 0; i < n; i++) { const r = geo.rect(i), c = colors && colors[i]; if (c) b += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${c}"/>`; }
-  b += `<g transform="translate(${geo.mx},${geo.m}) matrix(0,1,1,0,0,0)">${spec.lines(0, 0)}</g>`;
+  b += `<g transform="translate(${geo.m},${geo.m}) matrix(0,1,1,0,0,0)">${spec.lines(0, 0)}</g>`;
   return `<svg viewBox="0 0 ${geo.W} ${geo.H}" preserveAspectRatio="none" style="position:absolute;inset:0;display:block;width:100%;height:100%;" aria-hidden="true">${b}</svg>`;
 }
 function _belCourtSpec(v) {
