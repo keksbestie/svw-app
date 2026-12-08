@@ -883,3 +883,59 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   expect(await page.evaluate(() => [currentUser, currentClub, squad.length])).toEqual([null, null, 0]);
   expect(errors).toEqual([]);
 });
+
+test('Kalender: Semester-/Vorlesungszeiten mit eigenem Häkchen, Bis nie vor Von', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['fussball'], bundesland: null }; currentClubRole = 'club_admin';
+    CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [], semesters: [
+      { id: 's1', name: 'Vorlesungszeit WS 26/27', kind: 'vorlesung', hochschule: 'Uni Test', start_date: '2026-10-12', end_date: '2027-02-12' },
+      { id: 's2', name: 'Vorlesungsfreie Zeit', kind: 'frei', hochschule: 'Uni Test', start_date: '2027-02-13', end_date: '2027-04-11' }] };
+    localStorage.removeItem('ac_cal_uni'); paintCalendar = () => {};
+    const r = {};
+    r.an = calDayInfo('2026-11-03'); r.anCls = r.an.cls; r.anTitle = r.an.title; delete r.an;
+    r.frei = calDayInfo('2027-03-01').cls; r.draussen = calDayInfo('2026-09-01').cls;
+    r.chk = calBarHtml().includes('Semester-/Vorlesungszeiten anzeigen');
+    calToggleUni(false); r.aus = calDayInfo('2026-11-03').cls; r.gemerkt = localStorage.getItem('ac_cal_uni');
+    calToggleUni(true); r.an2 = calDayInfo('2026-11-03').cls.includes('cal-sem');
+    await belOpenSemesters();
+    const a = document.getElementById('bsmD0'), b = document.getElementById('bsmD1');
+    r.keinMin = !a.min;
+    a.value = '2026-04-01'; a.dispatchEvent(new Event('change')); r.folgt = b.value === '2026-04-01';
+    b.value = '2026-03-01'; b.dispatchEvent(new Event('change')); r.nieVorVon = b.value === '2026-04-01';
+    return r;
+  });
+  expect(out.anCls).toContain('cal-sem');
+  expect(out.anTitle).toContain('Vorlesungszeit: Vorlesungszeit WS 26/27');
+  expect(out.frei).toContain('cal-semfrei');
+  expect(out.draussen).not.toContain('cal-sem');
+  expect(out.chk).toBe(true);
+  expect(out.aus).not.toContain('cal-sem');
+  expect(out.gemerkt).toBe('0');
+  expect(out.an2).toBe(true);
+  expect(out.keinMin).toBe(true);
+  expect(out.folgt).toBe(true);
+  expect(out.nieVorVon).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Kalender: Schulferien NRW werden als Balken gekennzeichnet (gemockte Daten)', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(() => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['fussball'], bundesland: 'DE-NW' }; currentClubRole = 'club_admin';
+    CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [], semesters: [] };
+    localStorage.setItem('ac_cal_hol', '1');
+    calHolByYear = { 'DE-NW|2026': [{ s: '2026-12-22', e: '2027-01-06', n: 'Weihnachtsferien', t: 's' }, { s: '2026-12-25', e: '2026-12-26', n: 'Weihnachten', t: 'p' }] };
+    const r = {};
+    const a = calDayInfo('2026-12-23'), b = calDayInfo('2027-01-04'), c = calDayInfo('2026-12-21'), d = calDayInfo('2026-12-25');
+    r.a = a.cls.includes('cal-fer'); r.titel = a.title.includes('Weihnachtsferien · NW'); r.jan = b.cls.includes('cal-fer'); r.davor = !c.cls.includes('cal-fer');
+    r.feiertag = d.cls.includes('cal-hol') && d.cls.includes('cal-fer');
+    r.legende = calLegendHtml().includes('Schulferien NW');
+    const el = document.createElement('div'); el.className = 'cal-day cal-fer'; el.style.cssText = 'position:relative;width:50px;height:30px'; document.body.appendChild(el);
+    r.balken = getComputedStyle(el, '::after').backgroundImage.includes('rgb(79, 143, 224)');
+    el.remove();
+    return r;
+  });
+  for (const k of Object.keys(out)) expect(out[k], k).toBe(true);
+  expect(errors).toEqual([]);
+});
