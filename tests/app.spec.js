@@ -856,3 +856,15 @@ test('Belegungsplan: Trainer ohne Verein bekommen die Info „nur für Vereinsmi
   expect(out.zu).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('Suchleiste zeigt immer den Ball der gewählten Sportart, auch wenn die Sportart nicht per Klick gesetzt wird', async ({ page }) => {
+  const errors = await openApp(page);
+  const ball = () => page.evaluate(() => (document.querySelector('#gsIco img')||{}).src || document.getElementById('gsIco').textContent);
+  for (const id of ['tennis', 'volleyball', 'fussball', 'tennis']) {
+    // wie beim Wiederherstellen/Konto: saveSport ohne selectSport
+    await page.evaluate(i => saveSport(SPORTS.find(s => s.id === i)), id);
+    await page.waitForFunction(i => { const im = document.querySelector('#gsIco img'); return im && im.src.includes('sport-' + i + '-w.png'); }, id);
+    expect(await ball()).toContain('sport-' + id + '-w.png');
+  }
+  expect(errors).toEqual([]);
+});
