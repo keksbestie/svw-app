@@ -50,14 +50,16 @@
       }
     });
   }
-  function calc() {
-    var v = P.verein, n = cfg.bp + cfg.adv, d = disc(n), base = n >= P.freeFrom ? 0 : v.base;
-    var list = round2(cfg.bp * v.teamBasicPlus + cfg.adv * v.teamAdvanced), after = round2(list * (100 - d) / 100);
+  function quote(nBp, nAdv) {
+    var v = P.verein, n = nBp + nAdv, d = disc(n), base = n >= P.freeFrom ? 0 : v.base;
+    var list = round2(nBp * v.teamBasicPlus + nAdv * v.teamAdvanced), after = round2(list * (100 - d) / 100);
     var monthly = round2(base + after);
-    var yearTotal = round2(10 * monthly);  // Jahr = 10 Monate zahlen
-    var fullMonth12 = round2(12 * (v.base + list));  // Monatszahlung ohne Staffel, 12 Monate
-    return { base: base, n: n, d: d, list: list, after: after, monthly: monthly, yearTotal: yearTotal, fullMonth12: fullMonth12 };
+    return { base: base, n: n, d: d, bp: nBp, adv: nAdv, list: list, after: after, monthly: monthly,
+      yearTotal: round2(10 * monthly),  // Jahr = 10 Monate zahlen
+      fullMonth12: round2(12 * (v.base + list)) };  // Monatszahlung ohne Staffel, 12 Monate
   }
+  P.quote = quote; P.eur = eur;
+  function calc() { return quote(cfg.bp, cfg.adv); }
   function stepper(id, label, val) {
     return '<div class="pr-row"><span>' + label + '</span><span class="pr-step"><button type="button" data-k="' + id + '" data-st="-1" aria-label="weniger">−</button><b>' + val + '</b><button type="button" data-k="' + id + '" data-st="1" aria-label="mehr">+</button></span></div>';
   }
