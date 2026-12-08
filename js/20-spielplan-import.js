@@ -1,7 +1,7 @@
 // ══════════════════════════════════════════════════════════════════
 // MODUL: SPIELPLAN-IMPORT (Spiele und Turniere in den Kalender)
 // Der Trainer bringt die Ansetzungen seiner Mannschaft selbst in die App (kein automatischer Abruf von fussball.de):
-//   1) Datei (CSV von fussball.de/DFBnet)  2) Text einfügen oder Foto/PDF (KI liest aus)  3) Manuell
+//   1) Datei (CSV von fussball.de/DFBnet)  2) Text einfügen oder Foto/Screenshot/PDF (kostenlose Texterkennung im Browser)  3) Manuell
 // Gespeichert wird in calendar_entries mit plan.kind = 'match' (keine neue Tabelle nötig).
 // Beim erneuten Import werden Spiele verglichen: neu / geändert (verschoben) / unverändert / nicht mehr enthalten.
 // Erinnerungen: Hinweis im Kalender (nächste 7 Tage) und .ics-Datei mit Alarmen für den Handy-Kalender.
@@ -174,12 +174,11 @@ function spPaintBody() {
     b.innerHTML = '<div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:10px;">Lade auf fussball.de (bzw. im DFBnet) den Spielplan deiner Mannschaft als CSV-Datei herunter und wähle sie hier aus.</div>'
       + '<input type="file" id="spFile" accept=".csv,.txt,text/csv,text/plain" class="fc" onchange="spReadFile(this.files[0])">';
   } else if (spTab === 'text') {
-    b.innerHTML = '<div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:10px;">Kopiere den Spielplan-Text (z. B. von fussball.de oder aus einer Nachricht) hier hinein. Oder wähle ein Foto, einen Screenshot oder ein PDF: Eine KI liest Datum, Uhrzeit, Gegner und Ort aus. Du prüfst alles, bevor es gespeichert wird.</div>'
+    b.innerHTML = '<div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:10px;">Kopiere den Spielplan-Text (z. B. von fussball.de oder aus einer Nachricht) hier hinein. Oder wähle ein Foto, einen Screenshot oder ein PDF: Die Schrift wird kostenlos direkt auf deinem Gerät erkannt. Du prüfst alles, bevor es gespeichert wird.</div>'
       + '<textarea id="spText" class="fc" rows="6" style="width:100%;font-size:13px;" placeholder="Sa, 07.03.2026 - 11:00 Uhr&#10;FC Beispiel - SV Muster"></textarea>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;"><button type="button" class="bpr" onclick="spReadText()">Text einlesen</button>'
-      + '<button type="button" class="bsc" onclick="spAi(\'text\')">Text mit KI auslesen</button>'
-      + '<label class="bsc" style="cursor:pointer;display:inline-block;padding:8px 12px;">Foto / PDF wählen<input type="file" id="spImg" accept="image/*,application/pdf" style="display:none;" onchange="spAi(\'file\')"></label></div>'
-      + '<div style="font-size:11px;color:var(--text-3);margin-top:8px;">Hinweis: Für die KI-Auslese wird nur dieser Text bzw. dieses Bild an einen KI-Dienst gesendet und nicht gespeichert. Bitte keine Bilder mit Personendaten hochladen.</div>';
+      + '<label class="bsc" style="cursor:pointer;display:inline-block;padding:8px 12px;">Foto / Screenshot / PDF wählen<input type="file" id="spImg" accept="image/*,application/pdf" style="display:none;" onchange="spReadImage(this.files[0])"></label></div>'
+      + '<div style="font-size:11px;color:var(--text-3);margin-top:8px;">Foto und PDF verlassen dein Gerät nicht. Beim ersten Mal wird die Texterkennung einmalig geladen (einige MB). Screenshots mit klarer Schrift werden am besten erkannt.</div>';
   } else {
     const t = _spEsc(new Date().toISOString().slice(0, 10));
     b.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">'
@@ -204,7 +203,7 @@ async function spReadFile(f) {
 }
 function spReadText() {
   const rows = spParseText(document.getElementById('spText').value);
-  if (!rows.length) { spRows = []; document.getElementById('spPrev').innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">Es wurde kein Datum gefunden. Probiere „Text mit KI auslesen“ oder trage die Spiele manuell ein.</div>'; return; }
+  if (!rows.length) { spRows = []; document.getElementById('spPrev').innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">Es wurde kein Datum gefunden. Trage die Spiele manuell ein.</div>'; return; }
   spRows = rows.map(r => ({ ...r, on: true })); spPaintPrev();
 }
 function spManual() {
@@ -218,26 +217,35 @@ function spManual() {
   spPaintPrev();
 }
 
-// ── KI-Auslese über /api/spielplan-lesen ─────────────────────────
-async function spAi(mode) {
-  const prev = document.getElementById('spPrev');
-  const body = {};
-  if (mode === 'text') { body.text = (document.getElementById('spText').value || '').slice(0, 20000); if (!body.text.trim()) { showToast('Bitte zuerst Text einfügen', 'err'); return; } }
-  else {
-    const f = document.getElementById('spImg').files[0]; if (!f) return;
-    if (f.size > 3.2 * 1024 * 1024) { prev.innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">Die Datei ist zu groß (max. 3 MB). Bitte verkleinern oder einen Screenshot machen.</div>'; return; }
-    body.mime = f.type; body.data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(f); });
+// ── Foto, Screenshot, PDF: kostenlos im Browser lesen ───────────
+const _spLoadScript = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.crossOrigin = 'anonymous'; el.onload = res; el.onerror = () => rej(new Error('Die Texterkennung konnte nicht geladen werden (Internet prüfen).')); document.head.appendChild(el); });
+async function _spPdfText(file) {
+  const lib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs');
+  lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+  const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise, out = [];
+  for (let n = 1; n <= Math.min(pdf.numPages, 30); n++) {
+    const items = (await (await pdf.getPage(n)).getTextContent()).items, rows = {};
+    items.forEach(it => { const y = Math.round(it.transform[5] / 3); (rows[y] = rows[y] || []).push(it); });
+    Object.keys(rows).map(Number).sort((a, b) => b - a).forEach(y => out.push(rows[y].sort((a, b) => a.transform[4] - b.transform[4]).map(it => it.str).join(' ').replace(/\s+/g, ' ').trim()));
   }
-  prev.innerHTML = '<div style="font-size:13px;color:var(--text-3);margin-top:12px;">KI liest den Spielplan aus … das dauert einige Sekunden.</div>';
+  return out.filter(Boolean).join('\n');
+}
+async function _spImageText(file) {
+  if (!window.Tesseract) await _spLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js');
+  const w = await Tesseract.createWorker('deu');
+  try { return (await w.recognize(file)).data.text || ''; } finally { await w.terminate(); }
+}
+async function spReadImage(f) {
+  if (!f) return;
+  const prev = document.getElementById('spPrev');
+  prev.innerHTML = '<div style="font-size:13px;color:var(--text-3);margin-top:12px;">Text wird erkannt … das kann beim ersten Mal etwas dauern.</div>';
   try {
-    const { data: s } = await _supabase.auth.getSession();
-    const r = await fetch('/api/spielplan-lesen', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.session ? s.session.access_token : '') }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || ('Fehler ' + r.status));
-    const rows = (j.games || []).filter(g => spParseDate(g.date)).map(g => ({ on: true, date: spParseDate(g.date), time: spParseTime(g.time || ''), home: g.home || '', away: g.away || '', venue: g.venue || '', comp: g.comp || '', matchId: g.id || '', kind: g.kind === 'Turnier' ? 'Turnier' : 'Spiel', src: 'ki', check: true }));
-    if (!rows.length) throw new Error('Es wurden keine Spiele erkannt.');
-    spRows = rows; spPaintPrev();
-  } catch (e) { prev.innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">' + _spEsc(e.message || 'Die KI-Auslese hat nicht geklappt.') + ' Du kannst Text einfügen, eine CSV-Datei laden oder manuell eintragen.</div>'; }
+    const txt = f.type === 'application/pdf' ? await _spPdfText(f) : await _spImageText(f);
+    document.getElementById('spText').value = txt;
+    const rows = spParseText(txt);
+    if (!rows.length) throw new Error('Es wurde kein Datum erkannt. Bei einem gescannten PDF oder unscharfem Foto hilft ein Screenshot oder die CSV-Datei.');
+    spRows = rows.map(r => ({ ...r, on: true, check: true, src: 'ocr' })); spPaintPrev();
+  } catch (e) { prev.innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">' + _spEsc(e.message || 'Die Erkennung hat nicht geklappt.') + ' Du kannst Text einfügen, eine CSV-Datei laden oder manuell eintragen.</div>'; }
 }
 
 // ── Vorschau mit Status ──────────────────────────────────────────
