@@ -126,3 +126,29 @@ create policy club_closures_admin_write on public.club_closures for all
 
 -- Termin freigeben: einzelne Tage eines Zeitfensters (z. B. Training fällt aus) gelten als frei, die Serie bleibt bestehen
 alter table public.club_bookings add column if not exists released_dates date[] not null default '{}';
+
+-- Semester-/Vorlesungszeiten: Die Vereins-Leitung trägt die Zeiträume ihrer Hochschule selbst ein (Quelle: Seite der Hochschule).
+-- kind: 'vorlesung' = Vorlesungszeit, 'frei' = vorlesungsfreie Zeit. Alle Vereinsmitglieder lesen, nur club_admin schreibt.
+create table if not exists public.club_semesters (
+  id uuid primary key default gen_random_uuid(),
+  club_id uuid not null references public.clubs(id) on delete cascade,
+  hochschule text check (hochschule is null or char_length(hochschule) <= 80),
+  name text not null check (char_length(name) between 1 and 80),
+  kind text not null default 'vorlesung' check (kind in ('vorlesung','frei')),
+  start_date date not null,
+  end_date date not null,
+  created_by uuid not null default auth.uid(),
+  created_at timestamptz not null default now(),
+  check (end_date >= start_date)
+);
+create index if not exists club_semesters_club_idx on public.club_semesters(club_id);
+alter table public.club_semesters enable row level security;
+
+drop policy if exists club_semesters_select on public.club_semesters;
+create policy club_semesters_select on public.club_semesters for select
+  using (club_id in (select club_id from public.profiles where id = auth.uid()));
+
+drop policy if exists club_semesters_admin_write on public.club_semesters;
+create policy club_semesters_admin_write on public.club_semesters for all
+  using (club_id in (select club_id from public.profiles where id = auth.uid() and club_role = 'club_admin'))
+  with check (club_id in (select club_id from public.profiles where id = auth.uid() and club_role = 'club_admin'));
