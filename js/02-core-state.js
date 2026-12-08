@@ -355,6 +355,7 @@ async function loadAPI(){
     }
     if(typeof loadRatings==='function') await loadRatings();
     apiOnline=true; setStat('ok'); cacheLocal(); _lastSyncAt=Date.now();
+    if(typeof ctAfterLoad==='function') ctAfterLoad();
     // Rolle (Admin/Reviewer) und Übungen sind jetzt bekannt → Sportkarten sofort neu bewerten
     if(typeof refreshSportAvailability==='function') refreshSportAvailability();
     return true;

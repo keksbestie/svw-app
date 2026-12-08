@@ -519,7 +519,7 @@ function cardHTML(e,col){
         ${e.ageGroups&&e.ageGroups.length?`<span class="mbadge" style="background:#e6f4ea;color:#1b6b3a;">${esc(ageLabel(e.ageGroups,e.sport))}</span>`:''}
       </div>
       ${mats?`<div class="matlist">${mats}</div>`:''}
-      ${e.desc?`<div class="cdesc">${esc(e.desc.length>110?e.desc.slice(0,110)+'…':e.desc)}</div>`:''}
+      ${e.desc?`<div class="cdesc">${esc((d=>d.length>110?d.slice(0,110)+'…':d)(ctText(e.desc)))}</div>`:''}
       <div class="ctags">${tags}</div>
       <div class="cfoot" onclick="event.stopPropagation()">
         <button class="bcrd ap" style="background:${col}" onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},false)">+ Plan</button>

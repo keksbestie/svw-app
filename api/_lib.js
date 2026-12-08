@@ -98,4 +98,4 @@ function send(res, status, type, body, cache) {
   res.end(body);
 }
 
-module.exports = { SECTIONS, SPORTS, SPORT_BALL, esc, slugFor, slugify, loadExercises, baseUrl, imageUrl, layout, send };
+module.exports = { SUPABASE_URL, SUPABASE_ANON_KEY, SECTIONS, SPORTS, SPORT_BALL, esc, slugFor, slugify, loadExercises, baseUrl, imageUrl, layout, send };
