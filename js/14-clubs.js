@@ -214,7 +214,10 @@ function offerTrainerAction() {
   openLoginMod();
   if (typeof toggleLoginModMode === 'function') toggleLoginModMode();
 }
-function offerClubAction() {
+function offerClubAction(direct) {
+  // Noch kein Verein: erst zum Abschnitt "Verein anlegen – so geht's" weiter unten auf der Angebote-Seite
+  const guide = document.getElementById('prClubCta');
+  if (!direct && !currentClub && guide) { guide.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (!currentUser) { showToast('Bitte zuerst registrieren oder anmelden', ''); openLoginMod(); return; }
   goPage('account');
   setTimeout(() => { if (typeof switchAccTab === 'function') switchAccTab('club'); }, 50);

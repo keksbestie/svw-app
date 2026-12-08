@@ -131,7 +131,7 @@
       '<li><b>3</b><span><strong>Slots (Teams) buchen</strong>, Trainer per Link einladen, Platzbelegung einrichten. Die Kosten siehst du jederzeit im Vereinsbereich.</span></li></ol>' +
       '<button type="button" class="ag-cta hero" data-club="1">Jetzt Verein anlegen</button>';
     root.appendChild(cs);
-    cs.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('[data-club]') && typeof offerClubAction === 'function') offerClubAction(); });
+    cs.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('[data-club]') && typeof offerClubAction === 'function') offerClubAction(true); });
     toggle.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; yearly = b.dataset.m === 'y'; refresh(); });
     box.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -139,7 +139,7 @@
       if (b.dataset.k) cfg[b.dataset.k] = Math.max(0, Math.min(99, cfg[b.dataset.k] + +b.dataset.st));
       else if (b.dataset.qt) cfg.qt = b.dataset.qt;
       else if (b.dataset.q) { cfg.bp = 0; cfg.adv = 0; cfg[cfg.qt] = +b.dataset.q; }
-      else if (b.dataset.club) { if (typeof offerClubAction === 'function') offerClubAction(); return; }
+      else if (b.dataset.club) { if (typeof offerClubAction === 'function') offerClubAction(true); return; }
       renderCfg();
     });
     refresh();
