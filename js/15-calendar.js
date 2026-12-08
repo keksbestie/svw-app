@@ -64,7 +64,7 @@ function paintCalendar() {
   for (let d = 1; d <= days; d++) {
     const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
     const gl = gamesOn(iso), gm = gl.length, ne = (byDay[iso] || []).length, hi = calDayInfo(iso), ns = hi.closures.length, n = ne + gm + ns;
-    const MAXD = 12, dots = Array.from({ length: ne }, () => '#e65100').concat(gl.map(g => _belBlockColor(g.b)[1]), Array.from({ length: ns }, () => '#e53935')).slice(0, MAXD); // je Eintrag/Spiel ein Punkt, Farbe nach Kategorie
+    const MAXD = 12, dots = (byDay[iso] || []).map(e => (e.plan && e.plan.kind === 'match') ? '#e5a028' : '#e65100').concat(gl.map(g => _belBlockColor(g.b)[1]), Array.from({ length: ns }, () => '#e53935')).slice(0, MAXD); // je Eintrag/Spiel ein Punkt, Farbe nach Kategorie
     cells += '<button type="button" class="cal-cell cal-day' + (iso === today ? ' cal-today' : '') + (iso === calSelDay ? ' cal-sel' : '') + hi.cls + '" title="' + esc(hi.title) + '" onclick="calSelect(\'' + iso + '\')" aria-label="' + esc(hi.title) + ' ' + _calDe(iso) + (n ? ', ' + n + ' Einheit' + (n > 1 ? 'en' : '') : '') + '">'
       + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dots">' + dots.map(c => '<i style="background:' + c + ';"></i>').join('') + (n > MAXD ? '<b>+' + (n - MAXD) + '</b>' : '') + '</span>' : '') + '</button>';
   }
@@ -81,6 +81,7 @@ function paintCalendar() {
     ? dayList.map(e => {
       const p = e.plan || {}; const mins = _calTotalMin(p);
       const cnt = (p.lanes || []).reduce((a, l) => a + (l || []).length, 0);
+      if (p.kind === 'match' && typeof spMatchRowHtml === 'function') return spMatchRowHtml(e);
       if (p.kind === 'day') {
         const es = p.entries || [], ts = es.map(x => x.startTime).filter(Boolean).sort();
         return '<div class="cal-entry" onclick="openCalEntry(\'' + escJs(e.id) + '\')">'
@@ -95,7 +96,7 @@ function paintCalendar() {
     }).join('')
     : ((dayGames.length || infoHTML) ? '' : '<div style="font-size:13px;color:var(--text-3);padding:10px 0;">Keine Einheit an diesem Tag.</div>');
   const teamBar = (teams.length > 1 || (teams.length && belCalendarIsClubView())) ? '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:var(--text-3);flex-wrap:wrap;">' + (belCalendarIsClubView() ? 'Vereinskalender – Spieltage aller Mannschaften:' : 'Spieltage deiner Mannschaften:') + ' <select class="fc" style="max-width:200px;padding:6px 8px;font-size:12px;" onchange="calTeam=this.value;paintCalendar()"><option value="">Alle Mannschaften</option>' + teams.map(t => '<option value="' + esc(t) + '"' + (t === calTeam ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></div>' : '';
-  root.innerHTML = calBarHtml() + teamBar + '<div class="cal-head">'
+  root.innerHTML = calBarHtml() + teamBar + (typeof spUpcomingHtml === 'function' ? spUpcomingHtml() : '') + '<div class="cal-head">'
     + '<button type="button" class="cal-nav" onclick="calShift(-1)" aria-label="Vorheriger Monat">‹</button>'
     + '<div class="cal-title">' + CAL_MONTHS[m] + ' ' + y + '</div>'
     + '<button type="button" class="cal-nav" onclick="calShift(1)" aria-label="Nächster Monat">›</button>'
@@ -123,6 +124,7 @@ function openCalEntry(id) {
   const e = calEntries.find(x => x.id === id); if (!e) return;
   const p = e.plan || {};
   if (p.kind === 'day') { openCalDayEntry(e); return; }
+  if (p.kind === 'match' && typeof openMatchEntry === 'function') { openMatchEntry(id); return; }
   const names = p.exNames || {};
   const sections = (p.lanes || []).map((lane, si) => {
     const items = (lane || []).map(raw => {
