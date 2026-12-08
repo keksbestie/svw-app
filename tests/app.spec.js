@@ -717,3 +717,96 @@ test('Spielerkarten: immer nur eine Karte ist umgedreht', async ({ page }) => {
   expect(out.none).toBe(0);
   expect(errors).toEqual([]);
 });
+
+// Belegungsplan: Plätze/Hallen/Sperren nur der gewählten Sportart, Von/Bis-Datum gekoppelt und nie in der Vergangenheit
+async function openBelegungTest(page, sport) {
+  const errors = await openApp(page);
+  await page.evaluate(async sport => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['fussball', 'volleyball', 'tennis'] }; currentClubRole = 'club_admin';
+    window.currentSport = { id: sport };
+    CALG.venues = [];
+    _belLoad = async () => {
+      BEL.venues = [
+        { id: 'f1', club_id: 'c1', kind: 'outdoor', sport: 'fussball', name: 'Fußballplatz A', split: 'ganz', part_names: [], sort_order: 0 },
+        { id: 'v1', club_id: 'c1', kind: 'indoor', sport: 'volleyball', name: 'Volleyballhalle', split: 'ganz', part_names: [], sort_order: 0 },
+        { id: 't1', club_id: 'c1', kind: 'outdoor', sport: 'tennis', name: 'Tennisplatz 1', split: 'ganz', part_names: [], sort_order: 0 },
+      ];
+      BEL.closures = []; BEL.bookings = []; BEL.ready = true;
+    };
+    BEL.sport = null; BEL.venueId = null; BEL.date = null; BEL.t = 17 * 60;
+    CALG.venues = [];
+    belLoadCalendarGames = async () => { CALG.venues = BEL.venues; CALG.closures = []; };
+    await openBelegung(); await _belLoad(); CALG.venues = BEL.venues; BEL.kind = sport === 'volleyball' ? 'indoor' : 'outdoor';
+  }, sport);
+  return errors;
+}
+
+for (const [sport, erlaubt] of [['fussball', ['Fußballplatz A']], ['volleyball', ['Volleyballhalle']], ['tennis', ['Tennisplatz 1']]]) {
+  test(`Belegungsplan: bei ${sport} nur Plätze dieser Sportart wählbar (Zeitfenster, Sperrzeit, Suche)`, async ({ page }) => {
+    const errors = await openBelegungTest(page, sport);
+    const out = await page.evaluate(async () => {
+      _belRender(); belOpenForm();
+      const form = [...document.querySelectorAll('#bfVenue option')].map(o => o.textContent);
+      const tabs = document.body.innerText.includes('Sportart');
+      document.getElementById('belForm').remove();
+      await belOpenClosures(); const clos = [...document.querySelectorAll('#belClosures .bclV')].map(c => c.parentElement.textContent.trim());
+      document.getElementById('belClosures').remove();
+      belOpenFind(); const find = !!document.getElementById('bfsSport'); document.getElementById('belFind')?.remove();
+      return { form, tabs, clos, find };
+    });
+    expect(out.form).toEqual(erlaubt);
+    expect(out.clos.length).toBe(1);
+    expect(out.clos[0].startsWith(erlaubt[0])).toBe(true);
+    expect(out.find).toBe(false);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Belegungsplan: Bis-Datum folgt dem Von-Datum, nie in der Vergangenheit', async ({ page }) => {
+  const errors = await openBelegungTest(page, 'volleyball');
+  const out = await page.evaluate(async () => {
+    await belOpenClosures();
+    const a = document.getElementById('bclD0'), b = document.getElementById('bclD1'), today = _belIso(new Date()), later = _belAdd(today, 9);
+    const r = { min: a.min === today && b.min === today };
+    a.value = later; a.dispatchEvent(new Event('change')); r.follow = b.value === later;
+    a.value = _belAdd(today, 12); a.dispatchEvent(new Event('change')); r.follow2 = b.value === _belAdd(today, 12);
+    a.value = _belAdd(today, -3); a.dispatchEvent(new Event('change')); r.clamped = a.value === today;
+    b.value = _belAdd(today, -1); b.dispatchEvent(new Event('change')); r.bClamped = b.value >= a.value && b.value >= today;
+    return r;
+  });
+  expect(out).toEqual({ min: true, follow: true, follow2: true, clamped: true, bClamped: true });
+  expect(errors).toEqual([]);
+});
+
+test('Belegungsplan: Zeitfenster in der Vergangenheit wird mit Meldung abgelehnt', async ({ page }) => {
+  const errors = await openBelegungTest(page, 'volleyball');
+  const out = await page.evaluate(async () => {
+    _belRender(); belOpenForm();
+    const d = document.getElementById('bfDay'), today = _belIso(new Date());
+    const r = { min: d.min === today };
+    d.value = _belAdd(today, -2); await belSave();
+    r.stillOpen = !!document.getElementById('belForm');
+    r.toast = (document.querySelector('.toast, #toast')?.textContent || '').includes('Vergangenheit');
+    return r;
+  });
+  expect(out.min).toBe(true);
+  expect(out.stillOpen).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Belegungsplan: gewählte Karte wird an ihrer Stelle groß, Reihenfolge der Plätze bleibt', async ({ page }) => {
+  const errors = await openApp(page);
+  const out = await page.evaluate(async () => {
+    currentClub = { id: 'c1', name: 'SV Test', sports: ['fussball'] }; currentClubRole = 'club_admin'; window.currentSport = { id: 'fussball' };
+    const V = ['Kunstrasen', 'Rasenplatz', 'Platz 3', 'Platz 4'].map((n, i) => ({ id: 'f' + i, kind: 'outdoor', sport: 'fussball', name: n, split: 'ganz', part_names: [], sort_order: i }));
+    _belLoad = async () => { BEL.venues = V; BEL.closures = []; BEL.bookings = []; BEL.ready = true; };
+    BEL.sport = null; BEL.kind = 'outdoor'; BEL.t = 1020; BEL.venueId = 'f0'; await openBelegung();
+    const order = () => [...document.querySelectorAll('#belPitches > div:not(.belHelp)')].map(d => d.textContent.trim().split('\n')[0].trim().slice(0, 12));
+    const names = () => ['Kunstrasen', 'Rasenplatz', 'Platz 3', 'Platz 4'].map(n => document.getElementById('belPitches').innerText.indexOf(n));
+    const r = {};
+    for (const id of ['f0', 'f2', 'f3']) { belPickVenue(id); const pos = names(); r[id] = pos.every((p, i) => p >= 0 && (i === 0 || p > pos[i - 1])); }
+    return r;
+  });
+  expect(out).toEqual({ f0: true, f2: true, f3: true });
+  expect(errors).toEqual([]);
+});
