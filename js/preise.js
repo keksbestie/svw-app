@@ -7,7 +7,7 @@
     tiers: [[20, 20], [15, 15], [10, 10], [5, 5], [1, 0]]  // ab Teams gesamt -> Rabatt %
   };
   window.AC_PRICING = P;
-  var yearly = true, cfg = { bp: 5, adv: 0 }, built = false, box = null, toggle = null;
+  var yearly = true, cfg = { bp: 5, adv: 0, qt: 'bp' }, built = false, box = null, toggle = null;
 
   function eur(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
   function pct(a, b) { return Math.round((a - b) / a * 100); }
@@ -53,7 +53,7 @@
     return { n: n, d: d, list: list, after: after, monthly: monthly, yearTotal: yearTotal, fullMonth12: fullMonth12 };
   }
   function stepper(id, label, val) {
-    return '<div class="pr-row"><span>' + label + '</span><span class="pr-step"><button type="button" data-k="' + id + '" data-d="-1" aria-label="weniger">−</button><b>' + val + '</b><button type="button" data-k="' + id + '" data-d="1" aria-label="mehr">+</button></span></div>';
+    return '<div class="pr-row"><span>' + label + '</span><span class="pr-step"><button type="button" data-k="' + id + '" data-st="-1" aria-label="weniger">−</button><b>' + val + '</b><button type="button" data-k="' + id + '" data-st="1" aria-label="mehr">+</button></span></div>';
   }
   function renderCfg() {
     if (!box) return;
@@ -62,7 +62,7 @@
       '<div class="pr-cfg-sub">Grundgebühr plus die Teams, die du brauchst. Je mehr Teams, desto günstiger wird jedes einzelne.</div>' +
       stepper('bp', 'Teams mit Basic + <i>(' + eur(v.teamBasicPlus) + ' je Team/Monat)</i>', cfg.bp) +
       stepper('adv', 'Teams mit Advanced <i>(' + eur(v.teamAdvanced) + ' je Team/Monat)</i>', cfg.adv) +
-      '<div class="pr-quick"><span>Schnell:</span>' + [1, 5, 10, 15, 20].map(function (n) { return '<button type="button" data-q="' + n + '">' + n + ' Teams</button>'; }).join('') + '</div>' +
+      '<div class="pr-quick"><span>Schnellwahl für</span><button type="button" data-qt="bp" aria-pressed="' + (cfg.qt === 'bp') + '">Basic +</button><button type="button" data-qt="adv" aria-pressed="' + (cfg.qt === 'adv') + '">Advanced</button><span class="pr-sp"></span>' + [1, 5, 10, 15, 20].map(function (n) { return '<button type="button" data-q="' + n + '">' + n + ' Teams</button>'; }).join('') + '</div>' +
       '<div class="pr-sum">' +
       '<div><span>Grundgebühr</span><span>' + eur(v.base) + '</span></div>' +
       '<div><span>Teams (' + c.n + ')</span><span>' + eur(c.list) + '</span></div>' +
@@ -95,9 +95,11 @@
     root.appendChild(box);
     toggle.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; yearly = b.dataset.m === 'y'; refresh(); });
     box.addEventListener('click', function (e) {
+      e.stopPropagation();
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.k) cfg[b.dataset.k] = Math.max(0, Math.min(99, cfg[b.dataset.k] + +b.dataset.d));
-      else if (b.dataset.q) { cfg.bp = +b.dataset.q; cfg.adv = 0; }
+      if (b.dataset.k) cfg[b.dataset.k] = Math.max(0, Math.min(99, cfg[b.dataset.k] + +b.dataset.st));
+      else if (b.dataset.qt) cfg.qt = b.dataset.qt;
+      else if (b.dataset.q) { cfg.bp = 0; cfg.adv = 0; cfg[cfg.qt] = +b.dataset.q; }
       else if (b.dataset.club) { if (typeof offerClubAction === 'function') offerClubAction(); return; }
       renderCfg();
     });
