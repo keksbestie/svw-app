@@ -221,12 +221,28 @@ function _resetSportScopedState() {
   } catch (e) {}
 }
 
+// Volleyball hat keinen Abschnitt „Open Field“: Reiterleiste, Abschnittsauswahl und Planer passen sich der Sportart an
+function _applySportSections() {
+  const vb = window.currentSport && window.currentSport.id === 'volleyball';
+  document.querySelectorAll('select option[value="0"]').forEach(o => {
+    if (/open_field/.test(o.getAttribute('data-i18n') || '')) { o.hidden = vb; o.disabled = vb; }
+  });
+  document.querySelectorAll('select').forEach(sel => { // steht ein ausgeblendeter Abschnitt gewählt, auf Warm Up springen
+    const o = sel.options[sel.selectedIndex];
+    if (vb && o && o.disabled && /open_field/.test(o.getAttribute('data-i18n') || '')) sel.value = '1';
+  });
+  if (typeof renderStbar === 'function') renderStbar();
+  if (typeof renderSection === 'function' && document.getElementById('scontent')) renderSection();
+  if (typeof renderLanes === 'function') renderLanes();
+}
+
 function saveSport(sport) {
   const prevId = window.currentSport && window.currentSport.id;
   try { localStorage.setItem(SPORT_KEY, JSON.stringify(sport)); } catch {}
   window.currentSport = sport;
   // Ball in der Suchleiste und Sport-Symbole sofort passend zur Sportart (egal wie die Sportart gesetzt wurde: Auswahl, Konto, Wiederherstellen)
   try { _updateHelpSport(); } catch (e) { /* Anzeige bleibt */ }
+  try { _applySportSections(); } catch (e) { /* Anzeige bleibt */ }
   if (prevId !== (sport && sport.id)) { _resetSportScopedState(); if (typeof refreshSquad === 'function') { refreshSquad(); if (typeof renderKaderPage === 'function') renderKaderPage(); } if (typeof renderSavedPlans === 'function') renderSavedPlans(); }
 }
 
@@ -641,6 +657,7 @@ function renderHomeSportState() {
     window.currentSport = null;
     if (typeof initClubLogoBg === 'function') initClubLogoBg(null);
   }
+  try { _applySportSections(); } catch (e) { /* Anzeige bleibt */ } // Reiter und Planer passen zur Sportart (auch beim Start/Wiederherstellen)
 }
 
 function _updateHelpSport() {

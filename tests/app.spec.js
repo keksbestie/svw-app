@@ -836,6 +836,34 @@ test('Regel gilt für alle Sportarten: Volleyball- und Tennis-Feldarten bleiben 
   expect(errors).toEqual([]);
 });
 
+test('Volleyball: Open Field verschwindet beim Sportartwechsel überall (Reiter, Planer, Auswahl), Fußball unverändert', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const tabs = () => Array.from(document.querySelectorAll('.st')).map(b => b.textContent.replace(/s+/g, ' ').trim());
+    const lanes = () => Array.from(document.querySelectorAll('#lanes .lname')).map(e => e.textContent.trim());
+    const nums = () => Array.from(document.querySelectorAll('#lanes .lnum')).map(e => e.textContent.trim());
+    const opt = () => Array.from(document.querySelectorAll('select option[value="0"]')).filter(o => /open_field/.test(o.getAttribute('data-i18n') || '')).map(o => o.disabled);
+    renderStbar(); renderLanes();
+    const fb = { tabs: tabs(), lanes: lanes(), opt: opt() };
+    saveSport(SPORTS.find(x => x.id === 'volleyball')); // ohne weiteres manuelles Neuzeichnen
+    const vb = { tabs: tabs(), lanes: lanes(), nums: nums(), opt: opt() };
+    saveSport(SPORTS.find(x => x.id === 'fussball'));
+    const back = { tabs: tabs(), lanes: lanes(), opt: opt() };
+    return { fb, vb, back };
+  });
+  expect(r.fb.tabs.length).toBe(6);
+  expect(r.fb.lanes.length).toBe(5);
+  expect(r.vb.tabs.length).toBe(5);
+  expect(r.vb.tabs[0]).toMatch(/^1s*Warm Up/i);
+  expect(r.vb.lanes.length).toBe(4);
+  expect(r.vb.nums).toEqual(['1', '2', '3', '4']);
+  expect(r.vb.opt.every(d => d === true)).toBe(true);
+  expect(r.back.tabs.length).toBe(6);
+  expect(r.back.lanes.length).toBe(5);
+  expect(r.back.opt.every(d => d === false)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
