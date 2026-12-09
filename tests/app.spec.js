@@ -692,6 +692,58 @@ test('Feldraster: gleichmäßige Abstände, Rand und Mitte genau auf den Linien,
   expect(errors).toEqual([]);
 });
 
+test('Feldraster: Punkte nur in der Nähe von Maus/Finger, Hilfslinie bei Reihe/Diagonale', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('submit'); openFieldOverlay('submit'); document.getElementById('fieldType').value = 'full'; toggleGridSnap(); });
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const g = _getFieldGrid();
+    const count = () => { let n = 0; const orig = ctx.arc; ctx.arc = function () { n++; return orig.apply(this, arguments); }; _drawGrid(); ctx.arc = orig; return n; };
+    _gridCursor = null; const none = count();
+    _gridCursor = { x: g.xs[5] + 3, y: g.ys[4] + 2 }; const near = count();
+    const total = g.xs.length * g.ys.length;
+    // Objekt auf gleicher Zeile, auf der Diagonale und senkrecht
+    canvasObjects = [{ type: 'player', x: g.xs[1], y: g.ys[4], label: '1', color: '#fff' }, { type: 'player', x: g.xs[5] + 60, y: g.ys[4] + 60, label: '2', color: '#fff' }, { type: 'player', x: g.xs[5], y: g.ys[9], label: '3', color: '#fff' }, { type: 'player', x: g.xs[9], y: g.ys[8], label: '4', color: '#fff' }];
+    let strokes = 0; const so = ctx.stroke; ctx.stroke = function () { strokes++; return so.apply(this, arguments); };
+    _drawAlignPreview(); ctx.stroke = so;
+    _gridCursor = { x: g.xs[2] + 200, y: g.ys[2] };
+    return { none, nearFew: near > 0 && near < total / 3, strokes, h: !!_hoverPoint() };
+  });
+  expect(r.none).toBe(0);
+  expect(r.nearFew).toBe(true);
+  expect(r.strokes).toBeGreaterThanOrEqual(6); // 3 Treffer: Linie + Kreis je Objekt
+  expect(r.h).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Volleyball: Reiter Open Field weg, Nummern rücken auf, Übung aus Open Field liegt im Warm Up', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    exercises = [
+      { id: 'v0', name: 'VB Open', section: 0, status: 'approved', sport: 'volleyball', tags: [] },
+      { id: 'v1', name: 'VB Warm', section: 1, status: 'approved', sport: 'volleyball', tags: [] },
+      { id: 'f0', name: 'FB Open', section: 0, status: 'approved', sport: 'fussball', tags: [] }
+    ];
+    const tabs = () => Array.from(document.querySelectorAll('.st')).map(b => b.innerText.replace(/\s+/g, ' ').trim());
+    saveSport(SPORTS.find(x => x.id === 'fussball')); renderStbar(); const fb = tabs();
+    saveSport(SPORTS.find(x => x.id === 'volleyball')); renderStbar(); renderSection();
+    const vb = tabs();
+    const warm = sportExercises().filter(e => e.section === 1).map(e => e.name).sort();
+    const open = sportExercises().filter(e => e.section === 0).length;
+    const hero = (document.querySelector('#scontent .hero-lbl')?.textContent || '').trim();
+    return { fb: fb.length, fbFirst: fb[0], vb, warm, open, active: activeSec, hero };
+  });
+  expect(r.fb).toBe(6);
+  expect(r.fbFirst).toMatch(/^1 /);
+  expect(r.vb.length).toBe(5);
+  expect(r.vb[0]).toMatch(/^1 .*Warm/i);
+  expect(r.warm).toEqual(['VB Open', 'VB Warm']);
+  expect(r.open).toBe(0);
+  expect(r.active).toBe(1);
+  expect(r.hero).toMatch(/1$/);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);

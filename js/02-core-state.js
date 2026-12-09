@@ -67,7 +67,7 @@ function hideLS(){const l=document.getElementById('ls');l.classList.add('fade');
 // SUPABASE API
 // ══════════════════════════════════════════════════════
 function mapExercise(e){
-  return {id:e.id,name:e.name,players:e.players,material:e.material,section:e.section,
+  return {id:e.id,name:e.name,players:e.players,material:e.material,section:(e.sport==='volleyball'&&e.section===0)?1:e.section,
     difficulty:e.difficulty,desc:e.description,tags:TagCanon.normList(e.tags),image:e.image,status:e.status,duration:e.duration,
     canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'small',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null,similarTo:e.similar_to||null};
 }
@@ -109,9 +109,15 @@ function exLimitPerSec(sec){
 }
 function _ownEx(e){return !!(currentUser&&e.createdBy&&e.createdBy===currentUser.id);}
 function hasAdvanced(){return !!(IS_ADMIN||USER_TIER==='advanced'||USER_TIER==='pro')&&!isGuest();}
-function sectionVisible(i){return true;} // alle Reiter sichtbar; Sperren laufen über exLimitPerSec
+// Volleyball hat keinen Abschnitt „Open Field“: dessen Übungen liegen im Warm Up, die Nummern der Reiter rücken auf
+function _secHidden(i,sport){return i===0&&(sport||_curSportId())==='volleyball';}
+function sectionVisible(i){return !_secHidden(i);} // sonst alle Reiter sichtbar; Sperren laufen über exLimitPerSec
+function _firstVisibleSec(){for(let i=0;i<SECS.length;i++)if(sectionVisible(i))return i;return 0;}
+function _secNum(i){let n=0;for(let k=0;k<=i;k++)if(sectionVisible(k))n++;return n;}
+function _normVbSections(){(typeof exercises!=='undefined'?exercises:[]).forEach(e=>{if(e.sport==='volleyball'&&e.section===0)e.section=1;});}
 // Ids der Übungen, die das Konto laut Stufe sehen darf (ohne die eigenen, die immer zusätzlich sichtbar sind)
 function tierAllowedIds(){
+  _normVbSections();
   const fixed=new Set(GUEST_FIXED_IDS.map(String)),bySec={};
   exercises.filter(e=>(e.status==='approved'||!e.status)&&!_ownEx(e)).forEach(e=>{const k=(e.sport||'fussball')+'|'+e.section;(bySec[k]=bySec[k]||[]).push(e);});
   const ids=new Set();
@@ -119,6 +125,7 @@ function tierAllowedIds(){
   return ids;
 }
 function sportExercises(){
+  _normVbSections();
   const s=_curSportId();
   let l=exercises.filter(e=>(e.sport||'fussball')===s&&sectionVisible(e.section));
   const ok=tierAllowedIds();
