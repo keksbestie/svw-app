@@ -575,9 +575,11 @@ function loadMatIntoBuilder(matStr){
 function openImgLightbox(src){const lb=document.getElementById('imgLightbox');const img=document.getElementById('imgLightboxImg');if(!lb||!img)return;img.src=src;lb.style.display='flex';}
 function closeImgLightbox(){const lb=document.getElementById('imgLightbox');if(lb)lb.style.display='none';}
 function openNewEx(si){if(!IS_ADMIN)return;editingId=null;formTags=[];formImg=null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];['mName','mPl','mMat','mTagIn','mMatFree'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.querySelectorAll('.mat-sel').forEach(s=>s.value='0');document.getElementById('mDesc').value='';document.getElementById('mDif').value='';if(document.getElementById('mDur'))document.getElementById('mDur').value='';document.getElementById('mSec').value=si||activeSec;document.getElementById('mId').value='';document.getElementById('mTit').textContent='Neue Übung';document.getElementById('mIco').style.background=SECS[si||activeSec].color+'22';renderIZ();renderMTags();renderAgePicker('mAgePick',[]);{const _ft=document.getElementById('fieldType');if(_ft){_ft.value='small';if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();}}openMod('exMod');}
+// Feldart der Übung beim Öffnen des Bearbeiten-Fensters: ohne gespeicherte Feldart wird beim Speichern keine erfunden
+let _editFtOrig='',_editFtSet='';
 function editEx(id){if(!IS_ADMIN)return;const e=exercises.find(x=>x.id===id);if(!e)return;editingId=e.id;formTags=[...(e.tags||[]).map(t=>t.toUpperCase())];formImg=e.image||null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];document.getElementById('mName').value=e.name;document.getElementById('mPl').value=e.players||'';document.getElementById('mDesc').value=e.desc||'';document.getElementById('mDif').value=e.difficulty||'';if(document.getElementById('mDur'))document.getElementById('mDur').value=e.duration||'';loadMatIntoBuilder(e.material||'');document.getElementById('mSec').value=e.section||0;document.getElementById('mId').value=e.id;document.getElementById('mTit').textContent='Übung bearbeiten';renderIZ();renderMTags();renderAgePicker('mAgePick',e.ageGroups||[],{sport:e.sport});openMod('exMod');
   // Feldtyp der Übung einstellen (sonst bleibt das Editor-Dropdown auf dem Wert der letzten Übung)
-  {const _ft=document.getElementById('fieldType');if(_ft){_ft.value=e.fieldType||'small';if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();}}
+  {const _ft=document.getElementById('fieldType');if(_ft){_ft.value=e.fieldType||'small';_editFtOrig=e.fieldType||'';_editFtSet=_ft.value;if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();}}
   // Restore canvas objects if saved
   if(e.canvasObjects&&e.canvasObjects.length){
     canvasObjects=JSON.parse(JSON.stringify(e.canvasObjects)); // sofort laden (kein Wettlauf mit dem Speichern)
@@ -623,7 +625,8 @@ async function saveEx(){
   ex.ageGroups=getAgeSel('mAgePick');
   ex.sport=editingId?(_prevEx.sport||_curSportId()):_curSportId();
   // Feldtyp: Dropdown (wurde beim Öffnen auf die Übung gesetzt, spiegelt auch eine Änderung im Editor); Status beibehalten
-  ex.fieldType=document.getElementById('fieldType')?.value||_prevEx.fieldType||'small';
+  {const _sv=document.getElementById('fieldType')?.value||'';ex.fieldType=(editingId&&!_editFtOrig&&_sv===_editFtSet&&!_prevEx.fieldType)?'':(_sv||_prevEx.fieldType||'');}
+  if(!editingId&&!ex.fieldType)ex.fieldType='small'; // neue Übung
   if(editingId){ex.status=_prevEx.status||'approved';}
   // Schutz: eine vorhandene Zeichnung nie durch eine leere überschreiben
   if(editingId&&!(ex.canvasObjects&&ex.canvasObjects.length)&&_prevEx.canvasObjects&&_prevEx.canvasObjects.length){
@@ -652,7 +655,7 @@ async function saveEx(){
       name:ex.name,players:ex.players,material:ex.material,section:ex.section,
       difficulty:ex.difficulty,duration:ex.duration,description:ex.desc,tags:ex.tags,
       image:img,canvas_objects:_cvJoin(ex.canvasObjects||[],ex.canvasSize),
-      field_type:ex.fieldType||'small',
+      ...(ex.fieldType?{field_type:ex.fieldType}:{}),
       ...((_prevAges.length||ex.ageGroups.length)?{age_groups:ex.ageGroups.length?ex.ageGroups:null}:{})
     }).eq('id',editingId).then(({error})=>{
       if(error)showToast('Speichern fehlgeschlagen – bitte neu versuchen','err');

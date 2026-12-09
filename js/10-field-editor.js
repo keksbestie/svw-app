@@ -2487,6 +2487,7 @@ function _liveSizeOf(ex){
 const _liveImgCache=new Map();
 function renderExLive(ex){
   if(!ex||!ex.canvasObjects||!ex.canvasObjects.length||typeof drawField!=='function') return null;
+  if(!ex.fieldType) return null; // Feldart unbekannt: gespeichertes Bild stehen lassen, nie ein Feld erfinden
   const sz=_liveSizeOf(ex); if(!sz) return null;
   const key=ex.id+'|'+sz.w+'x'+sz.h+'|'+(ex.fieldType||'')+'|'+JSON.stringify(ex.canvasObjects).length;
   if(_liveImgCache.has(key)) return _liveImgCache.get(key);
@@ -2501,7 +2502,7 @@ function renderExLive(ex){
     cv.width=Math.round(sz.w*dpr); cv.height=Math.round(sz.h*dpr);
     ctx=cv.getContext('2d'); ctx.scale(dpr,dpr); canvasEl=cv;
     canvasObjects=ex.canvasObjects; selectedIndices=[]; selectedObjIdx=null; _snapEnabled=false;
-    if(sel) sel.value=ex.fieldType||'small';
+    if(sel){sel.value=ex.fieldType; if(sel.value!==ex.fieldType) throw new Error('Feldart '+ex.fieldType+' unbekannt');}
     drawField();
     ex.canvasObjects.forEach(o=>drawObj(o,false));
     const b=_getCropBounds();
