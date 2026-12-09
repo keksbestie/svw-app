@@ -744,6 +744,28 @@ test('Volleyball: Reiter Open Field weg, Nummern rücken auf, Übung aus Open Fi
   expect(errors).toEqual([]);
 });
 
+test('Feldart: Katalogbild und Detailansicht zeichnen das gespeicherte Spielfeld, nicht das Kleinfeld', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const h = s => { let x = 0; for (let i = 0; i < s.length; i++) x = (x * 31 + s.charCodeAt(i)) | 0; return x; };
+    const objs = [{ type: 'player', x: 40, y: 40, label: '1', color: '#fff' }, { type: 'player', x: 860, y: 560, label: '2', color: '#fff' }];
+    exercises = ['full', 'half', 'penalty'].map((ft, i) => mapExercise({ id: 'ft' + i, name: 'F' + i, section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/sport-fussball.png', canvas_objects: _cvJoin(objs, { w: 900, h: 600 }), field_type: ft }));
+    const want = exercises.map(e => h(renderExLive({ ...e, id: 'w' + e.id }) || ''));
+    const small = h(renderExLive({ ...exercises[0], id: 'sm', fieldType: 'small' }) || '');
+    activeSec = 0; renderSection();
+    await new Promise(r => setTimeout(r, 1200));
+    const shown = Array.from(document.querySelectorAll('.card img')).map(i => h(i.src));
+    const sel = document.getElementById('fieldType').value;
+    return { fts: exercises.map(e => e.fieldType), want, small, shown, sel };
+  });
+  expect(r.fts).toEqual(['full', 'half', 'penalty']);
+  expect(new Set(r.want).size).toBe(3);
+  expect(r.want).not.toContain(r.small);
+  r.want.forEach(w => expect(r.shown).toContain(w));
+  expect(r.sel).toBe('small'); // das Auswahlfeld im Editor bleibt unverändert
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
