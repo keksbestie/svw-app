@@ -288,41 +288,49 @@ function _snapPoint(x,y,excludeIndices){
   return{x:sx,y:sy};
 }
 
-// Returns {xs, ys} arrays — fine meter-based grid snapped to field dimensions
+// Raster: gleichmäßig verteilt, genau auf Spielfeld-Rand und Mittellinie. Zusätzlich liegen Punkte auf den
+// Strafraum-/Torraum-/Service-Linien (hellere Punkte), damit Objekte exakt auf den Linien einrasten.
+function _gridSpec(ft,W,H,p){
+  const uni=(ox,oy,fw,fh,wm,hm,step,cx,cy,kx,ky)=>({ox,oy,fw,fh,wm,hm,step,cx,cy,kx:kx||[],ky:ky||[]});
+  if(ft==='full')return uni(p,p,W-p*2,H-p*2,105,68,5,true,true,[5.5,11,16.5,105-16.5,105-11,105-5.5],[34-20.16,34-9.16,34+9.16,34+20.16]);
+  if(ft==='half'){
+    const s=Math.min((W-p*2)/68,(H-p*2)/52.5),fw=68*s,fh=52.5*s;
+    return uni((W-fw)/2,(H-fh)/2,fw,fh,68,52.5,5,true,false,[34-20.16,34-9.16,34+9.16,34+20.16],[52.5-16.5,52.5-11,52.5-5.5]);
+  }
+  if(ft==='small')return uni(p,p,W-p*2,H-p*2,30,20,2,true,true,[3,27],[6,14]);
+  if(ft==='penalty'){
+    const s=Math.min((W-p*2)/40.32,(H-p*2)/21),fw=40.32*s,fh=21*s;
+    return uni((W-fw)/2,p+(H-p*2-fh)/2,fw,fh,40.32,21,4,true,false,[11,40.32-11],[5.5,11,16.5]);
+  }
+  if(ft==='sprint'){const fw=W-p*2,fh=H-p*2;return uni(p,p,fw,fh,30,fh/(fw/30),5,false,false);}
+  if(ft==='vb-full'||ft==='vb-half'||ft==='vb-beach'||ft==='vb-beach-half'){
+    const dims={'vb-full':[18,9],'vb-half':[9,9],'vb-beach':[16,8],'vb-beach-half':[8,8]},[wm,hm]=dims[ft];
+    const r=_vbFieldRect(ft,W,H,p);
+    return uni(r.ox,r.oy,r.fw,r.fh,wm,hm,1,false,false);
+  }
+  if(ft==='tn-full'||ft==='tn-half'||ft==='tn-service'){
+    const d={'tn-full':[23.77,10.97],'tn-half':[11.885,10.97],'tn-service':[12.80,8.23]}[ft];
+    const b=_tnBase(W,H,p,d[0],d[1]);
+    if(ft==='tn-full')return uni(b.ox,b.oy,b.fw,b.fh,d[0],d[1],2,true,true,[11.885-6.4,11.885+6.4],[1.37,d[1]-1.37]);
+    if(ft==='tn-half')return uni(b.ox,b.oy,b.fw,b.fh,d[0],d[1],2,false,true,[d[0]-6.4],[1.37,d[1]-1.37]);
+    return uni(b.ox,b.oy,b.fw,b.fh,d[0],d[1],2,true,true);
+  }
+  return uni(p,p,W-p*2,H-p*2,40,25,5,true,true); // neutral / blank
+}
+// Returns {xs, ys, kx, ky}: xs/ys = gleichmäßiges Raster von Rand zu Rand, kx/ky = Linien des Spielfelds (Pixel)
 function _getFieldGrid(){
   if(!canvasEl) return null;
   const W=canvasEl.offsetWidth, H=canvasEl.offsetHeight;
   const ft=document.getElementById('fieldType')?.value||'small';
   const p=Math.round(Math.min(W,H)*0.04);
-
-  // Generate evenly-spaced grid points every `step` meters across field area
-  function meterGrid(ox, oy, fw, fh, mW, mH, step){
-    const sx=fw/mW, sy=fh/mH;
-    const xs=[], ys=[];
-    for(let m=0; m<=mW; m+=step) xs.push(ox+m*sx);
-    for(let m=0; m<=mH; m+=step) ys.push(oy+m*sy);
-    return {xs, ys};
-  }
-
-  if(ft==='full'){
-    return meterGrid(p, p, W-p*2, H-p*2, 105, 68, 5);
-  } else if(ft==='half'){
-    const s=Math.min((W-p*2)/68,(H-p*2)/52.5);
-    const fw=68*s, fh=52.5*s;
-    const ox=(W-fw)/2, oy=(H-fh)/2;
-    return meterGrid(ox, oy, fw, fh, 68, 52.5, 5);
-  } else if(ft==='small'){
-    return meterGrid(p, p, W-p*2, H-p*2, 30, 20, 2);
-  } else if(ft==='neutral'){
-    return meterGrid(p, p, W-p*2, H-p*2, 40, 25, 5);
-  } else if(ft==='vb-full'||ft==='vb-half'||ft==='vb-beach'||ft==='vb-beach-half'){
-    const dims = {'vb-full':[18,9],'vb-half':[9,9],'vb-beach':[16,8],'vb-beach-half':[8,8]};
-    const [wm,hm] = dims[ft];
-    const {ox,oy,fw,fh} = _vbFieldRect(ft, W, H, p);
-    return meterGrid(ox, oy, fw, fh, wm, hm, 1);
-  } else {
-    return meterGrid(p, p, W-p*2, H-p*2, 40, 25, 5);
-  }
+  const g=_gridSpec(ft,W,H,p);
+  const cnt=(m,c)=>{let n=Math.max(2,Math.round(m/g.step));if(c&&n%2)n+=1;return n;};
+  const nx=cnt(g.wm,g.cx), ny=cnt(g.hm,g.cy);
+  const xs=[], ys=[];
+  for(let i=0;i<=nx;i++) xs.push(g.ox+g.fw*i/nx);
+  for(let j=0;j<=ny;j++) ys.push(g.oy+g.fh*j/ny);
+  const kx=g.kx.map(m=>g.ox+g.fw*m/g.wm), ky=g.ky.map(m=>g.oy+g.fh*m/g.hm);
+  return {xs, ys, kx, ky};
 }
 
 // Snap x/y to nearest field grid point
@@ -331,8 +339,8 @@ function _snapToFieldGrid(x, y){
   if(!g) return null;
   const snap=20; // px tolerance
   let sx=null, sy=null, dx=snap, dy=snap;
-  g.xs.forEach(gx=>{const d=Math.abs(x-gx);if(d<dx){dx=d;sx=gx;}});
-  g.ys.forEach(gy=>{const d=Math.abs(y-gy);if(d<dy){dy=d;sy=gy;}});
+  g.xs.concat(g.kx).forEach(gx=>{const d=Math.abs(x-gx);if(d<dx){dx=d;sx=gx;}});
+  g.ys.concat(g.ky).forEach(gy=>{const d=Math.abs(y-gy);if(d<dy){dy=d;sy=gy;}});
   if(sx===null&&sy===null) return null;
   return {x: sx!==null?sx:x, y: sy!==null?sy:y, snapX:sx!==null, snapY:sy!==null};
 }
@@ -352,6 +360,11 @@ function _drawGrid(){
     // Small dot at each intersection
     ctx.fillStyle='rgba(255,255,255,0.5)';
     g.xs.forEach(x=>g.ys.forEach(y=>{ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}));
+    // Punkte auf den Spielfeldlinien (Strafraum, Torraum, Service ...): heller
+    ctx.fillStyle='rgba(255,235,120,0.85)';
+    const dt=(x,y)=>{ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();};
+    g.kx.forEach(x=>g.ys.concat(g.ky).forEach(y=>dt(x,y)));
+    g.ky.forEach(y=>g.xs.forEach(x=>dt(x,y)));
   } else {
     // Fallback: generic grid
     ctx.fillStyle='rgba(255,255,255,0.25)';
