@@ -345,36 +345,66 @@ function _snapToFieldGrid(x, y){
   return {x: sx!==null?sx:x, y: sy!==null?sy:y, snapX:sx!==null, snapY:sy!==null};
 }
 
-function _drawGrid(){
-  if(!_snapEnabled||!canvasEl||!ctx) return;
-  const g=_getFieldGrid();
-  ctx.save();
-  if(g){
-    // Draw crosshairs at each field line intersection
-    ctx.strokeStyle='rgba(255,255,255,0.22)';
-    ctx.lineWidth=0.75;
-    ctx.setLineDash([3,4]);
-    g.xs.forEach(x=>{ctx.beginPath();ctx.moveTo(x,g.ys[0]);ctx.lineTo(x,g.ys[g.ys.length-1]);ctx.stroke();});
-    g.ys.forEach(y=>{ctx.beginPath();ctx.moveTo(g.xs[0],y);ctx.lineTo(g.xs[g.xs.length-1],y);ctx.stroke();});
-    ctx.setLineDash([]);
-    // Small dot at each intersection
-    ctx.fillStyle='rgba(255,255,255,0.5)';
-    g.xs.forEach(x=>g.ys.forEach(y=>{ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}));
-    // Punkte auf den Spielfeldlinien (Strafraum, Torraum, Service ...): heller
-    ctx.fillStyle='rgba(255,235,120,0.85)';
-    const dt=(x,y)=>{ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();};
-    g.kx.forEach(x=>g.ys.concat(g.ky).forEach(y=>dt(x,y)));
-    g.ky.forEach(y=>g.xs.forEach(x=>dt(x,y)));
+// Raster nur in der Umgebung von Maus bzw. Finger zeigen (Rest bleibt unsichtbar, Einrasten läuft weiter)
+let _gridCursor=null;
+const _GRID_R=110;
+function _setGridCursor(p){
+  if(!_snapEnabled){if(_gridCursor){_gridCursor=null;}return;}
+  _gridCursor=p;
+  redraw();
+}
+function _hoverPoint(){
+  if(!_gridCursor) return null;
+  let x=_gridCursor.x,y=_gridCursor.y,ex=-1;
+  if(isDraggingObj&&selectedIndices.length===1&&selectedObjIdx!==null){
+    const o=canvasObjects[selectedObjIdx];
+    if(o&&o.x!==undefined){x=o.x;y=o.y;ex=selectedObjIdx;}
   } else {
-    // Fallback: generic grid
-    ctx.fillStyle='rgba(255,255,255,0.25)';
-    const W=canvasEl.offsetWidth, H=canvasEl.offsetHeight;
-    for(let x=_gridSize;x<W;x+=_gridSize){
-      for(let y=_gridSize;y<H;y+=_gridSize){
-        ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
-      }
-    }
+    const sn=_snapToFieldGrid(x,y);
+    if(sn){x=sn.x;y=sn.y;}
   }
+  return {x,y,ex};
+}
+function _drawGrid(){
+  if(!_snapEnabled||!canvasEl||!ctx||!_gridCursor) return;
+  const g=_getFieldGrid(); if(!g) return;
+  const c=_gridCursor,R=_GRID_R;
+  ctx.save();
+  const dot=(x,y,col,r)=>{
+    const d=Math.hypot(x-c.x,y-c.y); if(d>R) return;
+    ctx.globalAlpha=0.3+0.7*Math.max(0,1-d/R);ctx.fillStyle=col;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  };
+  g.xs.forEach(x=>{if(Math.abs(x-c.x)<=R)g.ys.forEach(y=>dot(x,y,'#fff',2.3));});
+  ctx.fillStyle='#ffeb78';
+  g.kx.forEach(x=>{if(Math.abs(x-c.x)<=R)g.ys.concat(g.ky).forEach(y=>dot(x,y,'#ffeb78',2.6));});
+  g.ky.forEach(y=>{if(Math.abs(y-c.y)<=R)g.xs.forEach(x=>dot(x,y,'#ffeb78',2.6));});
+  // Der Punkt, auf den gerade eingerastet wird
+  const h=_hoverPoint();
+  if(h){ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(h.x,h.y,5,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+}
+// Hilfslinie: liegt der Punkt unter Maus/Finger waagerecht, senkrecht oder diagonal in einer Reihe mit Objekten, wird eine Linie gezeigt
+function _drawAlignPreview(){
+  if(!_snapEnabled||!ctx||!_gridCursor) return;
+  const h=_hoverPoint(); if(!h) return;
+  const T=2,pts=[];
+  canvasObjects.forEach((o,i)=>{
+    if(i===h.ex||selectedIndices.includes(i)&&isDraggingObj) return;
+    if(o.x!==undefined&&o.y!==undefined) pts.push({x:o.x,y:o.y});
+    if(o.x1!==undefined){pts.push({x:o.x1,y:o.y1});pts.push({x:o.x2,y:o.y2});}
+    if(o.pts)o.pts.forEach(p=>pts.push({x:p.x,y:p.y}));
+  });
+  ctx.save();ctx.strokeStyle='rgba(255,224,130,.95)';ctx.fillStyle='rgba(255,224,130,.95)';ctx.lineWidth=1.5;ctx.setLineDash([6,4]);
+  let n=0;
+  pts.sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y)).forEach(p=>{
+    const dx=p.x-h.x,dy=p.y-h.y; if(Math.hypot(dx,dy)<8||n>=4) return;
+    const dir=Math.abs(dy)<T?'h':Math.abs(dx)<T?'v':Math.abs(Math.abs(dx)-Math.abs(dy))<T?'d':null;
+    if(!dir) return;
+    n++;
+    ctx.beginPath();ctx.moveTo(h.x,h.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+    ctx.setLineDash([]);ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([6,4]);
+  });
   ctx.restore();
 }
 
@@ -553,8 +583,10 @@ function cvPosT(t){
   return{x:(t.clientX-r.left),y:(t.clientY-r.top)};
 }
 
+// cvMove zeichnet bei Zieh-Vorgängen selbst neu; sonst übernimmt das die Raster-Anzeige
+function _cvBusy(){return isResizing||isCtrlDrag||isLasso||isDraggingObj||(linePhase&&lineStart);}
 function attachCvEvents(){
-  ['mousedown','mousemove','mouseup','contextmenu','dblclick',
+  ['mousedown','mousemove','mouseleave','mouseup','contextmenu','dblclick',
    'touchstart','touchmove','touchend'].forEach(ev=>{
     canvasEl.removeEventListener(ev,_cvH[ev]);
     canvasEl.addEventListener(ev,_cvH[ev],{passive:false});
@@ -562,13 +594,14 @@ function attachCvEvents(){
 }
 const _cvH={
   mousedown: e=>{e.preventDefault();cvDown(cvPos(e));},
-  mousemove: e=>cvMove(cvPos(e)),
+  mousemove: e=>{const p=cvPos(e);_gridCursor=_snapEnabled?p:null;cvMove(p);if(_snapEnabled&&!_cvBusy())redraw();},
+  mouseleave: e=>{if(_gridCursor){_gridCursor=null;redraw();}},
   mouseup:   e=>cvUp(cvPos(e)),
   contextmenu: e=>{e.preventDefault(); cvRightClick(cvPos(e));},
   dblclick: e=>{linePhase=0;lineStart=null;selectedObjIdx=null;isDribbling=false;dribblePoints=[];redraw();},
-  touchstart: e=>{e.preventDefault();cvDown(cvPosT(e.touches[0]));},
-  touchmove:  e=>{e.preventDefault();cvMove(cvPosT(e.touches[0]));},
-  touchend:   e=>{e.preventDefault();cvUp(cvPosT(e.changedTouches[0]));}
+  touchstart: e=>{e.preventDefault();const p=cvPosT(e.touches[0]);_gridCursor=_snapEnabled?p:null;cvDown(p);if(_snapEnabled&&!_cvBusy())redraw();},
+  touchmove:  e=>{e.preventDefault();const p=cvPosT(e.touches[0]);_gridCursor=_snapEnabled?p:null;cvMove(p);if(_snapEnabled&&!_cvBusy())redraw();},
+  touchend:   e=>{e.preventDefault();cvUp(cvPosT(e.changedTouches[0]));if(_gridCursor){_gridCursor=null;redraw();}}
 };
 
 // ── HIT TEST ──
@@ -921,6 +954,7 @@ function redraw(){
   _drawGrid();
   canvasObjects.forEach((o,i)=>drawObj(o,selectedIndices.includes(i)||i===selectedObjIdx));
   _drawSnapLines();
+  _drawAlignPreview();
   // Resize handle only for single selection
   if(selectedIndices.length===1){
     const o=canvasObjects[selectedIndices[0]];
