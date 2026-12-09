@@ -804,6 +804,38 @@ test('Regel: gespeicherte Feldart bleibt immer erhalten, nie wird still Kleinfel
   expect(errors).toEqual([]);
 });
 
+test('Regel gilt für alle Sportarten: Volleyball- und Tennis-Feldarten bleiben erhalten und werden richtig gezeichnet', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 2400 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const h = x => { let n = 0; for (let i = 0; i < x.length; i++) n = (n * 31 + x.charCodeAt(i)) | 0; return n; };
+    const objs = [{ type: 'player', x: 40, y: 40, label: '1', color: '#fff' }, { type: 'player', x: 860, y: 560, label: '2', color: '#fff' }];
+    const out = {};
+    for (const [sport, fts] of [['volleyball', ['vb-full', 'vb-half', 'vb-beach', 'vb-beach-half']], ['tennis', ['tn-full', 'tn-half', 'tn-service']]]) {
+      saveSport(SPORTS.find(x => x.id === sport));
+      exercises = fts.map((ft, i) => mapExercise({ id: sport + i, name: sport + i, section: 1, status: 'approved', sport, tags: [], image: 'icons/' + sport + i + '.png', canvas_objects: _cvJoin(objs, { w: 900, h: 600 }), field_type: ft }));
+      const before = exercises.map(e => e.fieldType);
+      activeSec = 1; renderStbar(); renderSection();
+      await new Promise(r => setTimeout(r, 1500));
+      toggleGridSnap(); toggleGridSnap();
+      const want = exercises.map(e => h(renderExLive({ ...e, id: 'w' + e.id }) || ''));
+      const shown = Array.from(document.querySelectorAll('.card img')).map(i => h(i.src));
+      out[sport] = { before, after: exercises.map(e => e.fieldType), distinct: new Set(want).size, allShown: want.every(w => shown.includes(w)), sel: document.getElementById('fieldType').value };
+    }
+    return out;
+  });
+  expect(r.volleyball.before).toEqual(['vb-full', 'vb-half', 'vb-beach', 'vb-beach-half']);
+  expect(r.volleyball.after).toEqual(r.volleyball.before);
+  expect(r.volleyball.distinct).toBe(4);
+  expect(r.volleyball.allShown).toBe(true);
+  expect(r.tennis.before).toEqual(['tn-full', 'tn-half', 'tn-service']);
+  expect(r.tennis.after).toEqual(r.tennis.before);
+  expect(r.tennis.distinct).toBe(3);
+  expect(r.tennis.allShown).toBe(true);
+  expect(r.volleyball.sel).toBe('small');
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
