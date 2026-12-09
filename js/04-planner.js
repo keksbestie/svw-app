@@ -18,6 +18,7 @@ function renderLanes(){
   const el=document.getElementById('lanes');if(!el)return;
   const planSecs=SECS.slice(0,5);
   el.innerHTML=planSecs.map((s,i)=>{
+    if(typeof sectionVisible==='function'&&!sectionVisible(i)) return ''; // Volleyball: kein Open Field
     const items=(currentPlan.lanes[i]||[]).map(raw=>{
       const item=_laneItem(raw);
       const ex=exercises.find(e=>e.id===item.id);
@@ -25,7 +26,7 @@ function renderLanes(){
     }).filter(Boolean);
     return`<div class="lane">
       <div class="lhdr" style="--lc:${s.color}" onclick="toggleLane(${i})">
-        <div class="lnum" style="background:${s.color}">${i+1}</div>
+        <div class="lnum" style="background:${s.color}">${typeof _secNum==='function'?_secNum(i):i+1}</div>
         <div class="lname">${s.nameDe}</div>
         <div class="lcnt">${items.length} Übung${items.length!==1?'en':''}</div>
         <div class="ltog" id="ltog${i}">▼</div>
