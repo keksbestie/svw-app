@@ -1011,3 +1011,46 @@ test('Kalender: Schulferien NRW werden als Balken gekennzeichnet (gemockte Daten
   for (const k of Object.keys(out)) expect(out[k], k).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test.describe('Sprachwechsel ohne Reste', () => {
+  test.use({ serviceWorkers: 'block' });
+  const pageText = page => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+
+  test('DE → EN → DE: Planer-Abschnitte und Angebote-Karten sind danach wieder deutsch', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => goPage('planner'));
+    await page.waitForTimeout(800);
+    const before = await pageText(page);
+    await page.evaluate(() => setLang('en'));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    expect(await pageText(page)).toBe(before);
+    await page.evaluate(() => goPage('angebote'));
+    await page.waitForTimeout(800);
+    const angText = p => p.evaluate(() => document.getElementById('page-angebote').textContent.replace(/\s+/g, ' '));
+    const a1 = await angText(page);
+    await page.evaluate(() => setLang('en'));
+    await page.waitForTimeout(500);
+    expect(await angText(page)).toMatch(/Guest/);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    const a2 = await angText(page);
+    expect(a2).toContain('Gäste und Basic');
+    expect(a2).not.toMatch(/Guests|Up to/);
+    expect(a2.length).toBeGreaterThan(a1.length * 0.9);
+    expect(errors).toEqual([]);
+  });
+
+  test('Start auf Englisch, dann Deutsch: keine englischen Reste im Planer', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => { goPage('planner'); setLang('en'); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    const t = await pageText(page);
+    expect(t).not.toMatch(/\b(Warm Up lane|Choose exercise|Add exercise)\b/i);
+    expect(t).toContain('Hinführung');
+    expect(errors).toEqual([]);
+  });
+});

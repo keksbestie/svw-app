@@ -35,7 +35,7 @@
     var cards = document.querySelectorAll('#agVar .ag-sc');
     cards.forEach(function (c) {
       var name = (c.querySelector('.ag-name') || {}).textContent || '';
-      var key = name.trim().toUpperCase();
+      var key = c.getAttribute('data-plan') || name.trim().toUpperCase(); // data-plan: sprachunabhaengig (Verein heisst im Englischen Club)
       var slot = c.querySelector('.pr-slot');
       if (!slot) {
         var anchor = c.querySelector('.offer-badge') || c.querySelector('.ag-sub');
@@ -150,6 +150,7 @@
     });
     refresh();
   }
+  document.addEventListener('agcards', function () { if (built) refresh(); }); // Karten wurden nach Sprachwechsel neu gefuellt
   var wasActive = false;
   setInterval(function () {
     if (!built) build();

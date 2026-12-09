@@ -26,19 +26,19 @@ function renderLanes(){
     return`<div class="lane">
       <div class="lhdr" style="--lc:${s.color}" onclick="toggleLane(${i})">
         <div class="lnum" style="background:${s.color}">${i+1}</div>
-        <div class="lname">${s.name}</div>
+        <div class="lname">${s.nameDe}</div>
         <div class="lcnt">${items.length} Übung${items.length!==1?'en':''}</div>
         <div class="ltog" id="ltog${i}">▼</div>
       </div>
       <div class="lbody" id="lb${i}">
         <div class="ldz" id="lane${i}" ondragover="pdov(event,${i})" ondragleave="pdol(${i})" ondrop="pdrop(event,${i})">
           ${items.length===0
-            ?`<div class="lhint"><button onclick="goPage('handbook');switchSec(${i})" class="lane-to-catalog">→ Zum Katalog: ${s.name}</button></div>`
+            ?`<div class="lhint"><button onclick="goPage('handbook');switchSec(${i})" class="lane-to-catalog">→ Zum Katalog: ${s.nameDe}</button></div>`
             :items.map(({item,ex})=>piHTML(item,ex,i,s.color)).join('')}
         </div>
         <div class="lane-add-bar">
           <button class="lane-browse-btn" onclick="openLanePicker(${i})" style="background:${s.color}20;border:1.5px dashed ${s.color};color:${s.color};">
-            + Übung aus ${s.name} wählen
+            + Übung aus ${s.nameDe} wählen
           </button>
         </div>
       </div>

@@ -115,7 +115,7 @@ function loadDeDict() {
     });
     tpl.sort((a, b) => b.lit - a.lit);
     DE_TEMPLATES = tpl; DE_DICT = dict; DE_LOADING = false;
-    if (currentLang !== 'de') applyI18n();
+    if (currentLang !== 'de') { applyI18n(); rerenderDynamicTexts(); }
   }).catch(fail);
 }
 // Liefert die Uebersetzung eines deutschen Textes oder null (kein Treffer)
@@ -134,8 +134,12 @@ function dynLookup(text, depth) {
     if (!m) continue;
     const tr = f[DE_TEMPLATES[i].key];
     if (!tr) return null;
-    let gi = 1;
-    return tr.replace(/\{\}/g, () => { const g = m[gi++]; if (g === undefined) return ''; return dynLookup(g, (depth || 0) + 1) || g; });
+    // Ein Platzhalter darf nur wechselnde Teile (Zahlen, Namen, kurze Woerter) fassen. Greift er einen ganzen
+    // unuebersetzten deutschen Satzteil, wuerde ein Mischtext entstehen: dann diese Vorlage nicht verwenden.
+    const parts = m.slice(1).map(g => { const r = dynLookup(g, (depth || 0) + 1); return { g, r }; });
+    if (parts.some(x => x.r === null && x.g.trim().split(/\s+/).filter(w => /[A-Za-zÄÖÜäöüß]{3,}/.test(w)).length >= 3)) continue;
+    let gi = 0;
+    return tr.replace(/\{\}/g, () => { const x = parts[gi++]; if (x === undefined) return ''; return x.r || x.g; });
   }
   return null;
 }
@@ -246,9 +250,11 @@ function applyI18n(root) {
   I18N_ATTRS.forEach(attr => {
     (root || document).querySelectorAll('[data-i18n-' + attr + ']').forEach(el => {
       const key = el.getAttribute('data-i18n-' + attr);
-      if (el['_de_' + attr] === undefined) el['_de_' + attr] = el.getAttribute(attr);
+      const cur = el.getAttribute(attr);
+      if (el['_de_' + attr] === undefined || (el['_shown_' + attr] !== undefined && cur !== el['_shown_' + attr])) el['_de_' + attr] = cur; // vom Programm neu gesetzt = neues deutsches Original
       const val = currentLang === 'de' ? el['_de_' + attr] : (f[key] || t[key] || el['_de_' + attr]);
       if (val != null) el.setAttribute(attr, val);
+      el['_shown_' + attr] = el.getAttribute(attr);
     });
   });
   // search placeholder
@@ -276,6 +282,7 @@ function applyI18n(root) {
 function rerenderDynamicTexts() {
   try { if (typeof renderStbar === 'function' && document.getElementById('stbar')) { renderStbar(); renderSection(); } } catch (e) {}
   try { if (typeof renderHomeSportState === 'function') renderHomeSportState(); } catch (e) {}
+  try { document.dispatchEvent(new CustomEvent('langchange', { detail: { lang: currentLang } })); } catch (e) {}
   try { const b = document.getElementById('stilAnim'); if (b) b.textContent = document.documentElement.getAttribute('data-anim') === 'off' ? i18nText('home.motion_off', 'Bewegung: aus') : i18nText('home.motion_on', 'Bewegung: an'); } catch (e) {}
 }
 
@@ -414,7 +421,9 @@ function loadClubTheme() {
 }
 
 // Übersetzung für Texte, die per JavaScript erzeugt werden
-function tt(key) { return i18nText(key, TRANSLATIONS.de[key] || key); }
+// tt() liefert immer den deutschen Originaltext. Im DOM uebersetzt ihn der Laufzeit-Uebersetzer und stellt ihn beim Zurueckwechseln
+// wieder her; Texte, die nur einmal gerendert werden, bleiben so nie in der falschen Sprache haengen.
+function tt(key) { return TRANSLATIONS.de[key] || key; }
 
 // TAG CLUSTERS — editable at runtime
 // ══════════════════════════════════════════════════════
@@ -460,12 +469,12 @@ function tagStyle(tag,sel=false){
 // STATE
 // ══════════════════════════════════════════════════════
 const SECS=[
-  {id:0,get name(){return i18nText('submit.open_field','Open Field');},color:'#008149'},
-  {id:1,get name(){return i18nText('submit.warm_up','Warm Up');},color:'#1565c0'},
-  {id:2,get name(){return i18nText('submit.hinfuhrung','Hinführung');},color:'#e65100'},
-  {id:3,get name(){return i18nText('submit.hauptteil','Hauptteil');},color:'#6a1b9a'},
-  {id:4,get name(){return i18nText('submit.abschlussspiel','Abschlussspiel');},color:'#ad1457'},
-  {id:5,get name(){return i18nText('submit.sondertraining','Sondertraining');},color:'#00695c'},
+  {id:0,get name(){return i18nText('submit.open_field','Open Field');},nameDe:'Open Field',color:'#008149'},
+  {id:1,get name(){return i18nText('submit.warm_up','Warm Up');},nameDe:'Warm Up',color:'#1565c0'},
+  {id:2,get name(){return i18nText('submit.hinfuhrung','Hinführung');},nameDe:'Hinführung',color:'#e65100'},
+  {id:3,get name(){return i18nText('submit.hauptteil','Hauptteil');},nameDe:'Hauptteil',color:'#6a1b9a'},
+  {id:4,get name(){return i18nText('submit.abschlussspiel','Abschlussspiel');},nameDe:'Abschlussspiel',color:'#ad1457'},
+  {id:5,get name(){return i18nText('submit.sondertraining','Sondertraining');},nameDe:'Sondertraining',color:'#00695c'},
 ];
 const SK='tb_12';
 const ALL_PREV_KEYS=['svw_tb11','svw_tb10','svw_tb9','svw_tb8','svw_tb7','svw_tb6','svw_tb5','svw_tb4','svw_tb_local','svw_tb3','svw_tb2'];
