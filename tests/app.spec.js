@@ -692,6 +692,30 @@ test('Feldraster: gleichmäßige Abstände, Rand und Mitte genau auf den Linien,
   expect(errors).toEqual([]);
 });
 
+test('Feldraster: Punkte nur in der Nähe von Maus/Finger, Hilfslinie bei Reihe/Diagonale', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('submit'); openFieldOverlay('submit'); document.getElementById('fieldType').value = 'full'; toggleGridSnap(); });
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const g = _getFieldGrid();
+    const count = () => { let n = 0; const orig = ctx.arc; ctx.arc = function () { n++; return orig.apply(this, arguments); }; _drawGrid(); ctx.arc = orig; return n; };
+    _gridCursor = null; const none = count();
+    _gridCursor = { x: g.xs[5] + 3, y: g.ys[4] + 2 }; const near = count();
+    const total = g.xs.length * g.ys.length;
+    // Objekt auf gleicher Zeile, auf der Diagonale und senkrecht
+    canvasObjects = [{ type: 'player', x: g.xs[1], y: g.ys[4], label: '1', color: '#fff' }, { type: 'player', x: g.xs[5] + 60, y: g.ys[4] + 60, label: '2', color: '#fff' }, { type: 'player', x: g.xs[5], y: g.ys[9], label: '3', color: '#fff' }, { type: 'player', x: g.xs[9], y: g.ys[8], label: '4', color: '#fff' }];
+    let strokes = 0; const so = ctx.stroke; ctx.stroke = function () { strokes++; return so.apply(this, arguments); };
+    _drawAlignPreview(); ctx.stroke = so;
+    _gridCursor = { x: g.xs[2] + 200, y: g.ys[2] };
+    return { none, nearFew: near > 0 && near < total / 3, strokes, h: !!_hoverPoint() };
+  });
+  expect(r.none).toBe(0);
+  expect(r.nearFew).toBe(true);
+  expect(r.strokes).toBeGreaterThanOrEqual(6); // 3 Treffer: Linie + Kreis je Objekt
+  expect(r.h).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
