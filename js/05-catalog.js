@@ -93,11 +93,11 @@ let _catalogView = localStorage.getItem('catalogView') || 'expanded';
 function setCatalogView(v){ _catalogView=v; localStorage.setItem('catalogView',v); renderSection(); }
 
 function renderStbar(){
-  if(!sectionVisible(activeSec))activeSec=0;
+  if(!sectionVisible(activeSec))activeSec=_firstVisibleSec();
   document.querySelectorAll('option[value="5"]').forEach(o=>{{o.hidden=!hasAdvanced();o.disabled=!hasAdvanced();}});
   document.getElementById('stbar').innerHTML=SECS.map((s,i)=>!sectionVisible(i)?'':`
     <button class="st ${i===activeSec?'active':''}" style="--sc:${s.color}" onclick="switchSec(${i})">
-      <span class="sn">${i+1}</span>${s.name}
+      <span class="sn">${_secNum(i)}</span>${s.name}
     </button>`).join('');
 }
 // Persistent cart target duration (minutes, 0 = not set)
@@ -274,6 +274,7 @@ function openExDetail(id){
 
 // Karten über dem Limit der Stufe: unscharfe Platzhalter ohne echte Inhalte (Klick führt zu Anmeldung bzw. Angebote)
 function _tierLockedCount(sec){
+  _normVbSections();
   const lim=exLimitPerSec(sec);if(lim===Infinity)return 0;
   const s=_curSportId();
   const total=exercises.filter(e=>(e.sport||'fussball')===s&&e.section===sec&&(e.status==='approved'||!e.status)&&!_ownEx(e)).length;
@@ -295,7 +296,7 @@ function _tierNoteHTML(sec){
   const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
   return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
 }
-function switchSec(idx){if(!sectionVisible(idx))idx=0;activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st').forEach((b,i)=>b.classList.toggle('active',i===idx));renderSection();}
+function switchSec(idx){if(!sectionVisible(idx))idx=_firstVisibleSec();activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st').forEach((b,i)=>b.classList.toggle('active',i===idx));renderSection();}
 
 function openDescMod(si){
   descIdx=si;
@@ -312,7 +313,8 @@ function saveDesc(){
 }
 
 function renderSection(){
-  if(!sectionVisible(activeSec))activeSec=0;
+  _normVbSections();
+  if(!sectionVisible(activeSec))activeSec=_firstVisibleSec();
   const s=SECS[activeSec];const col=s.color;
 
   const sEx=sportExercises().filter(e=>e.section===activeSec&&e.status!=='pending'&&e.status!=='review');
@@ -356,9 +358,9 @@ function renderSection(){
   <div style="--sc:${col}">
     <div class="hero" style="background:linear-gradient(135deg,${col}f0,${col})">
       <div class="hero-in">
-        <div class="hero-num">${activeSec+1}</div>
+        <div class="hero-num">${_secNum(activeSec)}</div>
         <div class="hero-body">
-          <div class="hero-lbl">${i18nText("cat.section","Abschnitt")} ${activeSec+1}</div>
+          <div class="hero-lbl">${i18nText("cat.section","Abschnitt")} ${_secNum(activeSec)}</div>
           <div class="hero-title">${s.name}</div>
           <div class="hero-desc" id="heroDesc">${desc?esc(desc):`<em style="opacity:.45">${esc(i18nText("cat.no_text","Noch kein Text. Admins können diesen über „Bearbeiten“ hinzufügen."))}</em>`}</div>
           <button class="hero-tog" id="heroTog" onclick="toggleDesc()" style="display:none;">${i18nText("cat.more","▼ Mehr")}</button>

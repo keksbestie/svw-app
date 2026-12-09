@@ -716,6 +716,34 @@ test('Feldraster: Punkte nur in der Nähe von Maus/Finger, Hilfslinie bei Reihe/
   expect(errors).toEqual([]);
 });
 
+test('Volleyball: Reiter Open Field weg, Nummern rücken auf, Übung aus Open Field liegt im Warm Up', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    exercises = [
+      { id: 'v0', name: 'VB Open', section: 0, status: 'approved', sport: 'volleyball', tags: [] },
+      { id: 'v1', name: 'VB Warm', section: 1, status: 'approved', sport: 'volleyball', tags: [] },
+      { id: 'f0', name: 'FB Open', section: 0, status: 'approved', sport: 'fussball', tags: [] }
+    ];
+    const tabs = () => Array.from(document.querySelectorAll('.st')).map(b => b.innerText.replace(/\s+/g, ' ').trim());
+    saveSport(SPORTS.find(x => x.id === 'fussball')); renderStbar(); const fb = tabs();
+    saveSport(SPORTS.find(x => x.id === 'volleyball')); renderStbar(); renderSection();
+    const vb = tabs();
+    const warm = sportExercises().filter(e => e.section === 1).map(e => e.name).sort();
+    const open = sportExercises().filter(e => e.section === 0).length;
+    const hero = (document.querySelector('#scontent .hero-lbl')?.textContent || '').trim();
+    return { fb: fb.length, fbFirst: fb[0], vb, warm, open, active: activeSec, hero };
+  });
+  expect(r.fb).toBe(6);
+  expect(r.fbFirst).toMatch(/^1 /);
+  expect(r.vb.length).toBe(5);
+  expect(r.vb[0]).toMatch(/^1 .*Warm/i);
+  expect(r.warm).toEqual(['VB Open', 'VB Warm']);
+  expect(r.open).toBe(0);
+  expect(r.active).toBe(1);
+  expect(r.hero).toMatch(/1$/);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
