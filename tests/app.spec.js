@@ -667,6 +667,31 @@ test('Kader: Spieler anderer Sportarten werden nicht verschluckt, Hinweis wechse
   expect(errors).toEqual([]);
 });
 
+test('Feldraster: gleichmäßige Abstände, Rand und Mitte genau auf den Linien, Linienpunkte vorhanden', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('submit'); openFieldOverlay('submit'); });
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const out = {};
+    const even = a => { const d = a.slice(1).map((v, i) => v - a[i]); return Math.max(...d) - Math.min(...d) < 0.01; };
+    ['full', 'half', 'small', 'neutral', 'penalty', 'sprint', 'vb-full', 'vb-half', 'vb-beach', 'vb-beach-half', 'tn-full', 'tn-half', 'tn-service'].forEach(ft => {
+      const sel = document.getElementById('fieldType');
+      if (!sel.querySelector('option[value="' + ft + '"]')) { const o = document.createElement('option'); o.value = ft; sel.appendChild(o); }
+      sel.value = ft;
+      const g = _getFieldGrid(), W = canvasEl.offsetWidth, H = canvasEl.offsetHeight;
+      out[ft] = { even: even(g.xs) && even(g.ys), inside: g.xs[0] >= 0 && g.xs[g.xs.length - 1] <= W && g.ys[0] >= 0 && g.ys[g.ys.length - 1] <= H };
+    });
+    const sel = document.getElementById('fieldType'); sel.value = 'full';
+    const g = _getFieldGrid(), W = canvasEl.offsetWidth, H = canvasEl.offsetHeight, p = Math.round(Math.min(W, H) * 0.04);
+    out.fullEdges = Math.abs(g.xs[0] - p) < 0.01 && Math.abs(g.xs[g.xs.length - 1] - (W - p)) < 0.01 && Math.abs(g.ys[g.ys.length - 1] - (H - p)) < 0.01;
+    out.fullCenter = g.xs.some(x => Math.abs(x - W / 2) < 0.01) && g.ys.some(y => Math.abs(y - H / 2) < 0.01);
+    const sx = (W - p * 2) / 105; out.fullPenaltyLine = g.kx.some(x => Math.abs(x - (p + 16.5 * sx)) < 0.01);
+    return out;
+  });
+  Object.entries(r).forEach(([k, v]) => { if (typeof v === 'object') expect(v, k).toEqual({ even: true, inside: true }); else expect(v, k).toBe(true); });
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
