@@ -356,6 +356,7 @@ async function loadAPI(){
     // Only overwrite local exercises if Supabase actually has data
     if(exData&&exData.length>0){ exercises=exData.map(mapExercise); _rememberExStamps(exData); }
     await _mergeOwnPending(user);
+    if(typeof loadTagCategories==='function') await loadTagCategories();
     const {data:descData}=await _supabase.from('section_descs').select('*');
     if(descData&&descData.length>0){
       descData.forEach(r=>{if(r.section_idx>=0&&r.section_idx<6)sectionDescs[r.section_idx]=r.description||'';});
