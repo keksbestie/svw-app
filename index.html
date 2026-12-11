@@ -2345,25 +2345,19 @@
   </div>
 </div>
 
-<!-- MODAL: Tags verwalten (section + cluster) -->
-<div class="mbg h" id="tagMod">
+<!-- MODAL: Tag-Kategorien (nur Admin) -->
+<div class="mbg h" id="tagCatMod">
   <div class="md">
     <div class="mhdr">
       <div class="mico" style="background:var(--gp)">🏷</div>
-      <div class="mtit" id="tagModTit">Tags</div>
-      <button class="mcl" onclick="closeMod('tagMod')">✕</button>
+      <div class="mtit">Tag-Kategorien</div>
+      <button class="mcl" onclick="closeMod('tagCatMod')">✕</button>
     </div>
     <div class="mbody">
-      <div class="fsec" data-i18n="helpOverlay.tag_hinzufugen_global">Tag hinzufügen (global)</div>
-      <div class="tr2" style="margin-bottom:9px;">
-        <input class="fc" id="newTagIn" type="text" placeholder="Tag eingeben…" data-i18n-placeholder="submit.tag_eingeben" onkeydown="if(event.key==='Enter'){addSecTag();event.preventDefault();}">
-        <button onclick="addSecTag()" style="padding:8px 13px;background:var(--g);color:#fff;border:none;border-radius:7px;font-weight:700;cursor:pointer;font-size:12px;">+ Tag</button>
-      </div>
-      <div class="fsec" style="margin-top:4px;">Alle Tags <span style="font-size:10px;font-weight:600;color:var(--gm);" data-i18n="helpOverlay.zum_loschen">(× zum Löschen)</span></div>
-      <div id="sTagsList" class="atags" style="margin-bottom:16px;"></div>
-      <div class="fsec" data-i18n="helpOverlay.tags_clustern_zuordnen">Tags Clustern zuordnen</div>
-      <p style="font-size:12px;color:var(--gm);margin-bottom:10px;line-height:1.5;" data-i18n="helpOverlay.klicke_auf_einen_tag_um_ihn">Klicke auf einen Tag, um ihn einem Cluster zuzuweisen. Tags ohne Cluster werden als „Sonstige" angezeigt.</p>
-      <div class="cluster-edit-grid" id="clusterEditGrid"></div>
+      <p style="font-size:12px;color:var(--gm);margin-bottom:6px;line-height:1.5;">Ordne jeden Tag einer Kategorie zu. Die Zuordnung wird gespeichert und gilt für alle Übungen mit diesem Tag, auch für neue.</p>
+      <div id="tagCatInfo" style="font-size:11px;font-weight:700;color:var(--gm);margin-bottom:8px;"></div>
+      <input class="fc" id="tagCatQ" type="text" placeholder="Tag suchen…" oninput="renderTagCats()" style="margin-bottom:10px;">
+      <div id="tagCatList"></div>
     </div>
   </div>
 </div>
@@ -3068,4 +3062,5 @@ if('serviceWorker' in navigator){
 <script src="js/angebote-vorschau.js"></script>
 <script src="js/preise.js"></script>
 <script src="js/roadmap.js"></script>
+<script src="js/tag-cats.js?v=20261211"></script>
 </html>
