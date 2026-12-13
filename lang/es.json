@@ -1779,5 +1779,8 @@
  "tour.spielerkarten_text": "En Mi plantilla tus jugadores parecen cromos. Toca una tarjeta: se da la vuelta y muestra las notas. Ahí también puedes imprimir la tarjeta.",
  "tour.spielerkarten_titel": "Tarjetas de jugadores",
  "tour.sprache_text": "Aquí cambias el idioma de la app: alemán, inglés, español, francés o turco.",
- "tour.sprache_titel": "Idioma"
+ "tour.sprache_titel": "Idioma",
+ "angebote.1_trainerzugang_pro_mannschaft": "1 acceso de entrenador por equipo",
+ "angebote.2_trainerzugange_pro_mannschaft": "2 accesos de entrenador por equipo: entrenador principal y ayudante ven la misma plantilla",
+ "angebote.verein_stufe_je_mannschaft": "El club elige el nivel por equipo (Basic + o Advanced). Vale para todos los entrenadores del equipo: Basic + un acceso, Advanced dos"
 }

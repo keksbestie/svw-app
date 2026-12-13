@@ -40,6 +40,7 @@ async function renderCalendar() {
   root.innerHTML = '<div style="font-size:13px;color:var(--text-3);padding:30px 0;text-align:center;">Lädt …</div>';
   await calEnsureHol(calMonth.getFullYear(), true);
   const ok = await loadCalendarEntries();
+  if (typeof termineLoad === 'function') await termineLoad(); // Termine mit Zu-/Absage
   if (typeof belLoadCalendarGames === 'function') await belLoadCalendarGames(); // Spieltage aus dem Belegungsplan
   if (!ok) {
     root.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--text-3);font-size:13px;">Der Kalender ist noch nicht verfügbar. Bitte später erneut versuchen.</div>';
@@ -63,8 +64,8 @@ function paintCalendar() {
   for (let i = 0; i < offset; i++) cells += '<div class="cal-cell cal-empty"></div>';
   for (let d = 1; d <= days; d++) {
     const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    const gl = gamesOn(iso), gm = gl.length, ne = (byDay[iso] || []).length, hi = calDayInfo(iso), ns = hi.closures.length, n = ne + gm + ns;
-    const MAXD = 12, dots = Array.from({ length: ne }, () => '#e65100').concat(gl.map(g => _belBlockColor(g.b)[1]), Array.from({ length: ns }, () => '#e53935')).slice(0, MAXD); // je Eintrag/Spiel ein Punkt, Farbe nach Kategorie
+    const gl = gamesOn(iso), gm = gl.length, ne = (byDay[iso] || []).length, hi = calDayInfo(iso), ns = hi.closures.length, nt = typeof termineCountOn === 'function' ? termineCountOn(iso) : 0, n = ne + gm + ns + nt;
+    const MAXD = 12, dots = Array.from({ length: ne }, () => '#e65100').concat(gl.map(g => _belBlockColor(g.b)[1]), Array.from({ length: ns }, () => '#e53935'), Array.from({ length: nt }, () => '#1e88e5')).slice(0, MAXD); // je Eintrag/Spiel ein Punkt, Farbe nach Kategorie
     cells += '<button type="button" class="cal-cell cal-day' + (iso === today ? ' cal-today' : '') + (iso === calSelDay ? ' cal-sel' : '') + hi.cls + '" title="' + esc(hi.title) + '" onclick="calSelect(\'' + iso + '\')" aria-label="' + esc(hi.title) + ' ' + _calDe(iso) + (n ? ', ' + n + ' Einheit' + (n > 1 ? 'en' : '') : '') + '">'
       + '<span class="cal-num">' + d + '</span>' + (n ? '<span class="cal-dots">' + dots.map(c => '<i style="background:' + c + ';"></i>').join('') + (n > MAXD ? '<b>+' + (n - MAXD) + '</b>' : '') + '</span>' : '') + '</button>';
   }
@@ -102,7 +103,7 @@ function paintCalendar() {
     + '<button type="button" class="cal-nav" onclick="calShift(1)" aria-label="Nächster Monat">›</button>'
     + '<button type="button" class="bsc cal-todaybtn" onclick="calToday()">Heute</button></div>'
     + '<div class="cal-grid">' + ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => '<div class="cal-wd">' + d + '</div>').join('') + cells + '</div>'
-    + '<div class="cal-daypanel"><div class="cal-daytitle">' + _calDe(calSelDay) + '</div>' + infoHTML + gameHTML + listHTML + calSourceNote() + '</div>';
+    + '<div class="cal-daypanel"><div class="cal-daytitle">' + _calDe(calSelDay) + '</div>' + infoHTML + gameHTML + listHTML + (typeof termineDayHtml === 'function' ? termineDayHtml(calSelDay) : '') + calSourceNote() + '</div>';
 }
 
 function calShift(delta) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + delta, 1); paintCalendar(); calEnsureHol(calMonth.getFullYear()).then(ch => { if (ch) paintCalendar(); }); }

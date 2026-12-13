@@ -28,7 +28,7 @@
   function veinCardHtml() {
     var v = P.verein, base = yearly ? v.baseY : v.base;
     return '<div class="pr-pre">voraussichtlich</div><div class="pr-big">ab ~' + eur(base) + '<small> / ' + (yearly ? 'Jahr' : 'Monat') + '</small></div>' +
-      '<div class="pr-note">Grundgebühr (ab ' + P.minTeams + ' Teams), dazu Teams ab ' + eur(v.teamBasicPlus) + ' im Monat</div>' +
+      '<div class="pr-note">Grundgebühr (ab ' + P.minTeams + ' Teams), dazu Teams ab ' + eur(v.teamBasicPlus) + ' im Monat · Basic +: 1 Trainerzugang, Advanced: 2 pro Team</div>' +
       '<div class="pr-save"><b>Bis zu 40 % Staffelrabatt</b>' + (yearly ? ' · 2 Monate gratis bei Jahreszahlung' : '') + ' · unten selbst zusammenstellen</div>';
   }
   function decorate() {
@@ -92,8 +92,8 @@
     var v = P.verein, c = calc(), nt = nextTier(c.n);
     var h = '<div class="pr-cfg-h">Verein zusammenstellen</div><div class="pr-pre">alle Preise geplant (voraussichtlich), Änderungen vorbehalten</div>' +
       '<div class="pr-cfg-sub">Grundgebühr plus die Teams, die du brauchst. Je mehr Teams, desto günstiger wird jedes einzelne. Ein Verein besteht aus mindestens ' + P.minTeams + ' Teams (z. B. 1 × Basic + und 1 × Advanced).</div>' +
-      stepper('bp', 'Teams mit Basic + <i>(' + eur(v.teamBasicPlus) + ' je Team/Monat)</i>', cfg.bp) +
-      stepper('adv', 'Teams mit Advanced <i>(' + eur(v.teamAdvanced) + ' je Team/Monat)</i>', cfg.adv) +
+      stepper('bp', 'Teams mit Basic + <i>(' + eur(v.teamBasicPlus) + ' je Team/Monat, 1 Trainerzugang)</i>', cfg.bp) +
+      stepper('adv', 'Teams mit Advanced <i>(' + eur(v.teamAdvanced) + ' je Team/Monat, 2 Trainerzugänge)</i>', cfg.adv) +
       '<div class="pr-quick"><span>Schnellwahl für</span><button type="button" data-qt="bp" aria-pressed="' + (cfg.qt === 'bp') + '">Basic +</button><button type="button" data-qt="adv" aria-pressed="' + (cfg.qt === 'adv') + '">Advanced</button><span class="pr-sp"></span>' + [2, 5, 10, 15, 20].map(function (n) { return '<button type="button" data-q="' + n + '">' + n + ' Teams</button>'; }).join('') + '</div>' +
       '<div class="pr-sum">' +
       (c.base ? '<div><span>Grundgebühr</span><span>' + eur(c.base) + '</span></div>' : (c.n < P.minTeams ? '<div><span>Grundgebühr (erst ab ' + P.minTeams + ' Teams)</span><span>' + eur(0) + '</span></div>' : '<div class="pr-good"><span>Grundgebühr entfällt (ab ' + P.freeFrom + ' Teams)</span><span>− ' + eur(v.base) + '</span></div>')) +
@@ -131,7 +131,7 @@
     cs.innerHTML = '<div class="pr-cc-h">Verein anlegen – so geht\'s</div>' +
       '<ol class="pr-cc-steps"><li><b>1</b><span>Konto mit <strong>Basic +</strong> oder höher (bis 30.06.2027 kostenlos)</span></li>' +
       '<li><b>2</b><span><strong>Verein anlegen</strong>: Name und Sportarten wählen, du wirst Vereinsadmin</span></li>' +
-      '<li><b>3</b><span><strong>Slots (Teams) buchen</strong>, Trainer per Link einladen, Platzbelegung einrichten. Die Kosten siehst du jederzeit im Vereinsbereich.</span></li></ol>' +
+      '<li><b>3</b><span><strong>Mannschaften buchen</strong>, Trainer per Link einladen (Basic +: 1 Zugang, Advanced: 2), Platzbelegung einrichten. Die Kosten siehst du jederzeit im Vereinsbereich.</span></li></ol>' +
       '<button type="button" class="ag-cta hero" data-club="1">Jetzt Verein anlegen</button>';
     root.appendChild(cs);
     cs.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('[data-club]') && typeof offerClubAction === 'function') offerClubAction(true); });
