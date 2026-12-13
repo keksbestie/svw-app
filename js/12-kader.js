@@ -107,7 +107,7 @@ function updateSquadLabel() {
   const present = squad.length - planSquadAbsent.size;
   label.textContent = planSquadAbsent.size === 0
     ? 'Ganzer Kader'
-    : `${present} von ${squad.length} Spielern`;
+    : `${present} von ${squad.length} Spieler:innen`;
 }
 
 // Schließt Squad-Dropdown wenn außerhalb geklickt
@@ -187,7 +187,7 @@ async function loadSquad() {
 
   if (!_supabase || !currentUser) { loadSquadLocal(); return; }
   try {
-    // Eigene Spieler plus die Spieler meiner Mannschaft (zweiter Trainer sieht dieselben)
+    // Eigene Spieler plus die Spieler meiner Mannschaft (zweite:r Trainer:in sieht dieselben)
     let q = _supabase.from('players').select('*');
     q = (typeof CLUB_TEAM !== 'undefined' && CLUB_TEAM && CLUB_TEAM.id)
       ? q.or(`owner_id.eq.${currentUser.id},slot_id.eq.${CLUB_TEAM.id}`) : q.eq('owner_id', currentUser.id);
@@ -285,7 +285,7 @@ function renderKaderPage() {
 
   list.innerHTML = sortedGroups.map(g => `
     <div style="margin-bottom:24px;">
-      <div class="fsec" style="margin-top:0;">${esc(g)} &mdash; ${groups[g].length} Spieler</div>
+      <div class="fsec" style="margin-top:0;">${esc(g)} &mdash; ${groups[g].length} Spieler:innen</div>
       <div class="kc-grid">${groups[g].map(kcardHTML).join('')}</div>
     </div>
   `).join('');
@@ -325,7 +325,7 @@ function kcardHTML(p) {
             <div class="kc-num">${p.number ? esc(p.number) : '–'}</div>
             <div class="kc-pos">${esc(kcPosAbbr(p.position) || kcSportLabel(sp))}</div>
           </div>
-          <button type="button" class="kc-edit" title="Spieler bearbeiten" aria-label="Spieler bearbeiten" onclick="event.stopPropagation();openPlayerModal('${pj}')">${pencil}</button>
+          <button type="button" class="kc-edit" title="Spieler:in bearbeiten" aria-label="Spieler:in bearbeiten" onclick="event.stopPropagation();openPlayerModal('${pj}')">${pencil}</button>
         </div>
         <div class="kc-ball"><img src="icons/sport-${esc(sp)}-w.png" alt="" draggable="false"></div>
         <div class="kc-name"><span>${escH(p.name)}</span></div>
@@ -451,7 +451,7 @@ function kcRefreshAfterModal() {
   document.querySelectorAll('.kcard.is-flipped').forEach(kcLoadNotes);
 }
 
-// Spieler gehören zu einer Sportart. Hat das Konto Spieler in anderen Sportarten, zeigt ein Hinweis, wo sie stehen (mit Wechsel-Knopf).
+// Spieler gehören zu einer Sportart. Hat das Konto Spieler:innen in anderen Sportarten, zeigt ein Hinweis, wo sie stehen (mit Wechsel-Knopf).
 function renderOtherSportsHint() {
   const box = document.getElementById('kaderOtherSports'); if (!box) return;
   const sp = currentSportId(), counts = {};
@@ -459,7 +459,7 @@ function renderOtherSportsHint() {
   const ids = Object.keys(counts);
   if (!ids.length || !currentUser) { box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
-  box.innerHTML = '<div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">Weitere Spieler gehören zu anderen Sportarten:</div><div style="display:flex;flex-wrap:wrap;gap:8px;">'
+  box.innerHTML = '<div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">Weitere Spieler:innen gehören zu anderen Sportarten:</div><div style="display:flex;flex-wrap:wrap;gap:8px;">'
     + ids.map(id => `<button type="button" class="bsc" onclick="kcSwitchSport('${escJs(id)}')" style="padding:7px 14px;">${esc(kcSportLabel(id))} <span style="opacity:.7;">${counts[id]}</span></button>`).join('') + '</div>';
 }
 function kcSwitchSport(id) {
@@ -616,7 +616,7 @@ function openPlayerModal(id) {
     document.getElementById('pNumber').value = p.number || '';
     fillAgeSelect(p.ageGroup || '');
     fillPositionSelect(p.position || '');
-    title.textContent = 'Spieler bearbeiten';
+    title.textContent = 'Spieler:in bearbeiten';
     delBtn.style.display = '';
     loadPlayerNotes(id);
     fillMoveTeams();
@@ -626,7 +626,7 @@ function openPlayerModal(id) {
     document.getElementById('pNumber').value = '';
     fillAgeSelect('');
     fillPositionSelect('');
-    title.textContent = 'Spieler anlegen';
+    title.textContent = 'Spieler:in anlegen';
     delBtn.style.display = 'none';
     { const w = document.getElementById('playerNotesWrap'); if (w) w.style.display = 'none'; }
   }
@@ -652,12 +652,12 @@ async function movePlayerToTeam() {
   const sel = document.getElementById('playerMoveSel');
   if (!editPlayerId || !sel || !sel.value) return;
   const p = squad.find(x => x.id === editPlayerId);
-  if (!confirm(`„${p ? p.name : 'Spieler'}" in die Mannschaft „${sel.options[sel.selectedIndex].text}" verschieben? Du siehst den Spieler danach nicht mehr.`)) return;
+  if (!confirm(`„${p ? p.name : 'Spieler'}" in die Mannschaft „${sel.options[sel.selectedIndex].text}" verschieben? Du siehst diese:n Spieler:in danach nicht mehr.`)) return;
   const { error } = await _supabase.rpc('move_player', { p_player: editPlayerId, p_slot: sel.value });
   if (error) { showToast('Verschieben nicht möglich: ' + (error.message || ''), 'err'); return; }
   squadAll = squadAll.filter(x => x.id !== editPlayerId);
   cacheSquadLocal(); refreshSquad();
-  showToast('Spieler verschoben.');
+  showToast('Spieler:in verschoben.');
   closePlayerModal(); renderKaderPage();
 }
 
@@ -798,7 +798,7 @@ async function savePlayer() {
     }
     refreshSquad();
     cacheSquadLocal();
-    showToast(editPlayerId ? 'Spieler aktualisiert' : 'Spieler angelegt');
+    showToast(editPlayerId ? 'Spieler:in aktualisiert' : 'Spieler:in angelegt');
     closePlayerModal();
     renderKaderPage();
   } catch (e) {
@@ -811,7 +811,7 @@ async function savePlayer() {
 
 async function deletePlayer() {
   if (!editPlayerId) return;
-  if (!confirm('Spieler wirklich löschen?')) return;
+  if (!confirm('Spieler:in wirklich löschen?')) return;
 
   squadAll = squadAll.filter(p => p.id !== editPlayerId);
   refreshSquad();
@@ -820,7 +820,7 @@ async function deletePlayer() {
       .eq('id', editPlayerId);
   }
   cacheSquadLocal();
-  showToast('Spieler gelöscht');
+  showToast('Spieler:in gelöscht');
   closePlayerModal();
   renderKaderPage();
 }

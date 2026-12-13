@@ -29,7 +29,7 @@ const TRANSLATIONS = {
     rev_can_3:'Eingereichte Trainingspläne und Langzeitplanungs-Blöcke ansehen und freigeben oder ablehnen.',
     rev_can_4:'Deine Sportarten nutzen, auch wenn sie für andere noch gesperrt sind, weil im Katalog noch Übungen fehlen.',
     rev_cant_label:'Das gehört nicht dazu',
-    rev_cant:'Übungen direkt im Katalog anlegen, ändern oder löschen sowie Rollen vergeben können nur Admins.',
+    rev_cant:'Übungen direkt im Katalog anlegen, ändern oder löschen sowie Rollen vergeben können nur Admin:innen.',
     rev_none:'Dir ist noch keine Sportart zugewiesen. Bitte das Admin-Team, dir Sportarten zu geben – ohne Sportart siehst du keine fremden Einreichungen.',
 
     cc_gruen:'Grün (Standard)',

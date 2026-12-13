@@ -77,7 +77,7 @@ function piHTML(item,ex,si,col){
           min
           ${hasDurOvr?`<button class="pi-ovr-rst" onclick="resetPlanOverride('${escJs(ex.id)}',${si},'duration');event.stopPropagation()" title="Zurücksetzen">↺</button>`:''}
         </span>`:''}
-        ${_exPlayers(ex).length?`<button class="mbadge pi-note-btn${_namedCount(ex.id,si)?' has':''}" onclick="openPlanPlayers('${escJs(ex.id)}',${si});event.stopPropagation()" title="Spieler benennen" aria-label="Spieler benennen">👤 ${_namedCount(ex.id,si)?'Spieler':'Spieler benennen'}</button>`:''}
+        ${_exPlayers(ex).length?`<button class="mbadge pi-note-btn${_namedCount(ex.id,si)?' has':''}" onclick="openPlanPlayers('${escJs(ex.id)}',${si});event.stopPropagation()" title="Spieler:in benennen" aria-label="Spieler:in benennen">👤 ${_namedCount(ex.id,si)?'Spieler:innen':'Spieler:in benennen'}</button>`:''}
         <button class="mbadge pi-note-btn${item.notes?' has':''}" onclick="openPlanNote('${escJs(ex.id)}',${si});event.stopPropagation()" title="Notiz zu dieser Übung" aria-label="Notiz zu dieser Übung">📝 ${item.notes?'Notiz':'Notiz +'}</button>
       </div>
       ${_namedCount(ex.id,si)?`<div class="pi-note-prev">👤 ${esc(_playerNamesText(ex.id,si,ex))}</div>`:''}
@@ -90,7 +90,7 @@ function piHTML(item,ex,si,col){
       </button>
     </div>`:''}
     ${squadForPlan().length>0?`<div class="pi-squad-wrap" style="position:relative;">
-      <button class="pi-squad-btn" onclick="toggleExcludeDrop('${escJs(ex.id)}',${si},this);event.stopPropagation()" title="Spieler ausschließen" style="background:none;border:none;cursor:pointer;padding:2px 5px;color:${(item.excludedIds||[]).length>0?'#e53935':'var(--gd2)'};font-size:11px;font-weight:700;border-radius:5px;" onmouseenter="this.style.background='var(--off)'" onmouseleave="this.style.background='none'">
+      <button class="pi-squad-btn" onclick="toggleExcludeDrop('${escJs(ex.id)}',${si},this);event.stopPropagation()" title="Spieler:in ausschließen" style="background:none;border:none;cursor:pointer;padding:2px 5px;color:${(item.excludedIds||[]).length>0?'#e53935':'var(--gd2)'};font-size:11px;font-weight:700;border-radius:5px;" onmouseenter="this.style.background='var(--off)'" onmouseleave="this.style.background='none'">
         👥${(item.excludedIds||[]).length>0?` −${item.excludedIds.length}`:''}
       </button>
     </div>`:''}
@@ -98,7 +98,7 @@ function piHTML(item,ex,si,col){
 }
 
 // ── Spielernamen je Übung im Plan ────────────────────
-// Übungen enthalten nur Nummern/Farben der Spieler. Die Namen vergibt man hier pro Plan (nur im eigenen Plan, nie im Katalog).
+// Übungen enthalten nur Nummern/Farben der Spieler:innen. Die Namen vergibt man hier pro Plan (nur im eigenen Plan, nie im Katalog).
 function _exPlayers(ex){
   // Jeder Spielerpunkt ist einzeln benennbar (auch ohne Nummer oder mit gleicher Nummer/Farbe): Schlüssel = Farbe|Nummer|Nr. des Vorkommens
   const seen={}, out=[];
@@ -154,10 +154,10 @@ function openPlanPlayers(id,si){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=e=>{if(e.target===m)m.remove();};
   m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:'+(ex.image?'860':'460')+'px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900;margin-bottom:2px;">👤 Spieler benennen</div>'
+    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900;margin-bottom:2px;">👤 Spieler:in benennen</div>'
     +'<div id="ppSub" style="font-size:12px;color:var(--text-3);margin-bottom:12px;"></div>'
     +'<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;">'
-    +'<div id="ppImgBox" style="flex:1 1 320px;min-width:0;display:none;"><div id="ppImgWrap" style="position:relative;line-height:0;"><img id="ppImg" alt="Felddiagramm der Übung" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#2d7a3a;display:block;"></div><div style="font-size:11px;color:var(--text-3);margin-top:6px;">Der gerade ausgewählte Spieler ist im Bild farbig hervorgehoben. Du kannst auch einen Punkt im Bild anklicken.</div></div>'
+    +'<div id="ppImgBox" style="flex:1 1 320px;min-width:0;display:none;"><div id="ppImgWrap" style="position:relative;line-height:0;"><img id="ppImg" alt="Felddiagramm der Übung" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#2d7a3a;display:block;"></div><div style="font-size:11px;color:var(--text-3);margin-top:6px;">Der:die gerade ausgewählte Spieler:in ist im Bild farbig hervorgehoben. Du kannst auch einen Punkt im Bild anklicken.</div></div>'
     +'<div style="flex:1 1 280px;min-width:0;"><div id="ppRows" style="display:grid;gap:8px;"></div></div></div>'
     +'<div style="font-size:11px;color:var(--text-3);margin:10px 0 14px;">Die Namen gelten nur für diese eine Einheit: Sie werden nicht gespeichert und stehen nur im Ausdruck. Nach dem Schließen der App oder dem Laden eines anderen Plans sind sie weg.</div>'
     +'<div style="display:flex;gap:8px;"><button class="bsc" data-act="cancel" style="flex:1;">Abbrechen</button><button class="bpr" data-act="save" style="flex:2;">Speichern</button></div>'

@@ -564,7 +564,7 @@ async function uploadImageToStorage(dataUrl){
 }
 
 async function migrateImagesToStorage(){
-  if(!_supabase||!IS_ADMIN){showToast('Nur für Admins','err');return;}
+  if(!_supabase||!IS_ADMIN){showToast('Nur für Admin:innen','err');return;}
   const {data:exData}=await _supabase.from('exercises').select('id,image').neq('status','deleted');
   if(!exData){showToast('Keine Übungen gefunden','err');return;}
   const toMigrate=exData.filter(e=>e.image&&e.image.startsWith('data:'));
