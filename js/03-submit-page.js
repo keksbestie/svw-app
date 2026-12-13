@@ -250,7 +250,7 @@ async function doSetNewPassword(){
 
 function deleteAccount(){
   if(!currentUser) return;
-  if(IS_ADMIN){ showToast('App-Admins können ihr Konto nicht selbst löschen.','err'); return; }
+  if(IS_ADMIN){ showToast('App-Admin:innen können ihr Konto nicht selbst löschen.','err'); return; }
   if(typeof currentClubRole!=='undefined'&&currentClubRole==='club_admin'){
     showToast('Du bist Vereinsadmin: Übergib zuerst die Admin-Rolle oder lösche den Verein.','err'); return;
   }
@@ -718,9 +718,9 @@ function _userActions(u){
 let _adminUsers=[], _clubNames={}, _userFilter='all', _userQuery='', _userListOpen=true;
 const _USER_FILTERS=[
   {id:'all',label:'Alle',test:()=>true},
-  {id:'admin',label:'Admins',test:u=>u.role==='admin'},
+  {id:'admin',label:'Admin:innen',test:u=>u.role==='admin'},
   {id:'reviewer',label:'Reviewer',test:u=>u.role==='reviewer'},
-  {id:'clubadmin',label:'Vereinsadmins',test:u=>u.club_role==='club_admin'},
+  {id:'clubadmin',label:'Vereinsadmin:innen',test:u=>u.club_role==='club_admin'},
   {id:'coach',label:'Trainer:innen',test:u=>u.role!=='admin'&&u.role!=='reviewer'&&u.club_role!=='club_admin'}
 ];
 

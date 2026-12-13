@@ -18,7 +18,7 @@ function _bsOverlay(id) {
 const _BS_CARD = 'background:var(--surface);border-radius:16px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);';
 
 // ── Anonymisieren ────────────────────────────────────────────────
-// Entfernt alles Individuelle: Notizen, Namen, Gegner, Trainer:innen-Zuordnungen, Daten. Übrig bleiben Aufbau, Zeitfenster und Pläne.
+// Entfernt alles Individuelle: Notizen, Namen, Gegner:innen, Trainer:innen-Zuordnungen, Daten. Übrig bleiben Aufbau, Zeitfenster und Pläne.
 function _stripPlanLanes(lanes) {
   return (lanes || []).map(l => (l || []).map(r => {
     const it = typeof r === 'string' ? { id: r } : r; const o = { id: it.id };
@@ -80,7 +80,7 @@ function openBlockSubmit(blockId) {
   const m = _bsOverlay('blockSubmitModal');
   m.innerHTML = '<div style="' + _BS_CARD + 'max-width:640px;">'
     + '<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;margin-bottom:2px;">Block einreichen</div>'
-    + '<div style="font-size:12px;color:var(--text-2);line-height:1.5;margin-bottom:12px;">Eingereicht wird nur der Aufbau: Wochen, Tage, Zeitfenster und Trainingspläne. <strong>Notizen, Namen, Gegner, Trainer:innen und Daten werden entfernt.</strong> Die Vorschau zeigt genau, was andere sehen. Nach der Prüfung erscheint der Block in der Block-Bibliothek.</div>'
+    + '<div style="font-size:12px;color:var(--text-2);line-height:1.5;margin-bottom:12px;">Eingereicht wird nur der Aufbau: Wochen, Tage, Zeitfenster und Trainingspläne. <strong>Notizen, Namen, Gegner:innen, Trainer:innen und Daten werden entfernt.</strong> Die Vorschau zeigt genau, was andere sehen. Nach der Prüfung erscheint der Block in der Block-Bibliothek.</div>'
     + '<label style="font-size:11px;font-weight:800;color:var(--text-3);">TITEL</label>'
     + '<input id="bsTitle" class="fc" type="text" maxlength="80" style="width:100%;box-sizing:border-box;margin:4px 0 10px;">'
     + '<div id="bsChecks" style="display:grid;gap:4px;margin-bottom:12px;font-size:13px;"></div>'

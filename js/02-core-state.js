@@ -359,6 +359,7 @@ async function loadAPI(){
     // Only overwrite local exercises if Supabase actually has data
     if(exData&&exData.length>0){ exercises=exData.map(mapExercise); _rememberExStamps(exData); }
     await _mergeOwnPending(user);
+    if(typeof loadTagCategories==='function') await loadTagCategories();
     const {data:descData}=await _supabase.from('section_descs').select('*');
     if(descData&&descData.length>0){
       descData.forEach(r=>{if(r.section_idx>=0&&r.section_idx<6)sectionDescs[r.section_idx]=r.description||'';});
@@ -566,7 +567,7 @@ async function uploadImageToStorage(dataUrl){
 }
 
 async function migrateImagesToStorage(){
-  if(!_supabase||!IS_ADMIN){showToast('Nur für Admins','err');return;}
+  if(!_supabase||!IS_ADMIN){showToast('Nur für Admin:innen','err');return;}
   const {data:exData}=await _supabase.from('exercises').select('id,image').neq('status','deleted');
   if(!exData){showToast('Keine Übungen gefunden','err');return;}
   const toMigrate=exData.filter(e=>e.image&&e.image.startsWith('data:'));

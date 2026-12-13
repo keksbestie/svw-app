@@ -35,7 +35,7 @@
     var cards = document.querySelectorAll('#agVar .ag-sc');
     cards.forEach(function (c) {
       var name = (c.querySelector('.ag-name') || {}).textContent || '';
-      var key = name.trim().toUpperCase();
+      var key = c.getAttribute('data-plan') || name.trim().toUpperCase(); // data-plan: sprachunabhaengig (Verein heisst im Englischen Club)
       var slot = c.querySelector('.pr-slot');
       if (!slot) {
         var anchor = c.querySelector('.offer-badge') || c.querySelector('.ag-sub');
@@ -131,7 +131,7 @@
     cs.innerHTML = '<div class="pr-cc-h">Verein anlegen – so geht\'s</div>' +
       '<ol class="pr-cc-steps"><li><b>1</b><span>Konto mit <strong>Basic +</strong> oder höher (bis 30.06.2027 kostenlos)</span></li>' +
       '<li><b>2</b><span><strong>Verein anlegen</strong>: Name und Sportarten wählen, du wirst Vereinsadmin</span></li>' +
-      '<li><b>3</b><span><strong>Mannschaften buchen</strong>, Trainer per Link einladen (Basic +: 1 Zugang, Advanced: 2), Platzbelegung einrichten. Die Kosten siehst du jederzeit im Vereinsbereich.</span></li></ol>' +
+      '<li><b>3</b><span><strong>Mannschaften buchen</strong>, Trainer:innen per Link einladen (Basic +: 1 Zugang, Advanced: 2), Platzbelegung einrichten. Die Kosten siehst du jederzeit im Vereinsbereich.</span></li></ol>' +
       '<button type="button" class="ag-cta hero" data-club="1">Jetzt Verein anlegen</button>';
     root.appendChild(cs);
     cs.addEventListener('click', function (e) { e.stopPropagation(); if (e.target.closest('[data-club]') && typeof offerClubAction === 'function') offerClubAction(true); });
@@ -150,6 +150,7 @@
     });
     refresh();
   }
+  document.addEventListener('agcards', function () { if (built) refresh(); }); // Karten wurden nach Sprachwechsel neu gefuellt
   var wasActive = false;
   setInterval(function () {
     if (!built) build();

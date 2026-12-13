@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v381';
+const CACHE = 'assistcoach-v385';
 const ASSETS = [
   '/',
   '/index.html',
@@ -21,6 +21,7 @@ const ASSETS = [
   '/css/roadmap.css',
   '/icons/logo.svg',
   '/js/tag-canon.js',
+  '/js/tag-cats.js',
   '/js/00-supabase.js',
   '/js/01-i18n-theme.js',
   '/js/02-core-state.js',
@@ -46,6 +47,7 @@ const ASSETS = [
   '/icons/tennis-ball.png',
   '/js/14-clubs.js',
   '/js/15-calendar.js',
+  '/js/20-spielplan-import.js',
   '/js/16-block-share.js',
   '/js/17-onboarding.js',
   '/js/18-tour.js',
