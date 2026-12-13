@@ -1367,3 +1367,22 @@ test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
   expect(ics).not.toContain('Anna');
   expect(ics.split('BEGIN:VEVENT').length).toBe(3);
 });
+
+test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link direkt die Termine', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=merktoken');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => localStorage.getItem('ac_player_token'))).toBe('merktoken');
+  await page.goto('/');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => window._playerTok)).toBe('merktoken');
+});
+
+test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
+});
