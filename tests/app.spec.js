@@ -1090,6 +1090,28 @@ test('Trainingsmodus: Notizen und Spieler:innen-Zuteilung aus dem Plan erscheine
   expect(errors).toEqual([]);
 });
 
+test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten Abschnitt (ohne Open Field)', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    isSportUnlocked = () => true; isSportAvailable = () => true;
+    saveSport(SPORTS.find(x => x.id === 'volleyball'));
+    renderStbar();
+    const res = {};
+    for (const i of [1, 2, 3, 4, 5]) {
+      switchSec(i);
+      const act = Array.from(document.querySelectorAll('#stbar .st.active'));
+      res[i] = { n: act.length, name: act[0] && act[0].textContent.replace(/\s+/g, ' ').trim(), sc: act[0] && act[0].style.getPropertyValue('--sc'), want: SECS[i].color, wantName: SECS[i].name };
+    }
+    return res;
+  });
+  for (const i of [1, 2, 3, 4, 5]) {
+    expect(r[i].n).toBe(1);
+    expect(r[i].name).toContain(r[i].wantName);
+    expect(r[i].sc).toBe(r[i].want);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
