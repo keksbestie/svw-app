@@ -1493,3 +1493,20 @@ test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', a
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
 });
+
+test('Tag-Kategorien: Filter "ohne feste Zuordnung" blendet zugeordnete Tags aus', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    IS_ADMIN = true; TAG_CAT_OVERRIDE = { 'RONDO': 'TECHNIK' };
+    exercises.push({ id: 'k3', name: 'N3', section: 3, status: 'approved', sport: 'fussball', tags: ['DRIBBLING', 'RONDO'], ageGroups: [] });
+    openTagCats();
+    const rows = () => [...document.querySelectorAll('#tagCatList span.atag')].map(e => e.textContent.trim());
+    const open = rows();
+    document.getElementById('tagCatOpen').checked = false; renderTagCats();
+    return { open, all: rows() };
+  });
+  expect(r.open).toContain('DRIBBLING');
+  expect(r.open).not.toContain('RONDO');
+  expect(r.all).toContain('RONDO');
+  expect(errors).toEqual([]);
+});
