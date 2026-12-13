@@ -658,6 +658,8 @@ function renderHomeSportState() {
     if (typeof initClubLogoBg === 'function') initClubLogoBg(null);
   }
   try { _applySportSections(); } catch (e) { /* Anzeige bleibt */ } // Reiter und Planer passen zur Sportart (auch beim Start/Wiederherstellen)
+  // Hilfe- und Material-Zeilen erst jetzt: window.currentSport ist hier gesetzt (oben lief die Abfrage noch mit der alten Sportart)
+  try { _updateHelpSport(); } catch (e) { /* Anzeige bleibt */ }
 }
 
 function _updateHelpSport() {
@@ -701,6 +703,7 @@ function _updateHelpSport() {
   document.querySelectorAll('.mat-sport-fussball').forEach(el => el.style.display = isFb ? '' : 'none');
   document.querySelectorAll('.mat-sport-volleyball').forEach(el => el.style.display = isVb ? '' : 'none');
   document.querySelectorAll('.mat-not-fussball').forEach(el => el.style.display = isFb ? 'none' : '');
+  document.querySelectorAll('.mat-not-volleyball').forEach(el => el.style.display = isVb ? 'none' : '');
 }
 
 function initSportSelection() {

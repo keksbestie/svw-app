@@ -472,7 +472,7 @@
                 <select class="fc mat-sel" data-smat="Jugendtore" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
                 </select></div>
-              <div class="mat-select-row"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
+              <div class="mat-select-row mat-not-volleyball"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
                 <select class="fc mat-sel" data-smat="Rebounder" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
                 </select></div>
@@ -492,7 +492,11 @@
                 <select class="fc mat-sel" data-smat="Ballkorb" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
                 </select></div>
-              <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.zuspielring">Zuspielring</label>
+              <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.netze">Netze</label>
+                <select class="fc mat-sel" data-smat="Netze" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
+            <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.zuspielring">Zuspielring</label>
                 <select class="fc mat-sel" data-smat="Zuspielring" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
                 </select></div>
@@ -2354,7 +2358,7 @@
               <select class="fc mat-sel" data-mat="Jugendtore" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
               </select></div>
-            <div class="mat-select-row"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
+            <div class="mat-select-row mat-not-volleyball"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
               <select class="fc mat-sel" data-mat="Rebounder" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
               </select></div>
@@ -2372,6 +2376,10 @@
               </select></div>
             <div class="mat-select-row mat-not-fussball"><label class="mat-sel-lbl" data-i18n="submit.ballkorb">Ballkorb</label>
               <select class="fc mat-sel" data-mat="Ballkorb" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
+                <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+              </select></div>
+            <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.netze">Netze</label>
+              <select class="fc mat-sel" data-mat="Netze" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
               </select></div>
             <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.zuspielring">Zuspielring</label>
@@ -2756,7 +2764,7 @@
 <script src="js/ex-similarity-ui.js?v=20261207"></script>
 <script src="js/03-submit-page.js?v=20261207"></script>
 <script src="js/04-planner.js?v=20261232"></script>
-<script src="js/05-catalog.js?v=20261231"></script>
+<script src="js/05-catalog.js?v=20261304"></script>
 <script src="js/06-plan-save-load.js?v=20261008"></script>
 <script src="js/07-longterm-planning.js?v=20261008"></script>
 <script src="js/08-modals-toast.js?v=20261301"></script>
@@ -2765,7 +2773,7 @@
 <script src="js/icons.js?v=20261129"></script>
 <script src="js/11-app-start.js?v=20261008"></script>
 <script src="js/12-kader.js?v=20261127"></script>
-<script src="js/13-sport.js?v=20261232"></script>
+<script src="js/13-sport.js?v=20261304"></script>
 <script src="js/14-clubs.js?v=20261018"></script>
 <script src="js/15-calendar.js?v=20261214"></script>
 <script src="js/20-spielplan-import.js?v=20261214"></script>
