@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css?v=20261125">
 <link rel="stylesheet" href="css/styles.css?v=20261232">
 <script>document.documentElement.setAttribute("data-stil","nacht");document.documentElement.setAttribute("data-mix","1")</script>
+<link rel="stylesheet" href="css/training.css">
 <link rel="stylesheet" href="css/stil-vorschau.css">
 <link rel="stylesheet" href="css/schrift.css?v=20261129">
 <link rel="stylesheet" href="css/angebote-vorschau.css">
@@ -204,9 +205,9 @@
     <div class="bnav-label" data-i18n="nav_plan">Planer</div>
     <div class="bnav-dot"></div>
   </button>
-  <button class="bnav-item" data-page="longterm" onclick="goPage('longterm',this)">
-    <div class="bnav-icon">📅</div>
-    <div class="bnav-label" data-i18n="nav_longterm">Blöcke</div>
+  <button class="bnav-item" data-page="training" onclick="goPage('training',this)">
+    <div class="bnav-icon">▶️</div>
+    <div class="bnav-label" data-i18n="app.training">Training</div>
     <div class="bnav-dot"></div>
   </button>
   <button class="bnav-item" id="bnavMore" onclick="openMoreSheet()">
@@ -921,6 +922,15 @@
 </div>
 
 
+<!-- TRAINING PAGE (Handy: Plan wählen, Trainingsmodus starten) -->
+<div id="page-training" class="page">
+  <div class="inner">
+    <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;margin:0 0 6px;">Training</h1>
+    <p style="font-size:14px;color:var(--gd2);margin:0 0 6px;line-height:1.6;">Wähle einen Plan und starte den Trainingsmodus: eine Übung pro Seite, groß lesbar und auch ohne Internet.</p>
+    <div id="trainingRoot"></div>
+  </div>
+</div>
+
 <!-- KALENDER PAGE -->
 <div id="page-calendar" class="page">
   <div class="inner" style="max-width:900px;padding-bottom:80px;">
@@ -973,6 +983,7 @@
         <div class="offer-badge offer-badge--soon" data-i18n="dyn.696">Bis 30.06.2027 kostenlos nutzbar</div>
         <ul class="offer-list">
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><strong data-i18n="angebote.bis_zu_60_ubungen">Bis zu 60 Übungen</strong> (12 pro Abschnitt)</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.1_trainerzugang_pro_mannschaft">1 Trainerzugang pro Mannschaft</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.plane_selbst_erstellen_speic">Pläne selbst erstellen, speichern und einreichen</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.zugriff_auf_die_vollstandige">Zugriff auf die vollständige Plan-Bibliothek</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.plane_bewerten">Pläne bewerten</span></li>
@@ -989,6 +1000,7 @@
         <div class="offer-badge offer-badge--soon" data-i18n="dyn.696">Bis 30.06.2027 kostenlos nutzbar</div>
         <ul class="offer-list">
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><strong data-i18n="angebote.bis_zu_120_ubungen">Bis zu 120 Übungen</strong> (20 pro Abschnitt, inkl. Sondertraining)</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.2_trainerzugange_pro_mannschaft">2 Trainerzugänge pro Mannschaft – Haupt- und Co-Trainer:in sehen denselben Kader</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.kalenderfunktion_einheiten_p">Kalenderfunktion: Einheiten pro Tag nachschlagen</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.langzeitplanung_blocke_erste">Langzeitplanung: Blöcke erstellen</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.zugriff_auf_die_block_biblio">Zugriff auf die Block-Bibliothek</span></li>
@@ -1011,8 +1023,8 @@
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="offer_club_color">Eigene Vereinsfarbe: Die Primärfarbe der App passt sich für alle Vereinsmitglieder an</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="offer_club_focus">Schwerpunkte und Spielphilosophie: Trainer:innen im Verein sehen sie direkt im Planer</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.verteilung_von_zugangslinks">Verteilung von Zugangslinks an Trainer:innen</span></li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="dyn.1011">Der Verein wählt je Team die Stufe (Basic + oder Advanced) – eingeladene Trainer:innen erhalten diese Stufe, oder ihre eigene, wenn sie höher ist</span></li>
-          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><strong data-i18n="dyn.1012">Alle Vereinstools in der Grundgebühr</strong> – z. B. Belegungsplan für Plätze und Hallen, unabhängig von der Team-Stufe</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.verein_stufe_je_mannschaft">Der Verein wählt je Mannschaft die Stufe (Basic + oder Advanced). Sie gilt für alle Trainer:innen der Mannschaft: bei Basic + ein Trainerzugang, bei Advanced zwei</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span><strong data-i18n="dyn.1012">Alle Vereinstools in der Grundgebühr</strong> – z. B. Belegungsplan für Plätze und Hallen, unabhängig von der Mannschafts-Stufe</span></li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span data-i18n="angebote.mit_basic_kannst_du_einen_ve">Mit Basic + kannst du einen Verein anlegen und bist dann Vereinsadmin – oder benennst eine Vereinsadmin-Person</span></li>
         </ul>
         <button class="offer-btn" onclick="offerClubAction()" data-i18n="angebote.verein_anlegen">Verein anlegen</button>
@@ -2646,7 +2658,7 @@
 <script src="js/00-supabase.js?v=20261125"></script>
 <script src="data/exercises.default.js?v=20261008"></script>
 <script src="js/01-i18n-theme.js?v=20261008"></script>
-<script src="js/02-core-state.js?v=20261231"></script>
+<script src="js/02-core-state.js?v=20261301"></script>
 <script src="js/21-content-translate.js?v=20261204"></script>
 <script src="js/ex-similarity.js?v=20261207"></script>
 <script src="js/ex-similarity-ui.js?v=20261207"></script>
@@ -2655,7 +2667,7 @@
 <script src="js/05-catalog.js?v=20261231"></script>
 <script src="js/06-plan-save-load.js?v=20261008"></script>
 <script src="js/07-longterm-planning.js?v=20261008"></script>
-<script src="js/08-modals-toast.js?v=20261209"></script>
+<script src="js/08-modals-toast.js?v=20261301"></script>
 <script src="js/09-default-descs.js?v=20261008"></script>
 <script src="js/10-field-editor.js?v=20261212"></script>
 <script src="js/icons.js?v=20261129"></script>
@@ -2665,7 +2677,7 @@
 <script src="js/14-clubs.js?v=20261018"></script>
 <script src="js/15-calendar.js?v=20270102"></script>
 <script src="js/16-block-share.js?v=20261125"></script>
-<script src="js/22-termine.js?v=20261213"></script>
+<script src="js/22-termine.js?v=20261215"></script>
 <!-- Hinweis, wenn während der Nutzung eine neue Version aktiv wird -->
 <div id="updateBanner" role="status" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9100;max-width:calc(100% - 24px);align-items:center;gap:10px;padding:9px 12px;background:#1a2b1c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;">
   <span data-i18n="helpOverlay.neue_version_verfugbar">Neue Version verfügbar</span>
@@ -3042,6 +3054,12 @@ if('serviceWorker' in navigator){
         <button type="button" class="bsc" id="pnAddBtn" onclick="addPlayerNote()" style="width:100%;margin-top:8px;">Notiz hinzufügen</button>
         <div id="playerNotesList" style="margin-top:12px;display:grid;gap:8px;"></div>
       </div>
+      <div id="playerMoveWrap" style="display:none;margin:10px 0 12px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);">
+        <label class="fl" style="margin-bottom:6px;" data-i18n="playerModal.in_andere_mannschaft_verschi">In andere Mannschaft verschieben</label>
+        <select id="playerMoveSel" class="fc" style="margin-bottom:8px;"></select>
+        <button type="button" class="bsc" style="width:100%;" onclick="movePlayerToTeam()" data-i18n="playerModal.verschieben">Verschieben</button>
+        <div style="font-size:11px;color:var(--gd2);margin-top:6px;line-height:1.5;" data-i18n="playerModal.danach_siehst_du_diesen_spie">Danach siehst du diesen Spieler nicht mehr. Deine Notizen bleiben bei dir und gehen nicht mit.</div>
+      </div>
       <div style="display:flex;gap:10px;margin-top:6px;">
         <button class="bsc" onclick="closePlayerModal()" style="flex:1;" data-i18n="helpOverlay.abbrechen">Abbrechen</button>
         <button class="bpr" onclick="savePlayer()" style="flex:2;" id="playerSaveBtn">Speichern</button>
@@ -3064,6 +3082,7 @@ if('serviceWorker' in navigator){
   <button onclick="goPage('agb')" style="background:none;border:none;color:var(--gd2);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.agb">AGB</button>
 </footer>
 
+<script src="js/22-training.js?v=20261303"></script>
 <script src="js/stil-vorschau.js"></script>
 <script src="js/tribuene-vorschau.js"></script>
 <script src="js/angebote-vorschau.js"></script>

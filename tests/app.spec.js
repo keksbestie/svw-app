@@ -864,6 +864,132 @@ test('Volleyball: Open Field verschwindet beim Sportartwechsel überall (Reiter,
   expect(errors).toEqual([]);
 });
 
+test('Handy-Leistung: Emoji vor Überschriften werden nur bei neuen Inhalten entfernt, ohne Dauer-Scan der ganzen Seite', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); renderSection();
+    const host = document.getElementById('scontent');
+    const d = document.createElement('h3'); d.textContent = '🏆 Testtitel'; host.appendChild(d); // neu hinzugefügt
+    await new Promise(x => setTimeout(x, 500));
+    const added = d.textContent;
+    const e = document.createElement('h4'); e.textContent = 'Alt'; host.appendChild(e);
+    await new Promise(x => setTimeout(x, 300));
+    e.textContent = '⚽ Geändert'; // Text später geändert
+    await new Promise(x => setTimeout(x, 500));
+    return { added, changed: e.textContent };
+  });
+  expect(r.added).toBe('Testtitel');
+  expect(r.changed).toBe('Geändert');
+  // kein 400-ms-Dauerlauf mehr: Ruhephase ohne Änderungen erzeugt keine langen Aufgaben
+  const long = await page.evaluate(async () => {
+    const lt = []; new PerformanceObserver(l => l.getEntries().forEach(e => lt.push(e.duration))).observe({ entryTypes: ['longtask'] });
+    await new Promise(x => setTimeout(x, 2500));
+    return lt.length;
+  });
+  expect(long).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('Trainingsmodus: Plan wählen, Übungen groß, Bild vergrößern, nur über Beenden verlassen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    exercises = [
+      { id: 'a1', name: 'Passdreieck', section: 1, status: 'approved', sport: 'fussball', tags: [], desc: 'Passen im Dreieck', players: '6', duration: '10', difficulty: 'Leicht', material: 'Hütchen', image: 'icons/sport-fussball.png' },
+      { id: 'a2', name: 'Abschlussspiel 4:4', section: 4, status: 'approved', sport: 'fussball', tags: [], desc: 'Spielen', players: '8', duration: '20', image: '' }
+    ];
+    savedPlans = [{ id: 'p1', name: 'Dienstag U13', sport: 'fussball', date: '01.01.2027', lanes: [[], [{ id: 'a1', notes: 'Auf Tempo achten' }], [], [], [{ id: 'a2' }], []] }];
+    const todayISO = (() => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })();
+    calEntries = [{ id: 'c1', entry_date: todayISO, name: 'Heute Training', sport: 'fussball', plan: { name: 'Heute Training', lanes: [[], [{ id: 'a1' }], [], [], [], []] } }];
+    loadCalendarEntries = async () => true; // keine Datenbank im Test
+    goPage('training');
+    await new Promise(r => setTimeout(r, 400));
+    const nav = Array.from(document.querySelectorAll('.bnav-item')).map(b => b.getAttribute('data-page') || b.id);
+    const rows = Array.from(document.querySelectorAll('.trn-row')).map(b => b.querySelector('.trn-row-title').textContent + '|' + b.querySelector('.trn-badge')?.textContent);
+    trainingStart('saved', 'p1');
+    const mode = !!document.getElementById('trainingMode');
+    const overview = document.getElementById('trnCount').textContent + '|' + document.getElementById('trnNext').textContent + '|' + document.querySelectorAll('.trn-list li').length + '|' + Array.from(document.querySelectorAll('.trn-mats li')).map(x => x.textContent).join(';');
+    trainingStep(1);
+    const first = document.querySelector('.trn-name').textContent + '|' + document.getElementById('trnCount').textContent + '|' + (document.querySelector('.trn-note')?.textContent || '');
+    trainingZoomOpen(); const zoomOpen = document.getElementById('trnZoom').style.display;
+    closeOpenLayers(); // Zurück-Taste: erst Zoom zu
+    const zoomAfterBack = document.getElementById('trnZoom').style.display;
+    closeOpenLayers(); // dann Rückfrage, Modus bleibt
+    const confirmShown = document.getElementById('trnConfirm').style.display, stillThere = !!document.getElementById('trainingMode');
+    trainingConfirm(false);
+    trainingStep(1);
+    const second = document.querySelector('.trn-name').textContent + '|' + document.getElementById('trnCount').textContent + '|' + document.getElementById('trnNext').textContent;
+    trainingStep(1); // „Fertig“ fragt nach
+    const finishAsks = document.getElementById('trnConfirm').style.display;
+    trainingConfirm(true);
+    return { overview, nav, rows, mode, first, zoomOpen, zoomAfterBack, confirmShown, stillThere, second, finishAsks, closed: !document.getElementById('trainingMode'), active: window._trainingActive, onTraining: document.getElementById('page-training').classList.contains('active') };
+  });
+  expect(r.nav).toEqual(['home', 'handbook', 'planner', 'training', 'bnavMore']);
+  expect(r.rows[0]).toBe('Heute Training|Heute');
+  expect(r.rows.some(x => x.startsWith('Dienstag U13'))).toBe(true);
+  expect(r.mode).toBe(true);
+  expect(r.overview).toBe('Übersicht|Los geht’s ▶|2|Hütchen');
+  expect(r.first).toBe('Passdreieck|Übung 1 von 2|Notiz: Auf Tempo achten');
+  expect(r.zoomOpen).toBe('flex');
+  expect(r.zoomAfterBack).toBe('none');
+  expect(r.confirmShown).toBe('flex');
+  expect(r.stillThere).toBe(true);
+  expect(r.second).toBe('Abschlussspiel 4:4|Übung 2 von 2|Fertig ✓');
+  expect(r.finishAsks).toBe('flex');
+  expect(r.closed).toBe(true);
+  expect(r.active).toBe(false);
+  expect(r.onTraining).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gelöscht', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const pl = c => ({ type: 'player', x: 10, y: 10, color: c, label: '1' });
+    exercises = [
+      { id: 'b1', name: 'Dreier-Spiel', section: 4, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [pl('#e53935'), pl('#1565c0'), pl('#fff176'), pl('#f9a825')], desc: '', duration: '10' },
+      { id: 'b2', name: 'Einzel', section: 1, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [], desc: '', duration: '5' }
+    ];
+    savedPlans = [{ id: 'p2', name: 'Test', sport: 'fussball', date: '', lanes: [[], [{ id: 'b1' }], [], [], [{ id: 'b2' }], []] }];
+    trainingStart('saved', 'p2'); trainingStep(1);
+    const teams1 = document.querySelectorAll('.trn-team').length;
+    trainingPoint(0, 1); trainingPoint(0, 1); trainingPointSet(2, '5');
+    const pts1 = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
+    const names1 = Array.from(document.querySelectorAll('.trn-tname')).map(i => i.textContent).join(',');
+    trainingClockToggle(); await new Promise(x => setTimeout(x, 1300));
+    const running = document.getElementById('trnClock').textContent;
+    trainingStep(1);
+    const teams2 = document.querySelectorAll('.trn-team').length, pts2 = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
+    trainingStep(-1);
+    const back = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
+    trainingConfirm(true); // Beenden
+    trainingStart('saved', 'p2'); trainingStep(1);
+    const fresh = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',') + '|' + document.getElementById('trnClock').textContent;
+    trainingConfirm(true);
+    return { teams1, pts1, names1, running, teams2, pts2, back, fresh };
+  });
+  expect(r.teams1).toBe(3);
+  expect(r.pts1).toBe('2,0,5');
+  expect(r.names1).toBe('Rot,Blau,Gelb');
+  expect(r.running).not.toBe('00:00');
+  expect(r.teams2).toBe(2);
+  expect(r.pts2).toBe('0,0');
+  expect(r.back).toBe('2,0,5');
+  expect(r.fresh).toBe('0,0,0|00:00');
+  expect(errors).toEqual([]);
+});
+
+test('Trainingsmodus: Material wird über alle Übungen zusammengefasst, ohne Doppelungen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const mk = m => ({ ex: { material: m }, item: {} });
+    return _trnMaterials([mk('10 Hütchen, 4 Bälle'), mk('Hütchen, Leibchen'), mk('6 Hütchen und 2 Bälle'), mk('')]).map(x => (x.hasNum ? x.n + '× ' : '') + x.name + (x.hasNum && x.hasPlain ? '+' : ''));
+  });
+  expect(r).toEqual(['6× Bälle', '16× Hütchen+', 'Leibchen']);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
@@ -1296,4 +1422,23 @@ test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
   expect(ics).toContain('TRANSP:TRANSPARENT');
   expect(ics).not.toContain('Anna');
   expect(ics.split('BEGIN:VEVENT').length).toBe(3);
+});
+
+test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link direkt die Termine', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=merktoken');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => localStorage.getItem('ac_player_token'))).toBe('merktoken');
+  await page.goto('/');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => window._playerTok)).toBe('merktoken');
+});
+
+test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
 });

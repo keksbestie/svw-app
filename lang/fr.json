@@ -2067,5 +2067,12 @@
  "angebote.bis_zu_5_ubungen": "jusqu'à 5 exercices",
  "angebote.bis_zu_30_ubungen": "Jusqu'à 30 exercices",
  "angebote.bis_zu_60_ubungen": "Jusqu'à 60 exercices",
- "angebote.bis_zu_120_ubungen": "Jusqu'à 120 exercices"
+ "angebote.bis_zu_120_ubungen": "Jusqu'à 120 exercices",
+ "angebote.1_trainerzugang_pro_mannschaft": "1 accès entraîneur par équipe",
+ "angebote.2_trainerzugange_pro_mannschaft": "2 accès entraîneur par équipe – entraîneur principal et adjoint voient le même effectif",
+ "angebote.verein_stufe_je_mannschaft": "Le club choisit le niveau par équipe (Basic + ou Advanced). Il vaut pour tous les entraîneurs de l'équipe : Basic + un accès, Advanced deux",
+ "app.training": "Entraînement",
+ "playerModal.danach_siehst_du_diesen_spie": "Ensuite, tu ne verras plus ce joueur. Tes notes restent chez toi et ne sont pas transférées.",
+ "playerModal.in_andere_mannschaft_verschi": "Déplacer dans une autre équipe",
+ "playerModal.verschieben": "Déplacer"
 }

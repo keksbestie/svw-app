@@ -2067,5 +2067,12 @@
  "angebote.bis_zu_5_ubungen": "up to 5 exercises",
  "angebote.bis_zu_30_ubungen": "Up to 30 exercises",
  "angebote.bis_zu_60_ubungen": "Up to 60 exercises",
- "angebote.bis_zu_120_ubungen": "Up to 120 exercises"
+ "angebote.bis_zu_120_ubungen": "Up to 120 exercises",
+ "angebote.1_trainerzugang_pro_mannschaft": "1 coach access per team",
+ "angebote.2_trainerzugange_pro_mannschaft": "2 coach accesses per team – head and assistant coach see the same squad",
+ "angebote.verein_stufe_je_mannschaft": "The club chooses the tier per team (Basic + or Advanced). It applies to all coaches of the team: Basic + has one coach access, Advanced two",
+ "app.training": "Training",
+ "playerModal.danach_siehst_du_diesen_spie": "After that you will no longer see this player. Your notes stay with you and do not move along.",
+ "playerModal.in_andere_mannschaft_verschi": "Move to another team",
+ "playerModal.verschieben": "Move"
 }

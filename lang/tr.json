@@ -2067,5 +2067,12 @@
  "angebote.bis_zu_5_ubungen": "en fazla 5 alıştırma",
  "angebote.bis_zu_30_ubungen": "En fazla 30 alıştırma",
  "angebote.bis_zu_60_ubungen": "En fazla 60 alıştırma",
- "angebote.bis_zu_120_ubungen": "En fazla 120 alıştırma"
+ "angebote.bis_zu_120_ubungen": "En fazla 120 alıştırma",
+ "angebote.1_trainerzugang_pro_mannschaft": "Takım başına 1 antrenör erişimi",
+ "angebote.2_trainerzugange_pro_mannschaft": "Takım başına 2 antrenör erişimi – başantrenör ve yardımcı aynı kadroyu görür",
+ "angebote.verein_stufe_je_mannschaft": "Kulüp seviyeyi takım başına seçer (Basic + veya Advanced). Takımın tüm antrenörleri için geçerlidir: Basic + bir, Advanced iki erişim",
+ "app.training": "Antrenman",
+ "playerModal.danach_siehst_du_diesen_spie": "Bundan sonra bu oyuncuyu artık görmeyeceksin. Notların sende kalır ve taşınmaz.",
+ "playerModal.in_andere_mannschaft_verschi": "Başka bir takıma taşı",
+ "playerModal.verschieben": "Taşı"
 }
