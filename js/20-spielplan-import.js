@@ -2,9 +2,8 @@
 // MODUL: SPIELPLAN-IMPORT (Spiele und Turniere in den Kalender)
 // Der Trainer bringt die Ansetzungen seiner Mannschaft selbst in die App (kein automatischer Abruf von fussball.de):
 //   1) Datei (CSV von fussball.de/DFBnet)  2) Text einfügen oder Foto/Screenshot/PDF (kostenlose Texterkennung im Browser)  3) Manuell
-// Gespeichert wird in calendar_entries mit plan.kind = 'match' (keine neue Tabelle nötig).
+// Gespeichert wird in team_events (Termine mit Zu-/Absage), Spalten team/ext_key/changed_from: docs/sql/termine-spielplan-import.sql.
 // Beim erneuten Import werden Spiele verglichen: neu / geändert (verschoben) / unverändert / nicht mehr enthalten.
-// Erinnerungen: Hinweis im Kalender (nächste 7 Tage) und .ics-Datei mit Alarmen für den Handy-Kalender.
 // ══════════════════════════════════════════════════════════════════
 let spRows = [];          // Vorschau-Zeilen {on,date,time,home,away,venue,comp,matchId,kind,src}
 let spTab = 'csv';
@@ -96,59 +95,67 @@ function spParseText(text) {
 }
 
 // ── Vergleich mit vorhandenen Terminen ───────────────────────────
-function _spExisting(team) { return (typeof calEntries !== 'undefined' ? calEntries : []).filter(e => e.plan && e.plan.kind === 'match' && _spNorm(e.plan.team) === _spNorm(team) && (e.sport || 'fussball') === _curSportId()); }
+const _spHm = t => (t ? String(t).slice(0, 5) : '');
+function _spExisting(team) { return (typeof teamEvents !== 'undefined' ? teamEvents : []).filter(e => e.ext_key && _spNorm(e.team) === _spNorm(team) && (e.sport || 'fussball') === _curSportId()); }
 function _spKey(r) { return _spNorm(r.home) + '|' + _spNorm(r.away); }
+function _spExtKey(r) { return r.matchId ? 'id:' + r.matchId : 'k:' + _spKey(r); }
 function spCompare(rows, team) {
   const ex = _spExisting(team), used = new Set();
   rows.forEach(r => {
     r.match = null; r.status = 'neu';
-    const cands = ex.filter(e => !used.has(e.id) && ((r.matchId && e.plan.matchId === r.matchId) || (!r.matchId && _spKey(e.plan) === _spKey(r))));
-    cands.sort((a, b) => Math.abs(new Date(a.entry_date) - new Date(r.date)) - Math.abs(new Date(b.entry_date) - new Date(r.date)));
+    if (r.src === 'manuell') return;
+    const cands = ex.filter(e => !used.has(e.id) && e.ext_key === _spExtKey(r));
+    cands.sort((a, b) => Math.abs(new Date(a.day) - new Date(r.date)) - Math.abs(new Date(b.day) - new Date(r.date)));
     const hit = cands[0]; if (!hit) return;
     used.add(hit.id); r.match = hit;
-    const same = hit.entry_date === r.date && (hit.plan.time || '') === (r.time || '') && (hit.plan.venue || '') === (r.venue || '');
+    const same = hit.day === r.date && _spHm(hit.start_time) === (r.time || '') && (hit.location || '') === (r.venue || '');
     r.status = same ? 'gleich' : 'geaendert';
   });
   const today = new Date().toISOString().slice(0, 10);
-  return ex.filter(e => !used.has(e.id) && e.entry_date >= today && (e.plan.source || '') !== 'manuell');
+  return ex.filter(e => !used.has(e.id) && e.day >= today);
 }
 function _spTitle(r, team) {
+  if (r.kind === 'Turnier') return (r.home || 'Turnier').slice(0, 80);
   const t = _spNorm(team);
-  if (t && _spNorm(r.home).includes(t)) return 'Heim: ' + (r.away || '?');
-  if (t && _spNorm(r.away).includes(t)) return 'Auswärts: ' + (r.home || '?');
-  return (r.home || '?') + ' – ' + (r.away || '?');
+  let s;
+  if (t && _spNorm(r.home).includes(t)) s = 'Heimspiel gegen ' + (r.away || '?');
+  else if (t && _spNorm(r.away).includes(t)) s = 'Auswärtsspiel bei ' + (r.home || '?');
+  else s = (r.home || '?') + ' – ' + (r.away || '?');
+  return s.slice(0, 80);
 }
 
-// ── Speichern ────────────────────────────────────────────────────
+// ── Speichern (in die Termine, damit Spieler zu- und absagen können) ───────────
 async function spApply(team, missingIds) {
   if (!currentUser || !_supabase) return;
-  const sport = _curSportId(), now = new Date().toISOString();
+  const sport = _curSportId();
   const todo = spRows.filter(r => r.on && r.date && r.status !== 'gleich');
   let n = 0, c = 0, fail = 0;
   for (const r of todo) {
-    const plan = { kind: 'match', team, home: r.home, away: r.away, time: r.time || '', venue: r.venue || '', comp: r.comp || '', matchId: r.matchId || '', matchKind: r.kind || 'Spiel', source: r.src || 'csv', updatedAt: now };
+    const base = { title: _spTitle(r, team), day: r.date, start_time: r.time || null, location: (r.venue || '').slice(0, 120) || null };
     let error;
     if (r.match) {
-      const old = r.match.plan || {};
-      if (r.match.entry_date !== r.date || (old.time || '') !== (r.time || '')) plan.changed = { fromDate: r.match.entry_date, fromTime: old.time || '', at: now };
-      else if (old.changed) plan.changed = old.changed;
-      ({ error } = await _supabase.from('calendar_entries').update({ entry_date: r.date, name: _spTitle(r, team), plan, sport }).eq('id', r.match.id).eq('owner_id', currentUser.id)); c++;
+      const moved = r.match.day !== r.date || _spHm(r.match.start_time) !== (r.time || '');
+      const upd = { ...base, note: r.match.note || ((r.comp || '').slice(0, 500) || null) };
+      if (moved) upd.changed_from = _calDe(r.match.day) + (r.match.start_time ? ' ' + _spHm(r.match.start_time) : '');
+      ({ error } = await _supabase.from('team_events').update(upd).eq('id', r.match.id).eq('owner_id', currentUser.id)); c++;
     } else {
-      ({ error } = await _supabase.from('calendar_entries').insert({ owner_id: currentUser.id, entry_date: r.date, name: _spTitle(r, team), sport, plan, source_plan_id: 'match:' + _spNorm(team) + ':' + (r.matchId || _spKey(r)) })); n++;
+      ({ error } = await _supabase.from('team_events').insert({ ...base, owner_id: currentUser.id, sport, kind: r.kind === 'Turnier' ? 'turnier' : 'spiel', note: (r.comp || '').slice(0, 500) || null, team: team.slice(0, 60), ext_key: r.src === 'manuell' ? null : _spExtKey(r), player_ids: null, show_names: false })); n++;
     }
     if (error) { fail++; console.warn(error); }
   }
   let del = 0;
-  if (missingIds && missingIds.length) { const { error } = await _supabase.from('calendar_entries').delete().in('id', missingIds).eq('owner_id', currentUser.id); if (!error) del = missingIds.length; }
+  if (missingIds && missingIds.length) { const { error } = await _supabase.from('team_events').delete().in('id', missingIds).eq('owner_id', currentUser.id); if (!error) del = missingIds.length; }
   try { localStorage.setItem('ac_sp_team', team); } catch (e) { }
   document.getElementById('spModal')?.remove();
-  await loadCalendarEntries(); if (typeof paintCalendar === 'function') paintCalendar();
-  showToast(fail ? 'Einige Termine konnten nicht gespeichert werden' : '✓ ' + n + ' neu, ' + c + ' aktualisiert' + (del ? ', ' + del + ' entfernt' : ''), fail ? 'err' : '');
+  await termineLoad(); if (typeof paintCalendar === 'function') paintCalendar();
+  showToast(fail ? 'Einige Termine konnten nicht gespeichert werden. Ist das Datenbank-Update eingespielt?' : '✓ ' + n + ' neu, ' + c + ' aktualisiert' + (del ? ', ' + del + ' entfernt' : ''), fail ? 'err' : '');
 }
 
 // ── Fenster ──────────────────────────────────────────────────────
-function openSpielplanImport() {
+async function openSpielplanImport() {
   if (!currentUser) { if (typeof openLoginMod === 'function') openLoginMod(); return; }
+  if (typeof termineLoad === 'function') await termineLoad();
+  if (typeof termineReady !== 'undefined' && !termineReady) { showToast('Termine sind noch nicht freigeschaltet (Datenbank-Update fehlt).', 'err'); return; }
   spRows = []; spTab = 'csv'; spRemoveMissing = false;
   document.getElementById('spModal')?.remove();
   const m = document.createElement('div');
@@ -158,7 +165,7 @@ function openSpielplanImport() {
   m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
     + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div style="font-family:Barlow Condensed,sans-serif;font-size:24px;font-weight:900;">Spiele und Turniere eintragen</div>'
     + '<button type="button" onclick="document.getElementById(\'spModal\').remove()" aria-label="Schließen" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
-    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 12px;line-height:1.5;">Du bringst die Ansetzungen deiner Mannschaft selbst in die App. Beim nächsten Import erkennt die App Verschiebungen und aktualisiert den Kalender.</div>'
+    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 12px;line-height:1.5;">Du bringst die Ansetzungen deiner Mannschaft selbst in die App. Die Spiele erscheinen bei den Terminen: Spieler können zu- oder absagen. Beim nächsten Import erkennt die App Verschiebungen und aktualisiert die Termine.</div>'
     + '<label style="font-size:12px;font-weight:700;">Mannschaft</label><input id="spTeam" class="fc" style="width:100%;margin:4px 0 12px;" placeholder="z. B. U12 oder 1. Herren" value="' + _spEsc(_spTeam() || (typeof calTeam !== 'undefined' ? calTeam : '')) + '" oninput="spRefresh()">'
     + '<div id="spTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div><div id="spBody"></div><div id="spPrev"></div></div>';
   document.body.appendChild(m);
@@ -258,14 +265,14 @@ function spPaintPrev() {
   const inp = (i, f, t, w) => '<input class="fc" type="' + t + '" value="' + _spEsc(spRows[i][f]) + '" style="padding:4px 6px;font-size:12px;width:' + w + ';" onchange="spRows[' + i + '].' + f + '=this.value;spPaintPrev()">';
   const rows = spRows.map((r, i) => {
     const l = lab[r.status];
-    const note = r.status === 'geaendert' && r.match ? '<div style="font-size:11px;color:#e65100;">vorher: ' + _spEsc(_calDe(r.match.entry_date) + (r.match.plan.time ? ' ' + r.match.plan.time : '')) + '</div>' : '';
+    const note = r.status === 'geaendert' && r.match ? '<div style="font-size:11px;color:#e65100;">vorher: ' + _spEsc(_calDe(r.match.day) + (r.match.start_time ? ' ' + _spHm(r.match.start_time) : '')) + '</div>' : '';
     return '<tr style="border-bottom:1px solid var(--border);' + (r.on ? '' : 'opacity:.5;') + '"><td style="padding:6px 4px;"><input type="checkbox" ' + (r.on ? 'checked' : '') + ' onchange="spRows[' + i + '].on=this.checked;spPaintPrev()" style="accent-color:#2d9a5c;width:16px;height:16px;"></td>'
       + '<td style="padding:6px 4px;">' + inp(i, 'date', 'date', '130px') + '<br>' + inp(i, 'time', 'time', '90px') + note + '</td>'
       + '<td style="padding:6px 4px;">' + inp(i, 'home', 'text', '100%') + '<br>' + inp(i, 'away', 'text', '100%') + (r.check ? '<div style="font-size:11px;color:#e5a028;">bitte prüfen</div>' : '') + '</td>'
       + '<td style="padding:6px 4px;font-size:11px;"><span style="color:' + l[1] + ';font-weight:800;">' + l[0] + '</span><br>' + _spEsc(r.kind === 'Turnier' ? 'Turnier' : (r.comp || '')) + '</td></tr>';
   }).join('');
   const nApply = spRows.filter(r => r.on && r.status !== 'gleich').length;
-  const miss = missing.length ? '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:10px;cursor:pointer;"><input type="checkbox" ' + (spRemoveMissing ? 'checked' : '') + ' onchange="spRemoveMissing=this.checked" style="accent-color:#e53935;width:16px;height:16px;margin-top:2px;"><span>' + missing.length + ' bereits eingetragene(s) Spiel(e) fehlen in dieser Liste (' + _spEsc(missing.slice(0, 3).map(e => _calDe(e.entry_date) + ' ' + (e.name || '')).join(', ')) + (missing.length > 3 ? ' …' : '') + '). Aus dem Kalender entfernen (z. B. abgesagt)?</span></label>' : '';
+  const miss = missing.length ? '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:10px;cursor:pointer;"><input type="checkbox" ' + (spRemoveMissing ? 'checked' : '') + ' onchange="spRemoveMissing=this.checked" style="accent-color:#e53935;width:16px;height:16px;margin-top:2px;"><span>' + missing.length + ' bereits eingetragene(s) Spiel(e) fehlen in dieser Liste (' + _spEsc(missing.slice(0, 3).map(e => _calDe(e.day) + ' ' + (e.title || '')).join(', ')) + (missing.length > 3 ? ' …' : '') + '). Aus dem Kalender entfernen (z. B. abgesagt)?</span></label>' : '';
   el.innerHTML = '<div style="margin-top:16px;font-weight:800;font-size:14px;">Vorschau (' + spRows.length + ' Termine)</div>'
     + '<table style="width:100%;border-collapse:collapse;margin-top:6px;"><tbody>' + rows + '</tbody></table>' + miss
     + '<button type="button" class="bpr" style="width:100%;margin-top:14px;" ' + (team && (nApply || spRemoveMissing) ? '' : 'disabled') + ' onclick="spApply(document.getElementById(\'spTeam\').value.trim(),spRemoveMissing?' + _spEsc(JSON.stringify(missing.map(e => e.id))) + ':[])">Im Kalender speichern (' + nApply + ')</button>'
@@ -273,57 +280,7 @@ function spPaintPrev() {
   window._spMissing = missing;
 }
 
-// ── Anzeige im Kalender ──────────────────────────────────────────
-function spMatchRowHtml(e) {
-  const p = e.plan || {}, ch = p.changed;
-  return '<div class="cal-entry" onclick="openMatchEntry(\'' + escJs(e.id) + '\')" style="border-left:3px solid #e5a028;"><div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + (p.matchKind === 'Turnier' ? '🏆 Turnier: ' : '⚽ ') + _spEsc(e.name || '') + '</div>'
-    + '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + (p.time ? 'Anstoß ' + _spEsc(p.time) + ' Uhr' : 'Uhrzeit offen') + (p.team ? ' · ' + _spEsc(p.team) : '') + (p.venue ? ' · ' + _spEsc(p.venue) : '') + '</div>'
-    + (ch ? '<div style="font-size:11px;color:#e65100;font-weight:700;margin-top:2px;">Verschoben, vorher: ' + _spEsc(_calDe(ch.fromDate) + (ch.fromTime ? ' ' + ch.fromTime : '')) + '</div>' : '') + '</div><div style="color:var(--text-3);">›</div></div>';
-}
-function spUpcomingHtml() {
-  const today = _calISO(new Date()), end = _calISO(new Date(Date.now() + 7 * 864e5));
-  const list = _calSportEntries().filter(e => e.plan && e.plan.kind === 'match' && e.entry_date >= today && e.entry_date <= end && (!calTeam || e.plan.team === calTeam)).sort((a, b) => (a.entry_date + (a.plan.time || '')).localeCompare(b.entry_date + (b.plan.time || '')));
-  const btn = '<button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="openSpielplanImport()">⚽ Spiele eintragen</button>';
-  if (!list.length) return '<div style="margin:0 0 14px;">' + btn + '</div>';
-  return '<div style="margin:0 0 14px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);">'
-    + '<div style="font-weight:800;font-size:13px;margin-bottom:6px;">Anstehende Spiele (7 Tage)</div>'
-    + list.map(e => '<div style="font-size:13px;padding:3px 0;cursor:pointer;" onclick="openMatchEntry(\'' + escJs(e.id) + '\')">' + (e.entry_date === today ? '<b style="color:#e65100;">Heute</b>' : _calDe(e.entry_date)) + (e.plan.time ? ', ' + _spEsc(e.plan.time) + ' Uhr' : '') + ' · ' + _spEsc(e.name || '') + (e.plan.changed ? ' <span style="color:#e65100;font-size:11px;">(verschoben)</span>' : '') + '</div>').join('')
-    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' + btn + '<button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="spDownloadIcs()">📲 In Handy-Kalender (.ics)</button></div></div>';
-}
-
-function openMatchEntry(id) {
-  const e = calEntries.find(x => x.id === id); if (!e) return; const p = e.plan || {};
-  document.getElementById('calEntryModal')?.remove();
-  const m = document.createElement('div'); m.id = 'calEntryModal';
-  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-  m.onclick = ev => { if (ev.target === m) m.remove(); };
-  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
-    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">' + _spEsc(e.name || '') + '</div>'
-    + '<div style="font-size:13px;color:var(--text-2);line-height:1.8;margin:6px 0 14px;">' + _spEsc(_calDe(e.entry_date)) + (p.time ? ', ' + _spEsc(p.time) + ' Uhr' : '') + '<br>' + (p.home && p.away ? _spEsc(p.home) + ' – ' + _spEsc(p.away) + '<br>' : '') + (p.team ? 'Mannschaft: ' + _spEsc(p.team) + '<br>' : '') + (p.comp ? _spEsc(p.comp) + '<br>' : '') + (p.venue ? 'Ort: ' + _spEsc(p.venue) + '<br>' : '')
-    + (p.changed ? '<span style="color:#e65100;font-weight:700;">Verschoben, vorher: ' + _spEsc(_calDe(p.changed.fromDate) + (p.changed.fromTime ? ' ' + p.changed.fromTime : '')) + '</span>' : '') + '</div>'
-    + '<div style="display:flex;gap:8px;"><button type="button" class="bsc" data-act="close" style="flex:1;">Schließen</button><button type="button" data-act="del" style="flex:1;padding:8px;background:none;border:1.5px solid #e53935;color:#e53935;border-radius:8px;cursor:pointer;font-weight:700;">Löschen</button></div></div>';
-  document.body.appendChild(m);
-  m.querySelector('[data-act=close]').onclick = () => m.remove();
-  m.querySelector('[data-act=del]').onclick = () => deleteCalEntry(id, m);
-}
-
-// ── Handy-Kalender-Datei mit Erinnerungen ───────────────────────
-function spDownloadIcs() {
-  const today = _calISO(new Date());
-  const list = _calSportEntries().filter(e => e.plan && e.plan.kind === 'match' && e.entry_date >= today && (!calTeam || e.plan.team === calTeam));
-  if (!list.length) { showToast('Keine kommenden Spiele', 'err'); return; }
-  const t = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-  const ev = list.map(e => {
-    const p = e.plan, d = e.entry_date.replace(/-/g, ''), hm = (p.time || '').replace(':', '');
-    let start, end;
-    if (hm) { const mins = +p.time.slice(0, 2) * 60 + +p.time.slice(3) + 90, eh = String(Math.min(23, Math.floor(mins / 60))).padStart(2, '0'), em = String(mins % 60).padStart(2, '0'); start = 'DTSTART:' + d + 'T' + hm + '00'; end = 'DTEND:' + d + 'T' + eh + em + '00'; }
-    else { start = 'DTSTART;VALUE=DATE:' + d; end = 'DTEND;VALUE=DATE:' + d; }
-    return ['BEGIN:VEVENT', 'UID:' + e.id + '@assistcoach', 'DTSTAMP:' + stamp, start, end, 'SUMMARY:' + t((p.matchKind === 'Turnier' ? 'Turnier: ' : 'Spiel: ') + (p.team ? p.team + ' ' : '') + (e.name || '')), p.venue ? 'LOCATION:' + t(p.venue) : '',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Spiel morgen', 'TRIGGER:-P1D', 'END:VALARM', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Spiel in 2 Stunden', 'TRIGGER:-PT2H', 'END:VALARM', 'END:VEVENT'].filter(Boolean).join('\r\n');
-  }).join('\r\n');
-  const ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//AssistCoach//Spielplan//DE\r\nCALSCALE:GREGORIAN\r\n' + ev + '\r\nEND:VCALENDAR\r\n';
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })); a.download = 'spielplan.ics'; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  showToast('Kalenderdatei geladen. Öffnen, um die Spiele samt Erinnerung zu übernehmen');
+// ── Knopf im Kalender ───────────────────────────────────────────
+function spBarHtml() {
+  return '<div style="margin:0 0 14px;"><button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="openSpielplanImport()">⚽ Spielplan importieren</button></div>';
 }

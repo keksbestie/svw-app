@@ -53,6 +53,7 @@ function termineDayHtml(iso) {
     return '<div class="cal-entry" onclick="termineOpenDetail(\'' + escJs(e.id) + '\')" style="border-left:3px solid #1e88e5;">'
       + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">' + esc(TERM_KINDS[e.kind] || 'Termin') + ': ' + esc(e.title) + '</div>'
       + '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + esc(_tTimeText(e)) + (e.location ? ' · ' + esc(e.location) : '') + '</div>'
+      + (e.changed_from ? '<div style="font-size:11px;color:#e65100;font-weight:700;margin-top:2px;">Verschoben, vorher: ' + esc(e.changed_from) + '</div>' : '')
       + '<div style="font-size:12px;margin-top:4px;"><b style="color:' + TERM_COL.yes + ';">' + c.yes + ' Zusagen</b> · <span style="color:' + TERM_COL.no + ';">' + c.no + ' Absagen</span>'
       + (c.maybe ? ' · <span style="color:' + TERM_COL.maybe + ';">' + c.maybe + ' vielleicht</span>' : '') + ' · ' + c.open + ' offen'
       + (low ? ' · <b style="color:' + TERM_COL.no + ';">zu wenige (Ziel ' + e.min_players + ')</b>' : '') + '</div></div>'
@@ -153,7 +154,7 @@ function termineOpenDetail(id) {
   const m = _tModal('termDetail',
     '<div style="display:flex;justify-content:space-between;gap:10px;"><div><div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">' + esc(e.title) + '</div>'
     + '<div style="font-size:12px;color:var(--text-3);margin:2px 0;">' + esc(TERM_KINDS[e.kind]) + ' · ' + esc(_tDay(e.day)) + ' · ' + esc(_tTimeText(e)) + (e.meet_time ? ' · Treffen ' + esc(_tHm(e.meet_time)) : '') + '</div>'
-    + (e.location ? '<div style="font-size:12px;color:var(--text-3);">' + esc(e.location) + '</div>' : '') + '</div>'
+    + (e.location ? '<div style="font-size:12px;color:var(--text-3);">' + esc(e.location) + '</div>' : '') + (e.changed_from ? '<div style="font-size:12px;color:#e65100;font-weight:700;">Verschoben, vorher: ' + esc(e.changed_from) + '</div>' : '') + '</div>'
     + '<button type="button" data-act="close" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
     + (e.note ? '<div style="font-size:13px;margin-top:8px;">' + esc(e.note) + '</div>' : '')
     + '<div style="font-size:14px;margin-top:12px;"><b style="color:' + TERM_COL.yes + ';">' + c.yes + ' Zusagen</b> von ' + c.total + (e.min_players ? ' (Ziel ' + e.min_players + ')' : '') + (e.min_players && c.yes < e.min_players ? ' <b style="color:' + TERM_COL.no + ';">· zu wenige</b>' : '') + '</div>'
