@@ -1159,3 +1159,57 @@ test('Kalender: Schulferien NRW werden als Balken gekennzeichnet (gemockte Daten
   for (const k of Object.keys(out)) expect(out[k], k).toBe(true);
   expect(errors).toEqual([]);
 });
+
+// ── Termine und Zu-/Absage ──────────────────────────────────────
+test('Termine: Kalender zeigt Termin-Knöpfe und Tagesliste ohne Fehler', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('calendar'));
+  await page.waitForTimeout(600); // Kalender fertig laden lassen (offline: ohne Daten)
+  await page.evaluate(() => {
+    const iso = _calISO(new Date());
+    termineReady = true;
+    teamEvents = [{ id: 'e1', sport: 'fussball', kind: 'training', title: 'Training U12', day: iso, start_time: '18:00', end_time: '19:30', min_players: 8, player_ids: null }];
+    squadAll = [{ id: 'p1', name: 'Anna', sport: 'fussball' }, { id: 'p2', name: 'Ben', sport: 'fussball' }];
+    teamResp = { e1: { p1: { status: 'yes' } } };
+    calSelDay = iso; paintCalendar();
+  });
+  const panel = page.locator('.cal-daypanel');
+  await expect(panel).toContainText('Training U12');
+  await expect(panel).toContainText('1 Zusagen');
+  await expect(panel).toContainText('1 offen');
+  await expect(panel).toContainText('zu wenige');
+  await panel.getByText('+ Termin').click();
+  await expect(page.locator('#termModal')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=testtoken');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => {
+    window.__calls = [];
+    _supabase = { rpc: async (fn, args) => {
+      window.__calls.push([fn, args]);
+      if (fn === 'player_respond') return { data: true, error: null };
+      return { data: { player_name: 'Anna', events: [{ id: 'e1', kind: 'training', title: 'Training U12', day: '2099-01-05', start_time: '18:00:00', end_time: null, meet_time: null, location: 'Platz 1', note: null, respond_by: null, closed: false, my_status: null, my_reason: null, yes: 3, no: 1, maybe: 0, yes_names: null }] }, error: null };
+    } };
+  });
+  const view = page.locator('#spielerView');
+  await expect(view).toContainText('Hallo Anna');
+  await expect(view).toContainText('Training U12');
+  await expect(view).toContainText('3 Zusagen');
+  await view.getByRole('button', { name: 'Zusage' }).click();
+  const calls = await page.evaluate(() => window.__calls);
+  expect(calls.some(c => c[0] === 'player_respond' && c[1].p_status === 'yes' && c[1].p_token === 'testtoken')).toBe(true);
+});
+
+test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=falsch');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => { _supabase = { rpc: async () => ({ data: null, error: null }) }; });
+  await expect(page.locator('#spielerView')).toContainText('Link nicht gültig');
+});
