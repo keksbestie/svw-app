@@ -1779,5 +1779,8 @@
  "tour.spielerkarten_text": "In My squad your players look like collector cards. Tap a card: it flips over and shows the notes. There you can also print the card.",
  "tour.spielerkarten_titel": "Player cards",
  "tour.sprache_text": "Here you change the language of the app: German, English, Spanish, French or Turkish.",
- "tour.sprache_titel": "Language"
+ "tour.sprache_titel": "Language",
+ "angebote.1_trainerzugang_pro_mannschaft": "1 coach access per team",
+ "angebote.2_trainerzugange_pro_mannschaft": "2 coach accesses per team – head and assistant coach see the same squad",
+ "angebote.verein_stufe_je_mannschaft": "The club chooses the tier per team (Basic + or Advanced). It applies to all coaches of the team: Basic + has one coach access, Advanced two"
 }

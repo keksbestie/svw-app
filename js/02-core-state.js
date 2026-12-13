@@ -101,7 +101,8 @@ function _likelyMember(){ // Es liegt eine gespeicherte Sitzung vor: nicht kurz 
   return false;
 }
 function isGuest(){return !currentUser&&!(_authPending&&_likelyMember());}
-function currentTier(){return isGuest()?'guest':(TIER_LIMITS[USER_TIER]!==undefined?USER_TIER:'basic');}
+let CLUB_TEAM=null; // Meine Mannschaft im Verein {id,tier,name,age_group}: ihre Stufe gilt für alle Trainer der Mannschaft
+function currentTier(){if(isGuest())return 'guest';const t=CLUB_TEAM&&CLUB_TEAM.tier&&TIER_LIMITS[CLUB_TEAM.tier]!==undefined?CLUB_TEAM.tier:USER_TIER;return TIER_LIMITS[t]!==undefined?t:'basic';}
 function exLimitPerSec(sec){
   if(IS_ADMIN)return Infinity;
   if(sec===SEC_SONDER){if(hasAdvanced())return TIER_LIMITS[currentTier()];return (!isGuest()&&openPeriod())?Infinity:0;}
@@ -133,7 +134,7 @@ function sportExercises(){
   return l;
 }
 // Gäste dürfen nur den Katalog ansehen; alles andere verlangt die Anmeldung
-const GUEST_PAGES={planner:'Den Trainingsplan',longterm:'Die Langzeitplanung',calendar:'Den Kalender',submit:'Das Einreichen von Übungen',kader:'Den Kader'};
+const GUEST_PAGES={planner:'Den Trainingsplan',longterm:'Die Langzeitplanung',calendar:'Den Kalender',submit:'Das Einreichen von Übungen',kader:'Den Kader',training:'Den Trainingsmodus'};
 
 // ── Altersstufen ──
 // Altersstufen je Sportart: Volleyball hat eigene Jahrgänge (U12/14/16/18/20), Fußball und Tennis die ungeraden
@@ -605,6 +606,8 @@ let _navDepth=0;
 const _navStaticBody=new Set(Array.from(document.body.children));
 // Schließt alles Offene (Fenster, Menüs, Tour) und gibt die Bildschirmsperren frei. Liefert true, wenn etwas offen war.
 function closeOpenLayers(){
+  // Läuft der Trainingsmodus, schließt die Zurück-Taste ihn nie: erst Zoom zu, sonst Rückfrage „Beenden?“
+  if(window._trainingActive&&typeof trainingBackAttempt==='function'){trainingBackAttempt();return true;}
   let closed=false;
   const shown=id=>{const el=document.getElementById(id);return !!el&&el.isConnected&&getComputedStyle(el).display!=='none';};
   try{
@@ -686,6 +689,7 @@ function goPage(name,btn,noPush){
   if(name==='angebote'&&typeof renderAngebote==='function')renderAngebote();
   if(name==='calendar'&&typeof renderCalendar==='function')renderCalendar();
   if(name==='kader'&&typeof renderKaderPage==='function')renderKaderPage();
+  if(name==='training'&&typeof renderTrainingPage==='function')renderTrainingPage();
 
   // 3. Scroll to top
   document.documentElement.scrollTop=0; document.body.scrollTop=0;
