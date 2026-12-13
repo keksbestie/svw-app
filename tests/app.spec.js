@@ -990,6 +990,59 @@ test('Trainingsmodus: Material wird über alle Übungen zusammengefasst, ohne Do
   expect(errors).toEqual([]);
 });
 
+test('Sportarten sauber getrennt: Einreichungen, eingereichte Pläne, Warteschlangen, Papierkorb und Ähnlichkeitsprüfung zeigen nie Inhalte einer anderen Sportart', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    isSportUnlocked = () => true; isSportAvailable = () => true;
+    currentUser = { id: 'u1' }; submitUser = { name: 'T', id: 'u1' }; IS_ADMIN = true;
+    const ex = (id, sport, name) => ({ id, name, section: 1, status: 'approved', sport, tags: [], desc: 'Passen im Dreieck mit Gegenspieler', players: '6', duration: '10' });
+    exercises = [ex('f1', 'fussball', 'Passdreieck'), ex('v1', 'volleyball', 'Passdreieck Volleyball')];
+    submissions = [
+      { id: 's1', name: 'Fußball-Einreichung', section: 3, status: 'pending', author: 'u1', sport: 'fussball', tags: [], submittedTs: 1, submittedAt: '' },
+      { id: 's2', name: 'Volleyball-Einreichung', section: 3, status: 'pending', author: 'u1', sport: 'volleyball', tags: [], submittedTs: 2, submittedAt: '' },
+      { id: 's3', name: 'Altbestand ohne Sportart', section: 3, status: 'pending', author: 'u1', sport: '', tags: [], submittedTs: 3, submittedAt: '' }
+    ];
+    const rows = [
+      { id: 'p1', name: 'Fußballplan', status: 'approved', date: '', lanes: [[], [{ id: 'f1' }], [], [], [], []], sport: 'fussball' },
+      { id: 'p2', name: 'Volleyballplan', status: 'approved', date: '', lanes: [[], [{ id: 'v1' }], [], [], [], []], sport: 'volleyball' },
+      { id: 'p3', name: 'Plan ohne Sportart', status: 'pending', date: '', lanes: [[], [{ id: 'f1' }], [], [], [], []] }
+    ];
+    const chain = { select() { return chain; }, eq() { return chain; }, order() { return chain; }, then(res) { res({ data: rows }); } };
+    _supabase = { from: () => chain };
+    const text = id => (document.getElementById(id) || {}).textContent || '';
+    const out = {};
+    for (const sp of ['volleyball', 'fussball']) {
+      saveSport(SPORTS.find(x => x.id === sp));
+      _renderMySubmissionsFromCache(); _renderAdminQueueFromCache();
+      await loadMySubmittedPlans(); await loadAdminPlanQueue();
+      out[sp] = {
+        mySub: text('mySubList'), queue: Array.from(document.querySelectorAll('.queue-badge')).map(b => b.textContent).join(','),
+        myPlans: text('myPlanList'), planQueue: text('adminPlanQueue'),
+        sim: _simPool().map(e => e.id).join(',')
+      };
+    }
+    return out;
+  });
+  expect(r.volleyball.mySub).toContain('Volleyball-Einreichung');
+  expect(r.volleyball.mySub).not.toContain('Fußball-Einreichung');
+  expect(r.volleyball.mySub).not.toContain('Altbestand');
+  expect(r.volleyball.queue).toBe('0,0,0,1,0,0'); // Zähler der Admin-Warteschlange nur für Volleyball
+  expect(r.fussball.queue).toBe('0,0,0,2,0,0');
+  expect(r.volleyball.myPlans).toContain('Volleyballplan');
+  expect(r.volleyball.myPlans).not.toContain('Fußballplan');
+  expect(r.volleyball.myPlans).not.toContain('Plan ohne Sportart');
+  expect(r.volleyball.planQueue).not.toContain('Plan ohne Sportart');
+  expect(r.volleyball.sim).toBe('v1');
+  expect(r.fussball.mySub).toContain('Fußball-Einreichung');
+  expect(r.fussball.mySub).toContain('Altbestand');
+  expect(r.fussball.mySub).not.toContain('Volleyball-Einreichung');
+  expect(r.fussball.myPlans).toContain('Fußballplan');
+  expect(r.fussball.myPlans).toContain('Plan ohne Sportart');
+  expect(r.fussball.myPlans).not.toContain('Volleyballplan');
+  expect(r.fussball.sim).toBe('f1');
+  expect(errors).toEqual([]);
+});
+
 test('Material-Liste je Sportart: Volleyball ohne Tore und Rebounder, mit Ballkorb und Netzen, auch wenn die Sportart erst beim Anzeigen der Startseite gesetzt wird', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(() => {

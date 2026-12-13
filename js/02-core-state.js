@@ -83,6 +83,8 @@ function _cvJoin(objs,size){
 }
 // Sportartfilter: Übungen ohne sport-Angabe gelten als Fußball
 function _curSportId(){return (window.currentSport&&window.currentSport.id)||'fussball';}
+// Gehört ein Eintrag (Übung, Einreichung, Plan, Block …) zur gerade gewählten Sportart? Ohne Angabe gilt Fußball (Altbestand).
+function _inCurSport(x){return ((x&&x.sport)||'fussball')===_curSportId();}
 function _ballIcon(){const s=_curSportId();return s==='volleyball'?'🏐':s==='tennis'?'🎾':'⚽';}
 // ── Zugriffsstufen ──
 // Übungen pro Abschnitt: Gast 1, Basic 6, Basic + 12, Advanced 20, Pro und Admin alle. Selbst eingereichte (freigegebene)

@@ -563,7 +563,7 @@ async function _submitExerciseInner(alsoPlan){
 function _renderMySubmissionsFromCache(){
   if(!submitUser) return;
   const el = document.getElementById('mySubList'); if(!el) return;
-  const mine = submissions.filter(s => s.author === currentUser?.id && (s.status==='pending'||s.status==='review'))
+  const mine = submissions.filter(s => _inCurSport(s) && s.author === currentUser?.id && (s.status==='pending'||s.status==='review'))
                           .sort((a,b)=>b.submittedTs-a.submittedTs);
   if(!mine.length){ el.innerHTML='<div style="font-size:12px;color:var(--text-3);padding:8px 0;">Noch keine Einreichungen.</div>'; return; }
   const statusLabel = {pending:'Ausstehend', review:'In Review', approved:'Freigegeben', rejected:'Abgelehnt'};
@@ -618,7 +618,7 @@ async function renderMySubmissions(){
 // ── Admin Queue ──────────────────────────────────────
 function _renderAdminQueueFromCache(){
   const el = document.getElementById('queueCards'); if(!el) return;
-  const pending = submissions.filter(s=>s.status==='pending'||s.status==='review');
+  const pending = submissions.filter(s=>_inCurSport(s)&&(s.status==='pending'||s.status==='review')); // nur die gewählte Sportart
   el.innerHTML = SECS.map((s,i)=>{
     const count = pending.filter(sub=>sub.section===i).length;
     return `<div class="queue-card" onclick="openQueueSection(${i})" style="--sc:${s.color}">
@@ -638,7 +638,7 @@ async function renderAdminQueue(){
 
 async function openQueueSection(secIdx){
   await loadSubmissions();
-  const subs = submissions.filter(s=>(s.status==='pending'||s.status==='review') && s.section===secIdx)
+  const subs = submissions.filter(s=>_inCurSport(s) && (s.status==='pending'||s.status==='review') && s.section===secIdx)
                           .sort((a,b)=>a.submittedTs-b.submittedTs); // älteste zuerst
   const el = document.getElementById('subListContent'); if(!el) return;
   document.getElementById('subListModTit').textContent = SECS[secIdx].name + ' – Einreichungen';
