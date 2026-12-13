@@ -61,7 +61,7 @@ function termineDayHtml(iso) {
   const hint = termineReady ? '' : '<div style="font-size:12px;color:var(--text-3);margin-top:6px;">Termine sind noch nicht freigeschaltet (Datenbank-Update fehlt).</div>';
   return cards + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">'
     + '<button type="button" class="bsc" onclick="termineOpenEditor(\'' + iso + '\')">+ Termin</button>'
-    + '<button type="button" class="bsc" onclick="termineOpenLinks()">Spieler-Links</button></div>' + hint;
+    + '<button type="button" class="bsc" onclick="termineOpenLinks()">Links für Spieler:innen</button></div>' + hint;
 }
 
 function _tModal(id, html) {
@@ -89,15 +89,15 @@ function termineOpenEditor(iso) {
     + '<div style="flex:1 1 90px;">' + _tLabel('Ende') + '<input id="tEnd" type="time" class="fc"></div>'
     + '<div style="flex:1 1 90px;">' + _tLabel('Treffen') + '<input id="tMeet" type="time" class="fc"></div></div>'
     + _tLabel('Ort / Treffpunkt') + '<input id="tLoc" class="fc" maxlength="120">'
-    + _tLabel('Hinweis für die Spieler') + '<textarea id="tNote" class="fc" rows="2" maxlength="500"></textarea>'
+    + _tLabel('Hinweis für die Spieler:innen') + '<textarea id="tNote" class="fc" rows="2" maxlength="500"></textarea>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><div style="flex:1 1 180px;">' + _tLabel('Zusagen bis (optional)') + '<input id="tBy" type="datetime-local" class="fc"></div>'
     + '<div style="flex:1 1 120px;">' + _tLabel('Mindestens (optional)') + '<input id="tMin" type="number" min="1" max="99" class="fc"></div></div>'
     + _tLabel('Wiederholen (optional)') + '<div style="display:flex;gap:8px;align-items:center;font-size:13px;"><select id="tRep" class="fc" style="flex:1;"><option value="0">Einmalig</option><option value="7">Jede Woche</option></select>'
     + '<span>bis</span><input id="tRepEnd" type="date" class="fc" style="flex:1;"></div>'
-    + _tLabel('Wer ist eingeladen?') + '<label style="display:block;font-size:13px;margin-bottom:4px;"><input type="checkbox" id="tAll" checked> Alle Spieler im Kader (' + sq.length + ')</label>'
+    + _tLabel('Wer ist eingeladen?') + '<label style="display:block;font-size:13px;margin-bottom:4px;"><input type="checkbox" id="tAll" checked> Alle Spieler:innen im Kader (' + sq.length + ')</label>'
     + '<div id="tPick" style="display:none;max-height:160px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px 10px;">'
     + sq.map(p => '<label style="display:block;font-size:13px;padding:2px 0;"><input type="checkbox" data-pid="' + esc(p.id) + '" checked> ' + esc(p.name) + '</label>').join('') + '</div>'
-    + '<label style="display:block;font-size:13px;margin-top:10px;"><input type="checkbox" id="tNames"> Spieler sehen die Namen der Zusagen</label>'
+    + '<label style="display:block;font-size:13px;margin-top:10px;"><input type="checkbox" id="tNames"> Spieler:innen sehen die Namen der Zusagen</label>'
     + '<div id="tErr" style="color:#e53935;font-size:12px;margin-top:8px;"></div>'
     + '<div style="display:flex;gap:8px;margin-top:14px;"><button type="button" class="bpr" data-act="save" style="flex:1;">Speichern</button></div>');
   m.querySelector('[data-act=close]').onclick = () => m.remove();
@@ -115,7 +115,7 @@ async function termineSave(m) {
   let ids = null;
   if (!m.querySelector('#tAll').checked) {
     ids = [...m.querySelectorAll('#tPick input:checked')].map(i => i.dataset.pid);
-    if (!ids.length) return err('Bitte mindestens einen Spieler auswählen.');
+    if (!ids.length) return err('Bitte mindestens eine Spielerin oder einen Spieler auswählen.');
   }
   const days = [day];
   if (g('tRep') === '7') {
@@ -147,7 +147,7 @@ function termineOpenDetail(id) {
     const ps = aud.filter(p => (r[p.id] ? r[p.id].status : 'open') === st); if (!ps.length) return '';
     return '<div style="margin-top:12px;"><div style="font-size:12px;font-weight:800;color:' + TERM_COL[st] + ';text-transform:uppercase;">' + label + ' (' + ps.length + ')</div>'
       + ps.map(p => '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">'
-        + '<div style="flex:1;min-width:0;">' + esc(p.name) + (r[p.id] && r[p.id].reason ? '<div style="font-size:11px;color:var(--text-3);">' + esc(r[p.id].reason) + '</div>' : '') + (r[p.id] && r[p.id].by_trainer ? '<div style="font-size:11px;color:var(--text-3);">vom Trainer eingetragen</div>' : '') + '</div>'
+        + '<div style="flex:1;min-width:0;">' + esc(p.name) + (r[p.id] && r[p.id].reason ? '<div style="font-size:11px;color:var(--text-3);">' + esc(r[p.id].reason) + '</div>' : '') + (r[p.id] && r[p.id].by_trainer ? '<div style="font-size:11px;color:var(--text-3);">von Trainer:in eingetragen</div>' : '') + '</div>'
         + ['yes', 'maybe', 'no'].map(s => '<button type="button" onclick="termineSetResp(\'' + escJs(id) + '\',\'' + escJs(p.id) + '\',\'' + s + '\')" title="' + TERM_STATUS[s] + '" style="border:1.5px solid ' + TERM_COL[s] + ';background:' + (st === s ? TERM_COL[s] : 'none') + ';color:' + (st === s ? '#fff' : TERM_COL[s]) + ';border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">' + (s === 'yes' ? 'Ja' : s === 'no' ? 'Nein' : '?') + '</button>').join('') + '</div>').join('') + '</div>';
   };
   const m = _tModal('termDetail',
@@ -194,16 +194,16 @@ function termineOpenLinks() {
         : '<button type="button" class="bsc" onclick="termineMakeLinks([\'' + escJs(p.id) + '\'])">Link erstellen</button>') + '</div>';
   }).join('');
   const m = _tModal('termLinks',
-    '<div style="display:flex;justify-content:space-between;"><div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">Spieler-Links</div>'
+    '<div style="display:flex;justify-content:space-between;"><div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">Links für Spieler:innen</div>'
     + '<button type="button" data-act="close" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
-    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Jeder Spieler (oder ein Elternteil) bekommt seinen eigenen Link, z. B. per WhatsApp. Damit sieht er die Termine und sagt zu oder ab, ohne Konto. Wurde ein Link weitergeleitet, erneuere ihn: der alte funktioniert dann nicht mehr.</div>'
-    + (sq.length ? '<button type="button" class="bpr" onclick="termineMakeLinks()" style="margin-bottom:8px;">Links für alle fehlenden Spieler erstellen</button>' + rows : '<div style="font-size:13px;color:var(--text-3);">Dein Kader ist leer. Lege zuerst Spieler unter „Mein Kader“ an.</div>'));
+    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Jede:r Spieler:in (oder ein Elternteil) bekommt einen eigenen Link, z. B. per WhatsApp. Damit sieht die Person die Termine und sagt zu oder ab, ohne Konto. Wurde ein Link weitergeleitet, erneuere ihn: der alte funktioniert dann nicht mehr.</div>'
+    + (sq.length ? '<button type="button" class="bpr" onclick="termineMakeLinks()" style="margin-bottom:8px;">Links für alle fehlenden Spieler:innen erstellen</button>' + rows : '<div style="font-size:13px;color:var(--text-3);">Dein Kader ist leer. Lege zuerst Spieler:innen unter „Mein Kader“ an.</div>'));
   m.querySelector('[data-act=close]').onclick = () => m.remove();
 }
 
 async function termineMakeLinks(ids) {
   const sq = _tSquad().filter(p => (ids ? ids.includes(p.id) : !playerLinks[p.id]));
-  if (!sq.length) { showToast('Alle Spieler haben schon einen Link'); return; }
+  if (!sq.length) { showToast('Alle Spieler:innen haben schon einen Link'); return; }
   const r = await _supabase.from('player_links').insert(sq.map(p => ({ owner_id: currentUser.id, player_id: p.id, player_name: p.name })));
   if (r.error) { showToast('Konnte nicht erstellt werden (Datenbank-Update eingespielt?)', 'err'); return; }
   await termineLoad(); termineOpenLinks();
@@ -290,7 +290,7 @@ async function playerCalCopy(tok) { const u = _tIcsUrl(tok, 'https'); try { awai
 
 async function playerAnswer(eventId, status) {
   let reason = null;
-  if (status === 'no') { reason = prompt('Grund für die Absage (freiwillig, sieht nur dein Trainer):', '') || null; }
+  if (status === 'no') { reason = prompt('Grund für die Absage (freiwillig, sehen nur deine Trainer:innen):', '') || null; }
   const { data, error } = await _supabase.rpc('player_respond', { p_token: window._playerTok, p_event: eventId, p_status: status, p_reason: reason });
   if (error || !data) { showToast('Antwort nicht möglich (Frist abgelaufen?)', 'err'); }
   else showToast('Gespeichert');
