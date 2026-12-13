@@ -97,7 +97,7 @@ function paintCalendar() {
     }).join('')
     : ((dayGames.length || infoHTML) ? '' : '<div style="font-size:13px;color:var(--text-3);padding:10px 0;">Keine Einheit an diesem Tag.</div>');
   const teamBar = (teams.length > 1 || (teams.length && belCalendarIsClubView())) ? '<div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;color:var(--text-3);flex-wrap:wrap;">' + (belCalendarIsClubView() ? 'Vereinskalender – Spieltage aller Mannschaften:' : 'Spieltage deiner Mannschaften:') + ' <select class="fc" style="max-width:200px;padding:6px 8px;font-size:12px;" onchange="calTeam=this.value;paintCalendar()"><option value="">Alle Mannschaften</option>' + teams.map(t => '<option value="' + esc(t) + '"' + (t === calTeam ? ' selected' : '') + '>' + esc(t) + '</option>').join('') + '</select></div>' : '';
-  root.innerHTML = calBarHtml() + teamBar + '<div class="cal-head">'
+  root.innerHTML = calBarHtml() + teamBar + (typeof spBarHtml === 'function' ? spBarHtml() : '') + '<div class="cal-head">'
     + '<button type="button" class="cal-nav" onclick="calShift(-1)" aria-label="Vorheriger Monat">‹</button>'
     + '<div class="cal-title">' + CAL_MONTHS[m] + ' ' + y + '</div>'
     + '<button type="button" class="cal-nav" onclick="calShift(1)" aria-label="Nächster Monat">›</button>'
