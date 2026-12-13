@@ -27,10 +27,12 @@ function openTagCats(){
 function renderTagCats(){
   const el=document.getElementById('tagCatList'); if(!el) return;
   const q=(document.getElementById('tagCatQ')?.value||'').trim().toUpperCase();
-  const tags=allKnownTags().filter(t=>!q||t.includes(q));
+  const onlyOpen=!!document.getElementById('tagCatOpen')?.checked; // Standard: nur das, was noch nicht von Hand zugeordnet ist
+  const tags=allKnownTags().filter(t=>(!q||t.includes(q))&&(!onlyOpen||!TAG_CAT_OVERRIDE[t]));
   const catOf=t=>getCluster(t).name;
   const rank=n=>TAG_CAT_NAMES.indexOf(n);
-  tags.sort((a,b)=>rank(catOf(a))-rank(catOf(b))||a.localeCompare(b,'de'));
+  // Nur-Offene-Ansicht alphabetisch (ein Tag springt nach dem Zuordnen nicht), sonst nach Kategorie
+  tags.sort((a,b)=>(onlyOpen?0:rank(catOf(a))-rank(catOf(b)))||a.localeCompare(b,'de'));
   el.innerHTML=tags.length?tags.map(t=>{
     const cur=catOf(t), fixed=!!TAG_CAT_OVERRIDE[t];
     return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
@@ -39,7 +41,7 @@ function renderTagCats(){
         ${TAG_CAT_NAMES.map(n=>`<option value="${esc(n)}"${n===cur?' selected':''}>${esc(n)}</option>`).join('')}
         ${fixed?'<option value="">↺ automatisch</option>':''}
       </select></div>`;
-  }).join(''):'<div style="font-size:12px;color:var(--gm);">Keine Tags gefunden.</div>';
+  }).join(''):'<div style="font-size:12px;color:var(--gm);">'+(onlyOpen&&!q?'Alle Tags sind von Hand zugeordnet. 🎉':'Keine Tags gefunden.')+'</div>';
   const info=document.getElementById('tagCatInfo');
   if(info) info.textContent=Object.keys(TAG_CAT_OVERRIDE).length+' Tags von Hand zugeordnet, der Rest folgt den Standardlisten.';
 }
