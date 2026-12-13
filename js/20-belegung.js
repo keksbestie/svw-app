@@ -842,8 +842,8 @@ function belPartTap(venueId, i) {
 // ── Spieltage im Kalender ─────────────────────────────────────────
 // Spiele aus dem Belegungsplan (Häkchen „Im Kalender eintragen“, Standard an) werden dynamisch im Kalender eingeblendet:
 // nichts wird doppelt gespeichert, Änderungen und Löschungen im Belegungsplan gelten sofort auch im Kalender.
-// Sichtbarkeit: Vereins-Leitung (club_admin) sieht die Spiele aller Mannschaften (Vereinskalender). Trainer sehen nur ihre Mannschaften:
-// die Mannschaften, für die sie selbst Zeitfenster eingetragen haben (es gibt keine feste Zuordnung Trainer → Mannschaft), plus ihre eigenen Spiele.
+// Sichtbarkeit: Vereins-Leitung (club_admin) sieht die Spiele aller Mannschaften (Vereinskalender). Trainer:innen sehen nur ihre Mannschaften:
+// die Mannschaften, für die sie selbst Zeitfenster eingetragen haben (es gibt keine feste Zuordnung Trainer:in → Mannschaft), plus ihre eigenen Spiele.
 let CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [], semesters: [] };
 async function belLoadCalendarGames() {
   CALG = { venues: [], games: [], myTeams: [], uid: null, closures: [], semesters: [] };
@@ -971,7 +971,7 @@ async function belOpenClosures() {
   const venues = (CALG.venues || []).filter(v => (v.sport || 'fussball') === sport).sort((a, b) => (a.sport || 'fussball').localeCompare(b.sport || 'fussball') || (a.kind || '').localeCompare(b.kind || '') || a.name.localeCompare(b.name));
   m.innerHTML = `<div class="belDlg">
     <div class="belT">Sperrzeiten</div>
-    <div class="belHelp">Ist ein Platz oder die ganze Anlage gesperrt (Ferien, Unwetter, Platzpflege), sehen das alle Trainer im Kalender und im Belegungsplan.</div>
+    <div class="belHelp">Ist ein Platz oder die ganze Anlage gesperrt (Ferien, Unwetter, Platzpflege), sehen das alle Trainer:innen im Kalender und im Belegungsplan.</div>
     <label class="belL">Eingetragen</label>${rows}
     ${admin ? `<div style="border-top:1px solid var(--border);margin-top:18px;"></div>
     <div class="belT" style="font-size:20px;margin-top:20px;">Neue Sperrzeit</div>

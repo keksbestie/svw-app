@@ -110,7 +110,7 @@ async function submitPlanForReview(id){
 async function loadMySubmittedPlans(){
   if(!_supabase||!currentUser) return;
   const {data}=await _supabase.from('submitted_plans').select('*').eq('owner_id',currentUser.id).order('submitted_at',{ascending:false});
-  renderMyPlans(data||[]);
+  renderMyPlans((data||[]).filter(p=>_planSport(p)===_curSportId()));
 }
 
 function renderMyPlans(plans){
@@ -142,7 +142,7 @@ async function withdrawSubmittedPlan(id){
 async function loadAdminPlanQueue(){
   if(!_supabase||(!IS_ADMIN&&!IS_REVIEWER))return;
   const {data}=await _supabase.from('submitted_plans').select('*').eq('status','pending').order('submitted_at',{ascending:true});
-  renderAdminPlanQueue(data||[]);
+  renderAdminPlanQueue((data||[]).filter(p=>_planSport(p)===_curSportId()));
 }
 
 function renderAdminPlanQueue(plans){
@@ -163,7 +163,7 @@ let _adminPlanCache=[];
 async function previewSubmittedPlan(id){
   if(!_adminPlanCache.length){
     const {data}=await _supabase.from('submitted_plans').select('*').eq('status','pending').order('submitted_at',{ascending:true});
-    _adminPlanCache=data||[];
+    _adminPlanCache=(data||[]);
   }
   const plan=_adminPlanCache.find(p=>p.id===id);
   if(!plan)return;

@@ -147,8 +147,10 @@ function trainingStart(kind, id) {
     if (e) { name = e.name || (e.plan && e.plan.name) || 'Training'; lanes = (e.plan && e.plan.lanes) || []; }
   }
   const items = _trnBuild(lanes);
+  // Namen der Spieler:innen gibt es nur im Arbeitsspeicher des aktuellen Plans im Planer (aus Datenschutzgründen nie gespeichert)
+  if (kind === 'now' && typeof _playerNamesText === 'function') items.forEach(x => { x.names = _playerNamesText(x.ex.id, x.si, x.ex); });
   if (!items.length) { if (typeof showToast === 'function') showToast('In diesem Plan sind keine Übungen.', 'err'); return; }
-  _trn = { name: name || 'Training', items, i: 0 };
+  _trn = { name: name || 'Training', items, i: -1 }; // -1 = Übersichtsseite vor der ersten Übung
   _trnOpen();
 }
 
@@ -180,6 +182,7 @@ function _trnOpen() {
 
 function _trnRender() {
   if (!_trn) return;
+  if (_trn.i < 0) { _trnRenderOverview(); return; }
   const x = _trn.items[_trn.i], ex = x.ex, item = x.item, n = _trn.items.length;
   const sec = (typeof SECS !== 'undefined' && SECS[x.si]) || { name: '', color: '#1a7f4b' };
   const dur = item.duration != null ? item.duration : ex.duration, pl = item.players != null ? item.players : ex.players, dif = item.difficulty != null ? item.difficulty : ex.difficulty;
@@ -192,12 +195,13 @@ function _trnRender() {
     '<h1 class="trn-name">' + _trnEsc(ex.name) + '</h1>' +
     '<div class="trn-meta">' + (dur ? '<span>⏱ ' + _trnEsc(dur) + (/^\d+$/.test(String(dur)) ? ' Min.' : '') + '</span>' : '') + (pl ? '<span>👥 ' + _trnEsc(pl) + '</span>' : '') + (dif ? '<span>' + _trnEsc(dif) + '</span>' : '') + '</div>' +
     (_trnImgUrl(ex) ? '<button type="button" class="trn-img" onclick="trainingZoomOpen()" aria-label="Bild vergrößern"><img alt="' + _trnEsc(ex.name) + '"><span class="trn-img-hint">Tippen zum Vergrößern</span></button>' : '') +
-    (item.notes ? '<div class="trn-note"><strong>Notiz:</strong> ' + _trnEsc(item.notes) + '</div>' : '') +
+    (item.notes ? '<div class="trn-note"><strong>Notiz:</strong> ' + _trnEsc(item.notes).replace(/\n/g, '<br>') + '</div>' : '') +
+    (x.names ? '<div class="trn-note trn-pl"><strong>Spieler:innen:</strong> ' + _trnEsc(x.names) + '</div>' : '') +
     (ex.desc ? '<div class="trn-desc">' + _trnEsc(ex.desc).replace(/\n/g, '<br>') + '</div>' : '') +
     (ex.material ? '<div class="trn-mat"><strong>Material:</strong> ' + _trnEsc(ex.material) + '</div>' : '');
   const im = body.querySelector('.trn-img img'); if (im) _trnLoadImg(im, _trnImgUrl(ex));
   body.scrollTop = 0;
-  document.getElementById('trnPrev').disabled = _trn.i === 0;
+  document.getElementById('trnPrev').disabled = false;
   const nx = document.getElementById('trnNext');
   nx.textContent = _trn.i === n - 1 ? 'Fertig ✓' : 'Weiter ▶';
   if (typeof trainingToolsRender === 'function') trainingToolsRender();
@@ -207,9 +211,58 @@ function trainingStep(d) {
   const n = _trn.items.length;
   if (d > 0 && _trn.i === n - 1) { trainingExit(); return; }
   _trnPauseAll();
-  _trn.i = Math.max(0, Math.min(n - 1, _trn.i + d));
+  _trn.i = Math.max(-1, Math.min(n - 1, _trn.i + d));
   _trnRender();
 }
+
+// ── Übersicht vor der ersten Übung: Material gesamt + Kurzübersicht ──
+function _trnMatParse(txt) {
+  const out = [];
+  String(txt || '').split(/[,;\n]+|\s+und\s+/i).forEach(part => {
+    let t = part.replace(/^[\s\-•*]+/, '').trim(); if (!t) return;
+    let n = null; const m = t.match(/^(\d+)\s*(?:x|×)?\s*(.+)$/i);
+    if (m) { n = parseInt(m[1], 10); t = m[2].trim(); }
+    if (!t) return;
+    out.push({ name: t, n });
+  });
+  return out;
+}
+function _trnMaterials(items) {
+  const map = new Map();
+  items.forEach(x => {
+    _trnMatParse(x.ex.material).forEach(m => {
+      const key = m.name.toLowerCase().replace(/\s+/g, ' ');
+      const e = map.get(key) || { name: m.name, n: 0, hasNum: false, hasPlain: false };
+      if (m.n != null) { e.n += m.n; e.hasNum = true; } else e.hasPlain = true;
+      map.set(key, e);
+    });
+  });
+  return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+function _trnRenderOverview() {
+  const n = _trn.items.length, min = _trnMinutes(_trn.items);
+  document.getElementById('trnTitle').textContent = _trn.name;
+  document.getElementById('trnCount').textContent = 'Übersicht';
+  document.getElementById('trnBar').style.width = '0%';
+  const mats = _trnMaterials(_trn.items);
+  const body = document.getElementById('trnBody');
+  body.innerHTML =
+    '<div class="trn-sec" style="--c:#1a7f4b">Übersicht</div>' +
+    '<h1 class="trn-name">' + _trnEsc(_trn.name) + '</h1>' +
+    '<div class="trn-meta"><span>' + n + (n === 1 ? ' Übung' : ' Übungen') + '</span>' + (min ? '<span>⏱ ca. ' + min + ' Min.</span>' : '') + '</div>' +
+    '<h2 class="trn-oh">Material für das ganze Training</h2>' +
+    (mats.length ? '<ul class="trn-mats">' + mats.map(m => '<li>' + (m.hasNum && m.n ? '<b>' + m.n + '×</b> ' : '') + _trnEsc(m.name) + (m.hasNum && m.hasPlain ? ' <i>(+ weitere)</i>' : '') + '</li>').join('') + '</ul>' : '<div class="trn-mat">Kein besonderes Material angegeben.</div>') +
+    '<h2 class="trn-oh">Geplante Übungen</h2>' +
+    '<ol class="trn-list">' + _trn.items.map((x, i) => {
+      const d = x.item.duration != null ? x.item.duration : x.ex.duration;
+      return '<li><button type="button" onclick="trainingGoTo(' + i + ')"><span class="trn-li-n">' + (i + 1) + '</span><span class="trn-li-t">' + _trnEsc(x.ex.name) + (x.item.notes ? ' <span class="trn-li-i" title="Notiz vorhanden">📝</span>' : '') + (x.names ? ' <span class="trn-li-i" title="Spieler:innen eingeteilt">👤</span>' : '') + '</span>' + (d ? '<span class="trn-li-d">' + _trnEsc(d) + (/^\d+$/.test(String(d)) ? ' Min.' : '') + '</span>' : '') + '</button></li>';
+    }).join('') + '</ol>';
+  body.scrollTop = 0;
+  document.getElementById('trnPrev').disabled = true;
+  document.getElementById('trnNext').textContent = 'Los geht’s ▶';
+  if (typeof trainingToolsRender === 'function') trainingToolsRender();
+}
+function trainingGoTo(i) { if (!_trn) return; _trnPauseAll(); _trn.i = Math.max(0, Math.min(_trn.items.length - 1, i)); _trnRender(); }
 
 // ── Wischen links/rechts ──
 function _trnSwipe(el) {
@@ -316,7 +369,7 @@ function _trnTickUpdate() {
 }
 function trainingToolsRender() {
   const box = document.getElementById('trnTools'); if (!box) return;
-  if (!_trn || !_trnToolsOn()) { box.innerHTML = ''; return; }
+  if (!_trn || _trn.i < 0 || !_trnToolsOn()) { box.innerHTML = ''; return; }
   const s = _trnSt();
   box.innerHTML =
     '<div class="trn-clockrow"><span class="trn-clock" id="trnClock">' + _trnFmt(_trnMs(s)) + '</span>' +

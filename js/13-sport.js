@@ -3,7 +3,7 @@
 // ══════════════════════════════════════════════════════════════════
 const SPORTS_ENABLED = ['fussball', 'volleyball', 'tennis'];
 // Sportarten sind für normale Nutzer gesperrt und schalten sich automatisch frei, sobald JEDER Abschnitt
-// (Open Field, Warm Up, …) mindestens SPORT_MIN_PER_SECTION freigegebene Übungen hat (Admins/Reviewer sehen sie immer).
+// (Open Field, Warm Up, …) mindestens SPORT_MIN_PER_SECTION freigegebene Übungen hat (Admin:innen/Reviewer sehen sie immer).
 // Fußball ist immer offen.
 const SPORT_MIN_PER_SECTION = 8;
 
@@ -658,6 +658,8 @@ function renderHomeSportState() {
     if (typeof initClubLogoBg === 'function') initClubLogoBg(null);
   }
   try { _applySportSections(); } catch (e) { /* Anzeige bleibt */ } // Reiter und Planer passen zur Sportart (auch beim Start/Wiederherstellen)
+  // Hilfe- und Material-Zeilen erst jetzt: window.currentSport ist hier gesetzt (oben lief die Abfrage noch mit der alten Sportart)
+  try { _updateHelpSport(); } catch (e) { /* Anzeige bleibt */ }
 }
 
 function _updateHelpSport() {
@@ -681,11 +683,11 @@ function _updateHelpSport() {
   const qhEditor = document.getElementById('qhEditor');
   if (qhEditor) {
     if (isVb) {
-      qhEditor.innerHTML = 'Spieler, Bälle, Material und Wege (Pass, Lauf, Angriff – auch geschwungen) auf dem Volleyballfeld platzieren. Kein Tor – dafür Vollfeld, Halbfeld und Beach. Raster (⛶) für gleichmäßige Abstände.';
+      qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Angriff – auch geschwungen) auf dem Volleyballfeld platzieren. Kein Tor – dafür Vollfeld, Halbfeld und Beach. Raster (⛶) für gleichmäßige Abstände.';
     } else if (isTn) {
-      qhEditor.innerHTML = 'Spieler, Bälle, Material und Wege (Lauf, Angriff – auch geschwungen) auf dem Tennisplatz platzieren. Raster (⛶) aktivieren für gleichmäßige Abstände.';
+      qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Lauf, Angriff – auch geschwungen) auf dem Tennisplatz platzieren. Raster (⛶) aktivieren für gleichmäßige Abstände.';
     } else {
-      qhEditor.innerHTML = 'Spieler, Bälle, Tore, Material und Wege (Pass, Lauf, Dribbling, Schuss – auch geschwungen) auf dem Feld platzieren. Raster (⛶) für gleichmäßige Abstände. Strg+C/V kopieren, Strg+Z rückgängig.';
+      qhEditor.innerHTML = 'Spieler:innen, Bälle, Tore, Material und Wege (Pass, Lauf, Dribbling, Schuss – auch geschwungen) auf dem Feld platzieren. Raster (⛶) für gleichmäßige Abstände. Strg+C/V kopieren, Strg+Z rückgängig.';
     }
   }
   const qhEditorIcon = document.getElementById('qhEditorIcon');
@@ -701,6 +703,7 @@ function _updateHelpSport() {
   document.querySelectorAll('.mat-sport-fussball').forEach(el => el.style.display = isFb ? '' : 'none');
   document.querySelectorAll('.mat-sport-volleyball').forEach(el => el.style.display = isVb ? '' : 'none');
   document.querySelectorAll('.mat-not-fussball').forEach(el => el.style.display = isFb ? 'none' : '');
+  document.querySelectorAll('.mat-not-volleyball').forEach(el => el.style.display = isVb ? 'none' : '');
 }
 
 function initSportSelection() {

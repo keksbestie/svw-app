@@ -96,7 +96,7 @@ function renderStbar(){
   if(!sectionVisible(activeSec))activeSec=_firstVisibleSec();
   document.querySelectorAll('option[value="5"]').forEach(o=>{{o.hidden=!hasAdvanced();o.disabled=!hasAdvanced();}});
   document.getElementById('stbar').innerHTML=SECS.map((s,i)=>!sectionVisible(i)?'':`
-    <button class="st ${i===activeSec?'active':''}" style="--sc:${s.color}" onclick="switchSec(${i})">
+    <button class="st ${i===activeSec?'active':''}" data-sec="${i}" style="--sc:${s.color}" onclick="switchSec(${i})">
       <span class="sn">${_secNum(i)}</span>${s.name}
     </button>`).join('');
 }
@@ -296,7 +296,7 @@ function _tierNoteHTML(sec){
   const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
   return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
 }
-function switchSec(idx){if(!sectionVisible(idx))idx=_firstVisibleSec();activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st').forEach((b,i)=>b.classList.toggle('active',i===idx));renderSection();}
+function switchSec(idx){if(!sectionVisible(idx))idx=_firstVisibleSec();activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st[data-sec]').forEach(b=>b.classList.toggle('active',+b.dataset.sec===idx));renderSection();}
 
 function openDescMod(si){
   descIdx=si;
@@ -362,7 +362,7 @@ function renderSection(){
         <div class="hero-body">
           <div class="hero-lbl">${i18nText("cat.section","Abschnitt")} ${_secNum(activeSec)}</div>
           <div class="hero-title">${s.name}</div>
-          <div class="hero-desc" id="heroDesc">${desc?esc(desc):`<em style="opacity:.45">${esc(i18nText("cat.no_text","Noch kein Text. Admins können diesen über „Bearbeiten“ hinzufügen."))}</em>`}</div>
+          <div class="hero-desc" id="heroDesc">${desc?esc(desc):`<em style="opacity:.45">${esc(i18nText("cat.no_text","Noch kein Text. Admin:innen können diesen über „Bearbeiten“ hinzufügen."))}</em>`}</div>
           <button class="hero-tog" id="heroTog" onclick="toggleDesc()" style="display:none;">${i18nText("cat.more","▼ Mehr")}</button>
         </div>
         <button class="hero-edit-btn" onclick="openDescMod(${activeSec})">${i18nText("cat.edit","✏️ Bearbeiten")}</button>
@@ -384,7 +384,7 @@ function renderSection(){
                 <button class="view-toggle-btn ${_catalogView==='expanded'?'active':''}" onclick="setCatalogView('expanded')" title="Ausgeklappt">☰☰</button>
                 <button class="view-toggle-btn ${_catalogView==='collapsed'?'active':''}" onclick="setCatalogView('collapsed')" title="Eingeklappt">≡</button>
               </div>
-              ${IS_ADMIN?`<button class="gbtn" onclick="openNewEx(${activeSec})">+ Übung</button>`:''}
+              ${IS_ADMIN?`<button class="gbtn" onclick="openTagCats()" title="Tags einer Kategorie zuordnen">🏷 Kategorien</button><button class="gbtn" onclick="openNewEx(${activeSec})">+ Übung</button>`:''}
             </div>
           </div>
           <div class="tag-bar" style="margin-bottom:6px;">
@@ -455,19 +455,8 @@ function toggleCluster(name){
   if(activeCluster===name){activeCluster=null;clusterFilterTags=[];}
   else{
     activeCluster=name;
-    if(name){
-      const sc=SECTION_CLUSTERS[activeSec]||SECTION_CLUSTERS[0];
-      const cl=sc[name]||sc['SONSTIGE'];
-      const clTagsUpper=cl.tags.map(t=>t.toUpperCase());
-      const secTags=getSecTags(activeSec);
-      if(name==='SONSTIGE'){
-        const allClusterTags=new Set();
-        Object.entries(sc).forEach(([n,c])=>{if(n!=='SONSTIGE')c.tags.forEach(t=>allClusterTags.add(t.toUpperCase()));});
-        clusterFilterTags=secTags.filter(t=>!allClusterTags.has(t.toUpperCase()));
-      } else {
-        clusterFilterTags=secTags.filter(t=>clTagsUpper.includes(t.toUpperCase()));
-      }
-    } else {clusterFilterTags=[];}
+    // Tags der Kategorie: gespeicherte Admin-Zuordnung zuerst, sonst Standardlisten (getCluster)
+    clusterFilterTags=name?getSecTags(activeSec).filter(t=>getCluster(t,activeSec).name===name):[];
   }
   renderSection();
 }
@@ -550,7 +539,7 @@ function loadMatIntoBuilder(matStr){
   document.querySelectorAll('.mat-sel').forEach(s=>{s.value='0';});
   if(document.getElementById('mMatFree'))document.getElementById('mMatFree').value='';
   if(!matStr)return;
-  const COUNTED_MATS=['Minitore','Stangen','Jugendtore','Rebounder','Hürden','Ringe','Koordinationsleiter','Ballkorb','Zuspielring'];
+  const COUNTED_MATS=['Minitore','Stangen','Jugendtore','Rebounder','Hürden','Ringe','Koordinationsleiter','Ballkorb','Zuspielring','Netze'];
   const parts=matStr.split(',').map(x=>x.trim()).filter(Boolean);
   const freeItems=[];
   parts.forEach(p=>{
@@ -693,7 +682,7 @@ let trashItems=[];
 async function loadTrash(){
   if(!_supabase||!IS_ADMIN){trashItems=[];return;}
   const{data}=await _supabase.from('exercises').select('*').eq('status','deleted');
-  trashItems=(data||[]).map(e=>({id:e.id,name:e.name,section:e.section,players:e.players,difficulty:e.difficulty,image:e.image}));
+  trashItems=(data||[]).filter(e=>(e.sport||'fussball')===_curSportId()).map(e=>({id:e.id,name:e.name,section:e.section,players:e.players,difficulty:e.difficulty,image:e.image}));
 }
 async function openTrash(){
   await loadTrash();renderTrash();openMod('trashMod');

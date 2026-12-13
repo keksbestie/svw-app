@@ -908,6 +908,8 @@ test('Trainingsmodus: Plan wählen, Übungen groß, Bild vergrößern, nur über
     const rows = Array.from(document.querySelectorAll('.trn-row')).map(b => b.querySelector('.trn-row-title').textContent + '|' + b.querySelector('.trn-badge')?.textContent);
     trainingStart('saved', 'p1');
     const mode = !!document.getElementById('trainingMode');
+    const overview = document.getElementById('trnCount').textContent + '|' + document.getElementById('trnNext').textContent + '|' + document.querySelectorAll('.trn-list li').length + '|' + Array.from(document.querySelectorAll('.trn-mats li')).map(x => x.textContent).join(';');
+    trainingStep(1);
     const first = document.querySelector('.trn-name').textContent + '|' + document.getElementById('trnCount').textContent + '|' + (document.querySelector('.trn-note')?.textContent || '');
     trainingZoomOpen(); const zoomOpen = document.getElementById('trnZoom').style.display;
     closeOpenLayers(); // Zurück-Taste: erst Zoom zu
@@ -920,12 +922,13 @@ test('Trainingsmodus: Plan wählen, Übungen groß, Bild vergrößern, nur über
     trainingStep(1); // „Fertig“ fragt nach
     const finishAsks = document.getElementById('trnConfirm').style.display;
     trainingConfirm(true);
-    return { nav, rows, mode, first, zoomOpen, zoomAfterBack, confirmShown, stillThere, second, finishAsks, closed: !document.getElementById('trainingMode'), active: window._trainingActive, onTraining: document.getElementById('page-training').classList.contains('active') };
+    return { overview, nav, rows, mode, first, zoomOpen, zoomAfterBack, confirmShown, stillThere, second, finishAsks, closed: !document.getElementById('trainingMode'), active: window._trainingActive, onTraining: document.getElementById('page-training').classList.contains('active') };
   });
   expect(r.nav).toEqual(['home', 'handbook', 'planner', 'training', 'bnavMore']);
   expect(r.rows[0]).toBe('Heute Training|Heute');
   expect(r.rows.some(x => x.startsWith('Dienstag U13'))).toBe(true);
   expect(r.mode).toBe(true);
+  expect(r.overview).toBe('Übersicht|Los geht’s ▶|2|Hütchen');
   expect(r.first).toBe('Passdreieck|Übung 1 von 2|Notiz: Auf Tempo achten');
   expect(r.zoomOpen).toBe('flex');
   expect(r.zoomAfterBack).toBe('none');
@@ -949,7 +952,7 @@ test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gel
       { id: 'b2', name: 'Einzel', section: 1, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [], desc: '', duration: '5' }
     ];
     savedPlans = [{ id: 'p2', name: 'Test', sport: 'fussball', date: '', lanes: [[], [{ id: 'b1' }], [], [], [{ id: 'b2' }], []] }];
-    trainingStart('saved', 'p2');
+    trainingStart('saved', 'p2'); trainingStep(1);
     const teams1 = document.querySelectorAll('.trn-team').length;
     trainingPoint(0, 1); trainingPoint(0, 1); trainingPointSet(2, '5');
     const pts1 = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
@@ -961,7 +964,7 @@ test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gel
     trainingStep(-1);
     const back = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
     trainingConfirm(true); // Beenden
-    trainingStart('saved', 'p2');
+    trainingStart('saved', 'p2'); trainingStep(1);
     const fresh = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',') + '|' + document.getElementById('trnClock').textContent;
     trainingConfirm(true);
     return { teams1, pts1, names1, running, teams2, pts2, back, fresh };
@@ -974,6 +977,138 @@ test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gel
   expect(r.pts2).toBe('0,0');
   expect(r.back).toBe('2,0,5');
   expect(r.fresh).toBe('0,0,0|00:00');
+  expect(errors).toEqual([]);
+});
+
+test('Trainingsmodus: Material wird über alle Übungen zusammengefasst, ohne Doppelungen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const mk = m => ({ ex: { material: m }, item: {} });
+    return _trnMaterials([mk('10 Hütchen, 4 Bälle'), mk('Hütchen, Leibchen'), mk('6 Hütchen und 2 Bälle'), mk('')]).map(x => (x.hasNum ? x.n + '× ' : '') + x.name + (x.hasNum && x.hasPlain ? '+' : ''));
+  });
+  expect(r).toEqual(['6× Bälle', '16× Hütchen+', 'Leibchen']);
+  expect(errors).toEqual([]);
+});
+
+test('Sportarten sauber getrennt: Einreichungen, eingereichte Pläne, Warteschlangen, Papierkorb und Ähnlichkeitsprüfung zeigen nie Inhalte einer anderen Sportart', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    isSportUnlocked = () => true; isSportAvailable = () => true;
+    currentUser = { id: 'u1' }; submitUser = { name: 'T', id: 'u1' }; IS_ADMIN = true;
+    const ex = (id, sport, name) => ({ id, name, section: 1, status: 'approved', sport, tags: [], desc: 'Passen im Dreieck mit Gegenspieler', players: '6', duration: '10' });
+    exercises = [ex('f1', 'fussball', 'Passdreieck'), ex('v1', 'volleyball', 'Passdreieck Volleyball')];
+    submissions = [
+      { id: 's1', name: 'Fußball-Einreichung', section: 3, status: 'pending', author: 'u1', sport: 'fussball', tags: [], submittedTs: 1, submittedAt: '' },
+      { id: 's2', name: 'Volleyball-Einreichung', section: 3, status: 'pending', author: 'u1', sport: 'volleyball', tags: [], submittedTs: 2, submittedAt: '' },
+      { id: 's3', name: 'Altbestand ohne Sportart', section: 3, status: 'pending', author: 'u1', sport: '', tags: [], submittedTs: 3, submittedAt: '' }
+    ];
+    const rows = [
+      { id: 'p1', name: 'Fußballplan', status: 'approved', date: '', lanes: [[], [{ id: 'f1' }], [], [], [], []], sport: 'fussball' },
+      { id: 'p2', name: 'Volleyballplan', status: 'approved', date: '', lanes: [[], [{ id: 'v1' }], [], [], [], []], sport: 'volleyball' },
+      { id: 'p3', name: 'Plan ohne Sportart', status: 'pending', date: '', lanes: [[], [{ id: 'f1' }], [], [], [], []] }
+    ];
+    const chain = { select() { return chain; }, eq() { return chain; }, order() { return chain; }, then(res) { res({ data: rows }); } };
+    _supabase = { from: () => chain };
+    const text = id => (document.getElementById(id) || {}).textContent || '';
+    const out = {};
+    for (const sp of ['volleyball', 'fussball']) {
+      saveSport(SPORTS.find(x => x.id === sp));
+      _renderMySubmissionsFromCache(); _renderAdminQueueFromCache();
+      await loadMySubmittedPlans(); await loadAdminPlanQueue();
+      out[sp] = {
+        mySub: text('mySubList'), queue: Array.from(document.querySelectorAll('.queue-badge')).map(b => b.textContent).join(','),
+        myPlans: text('myPlanList'), planQueue: text('adminPlanQueue'),
+        sim: _simPool().map(e => e.id).join(',')
+      };
+    }
+    return out;
+  });
+  expect(r.volleyball.mySub).toContain('Volleyball-Einreichung');
+  expect(r.volleyball.mySub).not.toContain('Fußball-Einreichung');
+  expect(r.volleyball.mySub).not.toContain('Altbestand');
+  expect(r.volleyball.queue).toBe('0,0,0,1,0,0'); // Zähler der Admin-Warteschlange nur für Volleyball
+  expect(r.fussball.queue).toBe('0,0,0,2,0,0');
+  expect(r.volleyball.myPlans).toContain('Volleyballplan');
+  expect(r.volleyball.myPlans).not.toContain('Fußballplan');
+  expect(r.volleyball.myPlans).not.toContain('Plan ohne Sportart');
+  expect(r.volleyball.planQueue).not.toContain('Plan ohne Sportart');
+  expect(r.volleyball.sim).toBe('v1');
+  expect(r.fussball.mySub).toContain('Fußball-Einreichung');
+  expect(r.fussball.mySub).toContain('Altbestand');
+  expect(r.fussball.mySub).not.toContain('Volleyball-Einreichung');
+  expect(r.fussball.myPlans).toContain('Fußballplan');
+  expect(r.fussball.myPlans).toContain('Plan ohne Sportart');
+  expect(r.fussball.myPlans).not.toContain('Volleyballplan');
+  expect(r.fussball.sim).toBe('f1');
+  expect(errors).toEqual([]);
+});
+
+test('Material-Liste je Sportart: Volleyball ohne Tore und Rebounder, mit Ballkorb und Netzen, auch wenn die Sportart erst beim Anzeigen der Startseite gesetzt wird', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const rows = () => Array.from(document.querySelectorAll('#page-submit .mat-select-row')).filter(e => e.style.display !== 'none').map(e => e.querySelector('label').textContent.trim());
+    // Sportart steht schon im Speicher, window.currentSport ist noch die alte (wie beim Anmelden mit Primärsportart)
+    isSportUnlocked = () => true; isSportAvailable = () => true; // alle Sportarten freigeschaltet
+    window.currentSport = SPORTS.find(x => x.id === 'fussball');
+    localStorage.setItem(SPORT_KEY, JSON.stringify(SPORTS.find(x => x.id === 'volleyball')));
+    renderHomeSportState();
+    const vb = rows();
+    saveSport(SPORTS.find(x => x.id === 'fussball')); const fb = rows();
+    saveSport(SPORTS.find(x => x.id === 'tennis')); const tn = rows();
+    return { vb, fb, tn };
+  });
+  expect(r.vb).toEqual(['Stangen', 'Hürden', 'Ringe', 'Koord.leiter', 'Ballkorb', 'Netze', 'Zuspielring']);
+  expect(r.fb).toEqual(['Minitore', 'Stangen', 'Jugendtore', 'Rebounder', 'Hürden', 'Ringe', 'Koord.leiter']);
+  expect(r.tn).toEqual(['Stangen', 'Rebounder', 'Hürden', 'Ringe', 'Koord.leiter', 'Ballkorb']);
+  expect(errors).toEqual([]);
+});
+
+test('Trainingsmodus: Notizen und Spieler:innen-Zuteilung aus dem Plan erscheinen bei der Übung und in der Übersicht', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const pl = (c, l) => ({ type: 'player', x: 10, y: 10, color: c, label: l });
+    exercises = [
+      { id: 'n1', name: 'Mit Namen', section: 1, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [pl('#e53935', '1'), pl('#e53935', '2')], desc: '', duration: '10' },
+      { id: 'n2', name: 'Ohne alles', section: 4, status: 'approved', sport: 'fussball', tags: [], desc: '', duration: '5' }
+    ];
+    currentPlan = { name: 'Heute', lanes: [[], [{ id: 'n1', notes: 'Erst langsam, dann Tempo' }], [], [], [{ id: 'n2' }], []] };
+    planPlayerNames = { 'n1|1': { '#e53935|1|1': 'Mia', '#e53935|2|1': 'Jonas' } };
+    trainingStart('now');
+    const ov = Array.from(document.querySelectorAll('.trn-list li')).map(li => li.textContent.replace(/\s+/g, ' ').trim());
+    trainingStep(1);
+    const first = document.getElementById('trnBody').textContent.replace(/\s+/g, ' ');
+    trainingStep(1);
+    const second = document.getElementById('trnBody').textContent.replace(/\s+/g, ' ');
+    trainingConfirm(true);
+    return { ov, first, second };
+  });
+  expect(r.ov[0]).toContain('📝'); expect(r.ov[0]).toContain('👤'); expect(r.ov[1]).not.toContain('📝'); expect(r.ov[1]).not.toContain('👤');
+  expect(r.first).toContain('Notiz: Erst langsam, dann Tempo');
+  expect(r.first).toContain('Spieler:innen: 1 Mia, 2 Jonas');
+  expect(r.second).not.toContain('Notiz:'); expect(r.second).not.toContain('Spieler:innen:');
+  expect(errors).toEqual([]);
+});
+
+test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten Abschnitt (ohne Open Field)', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    isSportUnlocked = () => true; isSportAvailable = () => true;
+    saveSport(SPORTS.find(x => x.id === 'volleyball'));
+    renderStbar();
+    const res = {};
+    for (const i of [1, 2, 3, 4, 5]) {
+      switchSec(i);
+      const act = Array.from(document.querySelectorAll('#stbar .st.active'));
+      res[i] = { n: act.length, name: act[0] && act[0].textContent.replace(/\s+/g, ' ').trim(), sc: act[0] && act[0].style.getPropertyValue('--sc'), want: SECS[i].color, wantName: SECS[i].name };
+    }
+    return res;
+  });
+  for (const i of [1, 2, 3, 4, 5]) {
+    expect(r[i].n).toBe(1);
+    expect(r[i].name).toContain(r[i].wantName);
+    expect(r[i].sc).toBe(r[i].want);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -1206,7 +1341,7 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   const errors = await openApp(page, { guest: true });
   await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour(); });
   // Demo-Ansicht aktiv: Kader mit Karten, Belegungsplan mit Beispiel-Verein
-  await page.evaluate(() => { for (let i = 0; i < 8; i++) tourStep(1); });
+  await page.evaluate(() => { for (let i = 0; i < 9; i++) tourStep(1); });
   await expect(page.locator('#tourTitle')).toHaveText('Spielerkarten');
   await expect(page.locator('.kcard').first()).toBeVisible();
   await page.evaluate(() => { tourStep(-1); tourStep(-1); });
@@ -1214,6 +1349,20 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   await page.evaluate(() => endTour());
   await expect(page.locator('#belOverlay')).toHaveCount(0);
   expect(await page.evaluate(() => [currentUser, currentClub, squad.length])).toEqual([null, null, 0]);
+  expect(errors).toEqual([]);
+});
+
+test('Tour: Grundlagen-Tour hat 6 Schritte, ausführliche Tour mehr', async ({ page }) => {
+  const errors = await openApp(page, { guest: true });
+  const dots = () => page.evaluate(() => document.querySelectorAll('#tourDots > *').length);
+  await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour('basic'); });
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBe(6);
+  await page.evaluate(() => endTour());
+  await page.evaluate(() => startTour('full'));
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBeGreaterThan(12);
+  await page.evaluate(() => endTour());
   expect(errors).toEqual([]);
 });
 
@@ -1270,6 +1419,86 @@ test('Kalender: Schulferien NRW werden als Balken gekennzeichnet (gemockte Daten
     return r;
   });
   for (const k of Object.keys(out)) expect(out[k], k).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test.describe('Sprachwechsel ohne Reste', () => {
+  test.use({ serviceWorkers: 'block' });
+  const pageText = page => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+
+  test('DE → EN → DE: Planer-Abschnitte und Angebote-Karten sind danach wieder deutsch', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => goPage('planner'));
+    await page.waitForTimeout(800);
+    const before = await pageText(page);
+    await page.evaluate(() => setLang('en'));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    expect(await pageText(page)).toBe(before);
+    await page.evaluate(() => goPage('angebote'));
+    await page.waitForTimeout(800);
+    const angText = p => p.evaluate(() => document.getElementById('page-angebote').textContent.replace(/\s+/g, ' '));
+    const a1 = await angText(page);
+    await page.evaluate(() => setLang('en'));
+    await page.waitForTimeout(500);
+    expect(await angText(page)).toMatch(/Guest/);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    const a2 = await angText(page);
+    expect(a2).toContain('Gäste und Basic');
+    expect(a2).not.toMatch(/Guests|Up to/);
+    expect(a2.length).toBeGreaterThan(a1.length * 0.9);
+    expect(errors).toEqual([]);
+  });
+
+  test('Start auf Englisch, dann Deutsch: keine englischen Reste im Planer', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => { goPage('planner'); setLang('en'); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    const t = await pageText(page);
+    expect(t).not.toMatch(/\b(Warm Up lane|Choose exercise|Add exercise)\b/i);
+    expect(t).toContain('Hinführung');
+    expect(errors).toEqual([]);
+  });
+});
+
+// ── Tag-Kategorien (Admin-Zuordnung hat Vorrang) ─────────────────────
+test('Tag-Kategorien: gespeicherte Zuordnung gilt für Farbe, Filter und neue Übungen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const before = getCluster('RONDO', 3).name;
+    TAG_CAT_OVERRIDE = { 'RONDO': 'TECHNIK', '1 GEGEN 1': 'TECHNIK' };
+    const after = getCluster('rondo', 3).name;
+    const vs = getCluster('1vs1', 3).name; // andere Schreibweise = gleicher Tag
+    exercises.push({ id: 'k1', name: 'Neu', section: 3, status: 'approved', sport: 'fussball', tags: ['RONDO', 'DRIBBLING', 'ZZTEST'], ageGroups: [] });
+    switchSec(3); toggleCluster('TECHNIK');
+    return { before, after, vs, filter: clusterFilterTags.slice().sort(), rest: getCluster('ZZTEST', 3).name };
+  });
+  expect(r.before).toBe('SPIEL');
+  expect(r.after).toBe('TECHNIK');
+  expect(r.vs).toBe('TECHNIK');
+  expect(r.filter).toContain('RONDO');
+  expect(r.filter).toContain('DRIBBLING');
+  expect(r.filter).not.toContain('ZZTEST');
+  expect(r.rest).toBe('SONSTIGE');
+  expect(errors).toEqual([]);
+});
+
+test('Tag-Kategorien: Admin-Fenster listet Tags und kennt alle Kategorien', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    IS_ADMIN = true; TAG_CAT_OVERRIDE = {};
+    exercises.push({ id: 'k2', name: 'N2', section: 3, status: 'approved', sport: 'fussball', tags: ['DRIBBLING', 'RONDO'], ageGroups: [] });
+    openTagCats();
+    const opts = [...document.querySelectorAll('#tagCatList select')[0].options].map(o => o.value);
+    return { open: !document.getElementById('tagCatMod').classList.contains('h'), rows: document.querySelectorAll('#tagCatList select').length, opts };
+  });
+  expect(r.open).toBe(true);
+  expect(r.rows).toBeGreaterThanOrEqual(2);
+  expect(r.opts).toEqual(expect.arrayContaining(['ATHLETIK', 'TECHNIK', 'TAKTIK', 'KOGNITION', 'SPIEL', 'SONSTIGE']));
   expect(errors).toEqual([]);
 });
 
@@ -1366,4 +1595,40 @@ test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
   expect(ics).toContain('TRANSP:TRANSPARENT');
   expect(ics).not.toContain('Anna');
   expect(ics.split('BEGIN:VEVENT').length).toBe(3);
+});
+
+test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link direkt die Termine', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=merktoken');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => localStorage.getItem('ac_player_token'))).toBe('merktoken');
+  await page.goto('/');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => window._playerTok)).toBe('merktoken');
+});
+
+test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
+});
+
+test('Tag-Kategorien: Filter "ohne feste Zuordnung" blendet zugeordnete Tags aus', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    IS_ADMIN = true; TAG_CAT_OVERRIDE = { 'RONDO': 'TECHNIK' };
+    exercises.push({ id: 'k3', name: 'N3', section: 3, status: 'approved', sport: 'fussball', tags: ['DRIBBLING', 'RONDO'], ageGroups: [] });
+    openTagCats();
+    const rows = () => [...document.querySelectorAll('#tagCatList span.atag')].map(e => e.textContent.trim());
+    const open = rows();
+    document.getElementById('tagCatOpen').checked = false; renderTagCats();
+    return { open, all: rows() };
+  });
+  expect(r.open).toContain('DRIBBLING');
+  expect(r.open).not.toContain('RONDO');
+  expect(r.all).toContain('RONDO');
+  expect(errors).toEqual([]);
 });
