@@ -227,15 +227,27 @@ async function termineCopyLink(pid) {
 function termineBootPlayer() {
   let tok = null;
   try { tok = new URLSearchParams(location.search).get('z'); } catch {}
-  if (!tok) return;
+  // Der Link wird einmal auf dem Gerät gemerkt. Danach öffnet die App ohne Link direkt die Spieler-Ansicht,
+  // solange auf diesem Gerät kein Trainer-Konto angemeldet ist.
+  if (tok) { try { localStorage.setItem('ac_player_token', tok); } catch {} }
+  else {
+    let saved = null, hasSession = false;
+    try {
+      saved = localStorage.getItem('ac_player_token');
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) hasSession = true; }
+    } catch {}
+    if (!saved || hasSession || new URLSearchParams(location.search).get('app')) return;
+    tok = saved;
+  }
   const meta = document.createElement('meta'); meta.name = 'robots'; meta.content = 'noindex,nofollow'; document.head.appendChild(meta);
+  window._playerTok = tok;
   const ov = document.createElement('div'); ov.id = 'spielerView';
   ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:var(--bg,#0e1116);color:var(--text,#fff);overflow-y:auto;padding:18px 14px 60px;';
   document.body.appendChild(ov);
   ov.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-3);">Lädt …</div>';
   const go = async () => {
     if (!(typeof _initSupabase === 'function' && _initSupabase())) { setTimeout(go, 250); return; }
-    window._playerTok = tok; await playerRefresh();
+    await playerRefresh();
   };
   go();
 }
@@ -252,7 +264,8 @@ async function playerRefresh() {
     + '<div style="font-size:13px;color:var(--text-3);margin:2px 0 14px;">Deine nächsten Termine. Tippe, ob du dabei bist.</div>'
     + (evs.length ? evs.map(playerCard).join('') : '<div style="font-size:14px;color:var(--text-3);padding:20px 0;">Aktuell sind keine Termine eingetragen.</div>')
     + playerCalBox(icsTok)
-    + '<div style="font-size:11px;color:var(--text-3);margin-top:20px;">AssistCoach · Dein persönlicher Link, bitte nicht weitergeben.</div></div>';
+    + '<div style="font-size:11px;color:var(--text-3);margin-top:20px;">AssistCoach · Dein persönlicher Link, bitte nicht weitergeben. Dieses Gerät merkt sich deinen Zugang, du brauchst keinen neuen Link.</div>'
+    + '<button type="button" onclick="playerForget()" style="margin-top:10px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--border,#2a2f38);background:none;color:inherit;font-size:12px;cursor:pointer;">Zugang von diesem Gerät entfernen (z. B. fremdes Handy)</button></div>';
 }
 
 function playerCard(e) {
@@ -287,6 +300,12 @@ function playerCalBox(icsTok) {
 async function playerCalOn() { const { data } = await _supabase.rpc('player_ics_enable', { p_token: window._playerTok }); if (!data) showToast('Konnte nicht eingeschaltet werden', 'err'); await playerRefresh(); }
 async function playerCalOff() { if (!confirm('Kalender-Abo abschalten? Der alte Link funktioniert dann nicht mehr.')) return; await _supabase.rpc('player_ics_disable', { p_token: window._playerTok }); showToast('Abgeschaltet'); await playerRefresh(); }
 async function playerCalCopy(tok) { const u = _tIcsUrl(tok, 'https'); try { await navigator.clipboard.writeText(u); showToast('Link kopiert'); } catch { prompt('Link kopieren:', u); } }
+
+function playerForget() {
+  if (!confirm('Zugang von diesem Gerät entfernen? Du kannst ihn mit deinem Link jederzeit wieder einrichten.')) return;
+  try { localStorage.removeItem('ac_player_token'); } catch {}
+  location.href = location.pathname + '?app=1';
+}
 
 async function playerAnswer(eventId, status) {
   let reason = null;
