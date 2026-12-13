@@ -245,10 +245,13 @@ async function playerRefresh() {
   const { data, error } = await _supabase.rpc('player_view', { p_token: window._playerTok });
   if (error || !data) { ov.innerHTML = '<div style="max-width:520px;margin:60px auto;text-align:center;"><div style="font-family:Barlow Condensed,sans-serif;font-size:24px;font-weight:900;">Link nicht gültig</div><div style="font-size:14px;color:var(--text-3);margin-top:8px;">Bitte frage deinen Trainer nach einem neuen Link.</div></div>'; return; }
   const evs = data.events || [];
+  let icsTok = null;
+  try { const g = await _supabase.rpc('player_ics_get', { p_token: window._playerTok }); icsTok = g && g.data ? g.data : null; } catch {}
   ov.innerHTML = '<div style="max-width:560px;margin:0 auto;">'
     + '<div style="font-family:Barlow Condensed,sans-serif;font-size:26px;font-weight:900;">Hallo ' + esc(data.player_name) + '</div>'
     + '<div style="font-size:13px;color:var(--text-3);margin:2px 0 14px;">Deine nächsten Termine. Tippe, ob du dabei bist.</div>'
     + (evs.length ? evs.map(playerCard).join('') : '<div style="font-size:14px;color:var(--text-3);padding:20px 0;">Aktuell sind keine Termine eingetragen.</div>')
+    + playerCalBox(icsTok)
     + '<div style="font-size:11px;color:var(--text-3);margin-top:20px;">AssistCoach · Dein persönlicher Link, bitte nicht weitergeben.</div></div>';
 }
 
@@ -267,6 +270,23 @@ function playerCard(e) {
     + (st === 'no' && e.my_reason ? '<div style="font-size:12px;color:var(--text-3);margin-top:6px;">Grund: ' + esc(e.my_reason) + '</div>' : '')
     + '<div style="font-size:12px;color:var(--text-3);margin-top:8px;">' + e.yes + ' Zusagen' + (e.yes_names && e.yes_names.length ? ': ' + esc(e.yes_names.join(', ')) : '') + '</div></div>';
 }
+
+// Freiwilliges Kalender-Abo: eigener geheimer Link, jederzeit abschaltbar
+function _tIcsUrl(tok, scheme) { return scheme + '://' + location.host + '/kalender/' + encodeURIComponent(tok) + '.ics'; }
+function playerCalBox(icsTok) {
+  const box = 'border:1px solid var(--border,#2a2f38);border-radius:14px;padding:14px;margin-top:8px;background:var(--surface,#161a21);';
+  if (!icsTok) return '<div style="' + box + '"><div style="font-weight:800;font-size:15px;">In meinen Handykalender</div>'
+    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Freiwillig: Deine Termine erscheinen in deinem Kalender und aktualisieren sich von selbst. Du kannst es jederzeit wieder abschalten.</div>'
+    + '<button type="button" onclick="playerCalOn()" style="padding:10px 14px;border-radius:10px;border:none;background:#1e88e5;color:#fff;font-weight:800;cursor:pointer;">In meinen Kalender übernehmen</button></div>';
+  return '<div style="' + box + '"><div style="font-weight:800;font-size:15px;">Kalender-Abo ist an</div>'
+    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Neue Termine, Änderungen und gelöschte Termine kommen automatisch (Handys aktualisieren meist nach einigen Stunden). Der Link ist nur für dich, bitte nicht weitergeben.</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><a href="' + esc(_tIcsUrl(icsTok, 'webcal')) + '" style="padding:10px 14px;border-radius:10px;background:#1e88e5;color:#fff;font-weight:800;text-decoration:none;">Im Kalender öffnen</a>'
+    + '<button type="button" onclick="playerCalCopy(\'' + escJs(icsTok) + '\')" style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border,#2a2f38);background:none;color:inherit;font-weight:700;cursor:pointer;">Link kopieren</button>'
+    + '<button type="button" onclick="playerCalOff()" style="padding:10px 14px;border-radius:10px;border:1.5px solid #e53935;background:none;color:#e53935;font-weight:700;cursor:pointer;">Abschalten</button></div></div>';
+}
+async function playerCalOn() { const { data } = await _supabase.rpc('player_ics_enable', { p_token: window._playerTok }); if (!data) showToast('Konnte nicht eingeschaltet werden', 'err'); await playerRefresh(); }
+async function playerCalOff() { if (!confirm('Kalender-Abo abschalten? Der alte Link funktioniert dann nicht mehr.')) return; await _supabase.rpc('player_ics_disable', { p_token: window._playerTok }); showToast('Abgeschaltet'); await playerRefresh(); }
+async function playerCalCopy(tok) { const u = _tIcsUrl(tok, 'https'); try { await navigator.clipboard.writeText(u); showToast('Link kopiert'); } catch { prompt('Link kopieren:', u); } }
 
 async function playerAnswer(eventId, status) {
   let reason = null;
