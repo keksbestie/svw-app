@@ -259,7 +259,7 @@ html[data-mix] #obLeftBtn{border:1px solid var(--border-s)!important;color:var(-
 html[data-mix] #obLeftBtn:hover{border-color:var(--text-1)!important;color:var(--text-1)!important}
 html[data-mix] #obNextBtn{background:var(--text-1)!important;color:var(--bg)!important}
 html[data-mix] #obNextBtn:hover{box-shadow:0 8px 28px color-mix(in srgb,var(--accent) 45%,transparent);transform:translateY(-2px)}
-html[data-mix] #obTourBtn{border:1px solid var(--accent)!important;color:var(--accent)!important}
+html[data-mix] #obTourBtn button{border:1px solid var(--accent)!important;color:var(--accent)!important}
 
 /* Schwebender Ball in der Mitte des Rads = aktuelle Sportart (Klick: Sportart ändern) */
 #ringBall{display:none}
