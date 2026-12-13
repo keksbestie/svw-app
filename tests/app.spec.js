@@ -1219,7 +1219,7 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   const errors = await openApp(page, { guest: true });
   await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour(); });
   // Demo-Ansicht aktiv: Kader mit Karten, Belegungsplan mit Beispiel-Verein
-  await page.evaluate(() => { for (let i = 0; i < 8; i++) tourStep(1); });
+  await page.evaluate(() => { for (let i = 0; i < 9; i++) tourStep(1); });
   await expect(page.locator('#tourTitle')).toHaveText('Spielerkarten');
   await expect(page.locator('.kcard').first()).toBeVisible();
   await page.evaluate(() => { tourStep(-1); tourStep(-1); });
@@ -1227,6 +1227,20 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   await page.evaluate(() => endTour());
   await expect(page.locator('#belOverlay')).toHaveCount(0);
   expect(await page.evaluate(() => [currentUser, currentClub, squad.length])).toEqual([null, null, 0]);
+  expect(errors).toEqual([]);
+});
+
+test('Tour: Grundlagen-Tour hat 6 Schritte, ausführliche Tour mehr', async ({ page }) => {
+  const errors = await openApp(page, { guest: true });
+  const dots = () => page.evaluate(() => document.querySelectorAll('#tourDots > *').length);
+  await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour('basic'); });
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBe(6);
+  await page.evaluate(() => endTour());
+  await page.evaluate(() => startTour('full'));
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBeGreaterThan(12);
+  await page.evaluate(() => endTour());
   expect(errors).toEqual([]);
 });
 
