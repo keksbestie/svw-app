@@ -96,7 +96,7 @@ function renderStbar(){
   if(!sectionVisible(activeSec))activeSec=_firstVisibleSec();
   document.querySelectorAll('option[value="5"]').forEach(o=>{{o.hidden=!hasAdvanced();o.disabled=!hasAdvanced();}});
   document.getElementById('stbar').innerHTML=SECS.map((s,i)=>!sectionVisible(i)?'':`
-    <button class="st ${i===activeSec?'active':''}" style="--sc:${s.color}" onclick="switchSec(${i})">
+    <button class="st ${i===activeSec?'active':''}" data-sec="${i}" style="--sc:${s.color}" onclick="switchSec(${i})">
       <span class="sn">${_secNum(i)}</span>${s.name}
     </button>`).join('');
 }
@@ -296,7 +296,7 @@ function _tierNoteHTML(sec){
   const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
   return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
 }
-function switchSec(idx){if(!sectionVisible(idx))idx=_firstVisibleSec();activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st').forEach((b,i)=>b.classList.toggle('active',i===idx));renderSection();}
+function switchSec(idx){if(!sectionVisible(idx))idx=_firstVisibleSec();activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st[data-sec]').forEach(b=>b.classList.toggle('active',+b.dataset.sec===idx));renderSection();}
 
 function openDescMod(si){
   descIdx=si;
