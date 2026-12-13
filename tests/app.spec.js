@@ -1527,7 +1527,7 @@ test('Termine: Kalender zeigt Termin-Knöpfe und Tagesliste ohne Fehler', async 
 
 test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=testtoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   await page.evaluate(() => {
@@ -1549,7 +1549,7 @@ test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion
 
 test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=falsch');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   await page.evaluate(() => { _supabase = { rpc: async () => ({ data: null, error: null }) }; });
@@ -1558,7 +1558,7 @@ test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }
 
 test('Kalender-Abo: Spieler kann einschalten und abschalten', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=testtoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   await page.evaluate(() => {
@@ -1599,7 +1599,7 @@ test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
 
 test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link direkt die Termine', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=merktoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   expect(await page.evaluate(() => localStorage.getItem('ac_player_token'))).toBe('merktoken');
@@ -1610,7 +1610,7 @@ test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link d
 
 test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
   await page.goto('/');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
@@ -1631,4 +1631,53 @@ test('Tag-Kategorien: Filter "ohne feste Zuordnung" blendet zugeordnete Tags aus
   expect(r.open).not.toContain('RONDO');
   expect(r.all).toContain('RONDO');
   expect(errors).toEqual([]);
+});
+
+test('Spieler-Ansicht: Einverständnis (16+ oder Erziehungsberechtigte) vor dem ersten Zugriff', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=t1');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => { _supabase = { rpc: async (fn) => fn === 'player_view' ? { data: { player_name: 'Anna', events: [] }, error: null } : { data: null, error: null } }; });
+  const view = page.locator('#spielerView');
+  await expect(view).toContainText('Erziehungsberechtigte');
+  await expect(view.getByRole('button', { name: 'Weiter' })).toBeDisabled();
+  await view.locator('#pOk').check();
+  await view.getByRole('button', { name: 'Weiter' }).click();
+  await expect(view).toContainText('Deine nächsten Termine');
+});
+
+test('Spieler-Ansicht: Absagegrund per Vorschlag oder Freitext', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
+  await page.goto('/?z=t2');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => {
+    window.__sent = null;
+    _supabase = { rpc: async (fn, a) => {
+      if (fn === 'player_respond') { window.__sent = a; return { data: true, error: null }; }
+      if (fn === 'player_view') return { data: { player_name: 'Anna', events: [{ id: 'e1', kind: 'training', title: 'Training', day: '2099-01-05', start_time: null, end_time: null, meet_time: null, location: null, note: null, respond_by: null, closed: false, my_status: null, my_reason: null, yes: 0, no: 0, maybe: 0, yes_names: null }] }, error: null };
+      return { data: null, error: null };
+    } };
+  });
+  const view = page.locator('#spielerView');
+  await view.getByRole('button', { name: 'Absage' }).click();
+  await page.getByRole('button', { name: 'Urlaub' }).click();
+  await page.getByRole('button', { name: 'Absagen', exact: true }).click();
+  const sent = await page.evaluate(() => window.__sent);
+  expect(sent.p_status).toBe('no');
+  expect(sent.p_reason).toBe('Urlaub');
+});
+
+test('Spieler-Ansicht: Datenschutz und Impressum erreichbar, Zurück-Knopf', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
+  await page.goto('/?z=t3');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => { _supabase = { rpc: async (fn) => fn === 'player_view' ? { data: { player_name: 'Anna', events: [] }, error: null } : { data: null, error: null } }; });
+  const view = page.locator('#spielerView');
+  await view.getByText('Datenschutz', { exact: true }).click();
+  await expect(view).toBeHidden();
+  await page.getByRole('button', { name: /Zurück zu meinen Terminen/ }).click();
+  await expect(view).toBeVisible();
 });

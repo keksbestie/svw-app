@@ -21,6 +21,7 @@ function _tAudience(e) { const sq = (typeof squadAll !== 'undefined' ? squadAll 
 
 async function termineLoad() {
   if (!currentUser || !_supabase) { teamEvents = []; teamResp = {}; playerLinks = {}; return false; }
+  try { await _supabase.rpc('purge_old_team_events'); } catch {} // Aufbewahrung: nach 1 Jahr löschen
   const ev = await _supabase.from('team_events').select('*').eq('owner_id', currentUser.id).order('day', { ascending: true });
   if (ev.error) { termineReady = false; teamEvents = []; return false; }
   termineReady = true; teamEvents = ev.data || [];
@@ -197,7 +198,7 @@ function termineOpenLinks() {
   const m = _tModal('termLinks',
     '<div style="display:flex;justify-content:space-between;"><div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">Links für Spieler:innen</div>'
     + '<button type="button" data-act="close" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
-    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Jede:r Spieler:in (oder ein Elternteil) bekommt einen eigenen Link, z. B. per WhatsApp. Damit sieht die Person die Termine und sagt zu oder ab, ohne Konto. Wurde ein Link weitergeleitet, erneuere ihn: der alte funktioniert dann nicht mehr.</div>'
+    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Jede:r Spieler:in (oder ein Elternteil) bekommt einen eigenen Link, z. B. per WhatsApp. Damit sieht die Person die Termine und sagt zu oder ab, ohne Konto. Bei Spieler:innen unter 16 Jahren den Link bitte an ein Elternteil schicken. Die Erziehungsberechtigten übernehmen damit die Verantwortung. Termine und Antworten werden spätestens nach einem Jahr automatisch gelöscht. Wurde ein Link weitergeleitet, erneuere ihn: der alte funktioniert dann nicht mehr.</div>'
     + (sq.length ? '<button type="button" class="bpr" onclick="termineMakeLinks()" style="margin-bottom:8px;">Links für alle fehlenden Spieler:innen erstellen</button>' + rows : '<div style="font-size:13px;color:var(--text-3);">Dein Kader ist leer. Lege zuerst Spieler:innen unter „Mein Kader“ an.</div>'));
   m.querySelector('[data-act=close]').onclick = () => m.remove();
 }
@@ -257,6 +258,7 @@ async function playerRefresh() {
   const ov = document.getElementById('spielerView'); if (!ov) return;
   const { data, error } = await _supabase.rpc('player_view', { p_token: window._playerTok });
   if (error || !data) { ov.innerHTML = '<div style="max-width:520px;margin:60px auto;text-align:center;"><div style="font-family:Barlow Condensed,sans-serif;font-size:24px;font-weight:900;">Link nicht gültig</div><div style="font-size:14px;color:var(--text-3);margin-top:8px;">Bitte frage deinen Trainer nach einem neuen Link.</div></div>'; return; }
+  if (!_playerOk()) { playerConsent(data.player_name); return; }
   const evs = data.events || [];
   let icsTok = null;
   try { const g = await _supabase.rpc('player_ics_get', { p_token: window._playerTok }); icsTok = g && g.data ? g.data : null; } catch {}
@@ -266,6 +268,7 @@ async function playerRefresh() {
     + (evs.length ? evs.map(playerCard).join('') : '<div style="font-size:14px;color:var(--text-3);padding:20px 0;">Aktuell sind keine Termine eingetragen.</div>')
     + playerCalBox(icsTok)
     + '<div style="font-size:11px;color:var(--text-3);margin-top:20px;">AssistCoach · Dein persönlicher Link, bitte nicht weitergeben. Dieses Gerät merkt sich deinen Zugang, du brauchst keinen neuen Link.</div>'
+    + '<div style="font-size:12px;margin-top:8px;"><a href="#" onclick="playerLegal(\'datenschutz\');return false;" style="color:inherit;">Datenschutz</a> · <a href="#" onclick="playerLegal(\'impressum\');return false;" style="color:inherit;">Impressum</a></div>'
     + '<button type="button" onclick="playerForget()" style="margin-top:10px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--border,#2a2f38);background:none;color:inherit;font-size:12px;cursor:pointer;">Zugang von diesem Gerät entfernen (z. B. fremdes Handy)</button></div>';
 }
 
@@ -302,19 +305,63 @@ async function playerCalOn() { const { data } = await _supabase.rpc('player_ics_
 async function playerCalOff() { if (!confirm('Kalender-Abo abschalten? Der alte Link funktioniert dann nicht mehr.')) return; await _supabase.rpc('player_ics_disable', { p_token: window._playerTok }); showToast('Abgeschaltet'); await playerRefresh(); }
 async function playerCalCopy(tok) { const u = _tIcsUrl(tok, 'https'); try { await navigator.clipboard.writeText(u); showToast('Link kopiert'); } catch { prompt('Link kopieren:', u); } }
 
+// Datenschutz/Impressum öffnen und mit einem Knopf zurück zu den Terminen
+function playerLegal(page) {
+  const ov = document.getElementById('spielerView'); if (ov) ov.style.display = 'none';
+  goPage(page); window.scrollTo(0, 0);
+  const b = document.createElement('button'); b.id = 'playerBack'; b.type = 'button'; b.textContent = '‹ Zurück zu meinen Terminen';
+  b.style.cssText = 'position:fixed;top:10px;left:10px;z-index:10002;padding:10px 14px;border-radius:10px;border:none;background:#1e88e5;color:#fff;font-weight:800;cursor:pointer;';
+  b.onclick = () => { b.remove(); if (ov) ov.style.display = ''; };
+  document.body.appendChild(b);
+}
+
 function playerForget() {
   if (!confirm('Zugang von diesem Gerät entfernen? Du kannst ihn mit deinem Link jederzeit wieder einrichten.')) return;
   try { localStorage.removeItem('ac_player_token'); } catch {}
   location.href = location.pathname + '?app=1';
 }
 
+function _playerOk() { try { return localStorage.getItem('ac_player_ok') === '1'; } catch { return true; } }
+function playerConsent(name) {
+  const ov = document.getElementById('spielerView');
+  ov.innerHTML = '<div style="max-width:520px;margin:50px auto;"><div style="font-family:Barlow Condensed,sans-serif;font-size:26px;font-weight:900;">Hallo ' + esc(name) + '</div>'
+    + '<div style="font-size:14px;margin:10px 0;line-height:1.6;">Hier siehst du die Termine deiner Mannschaft und sagst zu oder ab. Gespeichert werden nur dein Name, deine Antwort und ein freiwilliger Grund. Termine und Antworten werden spätestens nach einem Jahr automatisch gelöscht.</div>'
+    + '<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;margin:14px 0;"><input type="checkbox" id="pOk" style="margin-top:4px;"> <span>Ich bin mindestens 16 Jahre alt, oder ich bin Erziehungsberechtigte:r der Spielerin oder des Spielers und übernehme die Verantwortung für diese Nutzung.</span></label>'
+    + '<button type="button" id="pOkBtn" disabled style="padding:12px 16px;border-radius:10px;border:none;background:#1e88e5;color:#fff;font-weight:800;cursor:pointer;opacity:.5;">Weiter</button></div>';
+  const cb = ov.querySelector('#pOk'), bt = ov.querySelector('#pOkBtn');
+  cb.onchange = () => { bt.disabled = !cb.checked; bt.style.opacity = cb.checked ? '1' : '.5'; };
+  bt.onclick = () => { try { localStorage.setItem('ac_player_ok', '1'); } catch {} playerRefresh(); };
+}
+
 async function playerAnswer(eventId, status) {
-  let reason = null;
-  if (status === 'no') { reason = prompt('Grund für die Absage (freiwillig, sehen nur deine Trainer:innen):', '') || null; }
+  if (status === 'no') { playerReasonSheet(eventId); return; }
+  await playerSend(eventId, status, null);
+}
+async function playerSend(eventId, status, reason) {
   const { data, error } = await _supabase.rpc('player_respond', { p_token: window._playerTok, p_event: eventId, p_status: status, p_reason: reason });
   if (error || !data) { showToast('Antwort nicht möglich (Frist abgelaufen?)', 'err'); }
   else showToast('Gespeichert');
   await playerRefresh();
+}
+// Absagegrund: Vorschläge oder Freitext (freiwillig, sieht nur der Trainer)
+function playerReasonSheet(eventId) {
+  document.getElementById('pReason')?.remove();
+  const m = document.createElement('div'); m.id = 'pReason';
+  m.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center;';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  const chip = t => '<button type="button" data-r="' + t + '" style="padding:8px 14px;border-radius:20px;border:1.5px solid var(--border,#2a2f38);background:none;color:inherit;font-weight:700;cursor:pointer;">' + t + '</button>';
+  m.innerHTML = '<div style="background:var(--surface,#161a21);color:var(--text,#fff);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:20px;">'
+    + '<div style="font-weight:800;font-size:17px;">Warum sagst du ab?</div>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' + chip('Krank') + chip('Urlaub') + chip('Arbeit') + '</div>'
+    + '<input id="pReasonTxt" maxlength="200" placeholder="Eigener Grund (optional)" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1.5px solid var(--border,#2a2f38);background:transparent;color:inherit;">'
+    + '<div style="font-size:11px;color:var(--text-3);margin-top:4px;">Freiwillig. Sehen nur deine Trainer:innen. Bitte keine Einzelheiten zur Gesundheit.</div>'
+    + '<div style="display:flex;gap:8px;margin-top:12px;"><button type="button" data-act="send" style="flex:1;padding:12px;border-radius:10px;border:none;background:#e53935;color:#fff;font-weight:800;cursor:pointer;">Absagen</button>'
+    + '<button type="button" data-act="cancel" style="padding:12px 16px;border-radius:10px;border:1.5px solid var(--border,#2a2f38);background:none;color:inherit;cursor:pointer;">Zurück</button></div></div>';
+  document.body.appendChild(m);
+  const txt = m.querySelector('#pReasonTxt');
+  m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { txt.value = b.dataset.r; });
+  m.querySelector('[data-act=cancel]').onclick = () => m.remove();
+  m.querySelector('[data-act=send]').onclick = async () => { const r = txt.value.trim() || null; m.remove(); await playerSend(eventId, 'no', r); };
 }
 
 termineBootPlayer();
