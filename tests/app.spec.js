@@ -864,6 +864,32 @@ test('Volleyball: Open Field verschwindet beim Sportartwechsel überall (Reiter,
   expect(errors).toEqual([]);
 });
 
+test('Handy-Leistung: Emoji vor Überschriften werden nur bei neuen Inhalten entfernt, ohne Dauer-Scan der ganzen Seite', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); renderSection();
+    const host = document.getElementById('scontent');
+    const d = document.createElement('h3'); d.textContent = '🏆 Testtitel'; host.appendChild(d); // neu hinzugefügt
+    await new Promise(x => setTimeout(x, 500));
+    const added = d.textContent;
+    const e = document.createElement('h4'); e.textContent = 'Alt'; host.appendChild(e);
+    await new Promise(x => setTimeout(x, 300));
+    e.textContent = '⚽ Geändert'; // Text später geändert
+    await new Promise(x => setTimeout(x, 500));
+    return { added, changed: e.textContent };
+  });
+  expect(r.added).toBe('Testtitel');
+  expect(r.changed).toBe('Geändert');
+  // kein 400-ms-Dauerlauf mehr: Ruhephase ohne Änderungen erzeugt keine langen Aufgaben
+  const long = await page.evaluate(async () => {
+    const lt = []; new PerformanceObserver(l => l.getEntries().forEach(e => lt.push(e.duration))).observe({ entryTypes: ['longtask'] });
+    await new Promise(x => setTimeout(x, 2500));
+    return lt.length;
+  });
+  expect(long).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
