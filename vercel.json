@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/uebungen", "destination": "/api/uebungen" },
     { "source": "/uebungen/:slug", "destination": "/api/uebung?slug=:slug" },
+    { "source": "/kalender/:tok.ics", "destination": "/api/kalender?tok=:tok" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/robots.txt", "destination": "/api/robots" }
   ]
