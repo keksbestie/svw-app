@@ -362,7 +362,7 @@ function renderSection(){
         <div class="hero-body">
           <div class="hero-lbl">${i18nText("cat.section","Abschnitt")} ${_secNum(activeSec)}</div>
           <div class="hero-title">${s.name}</div>
-          <div class="hero-desc" id="heroDesc">${desc?esc(desc):`<em style="opacity:.45">${esc(i18nText("cat.no_text","Noch kein Text. Admins können diesen über „Bearbeiten“ hinzufügen."))}</em>`}</div>
+          <div class="hero-desc" id="heroDesc">${desc?esc(desc):`<em style="opacity:.45">${esc(i18nText("cat.no_text","Noch kein Text. Admin:innen können diesen über „Bearbeiten“ hinzufügen."))}</em>`}</div>
           <button class="hero-tog" id="heroTog" onclick="toggleDesc()" style="display:none;">${i18nText("cat.more","▼ Mehr")}</button>
         </div>
         <button class="hero-edit-btn" onclick="openDescMod(${activeSec})">${i18nText("cat.edit","✏️ Bearbeiten")}</button>

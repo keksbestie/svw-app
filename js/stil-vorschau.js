@@ -190,7 +190,7 @@
     });
   }
 
-  /* Eigenes Vereinslogo schwebt gross in der Mitte hinter dem Rad, wenn der Trainer einem Verein angehört */
+  /* Eigenes Vereinslogo schwebt gross in der Mitte hinter dem Rad, wenn die:der Trainer:in einem Verein angehört */
   function ensureClubMark() {
     var w = wrap(); if (!w) return;
     var url = (typeof clubLogoUrl !== 'undefined' && typeof currentClub !== 'undefined' && currentClub) ? clubLogoUrl : null;
