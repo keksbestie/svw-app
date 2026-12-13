@@ -147,6 +147,8 @@ function trainingStart(kind, id) {
     if (e) { name = e.name || (e.plan && e.plan.name) || 'Training'; lanes = (e.plan && e.plan.lanes) || []; }
   }
   const items = _trnBuild(lanes);
+  // Namen der Spieler:innen gibt es nur im Arbeitsspeicher des aktuellen Plans im Planer (aus Datenschutzgründen nie gespeichert)
+  if (kind === 'now' && typeof _playerNamesText === 'function') items.forEach(x => { x.names = _playerNamesText(x.ex.id, x.si, x.ex); });
   if (!items.length) { if (typeof showToast === 'function') showToast('In diesem Plan sind keine Übungen.', 'err'); return; }
   _trn = { name: name || 'Training', items, i: -1 }; // -1 = Übersichtsseite vor der ersten Übung
   _trnOpen();
@@ -193,7 +195,8 @@ function _trnRender() {
     '<h1 class="trn-name">' + _trnEsc(ex.name) + '</h1>' +
     '<div class="trn-meta">' + (dur ? '<span>⏱ ' + _trnEsc(dur) + (/^\d+$/.test(String(dur)) ? ' Min.' : '') + '</span>' : '') + (pl ? '<span>👥 ' + _trnEsc(pl) + '</span>' : '') + (dif ? '<span>' + _trnEsc(dif) + '</span>' : '') + '</div>' +
     (_trnImgUrl(ex) ? '<button type="button" class="trn-img" onclick="trainingZoomOpen()" aria-label="Bild vergrößern"><img alt="' + _trnEsc(ex.name) + '"><span class="trn-img-hint">Tippen zum Vergrößern</span></button>' : '') +
-    (item.notes ? '<div class="trn-note"><strong>Notiz:</strong> ' + _trnEsc(item.notes) + '</div>' : '') +
+    (item.notes ? '<div class="trn-note"><strong>Notiz:</strong> ' + _trnEsc(item.notes).replace(/\n/g, '<br>') + '</div>' : '') +
+    (x.names ? '<div class="trn-note trn-pl"><strong>Spieler:innen:</strong> ' + _trnEsc(x.names) + '</div>' : '') +
     (ex.desc ? '<div class="trn-desc">' + _trnEsc(ex.desc).replace(/\n/g, '<br>') + '</div>' : '') +
     (ex.material ? '<div class="trn-mat"><strong>Material:</strong> ' + _trnEsc(ex.material) + '</div>' : '');
   const im = body.querySelector('.trn-img img'); if (im) _trnLoadImg(im, _trnImgUrl(ex));
@@ -252,7 +255,7 @@ function _trnRenderOverview() {
     '<h2 class="trn-oh">Geplante Übungen</h2>' +
     '<ol class="trn-list">' + _trn.items.map((x, i) => {
       const d = x.item.duration != null ? x.item.duration : x.ex.duration;
-      return '<li><button type="button" onclick="trainingGoTo(' + i + ')"><span class="trn-li-n">' + (i + 1) + '</span><span class="trn-li-t">' + _trnEsc(x.ex.name) + '</span>' + (d ? '<span class="trn-li-d">' + _trnEsc(d) + (/^\d+$/.test(String(d)) ? ' Min.' : '') + '</span>' : '') + '</button></li>';
+      return '<li><button type="button" onclick="trainingGoTo(' + i + ')"><span class="trn-li-n">' + (i + 1) + '</span><span class="trn-li-t">' + _trnEsc(x.ex.name) + (x.item.notes ? ' <span class="trn-li-i" title="Notiz vorhanden">📝</span>' : '') + (x.names ? ' <span class="trn-li-i" title="Spieler:innen eingeteilt">👤</span>' : '') + '</span>' + (d ? '<span class="trn-li-d">' + _trnEsc(d) + (/^\d+$/.test(String(d)) ? ' Min.' : '') + '</span>' : '') + '</button></li>';
     }).join('') + '</ol>';
   body.scrollTop = 0;
   document.getElementById('trnPrev').disabled = true;

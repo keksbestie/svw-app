@@ -1063,6 +1063,33 @@ test('Material-Liste je Sportart: Volleyball ohne Tore und Rebounder, mit Ballko
   expect(errors).toEqual([]);
 });
 
+test('Trainingsmodus: Notizen und Spieler:innen-Zuteilung aus dem Plan erscheinen bei der Übung und in der Übersicht', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const pl = (c, l) => ({ type: 'player', x: 10, y: 10, color: c, label: l });
+    exercises = [
+      { id: 'n1', name: 'Mit Namen', section: 1, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [pl('#e53935', '1'), pl('#e53935', '2')], desc: '', duration: '10' },
+      { id: 'n2', name: 'Ohne alles', section: 4, status: 'approved', sport: 'fussball', tags: [], desc: '', duration: '5' }
+    ];
+    currentPlan = { name: 'Heute', lanes: [[], [{ id: 'n1', notes: 'Erst langsam, dann Tempo' }], [], [], [{ id: 'n2' }], []] };
+    planPlayerNames = { 'n1|1': { '#e53935|1|1': 'Mia', '#e53935|2|1': 'Jonas' } };
+    trainingStart('now');
+    const ov = Array.from(document.querySelectorAll('.trn-list li')).map(li => li.textContent.replace(/\s+/g, ' ').trim());
+    trainingStep(1);
+    const first = document.getElementById('trnBody').textContent.replace(/\s+/g, ' ');
+    trainingStep(1);
+    const second = document.getElementById('trnBody').textContent.replace(/\s+/g, ' ');
+    trainingConfirm(true);
+    return { ov, first, second };
+  });
+  expect(r.ov[0]).toContain('📝'); expect(r.ov[0]).toContain('👤'); expect(r.ov[1]).not.toContain('📝'); expect(r.ov[1]).not.toContain('👤');
+  expect(r.first).toContain('Notiz: Erst langsam, dann Tempo');
+  expect(r.first).toContain('Spieler:innen: 1 Mia, 2 Jonas');
+  expect(r.second).not.toContain('Notiz:'); expect(r.second).not.toContain('Spieler:innen:');
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
