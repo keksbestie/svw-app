@@ -890,6 +890,55 @@ test('Handy-Leistung: Emoji vor Überschriften werden nur bei neuen Inhalten ent
   expect(errors).toEqual([]);
 });
 
+test('Trainingsmodus: Plan wählen, Übungen groß, Bild vergrößern, nur über Beenden verlassen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    exercises = [
+      { id: 'a1', name: 'Passdreieck', section: 1, status: 'approved', sport: 'fussball', tags: [], desc: 'Passen im Dreieck', players: '6', duration: '10', difficulty: 'Leicht', material: 'Hütchen', image: 'icons/sport-fussball.png' },
+      { id: 'a2', name: 'Abschlussspiel 4:4', section: 4, status: 'approved', sport: 'fussball', tags: [], desc: 'Spielen', players: '8', duration: '20', image: '' }
+    ];
+    savedPlans = [{ id: 'p1', name: 'Dienstag U13', sport: 'fussball', date: '01.01.2027', lanes: [[], [{ id: 'a1', notes: 'Auf Tempo achten' }], [], [], [{ id: 'a2' }], []] }];
+    const todayISO = (() => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); })();
+    calEntries = [{ id: 'c1', entry_date: todayISO, name: 'Heute Training', sport: 'fussball', plan: { name: 'Heute Training', lanes: [[], [{ id: 'a1' }], [], [], [], []] } }];
+    loadCalendarEntries = async () => true; // keine Datenbank im Test
+    goPage('training');
+    await new Promise(r => setTimeout(r, 400));
+    const nav = Array.from(document.querySelectorAll('.bnav-item')).map(b => b.getAttribute('data-page') || b.id);
+    const rows = Array.from(document.querySelectorAll('.trn-row')).map(b => b.querySelector('.trn-row-title').textContent + '|' + b.querySelector('.trn-badge')?.textContent);
+    trainingStart('saved', 'p1');
+    const mode = !!document.getElementById('trainingMode');
+    const first = document.querySelector('.trn-name').textContent + '|' + document.getElementById('trnCount').textContent + '|' + (document.querySelector('.trn-note')?.textContent || '');
+    trainingZoomOpen(); const zoomOpen = document.getElementById('trnZoom').style.display;
+    closeOpenLayers(); // Zurück-Taste: erst Zoom zu
+    const zoomAfterBack = document.getElementById('trnZoom').style.display;
+    closeOpenLayers(); // dann Rückfrage, Modus bleibt
+    const confirmShown = document.getElementById('trnConfirm').style.display, stillThere = !!document.getElementById('trainingMode');
+    trainingConfirm(false);
+    trainingStep(1);
+    const second = document.querySelector('.trn-name').textContent + '|' + document.getElementById('trnCount').textContent + '|' + document.getElementById('trnNext').textContent;
+    trainingStep(1); // „Fertig“ fragt nach
+    const finishAsks = document.getElementById('trnConfirm').style.display;
+    trainingConfirm(true);
+    return { nav, rows, mode, first, zoomOpen, zoomAfterBack, confirmShown, stillThere, second, finishAsks, closed: !document.getElementById('trainingMode'), active: window._trainingActive, onTraining: document.getElementById('page-training').classList.contains('active') };
+  });
+  expect(r.nav).toEqual(['home', 'handbook', 'planner', 'training', 'bnavMore']);
+  expect(r.rows[0]).toBe('Heute Training|Heute');
+  expect(r.rows.some(x => x.startsWith('Dienstag U13'))).toBe(true);
+  expect(r.mode).toBe(true);
+  expect(r.first).toBe('Passdreieck|Übung 1 von 2|Notiz: Auf Tempo achten');
+  expect(r.zoomOpen).toBe('flex');
+  expect(r.zoomAfterBack).toBe('none');
+  expect(r.confirmShown).toBe('flex');
+  expect(r.stillThere).toBe(true);
+  expect(r.second).toBe('Abschlussspiel 4:4|Übung 2 von 2|Fertig ✓');
+  expect(r.finishAsks).toBe('flex');
+  expect(r.closed).toBe(true);
+  expect(r.active).toBe(false);
+  expect(r.onTraining).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
