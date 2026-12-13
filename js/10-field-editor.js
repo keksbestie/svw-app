@@ -2,7 +2,7 @@
 // MODUL: FELDDIAGRAMM-EDITOR (HAUPT-CANVAS)
 // ══════════════════════════════════════════════════════════════════
 // Enthält: den Canvas-basierten Editor zum Zeichnen von taktischen
-// Felddiagrammen (Spieler, Bälle, Pfeile, Tore, Material-Symbole) -
+// Felddiagrammen (Spieler:innen, Bälle, Pfeile, Tore, Material-Symbole) -
 // genutzt im Übung-Anlegen-Modal.
 // ══════════════════════════════════════════════════════════════════
 // ══════════════════════════════════════════════════════

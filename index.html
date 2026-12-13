@@ -222,7 +222,7 @@
   <div id="clubLogoBg" aria-hidden="true" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;"></div>
   <!-- Topbar inside overlay -->
   <div class="home-topbar" id="homeTopbar">
-    <p class="home-motto" style="margin:0;position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 140px);pointer-events:none;" data-i18n="home.und_wenn_es_einem_kind_einer">und wenn es einem Kind, einer Spielerin, einem Coach oder Betreuer geholfen hat … dann hat sich die ganze Mühe gelohnt</p>
+    <p class="home-motto" style="margin:0;position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 140px);pointer-events:none;" data-i18n="home.und_wenn_es_einem_kind_einer">und wenn es einem Kind, einer Spielerin, einem Coach oder einer Betreuungsperson geholfen hat … dann hat sich die ganze Mühe gelohnt</p>
     <div class="lang-sel" id="homeLangSel">
       <button class="lang-btn" onclick="toggleLangDrop('home')" id="homeLangBtn" style="padding:7px 14px;background:#fff;color:#1a2b1c;border:none;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;letter-spacing:.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;gap:5px;">
         <span id="homeLangFlag">🇩🇪</span>
@@ -792,7 +792,7 @@
           <li data-i18n="rev_can_4">Deine Sportarten nutzen, auch wenn sie für andere noch gesperrt sind, weil im Katalog noch Übungen fehlen.</li>
         </ul>
         <div class="rev-card-label" data-i18n="rev_cant_label">Das gehört nicht dazu</div>
-        <p class="rev-card-text" data-i18n="rev_cant">Übungen direkt im Katalog anlegen, ändern oder löschen sowie Rollen vergeben können nur Admins.</p>
+        <p class="rev-card-text" data-i18n="rev_cant">Übungen direkt im Katalog anlegen, ändern oder löschen sowie Rollen vergeben können nur Admin:innen.</p>
       </div>
       <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
         <div class="fsec" style="margin-top:0;" data-i18n="account.benutzerdaten">Benutzerdaten</div>
@@ -1376,7 +1376,11 @@
         <button id="obNextBtn" onclick="obNext()" style="flex:2;padding:11px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;letter-spacing:.4px;cursor:pointer;">Weiter →</button>
       </div>
       <!-- Letzter Slide: Tour-Option -->
-      <button id="obTourBtn" onclick="closeOnboarding();startTour();" style="display:none;width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;">Geführte Tour starten</button>
+      <div id="obTourBtn" style="display:none;width:100%;flex-direction:column;gap:8px;">
+        <button onclick="closeOnboarding();startTour('basic');" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--accent);background:none;color:var(--accent); font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;" data-i18n="onboardingOver.tour_grundlagen">Grundlagen zeigen (kurz)</button>
+        <button onclick="closeOnboarding();startTour('full');" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--accent);background:none;color:var(--accent); font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;" data-i18n="onboardingOver.tour_voll">Ausführliche Tour (alle Funktionen)</button>
+        <div style="font-size:11px;color:var(--text-3);text-align:center;line-height:1.5;" data-i18n="onboardingOver.tour_hinweis">Bei „Grundlagen“ entdeckst du den Rest selbst, das Hilfecenter hilft dir dabei.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1480,7 +1484,7 @@
       <div class="hq-icon" style="background:#006064;" id="qhEditorIcon">⚽</div>
       <div class="hq-body">
         <div class="hq-title" data-i18n="helpOverlay.felddiagramm_editor">Felddiagramm-Editor</div>
-        <div class="hq-text" id="qhEditor">Spieler, Bälle, Tore, Material und Wege (Pass, Lauf, Dribbling, Schuss – auch geschwungen) auf dem Feld platzieren. Raster (⛶) für gleichmäßige Abstände. Strg+C/V kopieren, Strg+Z rückgängig.</div>
+        <div class="hq-text" id="qhEditor">Spieler:innen, Bälle, Tore, Material und Wege (Pass, Lauf, Dribbling, Schuss – auch geschwungen) auf dem Feld platzieren. Raster (⛶) für gleichmäßige Abstände. Strg+C/V kopieren, Strg+Z rückgängig.</div>
       </div>
       <div class="hq-arrow">›</div>
     </div>
@@ -1512,11 +1516,29 @@
       <div class="hq-arrow">›</div>
     </div>
 
+    <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('plan')">
+      <div class="hq-icon" style="background:#0d3b6e;">📅</div>
+      <div class="hq-body">
+        <div class="hq-title" data-i18n="hilfe27.q_termine_titel">Termine &amp; Zu-/Absage</div>
+        <div class="hq-text" data-i18n="hilfe27.q_termine_text">Termine anlegen, Spieler:innen sagen per Link zu oder ab, ganz ohne Konto. Du siehst sofort, wer dabei ist.</div>
+      </div>
+      <div class="hq-arrow">›</div>
+    </div>
+
+    <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('plan')">
+      <div class="hq-icon" style="background:#0d3b6e;">📱</div>
+      <div class="hq-body">
+        <div class="hq-title" data-i18n="hilfe27.q_training_titel">Trainingsmodus</div>
+        <div class="hq-text" data-i18n="hilfe27.q_training_text">Am Handy auf dem Platz: Übersicht mit Material, dann eine Übung pro Seite, mit Stoppuhr und Teamzähler. Geht auch ohne Internet.</div>
+      </div>
+      <div class="hq-arrow">›</div>
+    </div>
+
     <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('kader')">
       <div class="hq-icon" style="background:#1a3a5c;">🃏</div>
       <div class="hq-body">
         <div class="hq-title" data-i18n="hilfe26.q_spielerkarten_titel">Spielerkarten</div>
-        <div class="hq-text" data-i18n="hilfe26.q_spielerkarten_text">Jeder Spieler im Kader ist eine Karte. Antippen dreht sie um (Notizen), dort kannst du sie auch drucken. Es ist immer nur eine Karte umgedreht.</div>
+        <div class="hq-text" data-i18n="hilfe26.q_spielerkarten_text">Jede:r Spieler:in im Kader ist eine Karte. Antippen dreht sie um (Notizen), dort kannst du sie auch drucken. Es ist immer nur eine Karte umgedreht.</div>
       </div>
       <div class="hq-arrow">›</div>
     </div>
@@ -1553,6 +1575,15 @@
       <div class="hq-body">
         <div class="hq-title" data-i18n="hilfe26.q_belegung_titel">Platzbelegung</div>
         <div class="hq-text" data-i18n="hilfe26.q_belegung_text">Im Verein planen, wer wann auf welchem Platz oder in welcher Halle trainiert oder spielt. Freie Plätze suchen, Sperrzeiten und Überschneidungen im Blick.</div>
+      </div>
+      <div class="hq-arrow">›</div>
+    </div>
+
+    <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('verein')">
+      <div class="hq-icon" style="background:#1a3a5c;">👥</div>
+      <div class="hq-body">
+        <div class="hq-title" data-i18n="hilfe27.q_mannschaften_titel">Mannschaften</div>
+        <div class="hq-text" data-i18n="hilfe27.q_mannschaften_text">Im Verein hat jede Mannschaft Jahrgang, Stufe und Trainerzugänge. Basic + 1 Zugang, Advanced 2.</div>
       </div>
       <div class="hq-arrow">›</div>
     </div>
@@ -1623,11 +1654,11 @@
         <div class="help-card-title" data-i18n="helpOverlay.aufbau_einer_einheit_nach_de">Aufbau einer Einheit nach der Trainingsphilosophie Deutschland</div>
         <p class="help-card-text" data-i18n="helpOverlay.der_dfb_schlagt_fur_kinder_u">Der DFB schlägt für Kinder- und Jugendfußball eine feste Struktur vor (Fußball). Sie lässt sich gut mit den Abschnitten der App abbilden. Die Übungen mit Quellenangabe „Trainingsphilosophie Deutschland“ im Katalog folgen dieser Idee.</p>
         <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.aktivierung_ca_15_min">Aktivierung (ca. 15 Min):</strong> Dribbeln, Fintieren, Fangspiele mit vielen Wiederholungen und wenig Standzeit → Abschnitt <em data-i18n="submit.warm_up">Warm Up</em></span></div>
-        <div class="help-step"><span class="help-num">2</span><span><strong data-i18n="helpOverlay.spielblock_1_ca_30_min">Spielblock 1 (ca. 30 Min):</strong> kleine Spielformen 1 gegen 1 bis 4 gegen 4 auf mehreren Feldern, mehrmals 3–4 Minuten netto pro Spieler → <em data-i18n="submit.hauptteil">Hauptteil</em></span></div>
+        <div class="help-step"><span class="help-num">2</span><span><strong data-i18n="helpOverlay.spielblock_1_ca_30_min">Spielblock 1 (ca. 30 Min):</strong> kleine Spielformen 1 gegen 1 bis 4 gegen 4 auf mehreren Feldern, mehrmals 3–4 Minuten netto pro Spieler:in → <em data-i18n="submit.hauptteil">Hauptteil</em></span></div>
         <div class="help-step"><span class="help-num">3</span><span><strong data-i18n="helpOverlay.zwischenblock_ca_15_min">Zwischenblock (ca. 15 Min):</strong> Technik und Athletik gezielt üben, z. B. Torschuss, Flanken, Kopfball, Sprints → <em data-i18n="submit.hinfuhrung">Hinführung</em></span></div>
         <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.spielblock_2_ca_30_min">Spielblock 2 (ca. 30 Min):</strong> noch einmal kleine Spielformen auf mehreren Feldern → <em data-i18n="submit.hauptteil">Hauptteil</em> oder <em data-i18n="submit.abschlussspiel">Abschlussspiel</em></span></div>
-        <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.nettospielzeit_im_blick_beha">Nettospielzeit im Blick behalten:</strong> Richtwert laut DFB mindestens 48 Minuten pro Woche und Spieler (U8 bis U16), ab U17 mindestens 32 Minuten. Mindestens zwei solcher Einheiten pro Woche werden empfohlen.</span></div>
-        <div class="help-step"><span class="help-num">6</span><span><strong data-i18n="helpOverlay.leitgedanke">Leitgedanke:</strong> Freude, Intensität und Wiederholung für jeden Spieler. Gutes Training muss nicht kompliziert sein, Detailcoaching ist nicht nötig. Die Altersgrenzen der Formen: Bambini bis 2 gegen 2, F-Junioren bis 3 + TW, E-Junioren bis 4 + TW.</span></div>
+        <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.nettospielzeit_im_blick_beha">Nettospielzeit im Blick behalten:</strong> Richtwert laut DFB mindestens 48 Minuten pro Woche und Spieler:in (U8 bis U16), ab U17 mindestens 32 Minuten. Mindestens zwei solcher Einheiten pro Woche werden empfohlen.</span></div>
+        <div class="help-step"><span class="help-num">6</span><span><strong data-i18n="helpOverlay.leitgedanke">Leitgedanke:</strong> Freude, Intensität und Wiederholung für jede:n Spieler:in. Gutes Training muss nicht kompliziert sein, Detailcoaching ist nicht nötig. Die Altersgrenzen der Formen: Bambini bis 2 gegen 2, F-Junioren bis 3 + TW, E-Junioren bis 4 + TW.</span></div>
         <p class="help-card-text" style="font-size:11px;opacity:.7;" data-i18n="helpOverlay.inhalt_nach_der_trainingsphi">Inhalt nach der „Trainingsphilosophie Deutschland“ des DFB (2024), in eigenen Worten. AssistCoach ist ein unabhängiges Angebot und steht in keiner Verbindung zum DFB.</p>
       </div>
     </div>
@@ -1641,7 +1672,7 @@
         <div class="help-step"><span class="help-num">2</span><span>Text eintragen und <strong data-i18n="planner.speichern">Speichern</strong>; mit „Notiz löschen" entfernst du sie wieder</span></div>
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.die_notiz_steht_im_plan_unte">Die Notiz steht im Plan unter der Übung und im Ausdruck/PDF</span></div>
         <div class="help-step"><span class="help-num">4</span><span data-i18n="helpOverlay.notizen_sind_privat_beim_ver">Notizen sind privat: Beim Veröffentlichen eines Plans werden sie nicht mitgeschickt</span></div>
-        <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.spieler_benennen">👤 Spieler benennen:</strong> Übungen enthalten nur Nummern und Farben der Spieler (keine Namen im Katalog). Im Trainingsplan gibst du den Spielern einer Übung eigene Namen – eintippen oder aus dem Kader wählen. Die Namen gelten <strong data-i18n="helpOverlay.nur_fur_diese_eine_einheit">nur für diese eine Einheit</strong>: Sie stehen im Plan und im Ausdruck, werden aber <strong data-i18n="helpOverlay.nie_gespeichert">nie gespeichert</strong> (auch nicht im Kalender) und können nicht veröffentlicht werden. Nach dem Schließen der App oder dem Laden eines anderen Plans sind sie weg</span></div>
+        <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.spieler_benennen">👤 Spieler:in benennen:</strong> Übungen enthalten nur Nummern und Farben der Spieler:innen (keine Namen im Katalog). Im Trainingsplan gibst du den Spieler:innen einer Übung eigene Namen – eintippen oder aus dem Kader wählen. Die Namen gelten <strong data-i18n="helpOverlay.nur_fur_diese_eine_einheit">nur für diese eine Einheit</strong>: Sie stehen im Plan und im Ausdruck, werden aber <strong data-i18n="helpOverlay.nie_gespeichert">nie gespeichert</strong> (auch nicht im Kalender) und können nicht veröffentlicht werden. Nach dem Schließen der App oder dem Laden eines anderen Plans sind sie weg</span></div>
       </div>
     </div>
 
@@ -1655,6 +1686,33 @@
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.tag_antippen_einheiten_des_t">Tag antippen → Einheiten des Tages; Einheit antippen → ganzer Plan mit Übungen, Zeiten, Trainer:innen und Notizen</span></div>
         <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.im_trainingsplan_offnen">Im Trainingsplan öffnen</strong> lädt die Einheit zum Weiterarbeiten; <strong data-i18n="helpOverlay.kopie_fur_neuen_tag">Kopie für neuen Tag</strong> legt sie an einem anderen Datum noch einmal ab; <strong data-i18n="helpOverlay.loschen">Löschen</strong> entfernt sie</span></div>
         <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.der_kalendereintrag_ist_eine">Der Kalendereintrag ist eine Kopie vom Zeitpunkt des Speicherns – spätere Änderungen am Plan verändern ihn nicht</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="plan" data-tags="termine zusage absage zusagen termin einladung antwort frist mindestens wiederholen training spiel turnier kalender">
+      <div class="help-card-icon" style="background:#0d3b6e;">📅</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.te_titel">Termine mit Zu-/Absage</div>
+        <p class="help-card-text" data-i18n="hilfe27.te_intro">Lege Termine für dein Team an. Die Spieler:innen sagen per Link zu oder ab, du siehst sofort, wer dabei ist.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.te_s1">Kalender öffnen, einen Tag antippen und „+ Termin“ wählen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.te_s2">Art wählen (Training, Spiel, Turnier, Sonstiges), Titel, Zeit und Treffpunkt eintragen</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.te_s3">Optional: wer eingeladen ist, bis wann man zusagen kann, wie viele mindestens kommen sollen und ob der Termin jede Woche wiederholt wird</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.te_s4">Im Kalender steht pro Termin, wie viele zugesagt, abgesagt, „vielleicht“ gesagt oder noch nicht geantwortet haben. Kommen zu wenige, warnt dich die App</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.te_s5">Termin antippen: Du siehst die Antworten samt Gründen, kannst Antworten für Spieler:innen eintragen und den Termin ändern oder löschen (bei Reihen die ganze Reihe)</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="plan" data-tags="training trainingsmodus handy platz stoppuhr teamzähler material übersicht vollbild offline beenden">
+      <div class="help-card-icon" style="background:#0d3b6e;">📱</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.tm_titel">Trainingsmodus am Handy</div>
+        <p class="help-card-text" data-i18n="hilfe27.tm_intro">Auf dem Platz die Übungen groß lesbar durchgehen, eine Übung pro Seite, auch ohne Internet.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.tm_s1">Am Handy in der unteren Leiste „Training“ antippen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.tm_s2">Plan wählen: geplante Trainings der nächsten Tage (heute ist hervorgehoben), der aktuelle Plan aus dem Planer oder ein gespeicherter Plan</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.tm_s3">Zuerst kommt die Übersicht: das Material für das ganze Training (zusammengefasst, Mengen addiert) und alle Übungen kurz mit Dauer. Antippen springt zur Übung, „Los geht’s“ startet bei der ersten</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.tm_s4">Eine Übung pro Seite: mit Wischen oder „Weiter“ blätterst du. Bild antippen zum Vergrößern, mit zwei Fingern zoomen. Der Bildschirm bleibt an</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.tm_s5">Fußball und Volleyball: Stoppuhr und Teamzähler je Übung. Die Teams sind die verschiedenen Spielerfarben im Felddiagramm (mindestens 2), die Punkte änderst du von Hand. Nichts wird gespeichert</span></div>
+        <div class="help-step"><span class="help-num">6</span><span data-i18n="hilfe27.tm_s6">Verlassen nur mit „Beenden“ und Rückfrage. Die Zurück-Taste schließt erst das Bild, dann fragt sie nach. Pläne, Bilder und geplante Trainings werden vorher zwischengespeichert, so geht es auch ohne Internet</span></div>
       </div>
     </div>
 
@@ -1722,9 +1780,9 @@
         <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.feldtyp">Feldtyp</strong> wählen – die verfügbaren Formationen passen sich automatisch an</span></div>
         <div class="help-step"><span class="help-num">2</span><span><strong data-i18n="helpOverlay.aufst_button">„Aufst."-Button</strong> in der Toolbar klicken → Panel öffnet sich</span></div>
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.formation_aus_dem_dropdown_w">Formation aus dem Dropdown wählen (z.B. 4-4-2, 4-3-3 …)</span></div>
-        <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.heim">Heim</strong> (blau), <strong data-i18n="helpOverlay.gast">Gast</strong> (rot) oder <strong data-i18n="helpOverlay.beide">Beide</strong> wählen → Spieler werden platziert</span></div>
-        <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.neue_aufstellung_wahlen_erse">Neue Aufstellung wählen → ersetzt die vorherigen Spieler automatisch</span></div>
-        <div class="help-step"><span class="help-num">6</span><span data-i18n="helpOverlay.einzelne_spieler_danach_frei">Einzelne Spieler danach frei verschieben oder löschen</span></div>
+        <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.heim">Heim</strong> (blau), <strong data-i18n="helpOverlay.gast">Gast</strong> (rot) oder <strong data-i18n="helpOverlay.beide">Beide</strong> wählen → Spieler:innen werden platziert</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.neue_aufstellung_wahlen_erse">Neue Aufstellung wählen → ersetzt die vorherigen Spieler:innen automatisch</span></div>
+        <div class="help-step"><span class="help-num">6</span><span data-i18n="helpOverlay.einzelne_spieler_danach_frei">Einzelne Spieler:innen danach frei verschieben oder löschen</span></div>
         <div class="help-pill-row" style="margin-top:8px;">
           <span class="help-pill" data-i18n="helpOverlay.vollfeld_11v11">Vollfeld: 11v11</span><span class="help-pill" data-i18n="helpOverlay.halbfeld_11v11">Halbfeld: 11v11</span><span class="help-pill" data-i18n="helpOverlay.kleinfeld_9v9_7v7">Kleinfeld: 9v9 / 7v7</span>
         </div>
@@ -1757,9 +1815,9 @@
         <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.feldtyp">Feldtyp</strong> wählen (Vollfeld oder Halbfeld)</span></div>
         <div class="help-step"><span class="help-num">2</span><span><strong data-i18n="helpOverlay.aufst_button">„Aufst."-Button</strong> in der Toolbar klicken → Panel öffnet sich</span></div>
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.aufstellung_wahlen_z_b_6er_g">Aufstellung wählen (z.B. 6er-Grundposition, 5-1, 4-2)</span></div>
-        <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.heim">Heim</strong> (weiß), <strong data-i18n="helpOverlay.gast">Gast</strong> (rot) oder <strong data-i18n="helpOverlay.beide">Beide</strong> wählen → Spieler werden platziert</span></div>
-        <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.neue_aufstellung_wahlen_erse">Neue Aufstellung wählen → ersetzt die vorherigen Spieler automatisch</span></div>
-        <div class="help-step"><span class="help-num">6</span><span data-i18n="helpOverlay.einzelne_spieler_danach_frei_2">Einzelne Spieler danach frei verschieben – Libero (gelb) manuell kennzeichnen</span></div>
+        <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.heim">Heim</strong> (weiß), <strong data-i18n="helpOverlay.gast">Gast</strong> (rot) oder <strong data-i18n="helpOverlay.beide">Beide</strong> wählen → Spieler:innen werden platziert</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.neue_aufstellung_wahlen_erse">Neue Aufstellung wählen → ersetzt die vorherigen Spieler:innen automatisch</span></div>
+        <div class="help-step"><span class="help-num">6</span><span data-i18n="helpOverlay.einzelne_spieler_danach_frei_2">Einzelne Spieler:innen danach frei verschieben – Libero (gelb) manuell kennzeichnen</span></div>
         <div class="help-pill-row" style="margin-top:8px;">
           <span class="help-pill" data-i18n="helpOverlay.vollfeld_6v6">Vollfeld: 6v6</span><span class="help-pill" data-i18n="helpOverlay.halbfeld_6er_halfte">Halbfeld: 6er-Hälfte</span><span class="help-pill" data-i18n="helpOverlay.beach_2v2">Beach: 2v2</span>
         </div>
@@ -1915,7 +1973,7 @@
         <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe26.dk_s2">„Meine Übung verbessern“ bringt dich zurück zur Eingabe</span></div>
         <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe26.dk_s3">„Ist etwas anderes, weil …“: Schreibe kurz, was anders ist (Pflicht), dann reichst du sie trotzdem ein</span></div>
         <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe26.dk_s4">In der Übungsansicht zeigt „Ähnliche Übungen“ passende Alternativen und Varianten</span></div>
-        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe26.dk_s5">Admins sehen die Gegenüberstellung und können als Variante freigeben, zusammenführen oder ablehnen</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe26.dk_s5">Admin:innen sehen die Gegenüberstellung und können als Variante freigeben, zusammenführen oder ablehnen</span></div>
       </div>
     </div>
 
@@ -1993,8 +2051,8 @@
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.klick_auf_name_mein_bereich">Klick auf Name → „Mein Bereich" oder „Abmelden"</span></div>
         <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.mein_bereich">Mein Bereich:</strong> eigene Übungen mit Status (In Prüfung / Freigegeben)</span></div>
         <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.mein_bereich">Mein Bereich:</strong> eingereichte Trainingspläne verwalten &amp; zurückziehen</span></div>
-        <div class="help-step"><span class="help-num">6</span><span><em data-i18n="helpOverlay.app_admins">App-Admins:</em> Im „Mein Account" gibt es den Tab <strong data-i18n="helpOverlay.trainer_innen">„Trainer:innen"</strong> – Nutzer:innen per E-Mail suchen, nach Admins / Reviewer / Vereinsadmins / Trainer:innen filtern, Rechte vergeben und die Liste ein- und ausklappen</span></div>
-        <div class="help-step"><span class="help-num">7</span><span><strong data-i18n="helpOverlay.konto_loschen">Konto löschen:</strong> Mein Account → Profil → roter Block „Konto löschen". Entfernt Login, Kader, Pläne und Bewertungen dauerhaft; eingereichte Übungen und Pläne bleiben anonym erhalten. Vereinsadmins müssen vorher die Admin-Rolle übergeben oder den Verein löschen</span></div>
+        <div class="help-step"><span class="help-num">6</span><span><em data-i18n="helpOverlay.app_admins">App-Admins:</em> Im „Mein Account" gibt es den Tab <strong data-i18n="helpOverlay.trainer_innen">„Trainer:innen"</strong> – Nutzer:innen per E-Mail suchen, nach Admin:innen / Reviewer:innen / Vereinsadmin:innen / Trainer:innen filtern, Rechte vergeben und die Liste ein- und ausklappen</span></div>
+        <div class="help-step"><span class="help-num">7</span><span><strong data-i18n="helpOverlay.konto_loschen">Konto löschen:</strong> Mein Account → Profil → roter Block „Konto löschen". Entfernt Login, Kader, Pläne und Bewertungen dauerhaft; eingereichte Übungen und Pläne bleiben anonym erhalten. Vereinsadmin:innen müssen vorher die Admin-Rolle übergeben oder den Verein löschen</span></div>
       </div>
     </div>
 
@@ -2051,6 +2109,20 @@
     </div>
 
     <!-- Langzeitplanung -->
+    <div class="help-card" data-area="verein" data-tags="mannschaft mannschaften team stufe trainerzugang zugang einladungslink jahrgang verschieben basic advanced admin spieler">
+      <div class="help-card-icon" style="background:#1a3a5c;">👥</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.mn_titel">Mannschaften &amp; Trainerzugänge</div>
+        <p class="help-card-text" data-i18n="hilfe27.mn_intro">Im Verein hat jede Mannschaft einen Namen, einen Jahrgang und eine Stufe. Die Stufe gilt für alle Trainer:innen der Mannschaft.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.mn_s1">Vereinsleitung: Im Tab „Mein Verein“ bei „Mannschaften“ eine neue Mannschaft mit „+ Mannschaft“ anlegen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.mn_s2">Pro Mannschaft wählst du die Stufe: Basic + hat einen Trainer:innen-Zugang, Advanced zwei. Für den zweiten Zugang gibt es einen eigenen Einladungslink</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.mn_s3">Einladungslink kopieren und an die Trainer:innen schicken. „Entfernen“ gibt einen Zugang wieder frei, vergeben werden kann er nur einmal pro Monat neu</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.mn_s4">Den Jahrgang ändern verschiebt die ganze Mannschaft. Die Spieler:innen bleiben bei ihren Trainer:innen</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.mn_s5">Die Vereinsleitung sieht alle Mannschaften, aber keine Spieler:innen. Die sehen nur die Trainer:innen der Mannschaft</span></div>
+        <div class="help-step"><span class="help-num">6</span><span data-i18n="hilfe27.mn_s6">Trainer:innen können einzelne Spieler:innen in „Mein Kader“ in eine andere Mannschaft des Vereins verschieben. Danach sehen sie die Person nicht mehr, ihre Notizen bleiben bei ihnen</span></div>
+      </div>
+    </div>
+
     <div class="help-card" data-area="verein" data-tags="belegung belegungsplan platzbelegung platz halle beach zeitfenster freie plätze freigeben spielform training spiel überschneidung">
       <div class="help-card-icon" style="background:#1a3a5c;">📅</div>
       <div>
@@ -2104,7 +2176,32 @@
         <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe26.sk_s3">Auf der Rückseite: Bearbeiten, Drucken (Drucker-Symbol) und Zurück</span></div>
         <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe26.sk_s4">Drucken: Vorder- und Rückseite (mit Notizen) in Kartengröße, 63 × 88 mm, zum Ausschneiden oder beidseitig Drucken</span></div>
         <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe26.sk_s5">Stift auf der Vorderseite: Name, Nummer, Position und mehr ändern</span></div>
-        <div class="help-step"><span class="help-num">6</span><span data-i18n="hilfe26.sk_s6">Hast du Spieler in anderen Sportarten, zeigt ein Hinweis, wo sie stehen – mit Knopf zum Wechseln</span></div>
+        <div class="help-step"><span class="help-num">6</span><span data-i18n="hilfe26.sk_s6">Hast du Spieler:innen in anderen Sportarten, zeigt ein Hinweis, wo sie stehen – mit Knopf zum Wechseln</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="kader" data-tags="spieler link spielerlink eltern whatsapp zusage ohne konto erneuern ungültig termine">
+      <div class="help-card-icon" style="background:#1a3a5c;">📲</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.tl_titel">Links für Spieler:innen</div>
+        <p class="help-card-text" data-i18n="hilfe27.tl_intro">Jede:r Spieler:in (oder ein Elternteil) bekommt einen eigenen Link und braucht kein Konto.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.tl_s1">Im Kalender unter einem Tag „Links für Spieler:innen“ öffnen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.tl_s2">Link erstellen und kopieren, zum Beispiel per WhatsApp verschicken. „Links für alle fehlenden Spieler:innen erstellen“ macht alle auf einmal</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.tl_s3">Wurde ein Link weitergeleitet: „Alten Link ungültig machen“. Der neue Link gilt sofort, der alte nicht mehr</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.tl_s4">Spieler:innen sehen über ihren Link nur ihre eigenen Termine und können dort nichts anderes ändern</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="kader" data-tags="spieler zugang gerät link merkt kalender abo handykalender abschalten ics zusage absage">
+      <div class="help-card-icon" style="background:#1a3a5c;">📲</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.sa_titel">Für Spieler:innen: Zusagen &amp; Kalender-Abo</div>
+        <p class="help-card-text" data-i18n="hilfe27.sa_intro">Das gilt für den persönlichen Link, den du von deiner Trainerin oder deinem Trainer bekommst.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.sa_s1">Link öffnen: Dort stehen deine nächsten Termine. Tippe, ob du dabei bist: Zusage, Vielleicht oder Absage (der Grund ist freiwillig)</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.sa_s2">Das Gerät merkt sich den Zugang: Beim nächsten Mal öffnet die App direkt deine Termine, auch ohne den Link. Das gilt nur, wenn auf dem Gerät kein Trainer:innen-Konto angemeldet ist</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.sa_s3">Fremdes oder geteiltes Handy: „Zugang von diesem Gerät entfernen“ antippen. Mit deinem Link richtest du ihn jederzeit wieder ein</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.sa_s4">Kalender-Abo (freiwillig): „In meinen Handykalender“ übernimmt die Termine in deinen eigenen Kalender, sie aktualisieren sich von selbst (Handys brauchen dafür oft einige Stunden)</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.sa_s5">Abschalten geht jederzeit mit „Abschalten“. Der alte Link funktioniert danach nicht mehr. Der Abo-Link ist nur für dich, bitte nicht weitergeben</span></div>
       </div>
     </div>
 
@@ -2127,7 +2224,7 @@
         <div class="help-step"><span class="help-num">1</span><span>Im Trainingsplan das <strong data-i18n="helpOverlay.kader_dropdown">Kader-Dropdown</strong> (oben, neben den Buttons) öffnen</span></div>
         <div class="help-step"><span class="help-num">2</span><span>Abwesende Spieler:innen <strong data-i18n="helpOverlay.abwahlen">abwählen</strong> → Häkchen entfernen</span></div>
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.die_aktive_spieleranzahl_wir">Die aktive Spieleranzahl wird in der Planübersicht angezeigt</span></div>
-        <div class="help-step"><span class="help-num">4</span><span><em data-i18n="helpOverlay.tipp">Tipp:</em> Erscheint nur, wenn mindestens ein Spieler im Kader angelegt ist</span></div>
+        <div class="help-step"><span class="help-num">4</span><span><em data-i18n="helpOverlay.tipp">Tipp:</em> Erscheint nur, wenn mindestens ein:e Spieler:in im Kader angelegt ist</span></div>
       </div>
     </div>
 
@@ -2154,7 +2251,7 @@
         <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.tage_hinzufugen">Tage hinzufügen:</strong> „+ Tag" öffnet eine Auswahl, in der du <strong data-i18n="helpOverlay.mehrere_tage">mehrere Tage</strong> auf einmal markierst und mit „Tage hinzufügen" bestätigst. In der ersten Woche werden sie direkt angelegt. Ab der zweiten Woche wählst du Schritt für Schritt pro Tag „Leerer Tag“ oder einen Tag aus einer früheren Woche als Vorlage (die gewählte Karte ist grün markiert) und kannst mit „Zurück“ zum vorigen Tag.</span></div>
         <div class="help-step"><span class="help-num">6</span><span><strong data-i18n="helpOverlay.feste_termine">⏰ Feste Termine:</strong> Am Block gibt es den Button „Feste Termine“. Dort legst du wiederkehrende Einträge an (z. B. Frühstück 8:30–9:30, Bettruhe 22:00), wählst die Wochentage und übernimmst sie mit „Auf alle Tage übernehmen“ in alle Tage des Blocks. Neue Tage bekommen sie automatisch. Jeder übernommene Eintrag lässt sich an einzelnen Tagen ändern oder löschen (Markierung „📌 fester Termin“). Beim erneuten Übernehmen werden nur fehlende Einträge ergänzt, es sei denn, du aktivierst „auch bereits übernommene Einträge anpassen“</span></div>
         <div class="help-step"><span class="help-num">7</span><span><strong data-i18n="helpOverlay.kalender">📅 Kalender:</strong> Am Block „Kalender“ → Startdatum wählen. Alle Tage mit Einträgen werden entsprechend ihrer Wochentage im Kalender abgelegt (ein erneutes Speichern ersetzt die Einträge dieses Blocks). Im Kalender siehst du pro Tag die Zeitfenster und kannst verknüpfte Trainingspläne direkt öffnen.</span></div>
-        <div class="help-step"><span class="help-num">8</span><span><strong data-i18n="helpOverlay.einreichen">📤 Einreichen:</strong> Am Block „Einreichen“ → die Vorschau zeigt, was andere sehen: nur Aufbau, Zeitfenster und Trainingspläne. <strong data-i18n="helpOverlay.notizen_namen_spieltag_gegne">Notizen, Namen, Spieltag-Gegner, Trainer:innen und Daten werden entfernt.</strong> Nach der Prüfung erscheint der Block in der Block-Bibliothek unter „Von anderen Trainer:innen“.</span></div>
+        <div class="help-step"><span class="help-num">8</span><span><strong data-i18n="helpOverlay.einreichen">📤 Einreichen:</strong> Am Block „Einreichen“ → die Vorschau zeigt, was andere sehen: nur Aufbau, Zeitfenster und Trainingspläne. <strong data-i18n="helpOverlay.notizen_namen_spieltag_gegne">Notizen, Namen, Spieltag-Gegner:innen, Trainer:innen und Daten werden entfernt.</strong> Nach der Prüfung erscheint der Block in der Block-Bibliothek unter „Von anderen Trainer:innen“.</span></div>
         <div class="help-step"><span class="help-num">9</span><span><strong data-i18n="helpOverlay.blocke_anderer_nutzen">Blöcke anderer nutzen:</strong> In der Block-Bibliothek „Kopieren“ legt eine eigene Kopie samt Trainingsplänen an. Wer einen kopierten Block erneut einreichen will, muss den Titel ändern und mindestens einen neuen Trainingsplan einbauen.</span></div>
       </div>
     </div>
@@ -2357,25 +2454,19 @@
   </div>
 </div>
 
-<!-- MODAL: Tags verwalten (section + cluster) -->
-<div class="mbg h" id="tagMod">
+<!-- MODAL: Tag-Kategorien (nur Admin) -->
+<div class="mbg h" id="tagCatMod">
   <div class="md">
     <div class="mhdr">
       <div class="mico" style="background:var(--gp)">🏷</div>
-      <div class="mtit" id="tagModTit">Tags</div>
-      <button class="mcl" onclick="closeMod('tagMod')">✕</button>
+      <div class="mtit" data-i18n="helpOverlay.tag_kategorien">Tag-Kategorien</div>
+      <button class="mcl" onclick="closeMod('tagCatMod')">✕</button>
     </div>
     <div class="mbody">
-      <div class="fsec" data-i18n="helpOverlay.tag_hinzufugen_global">Tag hinzufügen (global)</div>
-      <div class="tr2" style="margin-bottom:9px;">
-        <input class="fc" id="newTagIn" type="text" placeholder="Tag eingeben…" data-i18n-placeholder="submit.tag_eingeben" onkeydown="if(event.key==='Enter'){addSecTag();event.preventDefault();}">
-        <button onclick="addSecTag()" style="padding:8px 13px;background:var(--g);color:#fff;border:none;border-radius:7px;font-weight:700;cursor:pointer;font-size:12px;">+ Tag</button>
-      </div>
-      <div class="fsec" style="margin-top:4px;">Alle Tags <span style="font-size:10px;font-weight:600;color:var(--gm);" data-i18n="helpOverlay.zum_loschen">(× zum Löschen)</span></div>
-      <div id="sTagsList" class="atags" style="margin-bottom:16px;"></div>
-      <div class="fsec" data-i18n="helpOverlay.tags_clustern_zuordnen">Tags Clustern zuordnen</div>
-      <p style="font-size:12px;color:var(--gm);margin-bottom:10px;line-height:1.5;" data-i18n="helpOverlay.klicke_auf_einen_tag_um_ihn">Klicke auf einen Tag, um ihn einem Cluster zuzuweisen. Tags ohne Cluster werden als „Sonstige" angezeigt.</p>
-      <div class="cluster-edit-grid" id="clusterEditGrid"></div>
+      <p style="font-size:12px;color:var(--gm);margin-bottom:6px;line-height:1.5;" data-i18n="helpOverlay.ordne_jeden_tag_einer_katego">Ordne jeden Tag einer Kategorie zu. Die Zuordnung wird gespeichert und gilt für alle Übungen mit diesem Tag, auch für neue.</p>
+      <div id="tagCatInfo" style="font-size:11px;font-weight:700;color:var(--gm);margin-bottom:8px;"></div>
+      <input class="fc" id="tagCatQ" type="text" placeholder="Tag suchen…" data-i18n-placeholder="helpOverlay.tag_suchen" oninput="renderTagCats()" style="margin-bottom:10px;">
+      <div id="tagCatList"></div>
     </div>
   </div>
 </div>
@@ -2947,7 +3038,7 @@ if('serviceWorker' in navigator){
       <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0;" data-i18n="onboardingOver.mein_kader">Mein Kader</h1>
       <button class="bpr" onclick="openPlayerModal()" style="display:flex;align-items:center;gap:6px;">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Spieler hinzuf&uuml;gen
+        Spieler:in hinzuf&uuml;gen
       </button>
     </div>
 
@@ -2956,8 +3047,8 @@ if('serviceWorker' in navigator){
     <!-- Kader leer -->
     <div id="kaderEmpty" style="display:none;text-align:center;padding:48px 24px;color:var(--gd2);">
       <div style="font-size:48px;margin-bottom:12px;">&#128101;</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px;" data-i18n="kader.noch_keine_spieler_angelegt">Noch keine Spieler angelegt</div>
-      <div style="font-size:13px;" data-i18n="kader.fuge_deinen_ersten_spieler_h">F&uuml;ge deinen ersten Spieler hinzu, um den Kader aufzubauen.</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;margin-bottom:6px;" data-i18n="kader.noch_keine_spieler_angelegt">Noch keine Spieler:innen angelegt</div>
+      <div style="font-size:13px;" data-i18n="kader.fuge_deinen_ersten_spieler_h">F&uuml;ge deine:n erste:n Spieler:in hinzu, um den Kader aufzubauen.</div>
     </div>
 
     <!-- Spielerliste -->
@@ -3004,11 +3095,11 @@ if('serviceWorker' in navigator){
   </div>
 </div>
 
-<!-- MODAL: Spieler anlegen / bearbeiten -->
+<!-- MODAL: Spieler:in anlegen / bearbeiten -->
 <div id="playerModal" class="mbg h" onclick="if(event.target===this)closePlayerModal()">
   <div class="md sm">
     <div class="mhdr">
-      <span class="mhdr-t" id="playerModalTitle">Spieler anlegen</span>
+      <span class="mhdr-t" id="playerModalTitle">Spieler:in anlegen</span>
       <button class="mcls" onclick="closePlayerModal()">&#10005;</button>
     </div>
     <div class="mbd">
@@ -3058,13 +3149,13 @@ if('serviceWorker' in navigator){
         <label class="fl" style="margin-bottom:6px;" data-i18n="playerModal.in_andere_mannschaft_verschi">In andere Mannschaft verschieben</label>
         <select id="playerMoveSel" class="fc" style="margin-bottom:8px;"></select>
         <button type="button" class="bsc" style="width:100%;" onclick="movePlayerToTeam()" data-i18n="playerModal.verschieben">Verschieben</button>
-        <div style="font-size:11px;color:var(--gd2);margin-top:6px;line-height:1.5;" data-i18n="playerModal.danach_siehst_du_diesen_spie">Danach siehst du diesen Spieler nicht mehr. Deine Notizen bleiben bei dir und gehen nicht mit.</div>
+        <div style="font-size:11px;color:var(--gd2);margin-top:6px;line-height:1.5;" data-i18n="playerModal.danach_siehst_du_diese_n_spi">Danach siehst du diese:n Spieler:in nicht mehr. Deine Notizen bleiben bei dir und gehen nicht mit.</div>
       </div>
       <div style="display:flex;gap:10px;margin-top:6px;">
         <button class="bsc" onclick="closePlayerModal()" style="flex:1;" data-i18n="helpOverlay.abbrechen">Abbrechen</button>
         <button class="bpr" onclick="savePlayer()" style="flex:2;" id="playerSaveBtn">Speichern</button>
       </div>
-      <button id="playerDeleteBtn" onclick="deletePlayer()" style="display:none;width:100%;margin-top:10px;padding:9px;background:none;border:1.5px solid #e53935;color:#e53935;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Spieler l&ouml;schen</button>
+      <button id="playerDeleteBtn" onclick="deletePlayer()" style="display:none;width:100%;margin-top:10px;padding:9px;background:none;border:1.5px solid #e53935;color:#e53935;border-radius:var(--radius-sm);font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Spieler:in l&ouml;schen</button>
     </div>
   </div>
 </div>
@@ -3088,4 +3179,5 @@ if('serviceWorker' in navigator){
 <script src="js/angebote-vorschau.js"></script>
 <script src="js/preise.js"></script>
 <script src="js/roadmap.js"></script>
+<script src="js/tag-cats.js?v=20261211"></script>
 </html>

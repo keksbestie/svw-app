@@ -1219,7 +1219,7 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   const errors = await openApp(page, { guest: true });
   await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour(); });
   // Demo-Ansicht aktiv: Kader mit Karten, Belegungsplan mit Beispiel-Verein
-  await page.evaluate(() => { for (let i = 0; i < 8; i++) tourStep(1); });
+  await page.evaluate(() => { for (let i = 0; i < 9; i++) tourStep(1); });
   await expect(page.locator('#tourTitle')).toHaveText('Spielerkarten');
   await expect(page.locator('.kcard').first()).toBeVisible();
   await page.evaluate(() => { tourStep(-1); tourStep(-1); });
@@ -1227,6 +1227,20 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   await page.evaluate(() => endTour());
   await expect(page.locator('#belOverlay')).toHaveCount(0);
   expect(await page.evaluate(() => [currentUser, currentClub, squad.length])).toEqual([null, null, 0]);
+  expect(errors).toEqual([]);
+});
+
+test('Tour: Grundlagen-Tour hat 6 Schritte, ausführliche Tour mehr', async ({ page }) => {
+  const errors = await openApp(page, { guest: true });
+  const dots = () => page.evaluate(() => document.querySelectorAll('#tourDots > *').length);
+  await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour('basic'); });
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBe(6);
+  await page.evaluate(() => endTour());
+  await page.evaluate(() => startTour('full'));
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBeGreaterThan(12);
+  await page.evaluate(() => endTour());
   expect(errors).toEqual([]);
 });
 
@@ -1327,6 +1341,43 @@ test.describe('Sprachwechsel ohne Reste', () => {
     expect(t).toContain('Hinführung');
     expect(errors).toEqual([]);
   });
+});
+
+// ── Tag-Kategorien (Admin-Zuordnung hat Vorrang) ─────────────────────
+test('Tag-Kategorien: gespeicherte Zuordnung gilt für Farbe, Filter und neue Übungen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const before = getCluster('RONDO', 3).name;
+    TAG_CAT_OVERRIDE = { 'RONDO': 'TECHNIK', '1 GEGEN 1': 'TECHNIK' };
+    const after = getCluster('rondo', 3).name;
+    const vs = getCluster('1vs1', 3).name; // andere Schreibweise = gleicher Tag
+    exercises.push({ id: 'k1', name: 'Neu', section: 3, status: 'approved', sport: 'fussball', tags: ['RONDO', 'DRIBBLING', 'ZZTEST'], ageGroups: [] });
+    switchSec(3); toggleCluster('TECHNIK');
+    return { before, after, vs, filter: clusterFilterTags.slice().sort(), rest: getCluster('ZZTEST', 3).name };
+  });
+  expect(r.before).toBe('SPIEL');
+  expect(r.after).toBe('TECHNIK');
+  expect(r.vs).toBe('TECHNIK');
+  expect(r.filter).toContain('RONDO');
+  expect(r.filter).toContain('DRIBBLING');
+  expect(r.filter).not.toContain('ZZTEST');
+  expect(r.rest).toBe('SONSTIGE');
+  expect(errors).toEqual([]);
+});
+
+test('Tag-Kategorien: Admin-Fenster listet Tags und kennt alle Kategorien', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    IS_ADMIN = true; TAG_CAT_OVERRIDE = {};
+    exercises.push({ id: 'k2', name: 'N2', section: 3, status: 'approved', sport: 'fussball', tags: ['DRIBBLING', 'RONDO'], ageGroups: [] });
+    openTagCats();
+    const opts = [...document.querySelectorAll('#tagCatList select')[0].options].map(o => o.value);
+    return { open: !document.getElementById('tagCatMod').classList.contains('h'), rows: document.querySelectorAll('#tagCatList select').length, opts };
+  });
+  expect(r.open).toBe(true);
+  expect(r.rows).toBeGreaterThanOrEqual(2);
+  expect(r.opts).toEqual(expect.arrayContaining(['ATHLETIK', 'TECHNIK', 'TAKTIK', 'KOGNITION', 'SPIEL', 'SONSTIGE']));
+  expect(errors).toEqual([]);
 });
 
 // ── Termine und Zu-/Absage ──────────────────────────────────────

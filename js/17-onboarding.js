@@ -40,7 +40,7 @@
     var leftBtn=document.getElementById('obLeftBtn');
     if(leftBtn) leftBtn.textContent=_obSlide===0?'Überspringen':'← Zurück';
     var tourBtn=document.getElementById('obTourBtn');
-    if(tourBtn) tourBtn.style.display=isLast?'block':'none';
+    if(tourBtn) tourBtn.style.display=isLast?'flex':'none';
   }
 
   function showOnboarding(){
