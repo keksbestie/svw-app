@@ -990,6 +990,26 @@ test('Trainingsmodus: Material wird über alle Übungen zusammengefasst, ohne Do
   expect(errors).toEqual([]);
 });
 
+test('Material-Liste je Sportart: Volleyball ohne Tore und Rebounder, mit Ballkorb und Netzen, auch wenn die Sportart erst beim Anzeigen der Startseite gesetzt wird', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const rows = () => Array.from(document.querySelectorAll('#page-submit .mat-select-row')).filter(e => e.style.display !== 'none').map(e => e.querySelector('label').textContent.trim());
+    // Sportart steht schon im Speicher, window.currentSport ist noch die alte (wie beim Anmelden mit Primärsportart)
+    isSportUnlocked = () => true; isSportAvailable = () => true; // alle Sportarten freigeschaltet
+    window.currentSport = SPORTS.find(x => x.id === 'fussball');
+    localStorage.setItem(SPORT_KEY, JSON.stringify(SPORTS.find(x => x.id === 'volleyball')));
+    renderHomeSportState();
+    const vb = rows();
+    saveSport(SPORTS.find(x => x.id === 'fussball')); const fb = rows();
+    saveSport(SPORTS.find(x => x.id === 'tennis')); const tn = rows();
+    return { vb, fb, tn };
+  });
+  expect(r.vb).toEqual(['Stangen', 'Hürden', 'Ringe', 'Koord.leiter', 'Ballkorb', 'Netze', 'Zuspielring']);
+  expect(r.fb).toEqual(['Minitore', 'Stangen', 'Jugendtore', 'Rebounder', 'Hürden', 'Ringe', 'Koord.leiter']);
+  expect(r.tn).toEqual(['Stangen', 'Rebounder', 'Hürden', 'Ringe', 'Koord.leiter', 'Ballkorb']);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
