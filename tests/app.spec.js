@@ -1681,3 +1681,24 @@ test('Spieler-Ansicht: Datenschutz und Impressum erreichbar, Zurück-Knopf', asy
   await page.getByRole('button', { name: /Zurück zu meinen Terminen/ }).click();
   await expect(view).toBeVisible();
 });
+
+test('Kalender-Abo Trainer:in: Feed zeigt Zähler statt eigener Antwort', async () => {
+  const { buildIcs } = require('../api/kalender.js');
+  const ics = buildIcs({ trainer: true, events: [{ id: 'e9', kind: 'training', title: 'Training U12', day: '2026-12-22', start_time: '18:00:00', end_time: '19:30:00', meet_time: null, location: null, note: null, yes: 9, no: 2, maybe: 1 }] });
+  expect(ics).toContain('Zusagen: 9\\, Absagen: 2\\, Vielleicht: 1');
+  expect(ics).not.toContain('Deine Antwort');
+});
+
+test('Kalender-Abo Trainer:in: Knopf im Kalender öffnet den Dialog', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('calendar'));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => {
+    termineReady = true; calSelDay = _calISO(new Date());
+    _supabase = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) };
+    paintCalendar();
+  });
+  await page.locator('.cal-daypanel').getByText('In meinen privaten Kalender übernehmen').click();
+  await expect(page.locator('#termAbo')).toContainText('Freiwillig');
+  expect(errors).toEqual([]);
+});

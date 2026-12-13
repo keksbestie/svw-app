@@ -63,7 +63,8 @@ function termineDayHtml(iso) {
   const hint = termineReady ? '' : '<div style="font-size:12px;color:var(--text-3);margin-top:6px;">Termine sind noch nicht freigeschaltet (Datenbank-Update fehlt).</div>';
   return cards + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">'
     + '<button type="button" class="bsc" onclick="termineOpenEditor(\'' + iso + '\')">+ Termin</button>'
-    + '<button type="button" class="bsc" onclick="termineOpenLinks()">Links für Spieler:innen</button></div>' + hint;
+    + '<button type="button" class="bsc" onclick="termineOpenLinks()">Links für Spieler:innen</button>'
+    + '<button type="button" class="bsc" onclick="termineOpenAbo()">In meinen privaten Kalender übernehmen</button></div>' + hint;
 }
 
 function _tModal(id, html) {
@@ -221,6 +222,33 @@ async function termineCopyLink(pid) {
   const tok = playerLinks[pid]; if (!tok) return;
   const url = _tLink(tok);
   try { await navigator.clipboard.writeText(url); showToast('Link kopiert'); } catch { prompt('Link kopieren:', url); }
+}
+
+// ── Kalender-Abo für Trainer:innen (freiwillig, abschaltbar) ──────
+async function termineOpenAbo() {
+  if (!currentUser) { openLoginMod(); return; }
+  const r = await _supabase.from('trainer_ics').select('token').eq('owner_id', currentUser.id).maybeSingle();
+  if (r.error) { showToast('Kalender-Abo noch nicht freigeschaltet (Datenbank-Update fehlt)', 'err'); return; }
+  const tok = r.data && r.data.token;
+  const m = _tModal('termAbo', '<div style="display:flex;justify-content:space-between;"><div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">In meinen privaten Kalender</div>'
+    + '<button type="button" data-act="close" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
+    + (tok
+      ? '<div style="font-size:13px;margin:8px 0 10px;">Das Abo ist an. Alle deine Termine erscheinen in deinem Handy- oder PC-Kalender und aktualisieren sich von selbst (meist nach einigen Stunden). Der Link ist nur für dich, bitte nicht weitergeben.</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><a class="bpr" href="' + esc(_tIcsUrl(tok, 'webcal')) + '" style="text-decoration:none;">Im Kalender öffnen</a>'
+        + '<button type="button" class="bsc" data-act="copy">Link kopieren</button><button type="button" data-act="off" style="padding:8px 12px;background:none;border:1.5px solid #e53935;color:#e53935;border-radius:8px;cursor:pointer;font-weight:700;">Abschalten</button></div>'
+        + '<div style="font-size:12px;color:var(--text-3);margin-top:12px;line-height:1.6;"><b>iPhone/Mac:</b> „Im Kalender öffnen“ tippen und bestätigen.<br><b>Google Kalender (PC):</b> Link kopieren, bei „Weitere Kalender“ auf „+“, „Per URL“, einfügen.<br><b>Android:</b> in Google Kalender am PC einrichten, dann erscheint er auch auf dem Handy.<br><b>Outlook:</b> „Kalender hinzufügen“, „Aus dem Internet“, Link einfügen.</div>'
+      : '<div style="font-size:13px;margin:8px 0 12px;">Freiwillig: Deine Termine mit Zu- und Absagen erscheinen in deinem privaten Kalender und aktualisieren sich von selbst. Du kannst es jederzeit wieder abschalten.</div>'
+        + '<button type="button" class="bpr" data-act="on">In meinen privaten Kalender übernehmen</button>'));
+  m.querySelector('[data-act=close]').onclick = () => m.remove();
+  const on = m.querySelector('[data-act=on]'); if (on) on.onclick = async () => {
+    const x = await _supabase.from('trainer_ics').insert({ owner_id: currentUser.id });
+    if (x.error) { showToast('Konnte nicht eingeschaltet werden', 'err'); return; } m.remove(); termineOpenAbo();
+  };
+  const off = m.querySelector('[data-act=off]'); if (off) off.onclick = async () => {
+    if (!confirm('Kalender-Abo abschalten? Der alte Link funktioniert dann nicht mehr.')) return;
+    await _supabase.from('trainer_ics').delete().eq('owner_id', currentUser.id); showToast('Abgeschaltet'); m.remove();
+  };
+  const cp = m.querySelector('[data-act=copy]'); if (cp) cp.onclick = async () => { const u = _tIcsUrl(tok, 'https'); try { await navigator.clipboard.writeText(u); showToast('Link kopiert'); } catch { prompt('Link kopieren:', u); } };
 }
 
 // ══════════════════════════════════════════════════════════════════
