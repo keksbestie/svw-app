@@ -1201,4 +1201,98 @@ test.describe('Sprachwechsel ohne Reste', () => {
     expect(t).toContain('Hinführung');
     expect(errors).toEqual([]);
   });
+
+// ── Termine und Zu-/Absage ──────────────────────────────────────
+test('Termine: Kalender zeigt Termin-Knöpfe und Tagesliste ohne Fehler', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('calendar'));
+  await page.waitForTimeout(600); // Kalender fertig laden lassen (offline: ohne Daten)
+  await page.evaluate(() => {
+    const iso = _calISO(new Date());
+    termineReady = true;
+    teamEvents = [{ id: 'e1', sport: 'fussball', kind: 'training', title: 'Training U12', day: iso, start_time: '18:00', end_time: '19:30', min_players: 8, player_ids: null }];
+    squadAll = [{ id: 'p1', name: 'Anna', sport: 'fussball' }, { id: 'p2', name: 'Ben', sport: 'fussball' }];
+    teamResp = { e1: { p1: { status: 'yes' } } };
+    calSelDay = iso; paintCalendar();
+  });
+  const panel = page.locator('.cal-daypanel');
+  await expect(panel).toContainText('Training U12');
+  await expect(panel).toContainText('1 Zusagen');
+  await expect(panel).toContainText('1 offen');
+  await expect(panel).toContainText('zu wenige');
+  await panel.getByText('+ Termin').click();
+  await expect(page.locator('#termModal')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=testtoken');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => {
+    window.__calls = [];
+    _supabase = { rpc: async (fn, args) => {
+      window.__calls.push([fn, args]);
+      if (fn === 'player_respond') return { data: true, error: null };
+      return { data: { player_name: 'Anna', events: [{ id: 'e1', kind: 'training', title: 'Training U12', day: '2099-01-05', start_time: '18:00:00', end_time: null, meet_time: null, location: 'Platz 1', note: null, respond_by: null, closed: false, my_status: null, my_reason: null, yes: 3, no: 1, maybe: 0, yes_names: null }] }, error: null };
+    } };
+  });
+  const view = page.locator('#spielerView');
+  await expect(view).toContainText('Hallo Anna');
+  await expect(view).toContainText('Training U12');
+  await expect(view).toContainText('3 Zusagen');
+  await view.getByRole('button', { name: 'Zusage' }).click();
+  const calls = await page.evaluate(() => window.__calls);
+  expect(calls.some(c => c[0] === 'player_respond' && c[1].p_status === 'yes' && c[1].p_token === 'testtoken')).toBe(true);
+});
+
+test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=falsch');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => { _supabase = { rpc: async () => ({ data: null, error: null }) }; });
+  await expect(page.locator('#spielerView')).toContainText('Link nicht gültig');
+});
+
+test('Kalender-Abo: Spieler kann einschalten und abschalten', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=testtoken');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => {
+    window.__ics = null; window.__calls = [];
+    _supabase = { rpc: async (fn) => {
+      window.__calls.push(fn);
+      if (fn === 'player_ics_get') return { data: window.__ics, error: null };
+      if (fn === 'player_ics_enable') { window.__ics = 'a'.repeat(64); return { data: window.__ics, error: null }; }
+      if (fn === 'player_ics_disable') { window.__ics = null; return { data: true, error: null }; }
+      return { data: { player_name: 'Anna', events: [] }, error: null };
+    } };
+  });
+  const view = page.locator('#spielerView');
+  await view.getByRole('button', { name: 'In meinen Kalender übernehmen' }).click();
+  await expect(view).toContainText('Kalender-Abo ist an');
+  await expect(view.getByRole('link', { name: 'Im Kalender öffnen' })).toHaveAttribute('href', /^webcal:\/\/.+\/kalender\/a{64}\.ics$/);
+  page.once('dialog', d => d.accept());
+  await view.getByRole('button', { name: 'Abschalten' }).click();
+  await expect(view.getByRole('button', { name: 'In meinen Kalender übernehmen' })).toBeVisible();
+});
+
+test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
+  const { buildIcs } = require('../api/kalender.js');
+  const ics = buildIcs({ player_name: 'Anna', events: [
+    { id: 'e1', kind: 'spiel', title: 'Heimspiel, Kreisliga', day: '2026-12-20', start_time: '10:00:00', end_time: null, meet_time: '09:15:00', location: 'Platz 1', note: 'Trikots; Heim', my_status: 'yes' },
+    { id: 'e2', kind: 'training', title: 'Training', day: '2026-12-22', start_time: null, end_time: null, meet_time: null, location: null, note: null, my_status: 'no' }
+  ] });
+  expect(ics).toContain('BEGIN:VCALENDAR');
+  expect(ics).toContain('DTSTART:20261220T100000');
+  expect(ics).toContain('DTEND:20261220T113000');
+  expect(ics).toContain('SUMMARY:Spiel: Heimspiel\\, Kreisliga');
+  expect(ics).toContain('Treffen: 09:15 Uhr');
+  expect(ics).toContain('DTSTART;VALUE=DATE:20261222');
+  expect(ics).toContain('TRANSP:TRANSPARENT');
+  expect(ics).not.toContain('Anna');
+  expect(ics.split('BEGIN:VEVENT').length).toBe(3);
 });
