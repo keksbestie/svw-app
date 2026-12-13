@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="fonts/fonts.css?v=20261125">
 <link rel="stylesheet" href="css/styles.css?v=20261232">
 <script>document.documentElement.setAttribute("data-stil","nacht");document.documentElement.setAttribute("data-mix","1")</script>
+<link rel="stylesheet" href="css/training.css">
 <link rel="stylesheet" href="css/stil-vorschau.css">
 <link rel="stylesheet" href="css/schrift.css?v=20261129">
 <link rel="stylesheet" href="css/angebote-vorschau.css">
@@ -204,9 +205,9 @@
     <div class="bnav-label" data-i18n="nav_plan">Planer</div>
     <div class="bnav-dot"></div>
   </button>
-  <button class="bnav-item" data-page="longterm" onclick="goPage('longterm',this)">
-    <div class="bnav-icon">📅</div>
-    <div class="bnav-label" data-i18n="nav_longterm">Blöcke</div>
+  <button class="bnav-item" data-page="training" onclick="goPage('training',this)">
+    <div class="bnav-icon">▶️</div>
+    <div class="bnav-label">Training</div>
     <div class="bnav-dot"></div>
   </button>
   <button class="bnav-item" id="bnavMore" onclick="openMoreSheet()">
@@ -920,6 +921,15 @@
   </div>
 </div>
 
+
+<!-- TRAINING PAGE (Handy: Plan wählen, Trainingsmodus starten) -->
+<div id="page-training" class="page">
+  <div class="inner">
+    <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;margin:0 0 6px;">Training</h1>
+    <p style="font-size:14px;color:var(--gd2);margin:0 0 6px;line-height:1.6;">Wähle einen Plan und starte den Trainingsmodus: eine Übung pro Seite, groß lesbar und auch ohne Internet.</p>
+    <div id="trainingRoot"></div>
+  </div>
+</div>
 
 <!-- KALENDER PAGE -->
 <div id="page-calendar" class="page">
@@ -2648,7 +2658,7 @@
 <script src="js/00-supabase.js?v=20261125"></script>
 <script src="data/exercises.default.js?v=20261008"></script>
 <script src="js/01-i18n-theme.js?v=20261008"></script>
-<script src="js/02-core-state.js?v=20261231"></script>
+<script src="js/02-core-state.js?v=20261301"></script>
 <script src="js/21-content-translate.js?v=20261204"></script>
 <script src="js/ex-similarity.js?v=20261207"></script>
 <script src="js/ex-similarity-ui.js?v=20261207"></script>
@@ -2657,7 +2667,7 @@
 <script src="js/05-catalog.js?v=20261231"></script>
 <script src="js/06-plan-save-load.js?v=20261008"></script>
 <script src="js/07-longterm-planning.js?v=20261008"></script>
-<script src="js/08-modals-toast.js?v=20261209"></script>
+<script src="js/08-modals-toast.js?v=20261301"></script>
 <script src="js/09-default-descs.js?v=20261008"></script>
 <script src="js/10-field-editor.js?v=20261212"></script>
 <script src="js/icons.js?v=20261129"></script>
@@ -3072,6 +3082,7 @@ if('serviceWorker' in navigator){
   <button onclick="goPage('agb')" style="background:none;border:none;color:var(--gd2);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.agb">AGB</button>
 </footer>
 
+<script src="js/22-training.js?v=20261302"></script>
 <script src="js/stil-vorschau.js"></script>
 <script src="js/tribuene-vorschau.js"></script>
 <script src="js/angebote-vorschau.js"></script>

@@ -230,20 +230,23 @@
   var EMO_ONLY = /^(?:[\u2600-\u2605\u2607-\u2712\u2719-\u27BF\uFE0F\u200D]|[\uD83C-\uD83E][\uDC00-\uDFFF]|\s)+$/;
   var STRIP_SEL = 'h1,h2,h3,h4,h5,legend,summary,.mb,button,label,[class*="title"],[class*="tab"],[class*="lbl"],[class*="head"],[class*="name"],[class*="hdr"],[class*="sb"],.home-hero-btn';
   function skip(el) { return el.closest('.bottom-nav,#homeThemeBtn,.theme-btn,.cfg-drop,.lang-drop,#stilSwitch,#tourBubble'); }
-  function stripEmoji() {
+  // root: nur diesen Teil der Seite prüfen (Standard: alles). Die ganze Seite alle 0,4 s zu durchsuchen ließ das Handy ruckeln.
+  function stripEmoji(root) {
     var mix = isMix();
+    var scope = (root && root.nodeType === 1) ? root : document;
+    var all = function (sel) { var l = Array.prototype.slice.call(scope.querySelectorAll(sel)); if (scope !== document && scope.matches && scope.matches(sel)) l.unshift(scope); return l; };
     if (!mix) {
       document.querySelectorAll('[data-emo]').forEach(function (el) { var n = el.firstChild; if (n && n.nodeType === 3) n.nodeValue = el.getAttribute('data-emo') + n.nodeValue; el.removeAttribute('data-emo'); });
       document.querySelectorAll('[data-emo-hide]').forEach(function (el) { el.style.display = el.getAttribute('data-emo-hide'); el.removeAttribute('data-emo-hide'); });
       return;
     }
-    document.querySelectorAll(STRIP_SEL).forEach(function (el) {
+    all(STRIP_SEL).forEach(function (el) {
       if (skip(el)) return;
       var n = el.firstChild; if (!n || n.nodeType !== 3) return;
       var m = n.nodeValue.match(EMO);
       if (m && n.nodeValue.slice(m[0].length).trim()) { el.setAttribute('data-emo', m[0]); n.nodeValue = n.nodeValue.slice(m[0].length); }
     });
-    document.querySelectorAll('div,span,p').forEach(function (el) {
+    all('div,span,p').forEach(function (el) {
       if (el.hasAttribute('data-emo-hide') || el.children.length || skip(el) || el.closest('button,a,[onclick],select')) return;
       if (el.textContent.length < 12 && EMO_ONLY.test(el.textContent) && el.textContent.trim()) { el.setAttribute('data-emo-hide', el.style.display || ''); el.style.display = 'none'; }
     });
@@ -264,7 +267,26 @@
     });
   }
   setInterval(ensureOffers, 500);
-  setInterval(stripEmoji, 400);
+  // Nur neue oder geänderte Teile der Seite prüfen (statt alle 0,4 s die ganze Seite); beim Wechsel des Looks einmal komplett
+  var _emoQueue = new Set(), _emoTimer = 0, _emoMix = isMix();
+  function _emoFlush() {
+    _emoTimer = 0;
+    var list = Array.from(_emoQueue); _emoQueue.clear();
+    if (document.hidden) return;
+    list.forEach(function (el) { if (el.isConnected) stripEmoji(el); });
+  }
+  function _emoQueueEl(n) {
+    var el = n && n.nodeType === 1 ? n : (n && n.parentElement);
+    if (!el || el.id === 'stilBar') return;
+    _emoQueue.add(el);
+    if (!_emoTimer) _emoTimer = setTimeout(_emoFlush, 120);
+  }
+  new MutationObserver(function (ms) {
+    if (!isMix()) return;
+    ms.forEach(function (m) { if (m.type === 'characterData') _emoQueueEl(m.target); else if (m.addedNodes.length) { m.addedNodes.forEach(_emoQueueEl); } });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  setInterval(function () { if (document.hidden) return; var m = isMix(); if (m !== _emoMix) { _emoMix = m; stripEmoji(); } }, 1000);
+  stripEmoji();
   setInterval(function () { if (isMix()) { ensureExtras(); ensureObIcons(); ensureBall(); } }, 300);
   requestAnimationFrame(frame);
 })();
