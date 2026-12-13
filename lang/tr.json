@@ -1779,5 +1779,8 @@
  "tour.spielerkarten_text": "Kadrom bölümünde oyuncuların koleksiyon kartı gibi görünür. Bir karta dokun: Kart döner ve notları gösterir. Kartı orada yazdırabilirsin.",
  "tour.spielerkarten_titel": "Oyuncu kartları",
  "tour.sprache_text": "Burada uygulamanın dilini değiştirirsin: Almanca, İngilizce, İspanyolca, Fransızca veya Türkçe.",
- "tour.sprache_titel": "Dil"
+ "tour.sprache_titel": "Dil",
+ "angebote.1_trainerzugang_pro_mannschaft": "Takım başına 1 antrenör erişimi",
+ "angebote.2_trainerzugange_pro_mannschaft": "Takım başına 2 antrenör erişimi – başantrenör ve yardımcı aynı kadroyu görür",
+ "angebote.verein_stufe_je_mannschaft": "Kulüp seviyeyi takım başına seçer (Basic + veya Advanced). Takımın tüm antrenörleri için geçerlidir: Basic + bir, Advanced iki erişim"
 }

@@ -1779,5 +1779,8 @@
  "tour.spielerkarten_text": "In Mein Kader sehen deine Spieler:innen wie Sammelkarten aus. Tippe eine Karte an: Sie dreht sich um und zeigt die Notizen. Dort kannst du die Karte auch drucken.",
  "tour.spielerkarten_titel": "Spielerkarten",
  "tour.sprache_text": "Hier änderst du die Sprache der App: Deutsch, Englisch, Spanisch, Französisch oder Türkisch.",
- "tour.sprache_titel": "Sprache"
+ "tour.sprache_titel": "Sprache",
+ "angebote.1_trainerzugang_pro_mannschaft": "1 Trainerzugang pro Mannschaft",
+ "angebote.2_trainerzugange_pro_mannschaft": "2 Trainerzugänge pro Mannschaft – Haupt- und Co-Trainer:in sehen denselben Kader",
+ "angebote.verein_stufe_je_mannschaft": "Der Verein wählt je Mannschaft die Stufe (Basic + oder Advanced). Sie gilt für alle Trainer:innen der Mannschaft: bei Basic + ein Trainerzugang, bei Advanced zwei"
 }
