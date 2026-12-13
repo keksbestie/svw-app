@@ -1376,7 +1376,11 @@
         <button id="obNextBtn" onclick="obNext()" style="flex:2;padding:11px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:900;letter-spacing:.4px;cursor:pointer;">Weiter →</button>
       </div>
       <!-- Letzter Slide: Tour-Option -->
-      <button id="obTourBtn" onclick="closeOnboarding();startTour();" style="display:none;width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--accent);background:none;color:var(--accent);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;">Geführte Tour starten</button>
+      <div id="obTourBtn" style="display:none;width:100%;flex-direction:column;gap:8px;">
+        <button onclick="closeOnboarding();startTour('basic');" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--accent);background:none;color:var(--accent); font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;" data-i18n="onboardingOver.tour_grundlagen">Grundlagen zeigen (kurz)</button>
+        <button onclick="closeOnboarding();startTour('full');" style="width:100%;padding:10px;border-radius:12px;border:1.5px solid var(--accent);background:none;color:var(--accent); font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.3px;" data-i18n="onboardingOver.tour_voll">Ausführliche Tour (alle Funktionen)</button>
+        <div style="font-size:11px;color:var(--text-3);text-align:center;line-height:1.5;" data-i18n="onboardingOver.tour_hinweis">Bei „Grundlagen“ entdeckst du den Rest selbst, das Hilfecenter hilft dir dabei.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -1512,6 +1516,24 @@
       <div class="hq-arrow">›</div>
     </div>
 
+    <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('plan')">
+      <div class="hq-icon" style="background:#0d3b6e;">📅</div>
+      <div class="hq-body">
+        <div class="hq-title" data-i18n="hilfe27.q_termine_titel">Termine &amp; Zu-/Absage</div>
+        <div class="hq-text" data-i18n="hilfe27.q_termine_text">Termine anlegen, Spieler:innen sagen per Link zu oder ab, ganz ohne Konto. Du siehst sofort, wer dabei ist.</div>
+      </div>
+      <div class="hq-arrow">›</div>
+    </div>
+
+    <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('plan')">
+      <div class="hq-icon" style="background:#0d3b6e;">📱</div>
+      <div class="hq-body">
+        <div class="hq-title" data-i18n="hilfe27.q_training_titel">Trainingsmodus</div>
+        <div class="hq-text" data-i18n="hilfe27.q_training_text">Am Handy auf dem Platz: Übersicht mit Material, dann eine Übung pro Seite, mit Stoppuhr und Teamzähler. Geht auch ohne Internet.</div>
+      </div>
+      <div class="hq-arrow">›</div>
+    </div>
+
     <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('kader')">
       <div class="hq-icon" style="background:#1a3a5c;">🃏</div>
       <div class="hq-body">
@@ -1553,6 +1575,15 @@
       <div class="hq-body">
         <div class="hq-title" data-i18n="hilfe26.q_belegung_titel">Platzbelegung</div>
         <div class="hq-text" data-i18n="hilfe26.q_belegung_text">Im Verein planen, wer wann auf welchem Platz oder in welcher Halle trainiert oder spielt. Freie Plätze suchen, Sperrzeiten und Überschneidungen im Blick.</div>
+      </div>
+      <div class="hq-arrow">›</div>
+    </div>
+
+    <div class="hq-card" onclick="switchHelpTab('detail');filterHelpArea('verein')">
+      <div class="hq-icon" style="background:#1a3a5c;">👥</div>
+      <div class="hq-body">
+        <div class="hq-title" data-i18n="hilfe27.q_mannschaften_titel">Mannschaften</div>
+        <div class="hq-text" data-i18n="hilfe27.q_mannschaften_text">Im Verein hat jede Mannschaft Jahrgang, Stufe und Trainerzugänge. Basic + 1 Zugang, Advanced 2.</div>
       </div>
       <div class="hq-arrow">›</div>
     </div>
@@ -1655,6 +1686,33 @@
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.tag_antippen_einheiten_des_t">Tag antippen → Einheiten des Tages; Einheit antippen → ganzer Plan mit Übungen, Zeiten, Trainer:innen und Notizen</span></div>
         <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.im_trainingsplan_offnen">Im Trainingsplan öffnen</strong> lädt die Einheit zum Weiterarbeiten; <strong data-i18n="helpOverlay.kopie_fur_neuen_tag">Kopie für neuen Tag</strong> legt sie an einem anderen Datum noch einmal ab; <strong data-i18n="helpOverlay.loschen">Löschen</strong> entfernt sie</span></div>
         <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.der_kalendereintrag_ist_eine">Der Kalendereintrag ist eine Kopie vom Zeitpunkt des Speicherns – spätere Änderungen am Plan verändern ihn nicht</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="plan" data-tags="termine zusage absage zusagen termin einladung antwort frist mindestens wiederholen training spiel turnier kalender">
+      <div class="help-card-icon" style="background:#0d3b6e;">📅</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.te_titel">Termine mit Zu-/Absage</div>
+        <p class="help-card-text" data-i18n="hilfe27.te_intro">Lege Termine für dein Team an. Die Spieler:innen sagen per Link zu oder ab, du siehst sofort, wer dabei ist.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.te_s1">Kalender öffnen, einen Tag antippen und „+ Termin“ wählen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.te_s2">Art wählen (Training, Spiel, Turnier, Sonstiges), Titel, Zeit und Treffpunkt eintragen</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.te_s3">Optional: wer eingeladen ist, bis wann man zusagen kann, wie viele mindestens kommen sollen und ob der Termin jede Woche wiederholt wird</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.te_s4">Im Kalender steht pro Termin, wie viele zugesagt, abgesagt, „vielleicht“ gesagt oder noch nicht geantwortet haben. Kommen zu wenige, warnt dich die App</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.te_s5">Termin antippen: Du siehst die Antworten samt Gründen, kannst Antworten für Spieler:innen eintragen und den Termin ändern oder löschen (bei Reihen die ganze Reihe)</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="plan" data-tags="training trainingsmodus handy platz stoppuhr teamzähler material übersicht vollbild offline beenden">
+      <div class="help-card-icon" style="background:#0d3b6e;">📱</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.tm_titel">Trainingsmodus am Handy</div>
+        <p class="help-card-text" data-i18n="hilfe27.tm_intro">Auf dem Platz die Übungen groß lesbar durchgehen, eine Übung pro Seite, auch ohne Internet.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.tm_s1">Am Handy in der unteren Leiste „Training“ antippen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.tm_s2">Plan wählen: geplante Trainings der nächsten Tage (heute ist hervorgehoben), der aktuelle Plan aus dem Planer oder ein gespeicherter Plan</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.tm_s3">Zuerst kommt die Übersicht: das Material für das ganze Training (zusammengefasst, Mengen addiert) und alle Übungen kurz mit Dauer. Antippen springt zur Übung, „Los geht’s“ startet bei der ersten</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.tm_s4">Eine Übung pro Seite: mit Wischen oder „Weiter“ blätterst du. Bild antippen zum Vergrößern, mit zwei Fingern zoomen. Der Bildschirm bleibt an</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.tm_s5">Fußball und Volleyball: Stoppuhr und Teamzähler je Übung. Die Teams sind die verschiedenen Spielerfarben im Felddiagramm (mindestens 2), die Punkte änderst du von Hand. Nichts wird gespeichert</span></div>
+        <div class="help-step"><span class="help-num">6</span><span data-i18n="hilfe27.tm_s6">Verlassen nur mit „Beenden“ und Rückfrage. Die Zurück-Taste schließt erst das Bild, dann fragt sie nach. Pläne, Bilder und geplante Trainings werden vorher zwischengespeichert, so geht es auch ohne Internet</span></div>
       </div>
     </div>
 
@@ -2051,6 +2109,20 @@
     </div>
 
     <!-- Langzeitplanung -->
+    <div class="help-card" data-area="verein" data-tags="mannschaft mannschaften team stufe trainerzugang zugang einladungslink jahrgang verschieben basic advanced admin spieler">
+      <div class="help-card-icon" style="background:#1a3a5c;">👥</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.mn_titel">Mannschaften &amp; Trainerzugänge</div>
+        <p class="help-card-text" data-i18n="hilfe27.mn_intro">Im Verein hat jede Mannschaft einen Namen, einen Jahrgang und eine Stufe. Die Stufe gilt für alle Trainer:innen der Mannschaft.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.mn_s1">Vereinsleitung: Im Tab „Mein Verein“ bei „Mannschaften“ eine neue Mannschaft mit „+ Mannschaft“ anlegen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.mn_s2">Pro Mannschaft wählst du die Stufe: Basic + hat einen Trainer:innen-Zugang, Advanced zwei. Für den zweiten Zugang gibt es einen eigenen Einladungslink</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.mn_s3">Einladungslink kopieren und an die Trainer:innen schicken. „Entfernen“ gibt einen Zugang wieder frei, vergeben werden kann er nur einmal pro Monat neu</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.mn_s4">Den Jahrgang ändern verschiebt die ganze Mannschaft. Die Spieler:innen bleiben bei ihren Trainer:innen</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.mn_s5">Die Vereinsleitung sieht alle Mannschaften, aber keine Spieler:innen. Die sehen nur die Trainer:innen der Mannschaft</span></div>
+        <div class="help-step"><span class="help-num">6</span><span data-i18n="hilfe27.mn_s6">Trainer:innen können einzelne Spieler:innen in „Mein Kader“ in eine andere Mannschaft des Vereins verschieben. Danach sehen sie die Person nicht mehr, ihre Notizen bleiben bei ihnen</span></div>
+      </div>
+    </div>
+
     <div class="help-card" data-area="verein" data-tags="belegung belegungsplan platzbelegung platz halle beach zeitfenster freie plätze freigeben spielform training spiel überschneidung">
       <div class="help-card-icon" style="background:#1a3a5c;">📅</div>
       <div>
@@ -2105,6 +2177,31 @@
         <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe26.sk_s4">Drucken: Vorder- und Rückseite (mit Notizen) in Kartengröße, 63 × 88 mm, zum Ausschneiden oder beidseitig Drucken</span></div>
         <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe26.sk_s5">Stift auf der Vorderseite: Name, Nummer, Position und mehr ändern</span></div>
         <div class="help-step"><span class="help-num">6</span><span data-i18n="hilfe26.sk_s6">Hast du Spieler:innen in anderen Sportarten, zeigt ein Hinweis, wo sie stehen – mit Knopf zum Wechseln</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="kader" data-tags="spieler link spielerlink eltern whatsapp zusage ohne konto erneuern ungültig termine">
+      <div class="help-card-icon" style="background:#1a3a5c;">📲</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.tl_titel">Links für Spieler:innen</div>
+        <p class="help-card-text" data-i18n="hilfe27.tl_intro">Jede:r Spieler:in (oder ein Elternteil) bekommt einen eigenen Link und braucht kein Konto.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.tl_s1">Im Kalender unter einem Tag „Links für Spieler:innen“ öffnen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.tl_s2">Link erstellen und kopieren, zum Beispiel per WhatsApp verschicken. „Links für alle fehlenden Spieler:innen erstellen“ macht alle auf einmal</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.tl_s3">Wurde ein Link weitergeleitet: „Alten Link ungültig machen“. Der neue Link gilt sofort, der alte nicht mehr</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.tl_s4">Spieler:innen sehen über ihren Link nur ihre eigenen Termine und können dort nichts anderes ändern</span></div>
+      </div>
+    </div>
+
+    <div class="help-card" data-area="kader" data-tags="spieler zugang gerät link merkt kalender abo handykalender abschalten ics zusage absage">
+      <div class="help-card-icon" style="background:#1a3a5c;">📲</div>
+      <div>
+        <div class="help-card-title" data-i18n="hilfe27.sa_titel">Für Spieler:innen: Zusagen &amp; Kalender-Abo</div>
+        <p class="help-card-text" data-i18n="hilfe27.sa_intro">Das gilt für den persönlichen Link, den du von deiner Trainerin oder deinem Trainer bekommst.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="hilfe27.sa_s1">Link öffnen: Dort stehen deine nächsten Termine. Tippe, ob du dabei bist: Zusage, Vielleicht oder Absage (der Grund ist freiwillig)</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="hilfe27.sa_s2">Das Gerät merkt sich den Zugang: Beim nächsten Mal öffnet die App direkt deine Termine, auch ohne den Link. Das gilt nur, wenn auf dem Gerät kein Trainer:innen-Konto angemeldet ist</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="hilfe27.sa_s3">Fremdes oder geteiltes Handy: „Zugang von diesem Gerät entfernen“ antippen. Mit deinem Link richtest du ihn jederzeit wieder ein</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="hilfe27.sa_s4">Kalender-Abo (freiwillig): „In meinen Handykalender“ übernimmt die Termine in deinen eigenen Kalender, sie aktualisieren sich von selbst (Handys brauchen dafür oft einige Stunden)</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="hilfe27.sa_s5">Abschalten geht jederzeit mit „Abschalten“. Der alte Link funktioniert danach nicht mehr. Der Abo-Link ist nur für dich, bitte nicht weitergeben</span></div>
       </div>
     </div>
 
@@ -2677,7 +2774,7 @@
 <script src="js/14-clubs.js?v=20261018"></script>
 <script src="js/15-calendar.js?v=20270102"></script>
 <script src="js/16-block-share.js?v=20261125"></script>
-<script src="js/22-termine.js?v=20261213"></script>
+<script src="js/22-termine.js?v=20261215"></script>
 <!-- Hinweis, wenn während der Nutzung eine neue Version aktiv wird -->
 <div id="updateBanner" role="status" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9100;max-width:calc(100% - 24px);align-items:center;gap:10px;padding:9px 12px;background:#1a2b1c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;">
   <span data-i18n="helpOverlay.neue_version_verfugbar">Neue Version verfügbar</span>
@@ -3082,7 +3179,7 @@ if('serviceWorker' in navigator){
   <button onclick="goPage('agb')" style="background:none;border:none;color:var(--gd2);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.agb">AGB</button>
 </footer>
 
-<script src="js/22-training.js?v=20261302"></script>
+<script src="js/22-training.js?v=20261303"></script>
 <script src="js/stil-vorschau.js"></script>
 <script src="js/tribuene-vorschau.js"></script>
 <script src="js/angebote-vorschau.js"></script>

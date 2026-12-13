@@ -3,33 +3,33 @@
 // (aus index.html ausgelagert, Inhalt unverändert)
 // ════════════════════════════════════════════════════════════
 (function(){
-  const STEPS=[
+  const ALL_STEPS=[
     {
-      page:null,target:null,
+      page:null,basic:true,target:null,
       title:'Geführte Tour',
       text:'Wir gehen jetzt die wichtigsten Bereiche gemeinsam durch. Du kannst jederzeit mit ✕ abbrechen.'
     },
     {
-      page:'handbook',target:'[data-page="handbook"]',pos:'top',
+      page:'handbook',basic:true,target:'[data-page="handbook"]',pos:'top',
       mob:{target:'.bnav-item[data-page="handbook"]'},
       title:'Übungskatalog',
       text:'Nutze Filter, Tags und die Suche, um schnell die passende Übung zu finden.'
     },
     {
-      page:'handbook',target:'[onclick*="addToPlanOrPick"]',pos:'top',
+      page:'handbook',basic:true,target:'[onclick*="addToPlanOrPick"]',pos:'top',
       title:'Übung zum Plan hinzufügen',
       text:'Mit dem <strong>+ Plan</strong>-Button auf jeder Übungskarte fügst du sie direkt deinem Trainingsplan hinzu.',
       fallbackTarget:'.card-collapsed, .card',
       mob:{text:'Mit dem <strong>+ Plan</strong>-Button auf jeder Übungskarte fügst du sie direkt deinem Trainingsplan hinzu. Tippe auf eine Karte, um die Details zu sehen.'}
     },
     {
-      page:'planner',target:'[data-page="planner"]',pos:'top',
+      page:'planner',basic:true,target:'[data-page="planner"]',pos:'top',
       mob:{target:'.bnav-item[data-page="planner"]',text:'Alle hinzugefügten Übungen erscheinen hier. Reihenfolge per Ziehen ändern, Zeit mit − / + anpassen und eine Zieldauer setzen.'},
       title:'Trainingsplan',
       text:'Alle hinzugefügten Übungen erscheinen hier. Reihenfolge per Drag & Drop ändern, Zeit mit − / + anpassen und eine Zieldauer setzen.'
     },
     {
-      page:'planner',target:'#planSaveBtn, .plan-save, [onclick*="savePlan"]',pos:'bottom',
+      page:'planner',basic:true,target:'#planSaveBtn, .plan-save, [onclick*="savePlan"]',pos:'bottom',
       title:'Plan speichern & drucken',
       text:'Gespeicherte Pläne bleiben in deinem Konto. Das Drucksymbol exportiert den fertigen Plan als PDF – inklusive Materialliste.',
       fallbackTarget:'.plan-toolbar, #plannerToolbar, .planner-header',
@@ -40,6 +40,12 @@
       title:'Kalender',
       text:'Beim Speichern eines Plans kannst du die Einheit im <strong>Kalender</strong> ablegen. Dort siehst du später, was du an welchem Tag trainiert hast, öffnest den ganzen Plan und kopierst ihn auf einen neuen Tag.',
       mob:{target:'#bnavMore',pos:'top',text:'Beim Speichern eines Plans kannst du die Einheit im <strong>Kalender</strong> ablegen (unter <strong>Mehr</strong>). Dort siehst du später, was du an welchem Tag trainiert hast, öffnest den ganzen Plan und kopierst ihn auf einen neuen Tag.'}
+    },
+    {
+      page:'calendar',target:'.cal-entry[onclick*="termineOpenDetail"]',pos:'top',
+      title:'Termine und Zu-/Absage',
+      text:'Im Kalender legst du Termine an. Jede:r Spieler:in bekommt einen eigenen Link und sagt ohne Konto zu oder ab. Du siehst sofort, wer dabei ist.',
+      fallbackTarget:'button[onclick*="termineOpenEditor"]'
     },
     {
       page:'belegung',align:'right',delay:900,target:'#belOverlay > div:first-child',pos:'bottom',
@@ -60,6 +66,23 @@
       fallbackTarget:'#kaderList'
     },
     {
+      page:'training',mobOnly:true,target:'.bnav-item[data-page="training"]',pos:'top',
+      title:'Trainingsmodus',
+      text:'Am Handy führt dich der Trainingsmodus auf dem Platz durch die Übungen: eine Übung pro Seite, mit Material, Stoppuhr und Teamzähler, auch ohne Internet.'
+    },
+    {
+      page:'longterm',target:'.mb[data-page="longterm"]',pos:'bottom',
+      title:'Langzeitplanung',
+      text:'Plane die ganze Saison in Blöcken und Wochen und behalte die Belastung im Blick.',
+      mob:{target:'#bnavMore',pos:'top'}
+    },
+    {
+      page:'submit',target:'.mb[data-page="submit"]',pos:'bottom',
+      title:'Eigene Übungen einreichen',
+      text:'Hast du eine gute Übung? Reiche sie ein. Die App prüft, ob es sie schon ähnlich gibt, und nach der Prüfung ist sie im Katalog sichtbar.',
+      mob:{target:'#bnavMore',pos:'top'}
+    },
+    {
       page:'home',target:'#langBtn, #homeLangSel .lang-btn',pos:'bottom',
       title:'Sprache',
       text:'Hier änderst du die Sprache der App: Deutsch, Englisch, Spanisch, Französisch oder Türkisch.',
@@ -73,13 +96,15 @@
       mob:{target:'#offersBtn, .home-card--offers',fallbackTarget:'#bnavMore',text:'Hier findest du die <strong>Angebote</strong> (auch unter <strong>Mehr</strong>): Gäste, Basic, Basic +, Advanced, Pro und Verein. Gäste und Basic sind immer kostenlos, Basic +, Advanced und Verein bis 30.06.2027.'}
     },
     {
-      page:'handbook',help:true,delay:700,target:'#helpTab-quick',pos:'bottom',
+      page:'handbook',basic:true,help:true,delay:700,target:'#helpTab-quick',pos:'bottom',
       title:'Hilfe jederzeit abrufbar',
       text:'Das <strong>?</strong>-Symbol öffnet das Hilfe-Center mit Detailanleitung zu allen Funktionen – jederzeit erreichbar.',
       fallbackTarget:'#helpPanel',
       mob:{text:'Unter <strong>Mehr</strong> öffnet <strong>Hilfe</strong> das Hilfe-Center mit Detailanleitungen zu allen Funktionen – jederzeit erreichbar.'}
     }
   ];
+  // Je nach Wahl beim Einstieg: kurze Tour (Grundlagen) oder ausführliche Tour (alle Funktionen)
+  let STEPS=ALL_STEPS.slice();
 
   function _mobile(){return window.innerWidth<768;}
   // Nur sichtbare Elemente zählen (versteckte Desktop-Elemente würden sonst oben links hervorgehoben)
@@ -100,7 +125,7 @@
     if(_demo)return;
     const sid=(window.currentSport&&window.currentSport.id)||'fussball';
     _demo={user:currentUser,club:currentClub,role:currentClubRole,squad:squad,squadAll:squadAll,lanes:currentPlan&&currentPlan.lanes,
-      cal:calEntries,loadCal:window.loadCalendarEntries,calGames:window.belLoadCalendarGames,belLoad:window._belLoad,
+      cal:calEntries,ev:teamEvents,resp:teamResp,evReady:termineReady,evLoad:window.termineLoad,subs:window.loadSubmissions,loadCal:window.loadCalendarEntries,calGames:window.belLoadCalendarGames,belLoad:window._belLoad,
       bel:{sport:BEL.sport,kind:BEL.kind,view:BEL.view,venues:BEL.venues,bookings:BEL.bookings,closures:BEL.closures,ready:BEL.ready,venueId:BEL.venueId,t:BEL.t}};
     if(!currentUser) currentUser={id:'tour-demo',email:'',user_metadata:{}};
     if(!currentClub){
@@ -127,6 +152,13 @@
       window.loadCalendarEntries=async function(){calEntries=[{id:'dc1',entry_date:_isoD(-2),name:'Training U13',sport:sid,plan:{name:'Training U13',lanes:[[],[],[],[],[]]}},{id:'dc2',entry_date:_isoD(-5),name:'Passspiel und Torschuss',sport:sid,plan:{name:'Passspiel und Torschuss',lanes:[[],[],[],[],[]]}}];return true;};
       window.belLoadCalendarGames=async function(){};
     }
+    if(!teamEvents.length){
+      teamEvents=[{id:'dt1',kind:'training',title:'Training U13',day:_isoD(0),start_time:'17:00:00',end_time:'18:30:00',location:'Platz 1',sport:sid,min_players:8,player_ids:null}];
+      teamResp={dt1:{d1:{status:'yes'},d2:{status:'no',reason:'krank'},d3:{status:'maybe'}}};
+      termineReady=true;
+      window.termineLoad=async function(){return true;};
+    }
+    window.loadSubmissions=async function(){};
     _shield=document.createElement('div');
     _shield.style.cssText='position:fixed;inset:0;z-index:9050;background:transparent;';
     document.body.appendChild(_shield);
@@ -137,6 +169,7 @@
     try{ if(typeof closeBelegung==='function')closeBelegung(); if(typeof closeHelpPanel==='function')closeHelpPanel(); }catch(e){}
     currentUser=d.user; currentClub=d.club; currentClubRole=d.role;
     squad=d.squad; squadAll=d.squadAll; if(currentPlan&&d.lanes)currentPlan.lanes=d.lanes;
+    teamEvents=d.ev; teamResp=d.resp; termineReady=d.evReady; window.termineLoad=d.evLoad; window.loadSubmissions=d.subs;
     calEntries=d.cal; window.loadCalendarEntries=d.loadCal; window.belLoadCalendarGames=d.calGames; window._belLoad=d.belLoad;
     Object.assign(BEL,d.bel);
     if(_shield){_shield.remove();_shield=null;}
@@ -248,7 +281,8 @@
     },170);
   }
 
-  window.startTour=function(){
+  window.startTour=function(mode){
+    STEPS=ALL_STEPS.filter(function(st){return (mode==='basic'?st.basic:true)&&!(st.mobOnly&&!_mobile());});
     _demoOn();
     document.body.style.overflow='hidden';
     _step=0;

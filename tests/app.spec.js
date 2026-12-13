@@ -908,6 +908,8 @@ test('Trainingsmodus: Plan wählen, Übungen groß, Bild vergrößern, nur über
     const rows = Array.from(document.querySelectorAll('.trn-row')).map(b => b.querySelector('.trn-row-title').textContent + '|' + b.querySelector('.trn-badge')?.textContent);
     trainingStart('saved', 'p1');
     const mode = !!document.getElementById('trainingMode');
+    const overview = document.getElementById('trnCount').textContent + '|' + document.getElementById('trnNext').textContent + '|' + document.querySelectorAll('.trn-list li').length + '|' + Array.from(document.querySelectorAll('.trn-mats li')).map(x => x.textContent).join(';');
+    trainingStep(1);
     const first = document.querySelector('.trn-name').textContent + '|' + document.getElementById('trnCount').textContent + '|' + (document.querySelector('.trn-note')?.textContent || '');
     trainingZoomOpen(); const zoomOpen = document.getElementById('trnZoom').style.display;
     closeOpenLayers(); // Zurück-Taste: erst Zoom zu
@@ -920,12 +922,13 @@ test('Trainingsmodus: Plan wählen, Übungen groß, Bild vergrößern, nur über
     trainingStep(1); // „Fertig“ fragt nach
     const finishAsks = document.getElementById('trnConfirm').style.display;
     trainingConfirm(true);
-    return { nav, rows, mode, first, zoomOpen, zoomAfterBack, confirmShown, stillThere, second, finishAsks, closed: !document.getElementById('trainingMode'), active: window._trainingActive, onTraining: document.getElementById('page-training').classList.contains('active') };
+    return { overview, nav, rows, mode, first, zoomOpen, zoomAfterBack, confirmShown, stillThere, second, finishAsks, closed: !document.getElementById('trainingMode'), active: window._trainingActive, onTraining: document.getElementById('page-training').classList.contains('active') };
   });
   expect(r.nav).toEqual(['home', 'handbook', 'planner', 'training', 'bnavMore']);
   expect(r.rows[0]).toBe('Heute Training|Heute');
   expect(r.rows.some(x => x.startsWith('Dienstag U13'))).toBe(true);
   expect(r.mode).toBe(true);
+  expect(r.overview).toBe('Übersicht|Los geht’s ▶|2|Hütchen');
   expect(r.first).toBe('Passdreieck|Übung 1 von 2|Notiz: Auf Tempo achten');
   expect(r.zoomOpen).toBe('flex');
   expect(r.zoomAfterBack).toBe('none');
@@ -949,7 +952,7 @@ test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gel
       { id: 'b2', name: 'Einzel', section: 1, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [], desc: '', duration: '5' }
     ];
     savedPlans = [{ id: 'p2', name: 'Test', sport: 'fussball', date: '', lanes: [[], [{ id: 'b1' }], [], [], [{ id: 'b2' }], []] }];
-    trainingStart('saved', 'p2');
+    trainingStart('saved', 'p2'); trainingStep(1);
     const teams1 = document.querySelectorAll('.trn-team').length;
     trainingPoint(0, 1); trainingPoint(0, 1); trainingPointSet(2, '5');
     const pts1 = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
@@ -961,7 +964,7 @@ test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gel
     trainingStep(-1);
     const back = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
     trainingConfirm(true); // Beenden
-    trainingStart('saved', 'p2');
+    trainingStart('saved', 'p2'); trainingStep(1);
     const fresh = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',') + '|' + document.getElementById('trnClock').textContent;
     trainingConfirm(true);
     return { teams1, pts1, names1, running, teams2, pts2, back, fresh };
@@ -974,6 +977,16 @@ test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gel
   expect(r.pts2).toBe('0,0');
   expect(r.back).toBe('2,0,5');
   expect(r.fresh).toBe('0,0,0|00:00');
+  expect(errors).toEqual([]);
+});
+
+test('Trainingsmodus: Material wird über alle Übungen zusammengefasst, ohne Doppelungen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const mk = m => ({ ex: { material: m }, item: {} });
+    return _trnMaterials([mk('10 Hütchen, 4 Bälle'), mk('Hütchen, Leibchen'), mk('6 Hütchen und 2 Bälle'), mk('')]).map(x => (x.hasNum ? x.n + '× ' : '') + x.name + (x.hasNum && x.hasPlain ? '+' : ''));
+  });
+  expect(r).toEqual(['6× Bälle', '16× Hütchen+', 'Leibchen']);
   expect(errors).toEqual([]);
 });
 
@@ -1206,7 +1219,7 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   const errors = await openApp(page, { guest: true });
   await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour(); });
   // Demo-Ansicht aktiv: Kader mit Karten, Belegungsplan mit Beispiel-Verein
-  await page.evaluate(() => { for (let i = 0; i < 8; i++) tourStep(1); });
+  await page.evaluate(() => { for (let i = 0; i < 9; i++) tourStep(1); });
   await expect(page.locator('#tourTitle')).toHaveText('Spielerkarten');
   await expect(page.locator('.kcard').first()).toBeVisible();
   await page.evaluate(() => { tourStep(-1); tourStep(-1); });
@@ -1214,6 +1227,20 @@ test('Tour: zeigt alles wie bei angemeldeten Nutzern (auch als Gast) und stellt 
   await page.evaluate(() => endTour());
   await expect(page.locator('#belOverlay')).toHaveCount(0);
   expect(await page.evaluate(() => [currentUser, currentClub, squad.length])).toEqual([null, null, 0]);
+  expect(errors).toEqual([]);
+});
+
+test('Tour: Grundlagen-Tour hat 6 Schritte, ausführliche Tour mehr', async ({ page }) => {
+  const errors = await openApp(page, { guest: true });
+  const dots = () => page.evaluate(() => document.querySelectorAll('#tourDots > *').length);
+  await page.evaluate(() => { try { closeOnboarding(); } catch (e) {} startTour('basic'); });
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBe(6);
+  await page.evaluate(() => endTour());
+  await page.evaluate(() => startTour('full'));
+  await expect(page.locator('#tourTitle')).not.toHaveText('');
+  expect(await dots()).toBeGreaterThan(12);
+  await page.evaluate(() => endTour());
   expect(errors).toEqual([]);
 });
 
@@ -1366,4 +1393,23 @@ test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
   expect(ics).toContain('TRANSP:TRANSPARENT');
   expect(ics).not.toContain('Anna');
   expect(ics.split('BEGIN:VEVENT').length).toBe(3);
+});
+
+test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link direkt die Termine', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=merktoken');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => localStorage.getItem('ac_player_token'))).toBe('merktoken');
+  await page.goto('/');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  expect(await page.evaluate(() => window._playerTok)).toBe('merktoken');
+});
+
+test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
 });
