@@ -939,6 +939,44 @@ test('Trainingsmodus: Plan wählen, Übungen groß, Bild vergrößern, nur über
   expect(errors).toEqual([]);
 });
 
+test('Trainingsmodus: Stoppuhr und Teamzähler je Übung, nach Beenden alles gelöscht', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const pl = c => ({ type: 'player', x: 10, y: 10, color: c, label: '1' });
+    exercises = [
+      { id: 'b1', name: 'Dreier-Spiel', section: 4, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [pl('#e53935'), pl('#1565c0'), pl('#fff176'), pl('#f9a825')], desc: '', duration: '10' },
+      { id: 'b2', name: 'Einzel', section: 1, status: 'approved', sport: 'fussball', tags: [], canvasObjects: [], desc: '', duration: '5' }
+    ];
+    savedPlans = [{ id: 'p2', name: 'Test', sport: 'fussball', date: '', lanes: [[], [{ id: 'b1' }], [], [], [{ id: 'b2' }], []] }];
+    trainingStart('saved', 'p2');
+    const teams1 = document.querySelectorAll('.trn-team').length;
+    trainingPoint(0, 1); trainingPoint(0, 1); trainingPointSet(2, '5');
+    const pts1 = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
+    const names1 = Array.from(document.querySelectorAll('.trn-tname')).map(i => i.textContent).join(',');
+    trainingClockToggle(); await new Promise(x => setTimeout(x, 1300));
+    const running = document.getElementById('trnClock').textContent;
+    trainingStep(1);
+    const teams2 = document.querySelectorAll('.trn-team').length, pts2 = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
+    trainingStep(-1);
+    const back = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',');
+    trainingConfirm(true); // Beenden
+    trainingStart('saved', 'p2');
+    const fresh = Array.from(document.querySelectorAll('.trn-pin')).map(i => i.value).join(',') + '|' + document.getElementById('trnClock').textContent;
+    trainingConfirm(true);
+    return { teams1, pts1, names1, running, teams2, pts2, back, fresh };
+  });
+  expect(r.teams1).toBe(3);
+  expect(r.pts1).toBe('2,0,5');
+  expect(r.names1).toBe('Rot,Blau,Gelb');
+  expect(r.running).not.toBe('00:00');
+  expect(r.teams2).toBe(2);
+  expect(r.pts2).toBe('0,0');
+  expect(r.back).toBe('2,0,5');
+  expect(r.fresh).toBe('0,0,0|00:00');
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);

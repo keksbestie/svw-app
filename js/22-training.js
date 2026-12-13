@@ -200,11 +200,13 @@ function _trnRender() {
   document.getElementById('trnPrev').disabled = _trn.i === 0;
   const nx = document.getElementById('trnNext');
   nx.textContent = _trn.i === n - 1 ? 'Fertig ✓' : 'Weiter ▶';
+  if (typeof trainingToolsRender === 'function') trainingToolsRender();
 }
 function trainingStep(d) {
   if (!_trn) return;
   const n = _trn.items.length;
   if (d > 0 && _trn.i === n - 1) { trainingExit(); return; }
+  _trnPauseAll();
   _trn.i = Math.max(0, Math.min(n - 1, _trn.i + d));
   _trnRender();
 }
@@ -275,3 +277,64 @@ async function _trnWakeOn() {
 }
 function _trnWakeOff() { try { if (_trnWake) _trnWake.release(); } catch (e) { /* egal */ } _trnWake = null; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && window._trainingActive) _trnWakeOn(); });
+
+// ═════════════════════════════════════════════════════
+// STOPPUHR UND PUNKTESTAND (nur Fußball und Volleyball, nur im Trainingsmodus)
+// Gilt je Übung für sich. Beim Beenden des Trainings wird alles gelöscht (nichts wird gespeichert).
+// Teams einer Übung = die verschiedenen Spielerfarben im Felddiagramm (Torwart/Libero zählt nicht mit), mindestens 2.
+// ═════════════════════════════════════════════════════
+var _trnTick = null;
+var TRN_COLOR_NAMES = { '#ffffff': 'Weiß', '#e0e0e0': 'Grau', '#fff176': 'Gelb', '#fdd835': 'Gelb', '#ffeb3b': 'Gelb', '#e53935': 'Rot', '#b71c1c': 'Rot', '#c62828': 'Rot', '#1565c0': 'Blau', '#1e88e5': 'Blau', '#2196f3': 'Blau', '#43a047': 'Grün', '#2e7d32': 'Grün', '#4caf50': 'Grün', '#ff9800': 'Orange', '#fb8c00': 'Orange', '#f57c00': 'Orange', '#212121': 'Schwarz', '#000000': 'Schwarz', '#111111': 'Schwarz', '#9c27b0': 'Lila', '#7b1fa2': 'Lila', '#e91e63': 'Pink' };
+function _trnToolsOn() { const s = (typeof _curSportId === 'function') ? _curSportId() : 'fussball'; return s === 'fussball' || s === 'volleyball'; }
+function _trnTeams(ex) {
+  const seen = [], out = [];
+  ((ex && ex.canvasObjects) || []).forEach(o => {
+    if (!o || o.type !== 'player' || !o.color) return;
+    const c = String(o.color).toLowerCase();
+    if (c === '#f9a825' || seen.includes(c)) return;
+    seen.push(c);
+    out.push({ color: c, name: TRN_COLOR_NAMES[c] || 'Team ' + (out.length + 1) });
+  });
+  const defs = [{ color: '#ffffff', name: 'Weiß' }, { color: '#e53935', name: 'Rot' }];
+  for (let i = 0; out.length < 2; i++) { if (!out.some(t => t.color === defs[i].color)) out.push(defs[i]); else if (i > 1) break; }
+  return out.slice(0, 6);
+}
+function _trnSt() {
+  if (!_trn) return null;
+  _trn.st = _trn.st || {};
+  const k = _trn.i;
+  if (!_trn.st[k]) _trn.st[k] = { ms: 0, run: false, t0: 0, pts: _trnTeams(_trn.items[k].ex).map(t => ({ color: t.color, name: t.name, n: 0 })) };
+  return _trn.st[k];
+}
+function _trnMs(s) { return s.ms + (s.run ? Date.now() - s.t0 : 0); }
+function _trnFmt(ms) { const t = Math.floor(ms / 1000), m = Math.floor(t / 60), s = t % 60; return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); }
+function trainingToolsInit() { if (!_trnTick) _trnTick = setInterval(_trnTickUpdate, 250); trainingToolsRender(); }
+function trainingToolsStop() { if (_trnTick) { clearInterval(_trnTick); _trnTick = null; } }
+function _trnTickUpdate() {
+  const el = document.getElementById('trnClock'), s = _trnSt(); if (!el || !s) return;
+  el.textContent = _trnFmt(_trnMs(s));
+}
+function trainingToolsRender() {
+  const box = document.getElementById('trnTools'); if (!box) return;
+  if (!_trn || !_trnToolsOn()) { box.innerHTML = ''; return; }
+  const s = _trnSt();
+  box.innerHTML =
+    '<div class="trn-clockrow"><span class="trn-clock" id="trnClock">' + _trnFmt(_trnMs(s)) + '</span>' +
+    '<button type="button" class="trn-tbtn trn-tgo' + (s.run ? ' on' : '') + '" onclick="trainingClockToggle()">' + (s.run ? '⏸ Stopp' : '▶ Start') + '</button>' +
+    '<button type="button" class="trn-tbtn" onclick="trainingClockReset()">↺ Null</button></div>' +
+    '<div class="trn-score">' + s.pts.map((t, i) =>
+      '<div class="trn-team"><span class="trn-dot" style="background:' + _trnEsc(t.color) + '"></span><span class="trn-tname">' + _trnEsc(t.name) + '</span>' +
+      '<button type="button" class="trn-pm" onclick="trainingPoint(' + i + ',-1)" aria-label="Punkt abziehen">−</button>' +
+      '<input class="trn-pin" type="number" inputmode="numeric" min="0" value="' + t.n + '" onchange="trainingPointSet(' + i + ',this.value)" aria-label="Punkte ' + _trnEsc(t.name) + '">' +
+      '<button type="button" class="trn-pm trn-pp" onclick="trainingPoint(' + i + ',1)" aria-label="Punkt hinzufügen">+</button></div>').join('') + '</div>';
+}
+function trainingClockToggle() {
+  const s = _trnSt(); if (!s) return;
+  if (s.run) { s.ms += Date.now() - s.t0; s.run = false; } else { s.t0 = Date.now(); s.run = true; }
+  trainingToolsRender();
+}
+function trainingClockReset() { const s = _trnSt(); if (!s) return; s.ms = 0; s.run = false; trainingToolsRender(); }
+function trainingPoint(i, d) { const s = _trnSt(); if (!s || !s.pts[i]) return; s.pts[i].n = Math.max(0, s.pts[i].n + d); trainingToolsRender(); }
+function trainingPointSet(i, v) { const s = _trnSt(); if (!s || !s.pts[i]) return; s.pts[i].n = Math.max(0, parseInt(v, 10) || 0); trainingToolsRender(); }
+// Beim Übungswechsel läuft die Stoppuhr der verlassenen Übung nicht weiter
+function _trnPauseAll() { if (!_trn || !_trn.st) return; Object.values(_trn.st).forEach(s => { if (s.run) { s.ms += Date.now() - s.t0; s.run = false; } }); }
