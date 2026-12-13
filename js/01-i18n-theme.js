@@ -433,11 +433,17 @@ let SECTION_CLUSTERS = Array.from({length:6}, ()=>JSON.parse(JSON.stringify(DEFA
 // Keep TAG_CLUSTERS as alias for global tagStyle lookups (uses active section)
 let TAG_CLUSTERS = SECTION_CLUSTERS[0];
 
+// Von Admins gespeicherte Zuordnung Tag → Kategorie (Tabelle tag_categories). Hat Vorrang vor den Standardlisten oben.
+let TAG_CAT_OVERRIDE = {};
+try{ const _c=JSON.parse(localStorage.getItem('ac_tagcats')||'null'); if(_c&&typeof _c==='object') TAG_CAT_OVERRIDE=_c; }catch(e){}
+
 function getSecClusters(secIdx){ return SECTION_CLUSTERS[secIdx]||SECTION_CLUSTERS[0]; }
 
 function getCluster(tag, secIdx){
   const clusters = secIdx!=null ? getSecClusters(secIdx) : getSecClusters(activeSec);
   const t=TagCanon.norm(tag)||tag.toUpperCase(); // gleiche Schreibweise wie im Katalog (z. B. 1VS1 = 1 GEGEN 1)
+  const ov=TAG_CAT_OVERRIDE[t];
+  if(ov&&clusters[ov]) return{name:ov,...clusters[ov]};
   const has=cl=>cl.tags.some(x=>(TagCanon.norm(x)||x.toUpperCase())===t);
   for(const [name,cl] of Object.entries(clusters)){
     if(has(cl)) return{name,...cl};

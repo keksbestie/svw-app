@@ -384,7 +384,7 @@ function renderSection(){
                 <button class="view-toggle-btn ${_catalogView==='expanded'?'active':''}" onclick="setCatalogView('expanded')" title="Ausgeklappt">☰☰</button>
                 <button class="view-toggle-btn ${_catalogView==='collapsed'?'active':''}" onclick="setCatalogView('collapsed')" title="Eingeklappt">≡</button>
               </div>
-              ${IS_ADMIN?`<button class="gbtn" onclick="openNewEx(${activeSec})">+ Übung</button>`:''}
+              ${IS_ADMIN?`<button class="gbtn" onclick="openTagCats()" title="Tags einer Kategorie zuordnen">🏷 Kategorien</button><button class="gbtn" onclick="openNewEx(${activeSec})">+ Übung</button>`:''}
             </div>
           </div>
           <div class="tag-bar" style="margin-bottom:6px;">
@@ -455,19 +455,8 @@ function toggleCluster(name){
   if(activeCluster===name){activeCluster=null;clusterFilterTags=[];}
   else{
     activeCluster=name;
-    if(name){
-      const sc=SECTION_CLUSTERS[activeSec]||SECTION_CLUSTERS[0];
-      const cl=sc[name]||sc['SONSTIGE'];
-      const clTagsUpper=cl.tags.map(t=>t.toUpperCase());
-      const secTags=getSecTags(activeSec);
-      if(name==='SONSTIGE'){
-        const allClusterTags=new Set();
-        Object.entries(sc).forEach(([n,c])=>{if(n!=='SONSTIGE')c.tags.forEach(t=>allClusterTags.add(t.toUpperCase()));});
-        clusterFilterTags=secTags.filter(t=>!allClusterTags.has(t.toUpperCase()));
-      } else {
-        clusterFilterTags=secTags.filter(t=>clTagsUpper.includes(t.toUpperCase()));
-      }
-    } else {clusterFilterTags=[];}
+    // Tags der Kategorie: gespeicherte Admin-Zuordnung zuerst, sonst Standardlisten (getCluster)
+    clusterFilterTags=name?getSecTags(activeSec).filter(t=>getCluster(t,activeSec).name===name):[];
   }
   renderSection();
 }
