@@ -1320,6 +1320,86 @@ test('Kalender: Schulferien NRW werden als Balken gekennzeichnet (gemockte Daten
   expect(errors).toEqual([]);
 });
 
+test.describe('Sprachwechsel ohne Reste', () => {
+  test.use({ serviceWorkers: 'block' });
+  const pageText = page => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+
+  test('DE → EN → DE: Planer-Abschnitte und Angebote-Karten sind danach wieder deutsch', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => goPage('planner'));
+    await page.waitForTimeout(800);
+    const before = await pageText(page);
+    await page.evaluate(() => setLang('en'));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    expect(await pageText(page)).toBe(before);
+    await page.evaluate(() => goPage('angebote'));
+    await page.waitForTimeout(800);
+    const angText = p => p.evaluate(() => document.getElementById('page-angebote').textContent.replace(/\s+/g, ' '));
+    const a1 = await angText(page);
+    await page.evaluate(() => setLang('en'));
+    await page.waitForTimeout(500);
+    expect(await angText(page)).toMatch(/Guest/);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    const a2 = await angText(page);
+    expect(a2).toContain('Gäste und Basic');
+    expect(a2).not.toMatch(/Guests|Up to/);
+    expect(a2.length).toBeGreaterThan(a1.length * 0.9);
+    expect(errors).toEqual([]);
+  });
+
+  test('Start auf Englisch, dann Deutsch: keine englischen Reste im Planer', async ({ page }) => {
+    const errors = await openApp(page);
+    await page.evaluate(() => { goPage('planner'); setLang('en'); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => setLang('de'));
+    await page.waitForTimeout(500);
+    const t = await pageText(page);
+    expect(t).not.toMatch(/\b(Warm Up lane|Choose exercise|Add exercise)\b/i);
+    expect(t).toContain('Hinführung');
+    expect(errors).toEqual([]);
+  });
+});
+
+// ── Tag-Kategorien (Admin-Zuordnung hat Vorrang) ─────────────────────
+test('Tag-Kategorien: gespeicherte Zuordnung gilt für Farbe, Filter und neue Übungen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const before = getCluster('RONDO', 3).name;
+    TAG_CAT_OVERRIDE = { 'RONDO': 'TECHNIK', '1 GEGEN 1': 'TECHNIK' };
+    const after = getCluster('rondo', 3).name;
+    const vs = getCluster('1vs1', 3).name; // andere Schreibweise = gleicher Tag
+    exercises.push({ id: 'k1', name: 'Neu', section: 3, status: 'approved', sport: 'fussball', tags: ['RONDO', 'DRIBBLING', 'ZZTEST'], ageGroups: [] });
+    switchSec(3); toggleCluster('TECHNIK');
+    return { before, after, vs, filter: clusterFilterTags.slice().sort(), rest: getCluster('ZZTEST', 3).name };
+  });
+  expect(r.before).toBe('SPIEL');
+  expect(r.after).toBe('TECHNIK');
+  expect(r.vs).toBe('TECHNIK');
+  expect(r.filter).toContain('RONDO');
+  expect(r.filter).toContain('DRIBBLING');
+  expect(r.filter).not.toContain('ZZTEST');
+  expect(r.rest).toBe('SONSTIGE');
+  expect(errors).toEqual([]);
+});
+
+test('Tag-Kategorien: Admin-Fenster listet Tags und kennt alle Kategorien', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    IS_ADMIN = true; TAG_CAT_OVERRIDE = {};
+    exercises.push({ id: 'k2', name: 'N2', section: 3, status: 'approved', sport: 'fussball', tags: ['DRIBBLING', 'RONDO'], ageGroups: [] });
+    openTagCats();
+    const opts = [...document.querySelectorAll('#tagCatList select')[0].options].map(o => o.value);
+    return { open: !document.getElementById('tagCatMod').classList.contains('h'), rows: document.querySelectorAll('#tagCatList select').length, opts };
+  });
+  expect(r.open).toBe(true);
+  expect(r.rows).toBeGreaterThanOrEqual(2);
+  expect(r.opts).toEqual(expect.arrayContaining(['ATHLETIK', 'TECHNIK', 'TAKTIK', 'KOGNITION', 'SPIEL', 'SONSTIGE']));
+  expect(errors).toEqual([]);
+});
+
 // ── Termine und Zu-/Absage ──────────────────────────────────────
 test('Termine: Kalender zeigt Termin-Knöpfe und Tagesliste ohne Fehler', async ({ page }) => {
   const errors = await openApp(page);
@@ -1432,4 +1512,21 @@ test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', a
   await page.goto('/');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
+});
+
+test('Tag-Kategorien: Filter "ohne feste Zuordnung" blendet zugeordnete Tags aus', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    IS_ADMIN = true; TAG_CAT_OVERRIDE = { 'RONDO': 'TECHNIK' };
+    exercises.push({ id: 'k3', name: 'N3', section: 3, status: 'approved', sport: 'fussball', tags: ['DRIBBLING', 'RONDO'], ageGroups: [] });
+    openTagCats();
+    const rows = () => [...document.querySelectorAll('#tagCatList span.atag')].map(e => e.textContent.trim());
+    const open = rows();
+    document.getElementById('tagCatOpen').checked = false; renderTagCats();
+    return { open, all: rows() };
+  });
+  expect(r.open).toContain('DRIBBLING');
+  expect(r.open).not.toContain('RONDO');
+  expect(r.all).toContain('RONDO');
+  expect(errors).toEqual([]);
 });

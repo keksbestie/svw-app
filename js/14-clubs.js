@@ -97,7 +97,7 @@ function teamLabel(t) {
   const base = (t.name && t.name.trim()) || ('Mannschaft ' + t.slot_index);
   return t.age_group ? base + ' (' + t.age_group + ')' : base;
 }
-// Admin: Name, Jahrgang oder ganze Mannschaft in einen anderen Jahrgang verschieben (Spieler bleiben beim Trainer)
+// Admin: Name, Jahrgang oder ganze Mannschaft in einen anderen Jahrgang verschieben (Spieler:innen bleiben bei der Trainer:in)
 async function setSlotMeta(slotId, field, value) {
   if (field !== 'name' && field !== 'age_group') return;
   const { error } = await _supabase.from('club_slots').update({ [field]: value.trim() || null }).eq('id', slotId);
@@ -110,7 +110,7 @@ async function removeSecondTrainer(slotId) {
   if (!slot?.second_user_id) return;
   await _supabase.from('profiles').update({ club_id: null, club_role: null }).eq('id', slot.second_user_id);
   await _supabase.from('club_slots').update({ second_user_id: null, second_token: crypto.randomUUID() }).eq('id', slotId);
-  showToast('Zweiter Trainer entfernt.');
+  showToast('Zweite:r Trainer:in entfernt.');
   renderClubTab();
 }
 
@@ -381,7 +381,7 @@ async function requestJoinClub(clubId, clubName) {
     return;
   }
   showToast(`Anfrage an „${clubName}" gesendet!`);
-  document.getElementById('clubFormArea').innerHTML = `<div style="padding:12px 0;font-size:13px;color:var(--gd2);">✓ Deine Anfrage wurde gesendet. Der Vereins-Admin muss sie bestätigen.</div>`;
+  document.getElementById('clubFormArea').innerHTML = `<div style="padding:12px 0;font-size:13px;color:var(--gd2);">✓ Deine Anfrage wurde gesendet. Der:die Vereins-Admin:in muss sie bestätigen.</div>`;
 }
 
 // ── Admin-Ansicht ─────────────────────────────────────────────────
@@ -423,7 +423,7 @@ async function _renderAdminView(wrap) {
       const inviteUrl = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.token)}`;
       const ageOpts = ['', ...(sp === 'volleyball' ? AGE_GROUPS_VB : KADER_AGES_DEFAULT)].map(a => `<option value="${esc(a)}"${(s.age_group || '') === a ? ' selected' : ''}>${a ? esc(a) : 'Jahrgang'}</option>`).join('');
       const isAdv = s.tier === 'advanced';
-      const email2 = s.second_user_id ? (s.second?.email || 'zweiter Trainer') : null;
+      const email2 = s.second_user_id ? (s.second?.email || 'zweite:r Trainer:in') : null;
       const invite2 = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.second_token || '')}`;
       const second = isAdv ? `<div class="club-slot-row" style="margin-left:18px;">
           <span class="slot-idx">2. Zugang</span>
@@ -434,7 +434,7 @@ async function _renderAdminView(wrap) {
         <input class="fc" style="margin:0;width:130px;padding:2px 6px;font-size:12px;" value="${esc(s.name || '')}" placeholder="Mannschaft ${esc(s.slot_index)}" maxlength="40" onchange="setSlotMeta('${escJs(s.id)}','name',this.value)" title="Name der Mannschaft">
         <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:11px;" onchange="setSlotMeta('${escJs(s.id)}','age_group',this.value)" title="Jahrgang – ändern verschiebt die ganze Mannschaft">${ageOpts}</select>
         <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:11px;" onchange="setSlotTier('${escJs(s.id)}',this.value)" title="Stufe dieser Mannschaft (gilt für alle Trainer)">
-          <option value="basic_plus"${isAdv ? '' : ' selected'}>Basic + (1 Trainer)</option><option value="advanced"${isAdv ? ' selected' : ''}>Advanced (2 Trainer)</option></select>
+          <option value="basic_plus"${isAdv ? '' : ' selected'}>Basic + (1 Trainer:in)</option><option value="advanced"${isAdv ? ' selected' : ''}>Advanced (2 Trainer:innen)</option></select>
         ${email
           ? `<span class="slot-email">${esc(email)}</span>
              ${canSwap ? `<button class="slot-btn slot-btn-remove" onclick="removeTrainerFromSlot('${escJs(s.id)}')">Entfernen</button>` : `<span class="slot-locked">🔒 bis nächsten Monat</span>`}`
@@ -592,7 +592,7 @@ function _clubCostCardHtml(slots) {
 async function setSlotTier(slotId, tier) {
   const cur = (window._clubSlotsCache || []).find(x => x.id === slotId);
   if (tier !== 'advanced' && cur && cur.second_user_id) {
-    showToast('Erst den zweiten Trainer entfernen: Basic + hat nur einen Trainerzugang.', 'err'); renderClubTab(); return;
+    showToast('Erst die:den zweite:n Trainer:in entfernen: Basic + hat nur einen Trainer:innen-Zugang.', 'err'); renderClubTab(); return;
   }
   const { error } = await _supabase.from('club_slots').update({ tier }).eq('id', slotId);
   if (error) { showToast('Stufe konnte nicht gespeichert werden (SQL docs/sql/club-slot-tier.sql fehlt?).', 'err'); }
@@ -711,7 +711,7 @@ async function removeTrainerFromSlot(slotId) {
   if (!slot?.user_id) return;
   await _supabase.from('profiles').update({ club_id: null, club_role: null }).eq('id', slot.user_id);
   await _supabase.from('club_slots').update({ user_id: null, token: crypto.randomUUID(), last_swapped_at: new Date().toISOString() }).eq('id', slotId);
-  showToast('Trainer entfernt.');
+  showToast('Trainer:in entfernt.');
   renderClubTab();
 }
 
