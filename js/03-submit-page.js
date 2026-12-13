@@ -164,7 +164,7 @@ function toggleRegisterMode(){
 
 // Fassung von AGB und Datenschutzerklärung, der bei der Registrierung zugestimmt wird.
 // Bei jeder inhaltlichen Änderung der Texte hochsetzen.
-const LEGAL_VERSION='2026-12';
+const LEGAL_VERSION='2027-01';
 
 async function doRegister(){
   const email=(document.getElementById('loginEmail').value||'').trim();
