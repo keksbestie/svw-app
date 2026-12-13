@@ -78,6 +78,7 @@ async function loadClubData(userId) {
       .from('profiles').select('club_id, club_role').eq('id', userId).single();
     if (!profile?.club_id) { _clearClubState(); return; }
     currentClubRole = profile.club_role;
+    await _loadMyTeam(userId);
     // Neue Spalten (Farbe, Schwerpunkte) zuerst mitladen; fehlen sie noch in der Datenbank, ohne sie laden
     let res = await _supabase.from('clubs').select(CLUB_BASE_COLS + ', primary_color, focus_points').eq('id', profile.club_id).single();
     if (res.error) res = await _supabase.from('clubs').select(CLUB_BASE_COLS).eq('id', profile.club_id).single();
@@ -91,8 +92,41 @@ async function loadClubData(userId) {
   } catch(e) { console.warn('Club load error', e); }
 }
 
+// Anzeigename einer Mannschaft: Name und Jahrgang, sonst „Mannschaft N"
+function teamLabel(t) {
+  const base = (t.name && t.name.trim()) || ('Mannschaft ' + t.slot_index);
+  return t.age_group ? base + ' (' + t.age_group + ')' : base;
+}
+// Admin: Name, Jahrgang oder ganze Mannschaft in einen anderen Jahrgang verschieben (Spieler bleiben beim Trainer)
+async function setSlotMeta(slotId, field, value) {
+  if (field !== 'name' && field !== 'age_group') return;
+  const { error } = await _supabase.from('club_slots').update({ [field]: value.trim() || null }).eq('id', slotId);
+  if (error) { showToast('Konnte nicht gespeichert werden (SQL docs/sql/mannschaften.sql fehlt?).', 'err'); return; }
+  showToast(field === 'age_group' ? 'Mannschaft in neuen Jahrgang verschoben.' : 'Name gespeichert.');
+  renderClubTab();
+}
+async function removeSecondTrainer(slotId) {
+  const { data: slot } = await _supabase.from('club_slots').select('second_user_id').eq('id', slotId).single();
+  if (!slot?.second_user_id) return;
+  await _supabase.from('profiles').update({ club_id: null, club_role: null }).eq('id', slot.second_user_id);
+  await _supabase.from('club_slots').update({ second_user_id: null, second_token: crypto.randomUUID() }).eq('id', slotId);
+  showToast('Zweiter Trainer entfernt.');
+  renderClubTab();
+}
+
+// Meine Mannschaft (Trainer eines Platzes, erster oder zweiter Zugang): ihre Stufe gilt für mich
+async function _loadMyTeam(userId) {
+  CLUB_TEAM = null;
+  try {
+    const { data } = await _supabase.from('club_slots').select('id, tier, name, age_group, sport').or(`user_id.eq.${userId},second_user_id.eq.${userId}`).limit(1);
+    if (data && data[0]) CLUB_TEAM = data[0];
+  } catch (e) {}
+  if (typeof renderStbar === 'function') try { renderStbar(); } catch (e) {}
+}
+
 // Verein weg (Logout, Austritt, gelöscht): Zustand und Vereinsfarbe zurücksetzen
 function _clearClubState() {
+  CLUB_TEAM = null;
   currentClub = null; currentClubRole = null; clubLogoUrl = null;
   applyClubColor(null);
   _renderClubBtn();
@@ -114,12 +148,20 @@ function _renderClubBtn() {
 }
 
 // ── Invite-Token-Flow ─────────────────────────────────────────────
+// Einladungslink: erster Trainer-Zugang (token) oder zweiter Zugang bei Advanced (second_token)
+async function _findSlotByToken(token) {
+  let { data: slot } = await _supabase.from('club_slots').select('id, club_id, user_id').eq('token', token).maybeSingle();
+  if (slot) return { ...slot, second: false, taken: !!slot.user_id };
+  const r = await _supabase.from('club_slots').select('id, club_id, second_user_id, tier').eq('second_token', token).maybeSingle();
+  if (r.data) return { id: r.data.id, club_id: r.data.club_id, second: true, taken: !!r.data.second_user_id || r.data.tier !== 'advanced' };
+  return null;
+}
 async function handleInviteToken() {
   const params = new URLSearchParams(window.location.search);
   const token = params.get('token');
   if (!token || !_supabase) return;
-  const { data: slot } = await _supabase.from('club_slots').select('id, club_id, user_id').eq('token', token).single();
-  if (!slot || slot.user_id) { showToast(slot ? 'Dieser Slot ist bereits vergeben.' : 'Einlade-Link ungültig.', 'err'); return; }
+  const slot = await _findSlotByToken(token);
+  if (!slot || slot.taken) { showToast(slot ? 'Dieser Trainerzugang ist bereits vergeben.' : 'Einlade-Link ungültig.', 'err'); return; }
   const { data: { user } } = await _supabase.auth.getUser();
   if (!user) {
     try { localStorage.setItem('ac_pending_token', token); } catch {}
@@ -130,7 +172,9 @@ async function handleInviteToken() {
 }
 
 async function _claimSlot(slot, userId) {
-  await _supabase.from('club_slots').update({ user_id: userId }).eq('id', slot.id);
+  const upd = slot.second ? { second_user_id: userId } : { user_id: userId };
+  const { error } = await _supabase.from('club_slots').update(upd).eq('id', slot.id);
+  if (error) { showToast('Zugang konnte nicht aktiviert werden: ' + (error.message || ''), 'err'); return; }
   await _supabase.from('profiles').update({ club_id: slot.club_id, club_role: 'club_trainer' }).eq('id', userId);
   try { window.history.replaceState({}, '', window.location.pathname); } catch {}
   try { localStorage.removeItem('ac_pending_token'); } catch {}
@@ -141,8 +185,8 @@ async function _claimSlot(slot, userId) {
 async function checkPendingToken(userId) {
   let token; try { token = localStorage.getItem('ac_pending_token'); } catch {}
   if (!token || !_supabase) return;
-  const { data: slot } = await _supabase.from('club_slots').select('id, club_id, user_id').eq('token', token).single();
-  if (slot && !slot.user_id) await _claimSlot(slot, userId);
+  const slot = await _findSlotByToken(token);
+  if (slot && !slot.taken) await _claimSlot(slot, userId);
   else { try { localStorage.removeItem('ac_pending_token'); } catch {} }
 }
 
@@ -348,6 +392,11 @@ async function _renderAdminView(wrap) {
   ]);
 
   const slots = slotsRes.data || [];
+  const secIds = slots.map(x => x.second_user_id).filter(Boolean);
+  if (secIds.length) {
+    const { data: sp } = await _supabase.from('profiles').select('id, email').in('id', secIds);
+    slots.forEach(x => { if (x.second_user_id) x.second = (sp || []).find(q => q.id === x.second_user_id) || null; });
+  }
   window._clubSlotsCache = slots;
   const requests = requestsRes.data || [];
   const now = new Date();
@@ -372,22 +421,32 @@ async function _renderAdminView(wrap) {
       const canSwap = swappedMonth !== thisMonth;
       const email = s.profiles?.email || null;
       const inviteUrl = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.token)}`;
-      return `<div class="club-slot-row">
-        <span class="slot-idx">Slot ${esc(s.slot_index)}</span>
-        <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:11px;" onchange="setSlotTier('${escJs(s.id)}',this.value)" title="Stufe dieses Slots">
-          <option value="basic_plus"${s.tier === 'advanced' ? '' : ' selected'}>Basic +</option><option value="advanced"${s.tier === 'advanced' ? ' selected' : ''}>Advanced</option></select>
+      const ageOpts = ['', ...(sp === 'volleyball' ? AGE_GROUPS_VB : KADER_AGES_DEFAULT)].map(a => `<option value="${esc(a)}"${(s.age_group || '') === a ? ' selected' : ''}>${a ? esc(a) : 'Jahrgang'}</option>`).join('');
+      const isAdv = s.tier === 'advanced';
+      const email2 = s.second_user_id ? (s.second?.email || 'zweiter Trainer') : null;
+      const invite2 = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.second_token || '')}`;
+      const second = isAdv ? `<div class="club-slot-row" style="margin-left:18px;">
+          <span class="slot-idx">2. Zugang</span>
+          ${email2 ? `<span class="slot-email">${esc(email2)}</span><button class="slot-btn slot-btn-remove" onclick="removeSecondTrainer('${escJs(s.id)}')">Entfernen</button>`
+            : (s.second_token ? `<span class="slot-free">frei</span><button class="slot-btn slot-btn-copy" onclick="copyInviteLink('${escJs(invite2)}')">Link kopieren</button>` : '<span class="slot-free">frei (SQL mannschaften.sql fehlt)</span>')}
+        </div>` : '';
+      return `<div class="club-slot-row" style="flex-wrap:wrap;">
+        <input class="fc" style="margin:0;width:130px;padding:2px 6px;font-size:12px;" value="${esc(s.name || '')}" placeholder="Mannschaft ${esc(s.slot_index)}" maxlength="40" onchange="setSlotMeta('${escJs(s.id)}','name',this.value)" title="Name der Mannschaft">
+        <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:11px;" onchange="setSlotMeta('${escJs(s.id)}','age_group',this.value)" title="Jahrgang – ändern verschiebt die ganze Mannschaft">${ageOpts}</select>
+        <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:11px;" onchange="setSlotTier('${escJs(s.id)}',this.value)" title="Stufe dieser Mannschaft (gilt für alle Trainer)">
+          <option value="basic_plus"${isAdv ? '' : ' selected'}>Basic + (1 Trainer)</option><option value="advanced"${isAdv ? ' selected' : ''}>Advanced (2 Trainer)</option></select>
         ${email
           ? `<span class="slot-email">${esc(email)}</span>
              ${canSwap ? `<button class="slot-btn slot-btn-remove" onclick="removeTrainerFromSlot('${escJs(s.id)}')">Entfernen</button>` : `<span class="slot-locked">🔒 bis nächsten Monat</span>`}`
           : `<span class="slot-free">frei</span><button class="slot-btn slot-btn-copy" onclick="copyInviteLink('${escJs(inviteUrl)}')">Link kopieren</button>`}
-      </div>`;
+      </div>${second}`;
     }).join('');
     return `<div style="margin-bottom:14px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
         <div style="font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;">${esc(sportObj.label)} (${spSlots.filter(s=>s.user_id).length}/${spSlots.length} belegt)</div>
-        <button class="slot-btn slot-btn-copy" onclick="openAddSlotDialog('${escJs(sp)}')">+ Slot</button>
+        <button class="slot-btn slot-btn-copy" onclick="openAddSlotDialog('${escJs(sp)}')">+ Mannschaft</button>
       </div>
-      <div class="club-slots-list">${rows || '<div class="slot-free">Noch keine Slots – klicke auf "+ Slot".</div>'}</div>
+      <div class="club-slots-list">${rows || '<div class="slot-free">Noch keine Mannschaften – klicke auf "+ Mannschaft".</div>'}</div>
     </div>`;
   }).join('');
 
@@ -452,7 +511,7 @@ async function _renderAdminView(wrap) {
     ${_clubCostCardHtml(slots)}
 
     <div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
-      <div class="club-section-label">Trainer-Slots</div>
+      <div class="club-section-label">Mannschaften</div>
       ${sportSlotsHtml || '<div class="slot-free">Noch keine Sportart aktiv.</div>'}
     </div>
 
@@ -510,11 +569,11 @@ function _quoteTableHtml(q) {
   const P = window.AC_PRICING, v = P.verein, e = P.eur;
   const rows = [];
   rows.push(q.base ? `<div class="pr-line"><span>Grundgebühr</span><span>${e(q.base)}</span></div>` : (q.n < P.minTeams
-    ? `<div class="pr-line"><span>Grundgebühr (erst ab ${P.minTeams} Slots/Teams)</span><span>${e(0)}</span></div>`
-    : `<div class="pr-line pr-good"><span>Grundgebühr entfällt (ab ${P.freeFrom} Slots)</span><span>0,00 € statt ${e(v.base)}</span></div>`));
+    ? `<div class="pr-line"><span>Grundgebühr (erst ab ${P.minTeams} Mannschaften)</span><span>${e(0)}</span></div>`
+    : `<div class="pr-line pr-good"><span>Grundgebühr entfällt (ab ${P.freeFrom} Mannschaften)</span><span>0,00 € statt ${e(v.base)}</span></div>`));
   if (q.bp) rows.push(`<div class="pr-line"><span>${q.bp} × Basic + à ${e(v.teamBasicPlus)}</span><span>${e(q.bp * v.teamBasicPlus)}</span></div>`);
   if (q.adv) rows.push(`<div class="pr-line"><span>${q.adv} × Advanced à ${e(v.teamAdvanced)}</span><span>${e(q.adv * v.teamAdvanced)}</span></div>`);
-  if (q.d) rows.push(`<div class="pr-line pr-good"><span>Staffelrabatt ${q.d} % (${q.n} Slots)</span><span>− ${e(q.list - q.after)}</span></div>`);
+  if (q.d) rows.push(`<div class="pr-line pr-good"><span>Staffelrabatt ${q.d} % (${q.n} Mannschaften)</span><span>− ${e(q.list - q.after)}</span></div>`);
   rows.push(`<div class="pr-line pr-total"><span>Summe pro Monat</span><span>${e(q.monthly)}</span></div>`);
   rows.push(`<div class="pr-line"><span>Bei Jahreszahlung (10 Monate zahlen)</span><span>${e(q.yearTotal)} / Jahr</span></div>`);
   const full = q.fullMonth12, save = Math.round((full - q.yearTotal) * 100) / 100;
@@ -526,11 +585,15 @@ function _clubCostCardHtml(slots) {
   const c = _slotCounts(slots), q = window.AC_PRICING.quote(c.bp, c.adv);
   return `<div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
     <div class="club-section-label">Tarif und Kosten <span style="font-weight:600;color:var(--gd2);">(voraussichtlich)</span></div>
-    <div style="font-size:12px;color:var(--gd2);margin-bottom:10px;">Dein Verein hat ${slots.length} Slot${slots.length === 1 ? '' : 's'} (${c.bp} Basic +, ${c.adv} Advanced). Bis 30.06.2027 ist alles kostenlos, danach gelten diese Preise. Weitere Slots werden automatisch nach der Staffel berechnet. Ein Verein braucht mindestens ${window.AC_PRICING.minTeams} Teams, vorher wird keine Grundgebühr erhoben.</div>
+    <div style="font-size:12px;color:var(--gd2);margin-bottom:10px;">Dein Verein hat ${slots.length} Mannschaft${slots.length === 1 ? '' : 'en'} (${c.bp} Basic +, ${c.adv} Advanced). Bis 30.06.2027 ist alles kostenlos, danach gelten diese Preise. Weitere Slots werden automatisch nach der Staffel berechnet. Ein Verein braucht mindestens ${window.AC_PRICING.minTeams} Teams, vorher wird keine Grundgebühr erhoben.</div>
     <div class="pr-lines">${_quoteTableHtml(q)}</div>
   </div>`;
 }
 async function setSlotTier(slotId, tier) {
+  const cur = (window._clubSlotsCache || []).find(x => x.id === slotId);
+  if (tier !== 'advanced' && cur && cur.second_user_id) {
+    showToast('Erst den zweiten Trainer entfernen: Basic + hat nur einen Trainerzugang.', 'err'); renderClubTab(); return;
+  }
   const { error } = await _supabase.from('club_slots').update({ tier }).eq('id', slotId);
   if (error) { showToast('Stufe konnte nicht gespeichert werden (SQL docs/sql/club-slot-tier.sql fehlt?).', 'err'); }
   renderClubTab();
@@ -542,13 +605,14 @@ function openAddSlotDialog(sportId) {
   const dlg = document.createElement('div'); dlg.id = 'addSlotDlg';
   dlg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
   dlg.innerHTML = `<div style="background:var(--surface);border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:90vh;overflow:auto;">
-    <div class="club-section-label">Neuer Slot für ${esc(_sportLabel(sportId))}</div>
+    <div class="club-section-label">Neue Mannschaft für ${esc(_sportLabel(sportId))}</div>
+    <div style="font-size:12px;color:var(--gd2);margin-bottom:8px;">Basic + hat 1 Trainerzugang, Advanced 2.</div>
     <label style="font-size:12px;color:var(--gd2);">Stufe</label>
     <select id="addSlotTier" class="fc" style="margin:4px 0 14px;"><option value="basic_plus">Basic +</option><option value="advanced">Advanced</option></select>
     <div id="addSlotCmp"></div>
     <div style="display:flex;gap:8px;margin-top:16px;">
       <button class="slot-btn" style="flex:1;" onclick="document.getElementById('addSlotDlg').remove()">Abbrechen</button>
-      <button class="slot-btn slot-btn-copy" style="flex:1;" id="addSlotOk">Slot hinzufügen</button>
+      <button class="slot-btn slot-btn-copy" style="flex:1;" id="addSlotOk">Mannschaft hinzufügen</button>
     </div></div>`;
   document.body.appendChild(dlg);
   const sel = dlg.querySelector('#addSlotTier');
@@ -557,9 +621,9 @@ function openAddSlotDialog(sportId) {
     const before = P.quote(c.bp, c.adv), after = P.quote(c.bp + (sel.value === 'basic_plus' ? 1 : 0), c.adv + (sel.value === 'advanced' ? 1 : 0));
     const diff = Math.round((after.monthly - before.monthly) * 100) / 100;
     dlg.querySelector('#addSlotCmp').innerHTML = `
-      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--gd2);margin-bottom:4px;">Jetzt (${before.n} Slots)</div>
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--gd2);margin-bottom:4px;">Jetzt (${before.n} Mannschaften)</div>
       <div class="pr-lines">${_quoteTableHtml(before)}</div>
-      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent);margin:14px 0 4px;">Danach (${after.n} Slots)</div>
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent);margin:14px 0 4px;">Danach (${after.n} Mannschaften)</div>
       <div class="pr-lines">${_quoteTableHtml(after)}</div>
       <div class="pr-line pr-total" style="margin-top:8px;"><span>${diff >= 0 ? 'Mehrkosten' : 'Ersparnis'} pro Monat</span><span>${diff >= 0 ? '+ ' : '− '}${P.eur(Math.abs(diff))}</span></div>`;
   };
@@ -574,7 +638,7 @@ async function addSlotForSport(sportId, tier) {
   if (res.error) res = await _supabase.from('club_slots').insert(row);  // Spalte tier fehlt noch (SQL)
   await _supabase.from('clubs').update({ slot_count: nextIndex }).eq('id', currentClub.id);
   currentClub.slot_count = nextIndex;
-  showToast(`Slot für ${_sportLabel(sportId)} erstellt.`);
+  showToast(`Mannschaft für ${_sportLabel(sportId)} erstellt.`);
   renderClubTab();
 }
 
@@ -593,6 +657,7 @@ async function _renderTrainerView(wrap) {
         <span class="club-admin-title">${esc(currentClub.name)}</span>
       </div>
       <div style="font-size:13px;color:var(--gd2);margin-bottom:8px;">Du bist Trainer:in in diesem Verein.</div>
+      ${CLUB_TEAM ? `<div style="font-size:13px;margin-bottom:8px;"><b>Deine Mannschaft:</b> ${esc(teamLabel({ ...CLUB_TEAM, slot_index: '' }).trim())} · Stufe ${esc(TIER_NAMES[CLUB_TEAM.tier] || '')}</div>` : ''}
       ${mySport ? `<div style="display:inline-block;padding:4px 12px;background:var(--accent);color:#fff;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:14px;">Sportart: ${esc(_sportLabel(mySport))}</div>` : ''}
       <button class="slot-btn slot-btn-remove" style="margin-top:8px;" onclick="leaveClub()">Verein verlassen</button>
     </div>
