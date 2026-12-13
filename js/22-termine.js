@@ -62,7 +62,7 @@ function termineDayHtml(iso) {
   const hint = termineReady ? '' : '<div style="font-size:12px;color:var(--text-3);margin-top:6px;">Termine sind noch nicht freigeschaltet (Datenbank-Update fehlt).</div>';
   return cards + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">'
     + '<button type="button" class="bsc" onclick="termineOpenEditor(\'' + iso + '\')">+ Termin</button>'
-    + '<button type="button" class="bsc" onclick="termineOpenLinks()">Spieler-Links</button></div>' + hint;
+    + '<button type="button" class="bsc" onclick="termineOpenLinks()">Links für Spieler:innen</button></div>' + hint;
 }
 
 function _tModal(id, html) {
@@ -90,15 +90,15 @@ function termineOpenEditor(iso) {
     + '<div style="flex:1 1 90px;">' + _tLabel('Ende') + '<input id="tEnd" type="time" class="fc"></div>'
     + '<div style="flex:1 1 90px;">' + _tLabel('Treffen') + '<input id="tMeet" type="time" class="fc"></div></div>'
     + _tLabel('Ort / Treffpunkt') + '<input id="tLoc" class="fc" maxlength="120">'
-    + _tLabel('Hinweis für die Spieler') + '<textarea id="tNote" class="fc" rows="2" maxlength="500"></textarea>'
+    + _tLabel('Hinweis für die Spieler:innen') + '<textarea id="tNote" class="fc" rows="2" maxlength="500"></textarea>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;"><div style="flex:1 1 180px;">' + _tLabel('Zusagen bis (optional)') + '<input id="tBy" type="datetime-local" class="fc"></div>'
     + '<div style="flex:1 1 120px;">' + _tLabel('Mindestens (optional)') + '<input id="tMin" type="number" min="1" max="99" class="fc"></div></div>'
     + _tLabel('Wiederholen (optional)') + '<div style="display:flex;gap:8px;align-items:center;font-size:13px;"><select id="tRep" class="fc" style="flex:1;"><option value="0">Einmalig</option><option value="7">Jede Woche</option></select>'
     + '<span>bis</span><input id="tRepEnd" type="date" class="fc" style="flex:1;"></div>'
-    + _tLabel('Wer ist eingeladen?') + '<label style="display:block;font-size:13px;margin-bottom:4px;"><input type="checkbox" id="tAll" checked> Alle Spieler im Kader (' + sq.length + ')</label>'
+    + _tLabel('Wer ist eingeladen?') + '<label style="display:block;font-size:13px;margin-bottom:4px;"><input type="checkbox" id="tAll" checked> Alle Spieler:innen im Kader (' + sq.length + ')</label>'
     + '<div id="tPick" style="display:none;max-height:160px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:6px 10px;">'
     + sq.map(p => '<label style="display:block;font-size:13px;padding:2px 0;"><input type="checkbox" data-pid="' + esc(p.id) + '" checked> ' + esc(p.name) + '</label>').join('') + '</div>'
-    + '<label style="display:block;font-size:13px;margin-top:10px;"><input type="checkbox" id="tNames"> Spieler sehen die Namen der Zusagen</label>'
+    + '<label style="display:block;font-size:13px;margin-top:10px;"><input type="checkbox" id="tNames"> Spieler:innen sehen die Namen der Zusagen</label>'
     + '<div id="tErr" style="color:#e53935;font-size:12px;margin-top:8px;"></div>'
     + '<div style="display:flex;gap:8px;margin-top:14px;"><button type="button" class="bpr" data-act="save" style="flex:1;">Speichern</button></div>');
   m.querySelector('[data-act=close]').onclick = () => m.remove();
@@ -116,7 +116,7 @@ async function termineSave(m) {
   let ids = null;
   if (!m.querySelector('#tAll').checked) {
     ids = [...m.querySelectorAll('#tPick input:checked')].map(i => i.dataset.pid);
-    if (!ids.length) return err('Bitte mindestens einen Spieler auswählen.');
+    if (!ids.length) return err('Bitte mindestens eine Spielerin oder einen Spieler auswählen.');
   }
   const days = [day];
   if (g('tRep') === '7') {
@@ -148,7 +148,7 @@ function termineOpenDetail(id) {
     const ps = aud.filter(p => (r[p.id] ? r[p.id].status : 'open') === st); if (!ps.length) return '';
     return '<div style="margin-top:12px;"><div style="font-size:12px;font-weight:800;color:' + TERM_COL[st] + ';text-transform:uppercase;">' + label + ' (' + ps.length + ')</div>'
       + ps.map(p => '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;">'
-        + '<div style="flex:1;min-width:0;">' + esc(p.name) + (r[p.id] && r[p.id].reason ? '<div style="font-size:11px;color:var(--text-3);">' + esc(r[p.id].reason) + '</div>' : '') + (r[p.id] && r[p.id].by_trainer ? '<div style="font-size:11px;color:var(--text-3);">vom Trainer eingetragen</div>' : '') + '</div>'
+        + '<div style="flex:1;min-width:0;">' + esc(p.name) + (r[p.id] && r[p.id].reason ? '<div style="font-size:11px;color:var(--text-3);">' + esc(r[p.id].reason) + '</div>' : '') + (r[p.id] && r[p.id].by_trainer ? '<div style="font-size:11px;color:var(--text-3);">von Trainer:in eingetragen</div>' : '') + '</div>'
         + ['yes', 'maybe', 'no'].map(s => '<button type="button" onclick="termineSetResp(\'' + escJs(id) + '\',\'' + escJs(p.id) + '\',\'' + s + '\')" title="' + TERM_STATUS[s] + '" style="border:1.5px solid ' + TERM_COL[s] + ';background:' + (st === s ? TERM_COL[s] : 'none') + ';color:' + (st === s ? '#fff' : TERM_COL[s]) + ';border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">' + (s === 'yes' ? 'Ja' : s === 'no' ? 'Nein' : '?') + '</button>').join('') + '</div>').join('') + '</div>';
   };
   const m = _tModal('termDetail',
@@ -195,16 +195,16 @@ function termineOpenLinks() {
         : '<button type="button" class="bsc" onclick="termineMakeLinks([\'' + escJs(p.id) + '\'])">Link erstellen</button>') + '</div>';
   }).join('');
   const m = _tModal('termLinks',
-    '<div style="display:flex;justify-content:space-between;"><div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">Spieler-Links</div>'
+    '<div style="display:flex;justify-content:space-between;"><div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">Links für Spieler:innen</div>'
     + '<button type="button" data-act="close" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
-    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Jeder Spieler (oder ein Elternteil) bekommt seinen eigenen Link, z. B. per WhatsApp. Damit sieht er die Termine und sagt zu oder ab, ohne Konto. Wurde ein Link weitergeleitet, erneuere ihn: der alte funktioniert dann nicht mehr.</div>'
-    + (sq.length ? '<button type="button" class="bpr" onclick="termineMakeLinks()" style="margin-bottom:8px;">Links für alle fehlenden Spieler erstellen</button>' + rows : '<div style="font-size:13px;color:var(--text-3);">Dein Kader ist leer. Lege zuerst Spieler unter „Mein Kader“ an.</div>'));
+    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 10px;">Jede:r Spieler:in (oder ein Elternteil) bekommt einen eigenen Link, z. B. per WhatsApp. Damit sieht die Person die Termine und sagt zu oder ab, ohne Konto. Wurde ein Link weitergeleitet, erneuere ihn: der alte funktioniert dann nicht mehr.</div>'
+    + (sq.length ? '<button type="button" class="bpr" onclick="termineMakeLinks()" style="margin-bottom:8px;">Links für alle fehlenden Spieler:innen erstellen</button>' + rows : '<div style="font-size:13px;color:var(--text-3);">Dein Kader ist leer. Lege zuerst Spieler:innen unter „Mein Kader“ an.</div>'));
   m.querySelector('[data-act=close]').onclick = () => m.remove();
 }
 
 async function termineMakeLinks(ids) {
   const sq = _tSquad().filter(p => (ids ? ids.includes(p.id) : !playerLinks[p.id]));
-  if (!sq.length) { showToast('Alle Spieler haben schon einen Link'); return; }
+  if (!sq.length) { showToast('Alle Spieler:innen haben schon einen Link'); return; }
   const r = await _supabase.from('player_links').insert(sq.map(p => ({ owner_id: currentUser.id, player_id: p.id, player_name: p.name })));
   if (r.error) { showToast('Konnte nicht erstellt werden (Datenbank-Update eingespielt?)', 'err'); return; }
   await termineLoad(); termineOpenLinks();
@@ -228,15 +228,27 @@ async function termineCopyLink(pid) {
 function termineBootPlayer() {
   let tok = null;
   try { tok = new URLSearchParams(location.search).get('z'); } catch {}
-  if (!tok) return;
+  // Der Link wird einmal auf dem Gerät gemerkt. Danach öffnet die App ohne Link direkt die Spieler-Ansicht,
+  // solange auf diesem Gerät kein Trainer-Konto angemeldet ist.
+  if (tok) { try { localStorage.setItem('ac_player_token', tok); } catch {} }
+  else {
+    let saved = null, hasSession = false;
+    try {
+      saved = localStorage.getItem('ac_player_token');
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) hasSession = true; }
+    } catch {}
+    if (!saved || hasSession || new URLSearchParams(location.search).get('app')) return;
+    tok = saved;
+  }
   const meta = document.createElement('meta'); meta.name = 'robots'; meta.content = 'noindex,nofollow'; document.head.appendChild(meta);
+  window._playerTok = tok;
   const ov = document.createElement('div'); ov.id = 'spielerView';
   ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:var(--bg,#0e1116);color:var(--text,#fff);overflow-y:auto;padding:18px 14px 60px;';
   document.body.appendChild(ov);
   ov.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-3);">Lädt …</div>';
   const go = async () => {
     if (!(typeof _initSupabase === 'function' && _initSupabase())) { setTimeout(go, 250); return; }
-    window._playerTok = tok; await playerRefresh();
+    await playerRefresh();
   };
   go();
 }
@@ -253,7 +265,8 @@ async function playerRefresh() {
     + '<div style="font-size:13px;color:var(--text-3);margin:2px 0 14px;">Deine nächsten Termine. Tippe, ob du dabei bist.</div>'
     + (evs.length ? evs.map(playerCard).join('') : '<div style="font-size:14px;color:var(--text-3);padding:20px 0;">Aktuell sind keine Termine eingetragen.</div>')
     + playerCalBox(icsTok)
-    + '<div style="font-size:11px;color:var(--text-3);margin-top:20px;">AssistCoach · Dein persönlicher Link, bitte nicht weitergeben.</div></div>';
+    + '<div style="font-size:11px;color:var(--text-3);margin-top:20px;">AssistCoach · Dein persönlicher Link, bitte nicht weitergeben. Dieses Gerät merkt sich deinen Zugang, du brauchst keinen neuen Link.</div>'
+    + '<button type="button" onclick="playerForget()" style="margin-top:10px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--border,#2a2f38);background:none;color:inherit;font-size:12px;cursor:pointer;">Zugang von diesem Gerät entfernen (z. B. fremdes Handy)</button></div>';
 }
 
 function playerCard(e) {
@@ -289,9 +302,15 @@ async function playerCalOn() { const { data } = await _supabase.rpc('player_ics_
 async function playerCalOff() { if (!confirm('Kalender-Abo abschalten? Der alte Link funktioniert dann nicht mehr.')) return; await _supabase.rpc('player_ics_disable', { p_token: window._playerTok }); showToast('Abgeschaltet'); await playerRefresh(); }
 async function playerCalCopy(tok) { const u = _tIcsUrl(tok, 'https'); try { await navigator.clipboard.writeText(u); showToast('Link kopiert'); } catch { prompt('Link kopieren:', u); } }
 
+function playerForget() {
+  if (!confirm('Zugang von diesem Gerät entfernen? Du kannst ihn mit deinem Link jederzeit wieder einrichten.')) return;
+  try { localStorage.removeItem('ac_player_token'); } catch {}
+  location.href = location.pathname + '?app=1';
+}
+
 async function playerAnswer(eventId, status) {
   let reason = null;
-  if (status === 'no') { reason = prompt('Grund für die Absage (freiwillig, sieht nur dein Trainer):', '') || null; }
+  if (status === 'no') { reason = prompt('Grund für die Absage (freiwillig, sehen nur deine Trainer:innen):', '') || null; }
   const { data, error } = await _supabase.rpc('player_respond', { p_token: window._playerTok, p_event: eventId, p_status: status, p_reason: reason });
   if (error || !data) { showToast('Antwort nicht möglich (Frist abgelaufen?)', 'err'); }
   else showToast('Gespeichert');
