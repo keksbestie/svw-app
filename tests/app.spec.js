@@ -1201,6 +1201,7 @@ test.describe('Sprachwechsel ohne Reste', () => {
     expect(t).toContain('Hinführung');
     expect(errors).toEqual([]);
   });
+});
 
 // ── Termine und Zu-/Absage ──────────────────────────────────────
 test('Termine: Kalender zeigt Termin-Knöpfe und Tagesliste ohne Fehler', async ({ page }) => {
