@@ -187,11 +187,11 @@ async function loadSquad() {
 
   if (!_supabase || !currentUser) { loadSquadLocal(); return; }
   try {
-    const { data, error } = await _supabase
-      .from('players')
-      .select('*')
-      .eq('owner_id', currentUser.id)
-      .order('name');
+    // Eigene Spieler plus die Spieler meiner Mannschaft (zweiter Trainer sieht dieselben)
+    let q = _supabase.from('players').select('*');
+    q = (typeof CLUB_TEAM !== 'undefined' && CLUB_TEAM && CLUB_TEAM.id)
+      ? q.or(`owner_id.eq.${currentUser.id},slot_id.eq.${CLUB_TEAM.id}`) : q.eq('owner_id', currentUser.id);
+    const { data, error } = await q.order('name');
     if (error) throw error;
     squadAll = (data || []).map(r => ({
       id: r.id, name: r.name,
@@ -619,7 +619,9 @@ function openPlayerModal(id) {
     title.textContent = 'Spieler bearbeiten';
     delBtn.style.display = '';
     loadPlayerNotes(id);
+    fillMoveTeams();
   } else {
+    { const mw = document.getElementById('playerMoveWrap'); if (mw) mw.style.display = 'none'; }
     document.getElementById('pName').value = '';
     document.getElementById('pNumber').value = '';
     fillAgeSelect('');
@@ -631,6 +633,32 @@ function openPlayerModal(id) {
 
   modal.classList.remove('h');
   setTimeout(() => document.getElementById('pName').focus(), 50);
+}
+
+// Spieler in eine andere Mannschaft des Vereins verschieben (serverseitig geprüft: SQL move_player)
+async function fillMoveTeams() {
+  const wrap = document.getElementById('playerMoveWrap'), sel = document.getElementById('playerMoveSel');
+  if (!wrap || !sel) return;
+  wrap.style.display = 'none';
+  if (!_supabase || !currentUser || !currentClub || !CLUB_TEAM) return;
+  const { data } = await _supabase.from('club_slots').select('id, name, age_group, slot_index, sport, user_id').eq('club_id', currentClub.id).order('slot_index');
+  const sp = currentSportId();
+  const opts = (data || []).filter(t => t.id !== CLUB_TEAM.id && t.user_id && (t.sport || 'fussball') === sp);
+  if (!opts.length) return;
+  sel.innerHTML = opts.map(t => `<option value="${esc(t.id)}">${esc(teamLabel(t))}</option>`).join('');
+  wrap.style.display = '';
+}
+async function movePlayerToTeam() {
+  const sel = document.getElementById('playerMoveSel');
+  if (!editPlayerId || !sel || !sel.value) return;
+  const p = squad.find(x => x.id === editPlayerId);
+  if (!confirm(`„${p ? p.name : 'Spieler'}" in die Mannschaft „${sel.options[sel.selectedIndex].text}" verschieben? Du siehst den Spieler danach nicht mehr.`)) return;
+  const { error } = await _supabase.rpc('move_player', { p_player: editPlayerId, p_slot: sel.value });
+  if (error) { showToast('Verschieben nicht möglich: ' + (error.message || ''), 'err'); return; }
+  squadAll = squadAll.filter(x => x.id !== editPlayerId);
+  cacheSquadLocal(); refreshSquad();
+  showToast('Spieler verschoben.');
+  closePlayerModal(); renderKaderPage();
 }
 
 function closePlayerModal() {
@@ -750,7 +778,7 @@ async function savePlayer() {
         await _supabase.from('players').update({
           name: data.name, number: data.number || null,
           age_group: data.ageGroup || null, position: data.position || null
-        }).eq('id', editPlayerId).eq('owner_id', currentUser.id);
+        }).eq('id', editPlayerId);
       }
     } else {
       // Insert
@@ -763,6 +791,7 @@ async function savePlayer() {
           age_group: data.ageGroup || null, position: data.position || null,
           sport: newPlayer.sport
         };
+        if (typeof CLUB_TEAM !== 'undefined' && CLUB_TEAM && CLUB_TEAM.id) row.slot_id = CLUB_TEAM.id;
         const r = await _supabase.from('players').insert(row);
         if (r.error) { delete row.sport; await _supabase.from('players').insert(row); } // Spalte "sport" noch nicht angelegt
       }
@@ -788,7 +817,7 @@ async function deletePlayer() {
   refreshSquad();
   if (_supabase && currentUser) {
     await _supabase.from('players').delete()
-      .eq('id', editPlayerId).eq('owner_id', currentUser.id);
+      .eq('id', editPlayerId);
   }
   cacheSquadLocal();
   showToast('Spieler gelöscht');
