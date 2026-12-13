@@ -3,7 +3,8 @@
 //  2. „Ähnliche Übungen“ in der Übungsansicht (wie beim Online-Shopping)
 //  3. Admin: Gegenüberstellung, Variante freigeben, zusammenführen, einmalige Aufräum-Liste
 
-function _simPool(){return exercises.filter(e=>e.status==='approved'||!e.status);}
+// Vergleich nur innerhalb einer Sportart (Fußballübungen sind nie „ähnlich“ zu Volleyballübungen)
+function _simPool(sport){const sp=sport||_curSportId();return exercises.filter(e=>(e.status==='approved'||!e.status)&&(e.sport||'fussball')===sp);}
 function _simVisibleIds(){ return new Set(sportExercises().map(e=>String(e.id))); }
 function _simPct(n){return n+' %';}
 function _simColor(n){return n>=80?'#e5484d':n>=55?'#f5a524':'#3ecf8e';}
@@ -39,7 +40,7 @@ function simCandidateFromForm(){
 function simDupGate(cand,excludeIds){
   return new Promise(resolve=>{
     let hits=[];
-    try{ hits=ExSim.findSimilar(cand,_simPool(),{min:ExSim.T_WARN,limit:3,excludeIds:(excludeIds||[]).map(String)}); }catch(err){ console.error('simDupGate',err); }
+    try{ hits=ExSim.findSimilar(cand,_simPool(cand&&cand.sport),{min:ExSim.T_WARN,limit:3,excludeIds:(excludeIds||[]).map(String)}); }catch(err){ console.error('simDupGate',err); }
     if(!hits.length){resolve({go:true});return;}
     const vis=_simVisibleIds();
     const rows=hits.map((h,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border,#2a2f3a);border-radius:10px;margin-top:8px;background:rgba(255,255,255,.03);">
@@ -74,7 +75,7 @@ function simRelatedHTML(e){
   let hits=[];
   try{
     const vis=_simVisibleIds();
-    const pool=_simPool().filter(x=>vis.has(String(x.id))||IS_ADMIN);
+    const pool=_simPool(e&&e.sport).filter(x=>vis.has(String(x.id))||IS_ADMIN);
     hits=ExSim.findSimilar(e,pool,{min:ExSim.T_RELATED,limit:3});
   }catch(err){console.error('simRelated',err);}
   let head='';
@@ -125,7 +126,7 @@ function simReviewPanel(subId){
   let h='';
   if(s.variantReason) h+=`<div style="font-size:12px;padding:9px 11px;border-radius:10px;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.4);margin-bottom:8px;"><strong>Begründung der Person:</strong> ${esc(s.variantReason)}</div>`;
   let hits=[];
-  try{ hits=ExSim.findSimilar({...s,id:s.id,desc:s.desc},_simPool(),{min:ExSim.T_WARN,limit:3,excludeIds:[]}); }catch(err){console.error(err);}
+  try{ hits=ExSim.findSimilar({...s,id:s.id,desc:s.desc},_simPool(s.sport),{min:ExSim.T_WARN,limit:3,excludeIds:[]}); }catch(err){console.error(err);}
   if(hits.length){
     h+=`<div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:6px;">Ähnliche Übungen im Katalog</div>`+hits.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
       <div style="min-width:48px;font-weight:800;color:${_simColor(x.score)};">${_simPct(x.score)}</div>
@@ -163,7 +164,7 @@ async function simMerge(subId,origId){
 // Ähnlichkeit pro Einreichung für die Liste (Merker)
 function simBadge(s){
   try{
-    const h=ExSim.findSimilar(s,_simPool(),{min:ExSim.T_DUP,limit:1});
+    const h=ExSim.findSimilar(s,_simPool(s.sport),{min:ExSim.T_DUP,limit:1});
     return h.length?`<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;background:rgba(229,72,77,.2);color:#ff8a8d;margin-left:6px;">≈ ${h[0].score} % wie „${esc(h[0].ex.name)}“</span>`:'';
   }catch(e){return '';}
 }

@@ -177,9 +177,10 @@ function openBlockCalendar(blockId) {
 // ── Prüfung (Admin/Reviewer) ─────────────────────────────────────
 async function loadAdminBlockQueue() {
   const el = document.getElementById('adminBlockQueue'); if (!el || !_supabase || (!IS_ADMIN && !IS_REVIEWER)) return;
-  const { data, error } = await _supabase.from('submitted_blocks').select('*').eq('status', 'pending').order('submitted_at', { ascending: true });
+  let { data, error } = await _supabase.from('submitted_blocks').select('*').eq('status', 'pending').order('submitted_at', { ascending: true });
   if (error) { el.innerHTML = '<div style="font-size:12px;color:var(--text-3);">Block-Warteschlange nicht verfügbar.</div>'; return; }
-  window._adminBlockCache = data || [];
+  data = (data || []).filter(b => (b.sport || 'fussball') === _curSportId());
+  window._adminBlockCache = data;
   if (!data.length) { el.innerHTML = '<div style="font-size:12px;color:var(--text-3);padding:8px 0;">Keine Blöcke in der Warteschlange.</div>'; return; }
   el.innerHTML = '';
   data.forEach(b => {

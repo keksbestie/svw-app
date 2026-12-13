@@ -693,7 +693,7 @@ let trashItems=[];
 async function loadTrash(){
   if(!_supabase||!IS_ADMIN){trashItems=[];return;}
   const{data}=await _supabase.from('exercises').select('*').eq('status','deleted');
-  trashItems=(data||[]).map(e=>({id:e.id,name:e.name,section:e.section,players:e.players,difficulty:e.difficulty,image:e.image}));
+  trashItems=(data||[]).filter(e=>(e.sport||'fussball')===_curSportId()).map(e=>({id:e.id,name:e.name,section:e.section,players:e.players,difficulty:e.difficulty,image:e.image}));
 }
 async function openTrash(){
   await loadTrash();renderTrash();openMod('trashMod');
