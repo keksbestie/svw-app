@@ -1779,5 +1779,8 @@
  "tour.spielerkarten_text": "Dans Mon effectif, tes joueurs ressemblent à des cartes à collectionner. Touche une carte : elle se retourne et affiche les notes. Tu peux aussi l’imprimer là.",
  "tour.spielerkarten_titel": "Cartes de joueurs",
  "tour.sprache_text": "Ici, tu changes la langue de l’app : allemand, anglais, espagnol, français ou turc.",
- "tour.sprache_titel": "Langue"
+ "tour.sprache_titel": "Langue",
+ "angebote.1_trainerzugang_pro_mannschaft": "1 accès entraîneur par équipe",
+ "angebote.2_trainerzugange_pro_mannschaft": "2 accès entraîneur par équipe – entraîneur principal et adjoint voient le même effectif",
+ "angebote.verein_stufe_je_mannschaft": "Le club choisit le niveau par équipe (Basic + ou Advanced). Il vaut pour tous les entraîneurs de l'équipe : Basic + un accès, Advanced deux"
 }

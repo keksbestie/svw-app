@@ -101,7 +101,8 @@ function _likelyMember(){ // Es liegt eine gespeicherte Sitzung vor: nicht kurz 
   return false;
 }
 function isGuest(){return !currentUser&&!(_authPending&&_likelyMember());}
-function currentTier(){return isGuest()?'guest':(TIER_LIMITS[USER_TIER]!==undefined?USER_TIER:'basic');}
+let CLUB_TEAM=null; // Meine Mannschaft im Verein {id,tier,name,age_group}: ihre Stufe gilt für alle Trainer der Mannschaft
+function currentTier(){if(isGuest())return 'guest';const t=CLUB_TEAM&&CLUB_TEAM.tier&&TIER_LIMITS[CLUB_TEAM.tier]!==undefined?CLUB_TEAM.tier:USER_TIER;return TIER_LIMITS[t]!==undefined?t:'basic';}
 function exLimitPerSec(sec){
   if(IS_ADMIN)return Infinity;
   if(sec===SEC_SONDER){if(hasAdvanced())return TIER_LIMITS[currentTier()];return (!isGuest()&&openPeriod())?Infinity:0;}
