@@ -393,3 +393,13 @@ function playerReasonSheet(eventId) {
 }
 
 termineBootPlayer();
+
+// Direktlinks auf die Rechtstexte (/?p=impressum, /?p=datenschutz, /?p=agb), z. B. aus den öffentlichen Übungsseiten
+(function legalDeepLink() {
+  try {
+    const p = new URLSearchParams(location.search).get('p');
+    if (!['impressum', 'datenschutz', 'agb'].includes(p)) return;
+    const open = () => setTimeout(() => { if (typeof goPage === 'function' && document.getElementById('page-' + p)) goPage(p, null, true); }, 400);
+    if (document.readyState === 'complete') open(); else window.addEventListener('load', open);
+  } catch {}
+})();

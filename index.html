@@ -338,23 +338,23 @@
   </div>
   <!-- QR-Code: nur Desktop (Handy hat das Installationsbanner) -->
   <div id="homeQr" style="display:none;align-items:center;justify-content:center;gap:16px;margin:0 auto 22px;padding:14px 18px;max-width:420px;border-radius:14px;background:rgba(20,40,22,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);position:relative;z-index:2;">
-    <div id="homeQrCode" aria-label="QR-Code zur Seite" data-i18n-aria-label="home.qr_code_zur_seite" style="width:104px;height:104px;flex-shrink:0;background:#fff;border-radius:8px;padding:0;box-sizing:border-box;overflow:hidden;"></div>
+    <div id="homeQrCode" role="img" aria-label="QR-Code zur Seite" data-i18n-aria-label="home.qr_code_zur_seite" style="width:104px;height:104px;flex-shrink:0;background:#fff;border-radius:8px;padding:0;box-sizing:border-box;overflow:hidden;"></div>
     <div style="text-align:left;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#fff;letter-spacing:.3px;" data-i18n="home.auch_auf_dem_handy">📲 Auch auf dem Handy</div>
       <div style="font-size:12px;color:rgba(255,255,255,.85);line-height:1.5;margin-top:2px;" data-i18n="home.qr_code_mit_der_handykamera">QR-Code mit der Handykamera scannen und AssistCoach als App speichern.</div>
       <div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:4px;"><span data-i18n="home.ios_hint">iPhone: Teilen ↗ → Zum Home-Bildschirm</span><br><span data-i18n="home.android_hint">Android: Menü ⋮ → App installieren</span></div>
     </div>
   </div>
-  <footer style="text-align:center;padding:20px 24px;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;">
+  <footer style="text-align:center;padding:20px 24px;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:rgba(255,255,255,.62);letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;">
     <span data-i18n="home.2026_assistcoach">© 2026 AssistCoach</span>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('roadmap')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.roadmap">Roadmap</button>
+    <button onclick="goPage('roadmap')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.roadmap">Roadmap</button>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('impressum')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.impressum">Impressum</button>
+    <button onclick="goPage('impressum')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.impressum">Impressum</button>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('datenschutz')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.datenschutz">Datenschutz</button>
+    <button onclick="goPage('datenschutz')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.datenschutz">Datenschutz</button>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('agb')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.agb">AGB</button>
+    <button onclick="goPage('agb')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.agb">AGB</button>
   </footer>
 </div>
 
@@ -610,6 +610,7 @@
       <input class="fc" id="fbEmail" type="email" placeholder="deine@email.de" data-i18n-placeholder="submit.deine_email_de" style="margin-bottom:14px;">
       <label class="flbl" data-i18n="submit.nachricht">Nachricht</label>
       <textarea class="fc" id="fbMessage" rows="7" placeholder="Dein Feedback…" data-i18n-placeholder="submit.dein_feedback" style="resize:vertical;min-height:130px;"></textarea>
+      <p style="font-size:12px;line-height:1.5;color:var(--text-3);margin:8px 0 12px;">Deine Angaben nutzen wir nur, um dein Anliegen zu bearbeiten. Mehr in der <button type="button" onclick="closeMod('feedbackMod');goPage('datenschutz')" style="background:none;border:none;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;">Datenschutzerkl&auml;rung</button> (Abschnitt Feedback-Formular).</p>
       <button class="bpr" onclick="sendFeedback()" style="width:100%;margin-top:18px;padding:14px;font-size:14px;" data-i18n="submit.feedback_absenden">Feedback absenden</button>
     </div>
   </div>
@@ -1203,7 +1204,7 @@
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">13. Programmbibliotheken (jsDelivr)</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Einige Programmbibliotheken (Datenbankanbindung, E-Mail-Versand) l&auml;dt die App &uuml;ber das Content Delivery Network jsDelivr. Dabei wird Ihre IP-Adresse an den Betreiber &uuml;bermittelt. Beim Import eines Spielplans l&auml;dt die App au&szlig;erdem einen PDF-Leser (PDF.js) und eine Texterkennung (Tesseract.js) samt Sprachdaten &uuml;ber jsDelivr. Ihre Datei, also CSV, Foto oder PDF, wird nur in Ihrem Browser gelesen und nicht an uns oder Dritte hochgeladen. Gespeichert werden nur die Termine, die Sie danach &uuml;bernehmen. Rechtsgrundlage ist unser berechtigtes Interesse an schneller und zuverl&auml;ssiger Auslieferung (Art. 6 Abs. 1 lit. f DSGVO). Schriftarten laden wir nicht von Google, sie liegen direkt auf unserem Server.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Programmbibliotheken f&uuml;r Datenbankanbindung und E-Mail-Versand liegen auf unserem eigenen Server. Nur wenn Sie einen Spielplan importieren, l&auml;dt die App einen PDF-Leser (PDF.js) und eine Texterkennung (Tesseract.js) samt Sprachdaten  &uuml;ber jsDelivr. Ihre Datei,uuml;ber jsDelivr; dabei wird Ihre IP-Adresse an den Betreiber  &uuml;ber jsDelivr. Ihre Datei,uuml;bermittelt. Ihre Datei, also CSV, Foto oder PDF, wird nur in Ihrem Browser gelesen und nicht an uns oder Dritte hochgeladen. Gespeichert werden nur die Termine, die Sie danach &uuml;bernehmen. Rechtsgrundlage ist unser berechtigtes Interesse an schneller und zuverl&auml;ssiger Auslieferung (Art. 6 Abs. 1 lit. f DSGVO). Schriftarten laden wir nicht von Google, sie liegen direkt auf unserem Server.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">14. &Uuml;bermittlung in Drittl&auml;nder</div>
@@ -2781,7 +2782,7 @@
      4. Restliche Module (nutzen den globalen State aus core-state.js)
      5. App-Start (init()) als LETZTES
      ════════════════════════════════════════════════════════════════ -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0" crossorigin="anonymous"></script>
+<script src="/js/vendor/supabase-js-2.118.0.js" crossorigin="anonymous"></script>
 <script src="js/tag-canon.js?v=20261130"></script>
 <script src="js/00-supabase.js?v=20261125"></script>
 <script src="data/exercises.default.js?v=20261008"></script>
