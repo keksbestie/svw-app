@@ -301,7 +301,7 @@ function showCreateClub() {
       <label class="club-section-label">Sportarten (mind. 1 auswählen)</label>
       <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">${_sportCheckboxes()}</div>
       <label class="club-section-label">Logo (optional)</label>
-      <input type="file" id="createClubLogo" accept="image/*" style="margin-bottom:16px;font-size:13px;">
+      <input type="file" id="createClubLogo" accept="image/png,image/jpeg,image/webp" style="margin-bottom:16px;font-size:13px;">
       <button class="bpr" style="width:100%;" onclick="submitCreateClub()">Verein anlegen</button>
     </div>`;
 }
@@ -320,13 +320,15 @@ async function submitCreateClub() {
   const logoInput = document.getElementById('createClubLogo');
   if (logoInput?.files?.[0]) {
     const file = logoInput.files[0];
-    const ext = file.name.split('.').pop();
+    if (!_logoOk(file)) { showToast('Logo nicht gespeichert: nur PNG, JPG oder WebP bis 2 MB.', 'err'); } else {
+    const ext = _LOGO_TYPES[file.type];
     const path = `club-logos/${club.id}.${ext}`;
     const { error: upErr } = await _supabase.storage.from('exercise-images').upload(path, file, { upsert: true, contentType: file.type });
     if (!upErr) {
       const { data: { publicUrl } } = _supabase.storage.from('exercise-images').getPublicUrl(path);
       await _supabase.from('clubs').update({ logo_url: publicUrl }).eq('id', club.id);
       club.logo_url = publicUrl;
+    }
     }
   }
 
@@ -477,7 +479,7 @@ async function _renderAdminView(wrap) {
       <div class="club-logo-section">
         <label class="club-section-label">Vereinslogo</label>
         ${clubLogoUrl ? `<img src="${esc(clubLogoUrl)}" class="club-logo-preview" alt="Logo">` : '<span class="slot-free">Kein Logo</span>'}
-        <input type="file" id="clubLogoInput" accept="image/*" style="display:none" onchange="uploadClubLogo(this)">
+        <input type="file" id="clubLogoInput" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadClubLogo(this)">
         <button class="slot-btn" onclick="document.getElementById('clubLogoInput').click()">Logo hochladen</button>
       </div>
       <div style="font-size:11px;color:var(--gd2);margin-top:4px;">PNG mit transparentem Hintergrund, min. 300×300 px empfohlen.</div>
@@ -804,8 +806,8 @@ async function leaveClub() {
 async function uploadClubLogo(input) {
   if (!input.files?.[0] || !_supabase || !currentClub) return;
   const file = input.files[0];
-  if (file.size > 2 * 1024 * 1024) { showToast('Logo zu groß (max. 2 MB)', 'err'); return; }
-  const ext = file.name.split('.').pop();
+  if (!_logoOk(file)) { showToast('Nur PNG, JPG oder WebP bis 2 MB erlaubt', 'err'); return; }
+  const ext = _LOGO_TYPES[file.type];
   const path = `club-logos/${currentClub.id}.${ext}`;
   const { error } = await _supabase.storage.from('exercise-images').upload(path, file, { upsert: true, contentType: file.type });
   if (error) { showToast('Upload fehlgeschlagen', 'err'); return; }
@@ -948,3 +950,7 @@ async function saveClubFocus() {
   showToast(tt('club_focus_saved'));
   renderClubTab();
 }
+
+// Logo-Upload: nur PNG, JPG, WebP bis 2 MB (SVG und andere Typen können Code enthalten)
+const _LOGO_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+function _logoOk(file) { return !!(file && _LOGO_TYPES[file.type] && file.size <= 2 * 1024 * 1024); }
