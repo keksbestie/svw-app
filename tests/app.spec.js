@@ -12,6 +12,7 @@ const IGNORED_ERRORS = [/emailjs/i, /reading 'from'/]; // 2. Eintrag: Supabase f
 
 async function openApp(page, { onboarded = true, seed = true, guest = false } = {}) {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   const errors = [];
   page.on('pageerror', e => { if (!IGNORED_ERRORS.some(re => re.test(e.message))) errors.push(e.message); });
   await page.addInitScript(({ onboarded, seed, ex }) => {
@@ -1527,6 +1528,7 @@ test('Termine: Kalender zeigt Termin-Knöpfe und Tagesliste ohne Fehler', async 
 
 test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=testtoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
@@ -1549,6 +1551,7 @@ test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion
 
 test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=falsch');
   await page.waitForFunction(() => document.getElementById('spielerView'));
@@ -1558,6 +1561,7 @@ test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }
 
 test('Kalender-Abo: Spieler kann einschalten und abschalten', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=testtoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
@@ -1599,6 +1603,7 @@ test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
 
 test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link direkt die Termine', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=merktoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
@@ -1610,6 +1615,7 @@ test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link d
 
 test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
   await page.goto('/');
   await page.waitForTimeout(500);
@@ -1635,6 +1641,7 @@ test('Tag-Kategorien: Filter "ohne feste Zuordnung" blendet zugeordnete Tags aus
 
 test('Spieler-Ansicht: Einverständnis (16+ oder Erziehungsberechtigte) vor dem ersten Zugriff', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
   await page.goto('/?z=t1');
   await page.waitForFunction(() => document.getElementById('spielerView'));
@@ -1649,6 +1656,7 @@ test('Spieler-Ansicht: Einverständnis (16+ oder Erziehungsberechtigte) vor dem 
 
 test('Spieler-Ansicht: Absagegrund per Vorschlag oder Freitext', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=t2');
   await page.waitForFunction(() => document.getElementById('spielerView'));
@@ -1671,6 +1679,7 @@ test('Spieler-Ansicht: Absagegrund per Vorschlag oder Freitext', async ({ page }
 
 test('Spieler-Ansicht: Datenschutz und Impressum erreichbar, Zurück-Knopf', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=t3');
   await page.waitForFunction(() => document.getElementById('spielerView'));

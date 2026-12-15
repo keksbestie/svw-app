@@ -1,7 +1,7 @@
 const SUPABASE_URL = 'https://vgfboblfpulgvqiotlog.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnZmJvYmxmcHVsZ3ZxaW90bG9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NTU5NjcsImV4cCI6MjA5NzQzMTk2N30.MPukjA0GXbBH3KVfUCeD6wuK1MuDUjsJbeykfTc5Vyg';
 // Muss mit der Adresse im <script>-Tag in index.html und in sw.js übereinstimmen
-const SUPABASE_JS_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0';
+const SUPABASE_JS_URL = '/js/vendor/supabase-js-2.118.0.js';
 let _supabase = null;
 let currentUser = null;
 

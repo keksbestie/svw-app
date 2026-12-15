@@ -17,7 +17,7 @@ function showToast(msg,type=''){const t=document.getElementById('toast');t.textC
 
 // EmailJS wird erst beim Absenden geladen: So bremst oder blockiert es den App-Start nicht,
 // und ohne Feedback wird gar keine Verbindung zu EmailJS/jsDelivr aufgebaut.
-const EMAILJS_URL='https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js';
+const EMAILJS_URL='/js/vendor/emailjs-4.4.1.min.js';
 let _emailjsReady=null;
 function loadEmailJS(){
   if(!_emailjsReady){
