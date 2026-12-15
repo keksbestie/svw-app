@@ -86,7 +86,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 </head><body>
 <header><a class="brand" href="/uebungen">AssistCoach</a><a class="btn" href="/">App öffnen</a></header>
 <main>${body}</main>
-<footer>AssistCoach – Trainingsplaner für Trainerinnen und Trainer</footer>
+<footer>AssistCoach – Trainingsplaner für Trainerinnen und Trainer<br><a href="/?p=impressum">Impressum</a> · <a href="/?p=datenschutz">Datenschutz</a> · <a href="/?p=agb">AGB</a></footer>
 </body></html>`;
 }
 

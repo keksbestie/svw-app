@@ -1,5 +1,7 @@
-const CACHE = 'assistcoach-v394';
+const CACHE = 'assistcoach-v396';
 const ASSETS = [
+  '/js/vendor/supabase-js-2.118.0.js',
+  '/js/vendor/emailjs-4.4.1.min.js',
   '/',
   '/index.html',
   '/lang/de.json',
@@ -64,7 +66,7 @@ const ASSETS = [
 // Fremde Bibliotheken mit fester Versionsnummer: ändern sich nie, daher aus dem Zwischenspeicher
 // (schneller Start, funktioniert offline und wenn das CDN gesperrt ist). Muss zu index.html passen.
 const CDN_ASSETS = [
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0'
+  // leer: Supabase- und EmailJS-Bibliothek liegen seit Dezember 2026 auf unserem eigenen Server (js/vendor/)
 ];
 
 self.addEventListener('install', e => {
