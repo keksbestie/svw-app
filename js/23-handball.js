@@ -154,7 +154,7 @@ function _hbApplyFormation(form, side, ft, W, H, p) {
 var _hbBallImg = new Image(); _hbBallImg.src = '/icons/sport-handball.png';
 function drawHandball(x, y, sel, sc) { _drawSportBall(x, y, sel, sc, _hbBallImg); }
 
-// ── Handballtor (Draufsicht, 3 m × 2 m): rot-weiß gestreifter Rahmen, Netz mit Tiefe, Bodenrahmen ──
+// ── Handballtor (Draufsicht, 3 m × 2 m): schwarz-weiß gestreifter Rahmen, Netz mit Tiefe, Bodenrahmen ──
 // Lokale Maße in Pixeln bei Maßstab 1: Torbreite 30 px = 3 m; Tortiefe ca. 1 m (oben 0,8 m, am Boden 1 m)
 function drawHandballGoal(sel) {
   const hw = 15, dB = 10, dT = 8, tin = 1.6; // halbe Breite, Tiefe am Boden/oben, Einzug des oberen Rahmens
@@ -182,18 +182,18 @@ function drawHandballGoal(sel) {
   // Streben vom oberen zum unteren Rahmen
   ctx.lineWidth = .7;
   ctx.beginPath(); ctx.moveTo(-hw + tin, -dT); ctx.lineTo(-hw, -dB); ctx.moveTo(hw - tin, -dT); ctx.lineTo(hw, -dB); ctx.stroke();
-  // Front: Latte (rot-weiß in 20-cm-Abschnitten) und Pfosten
+  // Front: Latte (schwarz-weiß in 20-cm-Abschnitten) und Pfosten
   const seg = 2, n = Math.round(hw * 2 / seg);
   ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
   for (let i = 0; i < n; i++) {
-    ctx.fillStyle = hi || (i % 2 === 0 ? '#e53935' : '#ffffff');
+    ctx.fillStyle = hi || (i % 2 === 0 ? '#111111' : '#ffffff');
     ctx.fillRect(-hw + i * seg, -1.3, seg, 2.6);
   }
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   [-hw, hw].forEach(px => {
-    ctx.fillStyle = hi || '#e53935'; ctx.fillRect(px - 1.8, -1.8, 3.6, 3.6);
+    ctx.fillStyle = hi || '#111111'; ctx.fillRect(px - 1.8, -1.8, 3.6, 3.6);
     ctx.fillStyle = hi || '#ffffff'; ctx.fillRect(px - 1.8, -1.8, 3.6, 1.8);
-    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = .5; ctx.strokeRect(px - 1.8, -1.8, 3.6, 3.6);
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = .5; ctx.strokeRect(px - 1.8, -1.8, 3.6, 3.6);
   });
   if (sel) { ctx.strokeStyle = 'rgba(255,224,130,.55)'; ctx.lineWidth = 1; ctx.setLineDash([2.5, 2.5]); ctx.strokeRect(-hw - 5, -dB - 5, hw * 2 + 10, dB + 10); ctx.setLineDash([]); }
   ctx.restore();
