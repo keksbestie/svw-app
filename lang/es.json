@@ -2281,15 +2281,15 @@
  "home.basketball": "Baloncesto",
  "fieldOverlay.bb_halle_ganz": "Pabellón completo",
  "fieldOverlay.bb_halle_halb": "Pabellón medio",
- "fieldOverlay.bb3_ganz": "3x3 completo",
- "fieldOverlay.bb3_halb": "3x3 medio",
+ "fieldOverlay.bb3_ganz": "3x3 cancha",
  "submit.mobile_korbe": "Canastas móviles",
  "helpOverlay.bb_editor_titel": "Editor de campo – básico (baloncesto)",
  "helpOverlay.bb_editor_text": "Dibuja alineaciones tácticas y secuencias de ejercicios directamente en la cancha de baloncesto.",
- "helpOverlay.bb_editor_s1": "elige arriba a la izquierda: pabellón completa (28×15 m) o media (14×15 m), 3x3 completa (15×11 m) o media (7,5×11 m)",
+ "helpOverlay.bb_editor_s1": "elige arriba a la izquierda: pabellón completa (28×15 m) o media (14×15 m), o 3x3 (15×11 m)",
  "helpOverlay.bb_editor_s2": "Elige una herramienta (jugador/a, entrenador/a como triángulo negro con C, balón, cono, material) – sin portería",
  "helpOverlay.bb_editor_s4": "Líneas: pase (continua), carrera (discontinua), dribling (línea ondulada) y tiro (línea doble)",
  "helpOverlay.bb_auf_titel": "Colocar una formación automáticamente (baloncesto)",
  "helpOverlay.bb_auf_text": "Coloca con un clic una formación de ataque o defensa, p. ej. 5-Out o Zona 2-3 (en 3x3: Spread).",
- "helpOverlay.bb_auf_s2": "En la cancha completa, Local (blanco) ataca la canasta izquierda y Visitante (rojo) la derecha. Media cancha y 3x3 solo tienen Local."
+ "helpOverlay.bb_auf_s2": "En la cancha completa, Local (blanco) ataca la canasta izquierda y Visitante (rojo) la derecha. Media cancha y 3x3 solo tienen Local.",
+ "dyn.1351": "Coloca jugadores, balones, material y trayectorias (pase, carrera, dribling, tiro, también curvas) en la cancha de baloncesto. Sin portería, pero con cancha completa y media cancha en pabellón y la cancha 3x3. Usa la cuadrícula (⛶) para espaciados regulares."
 }

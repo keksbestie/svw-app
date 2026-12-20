@@ -697,7 +697,7 @@ function _updateHelpSport() {
     if (isVb) {
       qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Angriff – auch geschwungen) auf dem Volleyballfeld platzieren. Kein Tor – dafür Vollfeld, Halbfeld und Beach. Raster (⛶) für gleichmäßige Abstände.';
     } else if (isBb) {
-      qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Dribbling, Wurf – auch geschwungen) auf dem Basketballfeld platzieren. Kein Tor – dafür ganzes und halbes Feld, in der Halle und im 3x3. Raster (⛶) für gleichmäßige Abstände.';
+      qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Dribbling, Wurf – auch geschwungen) auf dem Basketballfeld platzieren. Kein Tor – dafür ganzes und halbes Feld in der Halle und das 3x3-Feld. Raster (⛶) für gleichmäßige Abstände.';
     } else if (isTn) {
       qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Lauf, Angriff – auch geschwungen) auf dem Tennisplatz platzieren. Raster (⛶) aktivieren für gleichmäßige Abstände.';
     } else {

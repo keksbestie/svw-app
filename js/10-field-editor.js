@@ -311,8 +311,8 @@ function _gridSpec(ft,W,H,p){
   }
   if(_isBbFt(ft)){
     const r=_bbRect(ft,W,H,p),dm=BB_DIMS[ft];
-    const three=ft==='bb3-full'||ft==='bb3-half',kw=three?4.85:4.9,cyg=ft==='bb3-half'?7.5:dm[1]/2;
-    const kx=ft==='bb-full'?[5.8,14,22.2]:[5.8],ky=[cyg-kw/2,cyg+kw/2].filter(v=>v>0&&v<dm[1]);
+    const three=ft==='bb3-full',kw=three?4.85:4.9,cyg=dm[1]/2;
+    const kx=three?[7.5-kw/2,7.5+kw/2]:ft==='bb-full'?[5.8,14,22.2]:[5.8],ky=three?[11-5.8]:[cyg-kw/2,cyg+kw/2];
     return uni(r.ox,r.oy,r.fw,r.fh,dm[0],dm[1],1,false,false,kx,ky);
   }
   if(ft==='tn-full'||ft==='tn-half'||ft==='tn-service'){
@@ -462,7 +462,7 @@ function _updateFieldTypeOptions(){
   // Show/hide options based on sport
   const vbOpts=['vb-full','vb-half','vb-beach','vb-beach-half'];
   const tnOpts=['tn-full','tn-half','tn-service'];
-  const bbOpts=['bb-full','bb-half','bb3-full','bb3-half'];
+  const bbOpts=['bb-full','bb-half','bb3-full'];
   const fbOpts=['full','half','small','neutral','blank','penalty','sprint'];
   const own=isVb?vbOpts:isTn?tnOpts:isBb?bbOpts:fbOpts; // jede Sportart zeigt nur ihre eigenen Feldarten
   Array.from(sel.options).forEach(opt=>{ opt.hidden=!own.includes(opt.value); });
@@ -1009,7 +1009,7 @@ function drawField(){
     const bgGrad=ctx.createLinearGradient(0,0,0,H);
     bgGrad.addColorStop(0,'#a8763e'); bgGrad.addColorStop(.5,'#b98649'); bgGrad.addColorStop(1,'#a8763e');
     ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
-  } else if(ft==='bb3-full'||ft==='bb3-half'){
+  } else if(ft==='bb3-full'){
     // 3x3: Spielfläche in Blau
     const bgGrad=ctx.createLinearGradient(0,0,0,H);
     bgGrad.addColorStop(0,'#27506f'); bgGrad.addColorStop(.5,'#2d5b7d'); bgGrad.addColorStop(1,'#27506f');
@@ -1345,10 +1345,10 @@ function drawVbBeachHalf(W,H,p){
 // Maße nach FIBA (Offizielle Basketballregeln) und FIBA 3x3: Halle 28 × 15 m, 3x3 15 × 11 m.
 // Alles in Metern, ein Korb links (Mittelpunkt 1,575 m vor der Grundlinie), Brett 1,80 m breit, 1,20 m vor der Grundlinie.
 // Zone 4,90 × 5,80 m (Freiwurflinie), Freiwurfkreis r = 1,80 m, Zone ohne Rempeln r = 1,25 m, Dreierlinie r = 6,75 m (Ecken 0,90 m von der Seitenlinie).
-// Breite des Feldes quer zur Spielrichtung (m) und Lage der Mittelachse (Korb) darin; 3x3: Spielfeld 15 m breit × 11 m tief
-const BB_DIMS={'bb-full':[28,15],'bb-half':[14,15],'bb3-full':[11,15],'bb3-half':[11,7.5]};
+// Bildschirmmaße in m (Breite, Höhe). 3x3: 15 m breit × 11 m tief, Grundlinie unten, Korb unten in der Mitte
+const BB_DIMS={'bb-full':[28,15],'bb-half':[14,15],'bb3-full':[15,11]};
 const BB_BASKET=1.575;
-function _isBbFt(ft){return ft==='bb-full'||ft==='bb-half'||ft==='bb3-full'||ft==='bb3-half';}
+function _isBbFt(ft){return ft==='bb-full'||ft==='bb-half'||ft==='bb3-full';}
 function _bbRect(ft,W,H,p){
   const [wm,hm]=BB_DIMS[ft];
   const s=Math.min((W-p*2)/wm,(H-p*2)/hm), fw=wm*s, fh=hm*s;
@@ -1380,7 +1380,7 @@ function _bbHalfLines(ox,oy,s,wd,cy,three){
 }
 function drawBasketball(ft,W,H,p){
   const {ox,oy,fw,fh,s,wm,hm}=_bbRect(ft,W,H,p);
-  const three=ft==='bb3-full'||ft==='bb3-half', wd=ft==='bb3-half'?15:hm, cy=ft==='bb3-half'?7.5:hm/2;
+  const three=ft==='bb3-full', wd=hm, cy=hm/2;
   ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=2.4; ctx.setLineDash([]);
   ctx.save(); ctx.beginPath(); ctx.rect(ox-1,oy-1,fw+2,fh+2); ctx.clip();
   if(ft==='bb-full'){
@@ -1392,19 +1392,17 @@ function drawBasketball(ft,W,H,p){
     sr(ox,oy,fw,fh);
     _bbHalfLines(ox,oy,s,wd,cy,three);
     ctx.beginPath(); ctx.arc(ox+fw,oy+fh/2,1.8*s,Math.PI/2,Math.PI*1.5); ctx.stroke(); // halber Mittelkreis
-  } else if(ft==='bb3-full'){
-    sr(ox,oy,fw,fh);
-    _bbHalfLines(ox,oy,s,wd,cy,three);
   } else {
-    // halbes 3x3-Feld: die Hälfte links der Mittelachse durch den Korb, der Schnitt (unten) ist gestrichelt
-    ctx.beginPath(); ctx.moveTo(ox,oy+fh); ctx.lineTo(ox,oy); ctx.lineTo(ox+fw,oy); ctx.lineTo(ox+fw,oy+fh); ctx.stroke();
-    ctx.save(); ctx.setLineDash([6,5]); ctx.globalAlpha=.7; sl(ox,oy+fh,ox+fw,oy+fh); ctx.restore();
-    _bbHalfLines(ox,oy,s,wd,cy,three);
+    // 3x3: Grundlinie unten (Zeichnung um 90° gedreht), Korb unten in der Mitte
+    ctx.save(); ctx.translate(ox,oy+fh); ctx.rotate(-Math.PI/2);
+    ctx.strokeRect(0,0,fh,fw);
+    _bbHalfLines(0,0,s,15,7.5,true);
+    ctx.restore();
   }
   ctx.restore();
   ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  const lbl={'bb-full':'BASKETBALL  28m × 15m','bb-half':'HALBFELD  14m × 15m','bb3-full':'3x3  15m × 11m','bb3-half':'3x3 HALBFELD  7,5m × 11m'}[ft];
+  const lbl={'bb-full':'BASKETBALL  28m × 15m','bb-half':'HALBFELD  14m × 15m','bb3-full':'3x3  15m × 11m'}[ft];
   ctx.fillText(lbl,W/2,oy-4);
 }
 
@@ -2382,12 +2380,12 @@ const FORMATIONS_BB3 = {
   'bb3-post':   { name:'Mit Spieler:in am Korb', positions:[[8.6,0],[7.4,-5.4],[3.2,1.5]] },
   'bb3-zone':   { name:'Verteidigung eng',      positions:[[3.8,-2.4],[3.8,2.4],[2.2,0]] }
 };
-const _SUPPORTED_FT = ['full','half','small','vb-full','vb-half','vb-beach','vb-beach-half','bb-full','bb-half','bb3-full','bb3-half'];
+const _SUPPORTED_FT = ['full','half','small','vb-full','vb-half','vb-beach','vb-beach-half','bb-full','bb-half','bb3-full'];
 
 function _getFormations(format){
   const ft = document.getElementById('fieldType')?.value || 'small';
   if(ft==='bb-full'||ft==='bb-half') return FORMATIONS_BB5;
-  if(ft==='bb3-full'||ft==='bb3-half') return FORMATIONS_BB3;
+  if(ft==='bb3-full') return FORMATIONS_BB3;
   if(ft==='vb-beach'||ft==='vb-beach-half') return FORMATIONS_VB2;
   if(ft==='vb-full'||ft==='vb-half') return FORMATIONS_VB6;
   if(ft === 'small'){
@@ -2426,7 +2424,7 @@ function toggleFormationPanel(e){
   if(fmtRow) fmtRow.style.display = (ft === 'small') ? 'flex' : 'none';
 
   // Gast-Button nur auf Vollfeldern sinnvoll
-  const isHalf = ft==='vb-half'||ft==='vb-beach-half'||ft==='half'||ft==='bb-half'||ft==='bb3-full'||ft==='bb3-half'; // nur ein Korb: kein Gast-Team
+  const isHalf = ft==='vb-half'||ft==='vb-beach-half'||ft==='half'||ft==='bb-half'||ft==='bb3-full'; // nur ein Korb: kein Gast-Team
   const btnAway = document.getElementById('formationBtnAway');
   if(btnAway) btnAway.style.display = isHalf ? 'none' : '';
 
@@ -2469,8 +2467,9 @@ function applyFormation(side){
     sides.forEach(sd => {
       const color = sd==='home' ? '#ffffff' : '#e53935', away = sd==='away';
       form.positions.forEach((pos, idx) => {
-        const cx = away ? ox+fw-pos[0]*s : ox+pos[0]*s;   // Gast greift den rechten Korb an (gespiegelt)
-        const cy = ft==='bb3-half' ? oy+fh-Math.abs(pos[1])*s : oy+fh/2+(away?-pos[1]:pos[1])*s; // 3x3 halb: Mittelachse = untere Kante
+        const three = ft==='bb3-full';
+        const cx = three ? ox+fw/2+pos[1]*s : away ? ox+fw-pos[0]*s : ox+pos[0]*s;   // Gast greift den rechten Korb an (gespiegelt); 3x3: Korb unten
+        const cy = three ? oy+fh-pos[0]*s : oy+fh/2+(away?-pos[1]:pos[1])*s;
         canvasObjects.push({type:'player', x:cx, y:cy, color, label:String(idx+1), name:'', angle:0, team:sd});
       });
     });

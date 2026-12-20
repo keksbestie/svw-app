@@ -2281,15 +2281,15 @@
  "home.basketball": "Basketball",
  "fieldOverlay.bb_halle_ganz": "Salle entier",
  "fieldOverlay.bb_halle_halb": "Salle demi",
- "fieldOverlay.bb3_ganz": "3x3 entier",
- "fieldOverlay.bb3_halb": "3x3 demi",
+ "fieldOverlay.bb3_ganz": "3x3 terrain",
  "submit.mobile_korbe": "Paniers mobiles",
  "helpOverlay.bb_editor_titel": "Éditeur de terrain – bases (basket)",
  "helpOverlay.bb_editor_text": "Dessine des dispositifs tactiques et des déroulés d'exercices directement sur le terrain de basket.",
- "helpOverlay.bb_editor_s1": "choisis en haut à gauche : salle entier (28×15 m) ou demi (14×15 m), 3x3 entier (15×11 m) ou demi (7,5×11 m)",
+ "helpOverlay.bb_editor_s1": "choisis en haut à gauche : salle entier (28×15 m) ou demi (14×15 m), ou 3x3 (15×11 m)",
  "helpOverlay.bb_editor_s2": "Choisis un outil (joueur:se, coach en triangle noir avec C, ballon, plot, matériel) – pas de but",
  "helpOverlay.bb_editor_s4": "Lignes : passe (continue), course (en pointillés), dribble (ligne ondulée) et tir (double ligne)",
  "helpOverlay.bb_auf_titel": "Placer un dispositif automatiquement (basket)",
  "helpOverlay.bb_auf_text": "Place d'un clic un dispositif d'attaque ou de défense, p. ex. 5-Out ou Zone 2-3 (en 3x3 : Spread).",
- "helpOverlay.bb_auf_s2": "Sur un terrain entier, Domicile (blanc) attaque le panier gauche et Extérieur (rouge) le panier droit. Demi-terrain et 3x3 n'ont que Domicile."
+ "helpOverlay.bb_auf_s2": "Sur un terrain entier, Domicile (blanc) attaque le panier gauche et Extérieur (rouge) le panier droit. Demi-terrain et 3x3 n'ont que Domicile.",
+ "dyn.1351": "Place des joueurs, ballons, du matériel et des trajets (passe, course, dribble, tir – aussi courbes) sur le terrain de basket. Pas de but, mais terrain entier et demi-terrain en salle et le terrain 3x3. Utilise la grille (⛶) pour des écarts réguliers."
 }

@@ -1712,7 +1712,7 @@ test('Kalender-Abo Trainer:in: Knopf im Kalender öffnet den Dialog', async ({ p
   expect(errors).toEqual([]);
 });
 
-test('Basketball: eigene Feldarten (Halle und 3x3, ganz und halb), kein Open Field, Aufstellung, Ball, Tennis/Fußball unberührt', async ({ page }) => {
+test('Basketball: eigene Feldarten (Halle ganz/halb, 3x3 ein Feld), kein Open Field, Aufstellung, Ball, Tennis/Fußball unberührt', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 2400 });
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
@@ -1739,7 +1739,7 @@ test('Basketball: eigene Feldarten (Halle und 3x3, ganz und halb), kein Open Fie
     out.n5 = canvasObjects.filter(o => o.type === 'player').length;
     out.gridOk = !!_getFieldGrid();
     const sizes = {};
-    for (const ft of ['bb-full', 'bb-half', 'bb3-full', 'bb3-half']) { document.getElementById('fieldType').value = ft; redraw(); const g = _getFieldGrid(); sizes[ft] = [Math.round(g.xs[g.xs.length - 1] - g.xs[0]), Math.round(g.ys[g.ys.length - 1] - g.ys[0])]; }
+    for (const ft of ['bb-full', 'bb-half', 'bb3-full']) { document.getElementById('fieldType').value = ft; redraw(); const g = _getFieldGrid(); sizes[ft] = [Math.round(g.xs[g.xs.length - 1] - g.xs[0]), Math.round(g.ys[g.ys.length - 1] - g.ys[0])]; }
     out.sizes = sizes;
     closeFieldOverlay();
     saveSport(SPORTS.find(x => x.id === 'tennis'));
@@ -1753,19 +1753,18 @@ test('Basketball: eigene Feldarten (Halle und 3x3, ganz und halb), kein Open Fie
   expect(r.ball).toBe('🏀');
   expect(r.ages).toBe('U8,U10,U12,U14,U16,U18,Erwachsene');
   expect(r.pos).toBe(5);
-  expect(r.bbOpts).toEqual(['bb-full', 'bb-half', 'bb3-full', 'bb3-half']);
+  expect(r.bbOpts).toEqual(['bb-full', 'bb-half', 'bb3-full']);
   expect(r.cur).toBe('bb-full');
   expect(r.formHalle).toContain('bb-5out');
   expect(r.form3).toEqual(['bb3-spread', 'bb3-post', 'bb3-zone']);
   expect(r.n3).toBe(3);
   expect(r.n5).toBe(10);
   expect(r.gridOk).toBe(true);
-  // Seitenverhältnis stimmt mit den echten Maßen überein (28:15, 14:15, 11:15, 11:7,5 – 3x3 ist 15 m breit und 11 m tief)
+  // Seitenverhältnis stimmt mit den echten Maßen überein (28:15, 14:15, 11:15, 3x3 hat nur eine Variante, ist 15 m breit und 11 m tief)
   const ratio = k => r.sizes[k][0] / r.sizes[k][1];
   expect(ratio('bb-full')).toBeCloseTo(28 / 15, 1);
   expect(ratio('bb-half')).toBeCloseTo(14 / 15, 1);
-  expect(ratio('bb3-full')).toBeCloseTo(11 / 15, 1);
-  expect(ratio('bb3-half')).toBeCloseTo(11 / 7.5, 1);
+  expect(ratio('bb3-full')).toBeCloseTo(15 / 11, 1);
   expect(r.tnOpts).toEqual(['tn-full', 'tn-half', 'tn-service']);
   expect(errors).toEqual([]);
 });

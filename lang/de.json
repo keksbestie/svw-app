@@ -1506,8 +1506,7 @@
  "fieldOverlay.auswahlen_verschieben": "Auswählen & Verschieben",
  "fieldOverlay.autonummerierung_an_aus": "Autonummerierung an/aus",
  "fieldOverlay.ball_setzen": "Ball setzen",
- "fieldOverlay.bb3_ganz": "3x3 ganz",
- "fieldOverlay.bb3_halb": "3x3 halb",
+ "fieldOverlay.bb3_ganz": "3x3 Feld",
  "fieldOverlay.bb_halle_ganz": "Halle ganz",
  "fieldOverlay.bb_halle_halb": "Halle halb",
  "fieldOverlay.blau": "● Blau",
@@ -1636,7 +1635,7 @@
  "helpOverlay.bb_auf_s2": "Im ganzen Hallenfeld greift Heim (weiß) den linken und Gast (rot) den rechten Korb an. Halbes Feld und 3x3 haben nur Heim.",
  "helpOverlay.bb_auf_text": "Mit einem Klick eine Aufstellung für Angriff oder Verteidigung platzieren, z. B. 5-Out oder Zone 2-3 (im 3x3: Spread).",
  "helpOverlay.bb_auf_titel": "Aufstellung automatisch platzieren (Basketball)",
- "helpOverlay.bb_editor_s1": "oben links wählen: Halle ganz (28×15 m) oder halb (14×15 m), 3x3 ganz (15×11 m) oder halb (7,5×11 m)",
+ "helpOverlay.bb_editor_s1": "oben links wählen: Halle ganz (28×15 m) oder halb (14×15 m), oder 3x3 (15×11 m)",
  "helpOverlay.bb_editor_s2": "Werkzeug wählen (Spieler:in, Coach als schwarzes Dreieck mit C, Ball, Hütchen, Equipment) – kein Tor",
  "helpOverlay.bb_editor_s4": "Linien: Pass (durchgezogen), Laufweg (gestrichelt), Dribbling (Schlangenlinie) und Wurf (Doppellinie)",
  "helpOverlay.bb_editor_text": "Taktische Aufstellungen und Übungsabläufe direkt auf dem Basketballfeld zeichnen.",
@@ -2291,5 +2290,6 @@
  "tour.termine_text": "Im Kalender legst du Termine an. Jede:r Spieler:in bekommt einen eigenen Link und sagt ohne Konto zu oder ab. Du siehst sofort, wer dabei ist.",
  "tour.termine_titel": "Termine und Zu-/Absage",
  "tour.training_text": "Am Handy führt dich der Trainingsmodus auf dem Platz durch die Übungen: eine Übung pro Seite, mit Material, Stoppuhr und Teamzähler, auch ohne Internet.",
- "tour.training_titel": "Trainingsmodus"
+ "tour.training_titel": "Trainingsmodus",
+ "dyn.1351": "Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Dribbling, Wurf – auch geschwungen) auf dem Basketballfeld platzieren. Kein Tor – dafür ganzes und halbes Feld in der Halle und das 3x3-Feld. Raster (⛶) für gleichmäßige Abstände."
 }
