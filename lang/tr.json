@@ -2275,5 +2275,21 @@
  "dyn.1345": "{} ücretsiz kayıttan sonra kullanabilirsin. Seni başka nelerin beklediğini Teklifler bölümünde bulursun.",
  "dyn.1346": "Bu işlevi ücretsiz kayıttan sonra kullanabilirsin. Seni başka nelerin beklediğini Teklifler bölümünde bulursun.",
  "dyn.1347": "Açıklama – {}",
- "dyn.1348": "Alıştırma ekle – {}"
+ "dyn.1348": "Alıştırma ekle – {}",
+ "dyn.1349": "Basketbol sahasına oyuncuları, topları, malzemeyi ve yolları (pas, koşu, dribling, şut – kavisli de olabilir) yerleştir. Kale yok, bunun yerine tam saha ve yarım saha, salonda ve 3x3'te. Eşit aralıklar için ızgarayı (⛶) kullan.",
+ "dyn.1350": "(altyapı) basketbol",
+ "home.basketball": "Basketbol",
+ "fieldOverlay.bb_halle_ganz": "Salon tam",
+ "fieldOverlay.bb_halle_halb": "Salon yarım",
+ "fieldOverlay.bb3_ganz": "3x3 tam",
+ "fieldOverlay.bb3_halb": "3x3 yarım",
+ "submit.mobile_korbe": "Taşınabilir potalar",
+ "helpOverlay.bb_editor_titel": "Saha editörü – temel bilgiler (basketbol)",
+ "helpOverlay.bb_editor_text": "Taktik dizilişlerini ve egzersiz akışlarını doğrudan basketbol sahasında çiz.",
+ "helpOverlay.bb_editor_s1": "sol üstten seç: salon tam (28×15 m) veya yarım (14×15 m), 3x3 tam (15×11 m) veya yarım (7,5×11 m)",
+ "helpOverlay.bb_editor_s2": "Bir araç seç (oyuncu, siyah üçgen içinde C ile antrenör, top, huni, ekipman) – kale yok",
+ "helpOverlay.bb_editor_s4": "Çizgiler: pas (düz), koşu (kesikli), dribling (dalgalı çizgi) ve şut (çift çizgi)",
+ "helpOverlay.bb_auf_titel": "Dizilişi otomatik yerleştir (basketbol)",
+ "helpOverlay.bb_auf_text": "Tek tıkla hücum veya savunma dizilişi yerleştir, ör. 5-Out veya Bölge 2-3 (3x3'te: Spread).",
+ "helpOverlay.bb_auf_s2": "Tam salon sahasında Ev sahibi (beyaz) soldaki, Deplasman (kırmızı) sağdaki potaya hücum eder. Yarım saha ve 3x3'te yalnızca Ev sahibi vardır."
 }

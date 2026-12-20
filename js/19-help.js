@@ -39,7 +39,8 @@ function filterHelpCards(q){
     const textMatch=!ql||tags.includes(ql)||text.includes(ql);
     const sportOk=(!c.classList.contains('help-sport-fussball')||sportId==='fussball'||!sportId)
                 &&(!c.classList.contains('help-sport-volleyball')||sportId==='volleyball')
-                &&(!c.classList.contains('help-sport-tennis')||sportId==='tennis');
+                &&(!c.classList.contains('help-sport-tennis')||sportId==='tennis')
+                &&(!c.classList.contains('help-sport-basketball')||sportId==='basketball');
     const show=areaMatch&&textMatch&&sportOk;
     c.style.display=show?'':'none';
     if(show)visible++;

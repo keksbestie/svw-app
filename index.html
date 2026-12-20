@@ -273,6 +273,11 @@
       <span class="home-sport-label" data-i18n="home.tennis">Tennis</span>
       <span class="home-sport-soon" style="display:none;"></span>
     </button>
+    <button class="home-sport-card" data-sport="basketball" onclick="selectSport('basketball')">
+      <img src="icons/sport-basketball.png" class="home-sport-img" alt="Basketball">
+      <span class="home-sport-label" data-i18n="home.basketball">Basketball</span>
+      <span class="home-sport-soon" style="display:none;"></span>
+    </button>
   </div>
 
   <!-- Sport-Badge (zeigt gewählte Sportart über den Karten) -->
@@ -494,6 +499,10 @@
                 </select></div>
               <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.netze">Netze</label>
                 <select class="fc mat-sel" data-smat="Netze" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
+            <div class="mat-select-row mat-sport-basketball"><label class="mat-sel-lbl" data-i18n="submit.mobile_korbe">Mobile Körbe</label>
+                <select class="fc mat-sel" data-smat="Mobile Körbe" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
                 </select></div>
             <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.zuspielring">Zuspielring</label>
@@ -1823,6 +1832,30 @@
       </div>
     </div>
 
+    <!-- Feldeditor – Basketball -->
+    <div class="help-card help-sport-basketball" data-area="editor" data-tags="felddiagramm editor zeichnen werkzeug spieler basketball hütchen platzieren feldtyp halle 3x3 ganzes halbes feld korb dribbling wurf" style="display:none;">
+      <div class="help-card-icon" style="background:#bf5b17;">🏀</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.bb_editor_titel">Feldeditor – Grundlagen (Basketball)</div>
+        <p class="help-card-text" data-i18n="helpOverlay.bb_editor_text">Taktische Aufstellungen und Übungsabläufe direkt auf dem Basketballfeld zeichnen.</p>
+        <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.feldtyp">Feldtyp</strong> <span data-i18n="helpOverlay.bb_editor_s1">oben links wählen: Halle ganz (28×15 m) oder halb (14×15 m), 3x3 ganz (15×11 m) oder halb (7,5×11 m)</span></span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="helpOverlay.bb_editor_s2">Werkzeug wählen (Spieler:in, Coach als schwarzes Dreieck mit C, Ball, Hütchen, Equipment) – kein Tor</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.ins_feld_klicken_objekt_wird">Ins Feld klicken → Objekt wird platziert</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="helpOverlay.bb_editor_s4">Linien: Pass (durchgezogen), Laufweg (gestrichelt), Dribbling (Schlangenlinie) und Wurf (Doppellinie)</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.ubernehmen_zuschneidedialog">„✓ Übernehmen" → Zuschneidedialog → an Übung anhängen</span></div>
+      </div>
+    </div>
+
+    <div class="help-card help-sport-basketball" data-area="editor" data-tags="aufstellung formation basketball 5-out zone heim gast beide" style="display:none;">
+      <div class="help-card-icon" style="background:#1a4d2e;">▦</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.bb_auf_titel">Aufstellung automatisch platzieren (Basketball)</div>
+        <p class="help-card-text" data-i18n="helpOverlay.bb_auf_text">Mit einem Klick eine Aufstellung für Angriff oder Verteidigung platzieren, z. B. 5-Out oder Zone 2-3 (im 3x3: Spread).</p>
+        <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.aufst_button">„Aufst."-Button</strong> in der Toolbar klicken, Aufstellung wählen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="helpOverlay.bb_auf_s2">Im ganzen Hallenfeld greift Heim (weiß) den linken und Gast (rot) den rechten Korb an. Halbes Feld und 3x3 haben nur Heim.</span></div>
+      </div>
+    </div>
+
     <!-- Feldeditor – Volleyball -->
     <div class="help-card help-sport-volleyball" data-area="editor" data-tags="felddiagramm editor zeichnen werkzeug spieler volleyball hütchen platzieren feldtyp vollfeld halbfeld beach" style="display:none;">
       <div class="help-card-icon" style="background:#006064;">🏐</div>
@@ -2412,6 +2445,10 @@
               <select class="fc mat-sel" data-mat="Netze" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
               </select></div>
+            <div class="mat-select-row mat-sport-basketball"><label class="mat-sel-lbl" data-i18n="submit.mobile_korbe">Mobile Körbe</label>
+                <select class="fc mat-sel" data-mat="Mobile Körbe" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
             <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.zuspielring">Zuspielring</label>
               <select class="fc mat-sel" data-mat="Zuspielring" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
@@ -2870,6 +2907,10 @@ if('serviceWorker' in navigator){
       <option value="tn-full" data-i18n="fieldOverlay.vollfeld">Vollfeld</option>
       <option value="tn-half" data-i18n="fieldOverlay.halbfeld">Halbfeld</option>
       <option value="tn-service" data-i18n="fieldOverlay.t_feld">T-Feld</option>
+      <option value="bb-full" data-i18n="fieldOverlay.bb_halle_ganz">Halle ganz</option>
+      <option value="bb-half" data-i18n="fieldOverlay.bb_halle_halb">Halle halb</option>
+      <option value="bb3-full" data-i18n="fieldOverlay.bb3_ganz">3x3 ganz</option>
+      <option value="bb3-half" data-i18n="fieldOverlay.bb3_halb">3x3 halb</option>
     </select>
 
     <div style="width:1px;height:22px;background:rgba(255,255,255,.12);flex-shrink:0;"></div>

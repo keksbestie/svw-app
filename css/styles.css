@@ -471,13 +471,14 @@ body.on-home { overflow: hidden; }
 /* Sport-Auswahl Grid */
 .home-sport-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr); /* jede Karte belegt 2 Spalten, damit die letzte Reihe mittig sitzt */
   gap: 20px;
   max-width: 600px;
   margin: 0 auto 40px;
   padding: 0 24px;
 }
 .home-sport-card {
+  grid-column: span 2;
   position: relative;
   z-index: 1;
   background: linear-gradient(160deg, #162b18 0%, #0e1e10 100%);
@@ -513,6 +514,9 @@ body.on-home { overflow: hidden; }
   text-transform: uppercase;
   color: #7ec89a;
 }
+/* letzte Reihe mittig: 1 übrige Karte in die Mitte, 2 übrige Karten mittig nebeneinander */
+.home-sport-card:last-child:nth-child(3n+1) { grid-column: 3 / span 2; }
+.home-sport-card:nth-last-child(2):nth-child(3n+1) { grid-column: 2 / span 2; }
 @media (max-width: 500px) {
   .home-sport-grid { gap: 12px; padding: 0 16px; }
   .home-sport-emoji { font-size: 36px; }

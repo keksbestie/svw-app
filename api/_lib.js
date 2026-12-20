@@ -5,8 +5,8 @@ const SUPABASE_URL = 'https://vgfboblfpulgvqiotlog.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnZmJvYmxmcHVsZ3ZxaW90bG9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4NTU5NjcsImV4cCI6MjA5NzQzMTk2N30.MPukjA0GXbBH3KVfUCeD6wuK1MuDUjsJbeykfTc5Vyg';
 
 const SECTIONS = ['Open Field', 'Warm Up', 'Hinführung', 'Hauptteil', 'Abschlussspiel', 'Sondertraining'];
-const SPORTS = { fussball: 'Fußball', volleyball: 'Volleyball', tennis: 'Tennis' };
-const SPORT_BALL = { fussball: '⚽', volleyball: '🏐', tennis: '🎾' };
+const SPORTS = { fussball: 'Fußball', volleyball: 'Volleyball', tennis: 'Tennis', basketball: 'Basketball' };
+const SPORT_BALL = { fussball: '⚽', volleyball: '🏐', tennis: '🎾', basketball: '🏀' };
 // Bewusst ohne created_by und canvas_objects: der Ersteller darf nirgends auftauchen.
 const COLUMNS = 'id,name,players,material,section,difficulty,description,tags,image,duration,sport,age_groups';
 

@@ -2275,5 +2275,21 @@
  "dyn.1345": "You can use {} after the free sign-up. What else awaits you can be found under Offers.",
  "dyn.1346": "You can use this function after the free sign-up. What else awaits you can be found under Offers.",
  "dyn.1347": "Description – {}",
- "dyn.1348": "Add exercise – {}"
+ "dyn.1348": "Add exercise – {}",
+ "dyn.1349": "Place players, balls, equipment and paths (pass, run, dribble, shot – also curved) on the basketball court. No goal – instead full and half court, indoor and 3x3. Use the grid (⛶) for even spacing.",
+ "dyn.1350": "(youth) basketball",
+ "home.basketball": "Basketball",
+ "fieldOverlay.bb_halle_ganz": "Hall – full",
+ "fieldOverlay.bb_halle_halb": "Hall – half",
+ "fieldOverlay.bb3_ganz": "3x3 full",
+ "fieldOverlay.bb3_halb": "3x3 half",
+ "submit.mobile_korbe": "Mobile hoops",
+ "helpOverlay.bb_editor_titel": "Field editor – basics (basketball)",
+ "helpOverlay.bb_editor_text": "Draw tactical setups and drill sequences directly on the basketball court.",
+ "helpOverlay.bb_editor_s1": "select at the top left: hall full (28×15 m) or half (14×15 m), 3x3 full (15×11 m) or half (7.5×11 m)",
+ "helpOverlay.bb_editor_s2": "Choose a tool (player, coach as a black triangle with C, ball, cone, equipment) – no goal",
+ "helpOverlay.bb_editor_s4": "Lines: pass (solid), run (dashed), dribble (wavy line) and shot (double line)",
+ "helpOverlay.bb_auf_titel": "Place a setup automatically (basketball)",
+ "helpOverlay.bb_auf_text": "Place a setup for offense or defense with one click, e.g. 5-Out or Zone 2-3 (in 3x3: Spread).",
+ "helpOverlay.bb_auf_s2": "On a full hall court Home (white) attacks the left basket and Away (red) the right basket. Half court and 3x3 only have Home."
 }

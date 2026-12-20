@@ -1,7 +1,7 @@
 // ══════════════════════════════════════════════════════════════════
 // MODUL: SPORT-AUSWAHL
 // ══════════════════════════════════════════════════════════════════
-const SPORTS_ENABLED = ['fussball', 'volleyball', 'tennis'];
+const SPORTS_ENABLED = ['fussball', 'volleyball', 'tennis', 'basketball'];
 // Sportarten sind für normale Nutzer gesperrt und schalten sich automatisch frei, sobald JEDER Abschnitt
 // (Open Field, Warm Up, …) mindestens SPORT_MIN_PER_SECTION freigegebene Übungen hat (Admin:innen/Reviewer sehen sie immer).
 // Fußball ist immer offen.
@@ -11,6 +11,7 @@ const SPORTS = [
   { id: 'fussball',   icon: 'icons/sport-fussball.png',   label: 'Fußball' },
   { id: 'volleyball', icon: 'icons/sport-volleyball.png', label: 'Volleyball' },
   { id: 'tennis',     icon: 'icons/sport-tennis.png',     label: 'Tennis' },
+  { id: 'basketball', icon: 'icons/sport-basketball.png', label: 'Basketball' },
 ].filter(s => SPORTS_ENABLED.includes(s.id));
 
 const SPORT_KEY = 'assistcoach_sport';
@@ -146,7 +147,7 @@ async function unlockSport(id) {
 // Anzahl Abschnitte, die die Mindestmenge erreicht haben (z. B. 3 von 6)
 function sportSectionStatus(id) {
   const total0 = (typeof SECS !== 'undefined') ? SECS.length : 6;
-  const hidden = id === 'volleyball' ? 1 : 0; // Volleyball hat keinen Open-Field-Abschnitt
+  const hidden = _secHidden(0, id) ? 1 : 0; // Volleyball und Basketball haben keinen Open-Field-Abschnitt
   const total = total0 - hidden;
   const counts = new Array(total0).fill(0);
   (typeof exercises !== 'undefined' ? exercises : []).forEach(e => {
@@ -223,7 +224,7 @@ function _resetSportScopedState() {
 
 // Volleyball hat keinen Abschnitt „Open Field“: Reiterleiste, Abschnittsauswahl und Planer passen sich der Sportart an
 function _applySportSections() {
-  const vb = window.currentSport && window.currentSport.id === 'volleyball';
+  const vb = typeof _secHidden === 'function' && _secHidden(0); // Volleyball/Basketball: kein Open Field
   document.querySelectorAll('select option[value="0"]').forEach(o => {
     if (/open_field/.test(o.getAttribute('data-i18n') || '')) { o.hidden = vb; o.disabled = vb; }
   });
@@ -306,7 +307,8 @@ const _sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 const _BALL_FIT = {
   fussball:   [-0.9503, -0.0417, -0.3084, 0.0475, 0.9599, -0.2762, 0.3076, -0.2772, -0.9102],
   volleyball: [-0.2327, 0.8494, 0.4737, -0.7191, 0.1777, -0.6718, -0.6548, -0.497, 0.5694],
-  tennis:     [-0.9993, -0.0161, 0.0343, 0.0149, -0.9993, -0.0339, 0.0348, -0.0334, 0.9988]
+  tennis:     [-0.9993, -0.0161, 0.0343, 0.0149, -0.9993, -0.0339, 0.0348, -0.0334, 0.9988],
+  basketball: [1, 0, 0, 0, 1, 0, 0, 0, 1]
 };
 const _TW = 768, _TH = 384;
 
@@ -359,6 +361,15 @@ function _bakeBall(sportId) {
       if (bd < .85) continue;
       let dmin = 9; for (let q = 0; q < 5; q++) dmin = Math.min(dmin, _vdot(n, pent[bi][q]));
       const v = Math.round(255 * (1 - _sstep(-.02, .02, dmin))), k = j * _TW + i;
+      if (v < ink[k]) ink[k] = v;
+    }
+  } else if (sportId === 'basketball') {
+    // Basketball: Äquator, Mittelnaht und zwei gebogene Nähte (alles Großkreise der Kugel)
+    const cs = [[1, 0, 0], [0, 1, 0], _vnorm([1, 0, .65]), _vnorm([1, 0, -.65])];
+    for (let j = 0; j < _TH; j++) for (let i = 0; i < _TW; i++) {
+      const n = texN(i, j); let dm = 9;
+      cs.forEach(c => { dm = Math.min(dm, Math.abs(_vdot(n, c))); });
+      const v = Math.round(255 * _sstep(.022, .05, dm)), k = j * _TW + i;
       if (v < ink[k]) ink[k] = v;
     }
   } else if (sportId === 'tennis') {
@@ -632,7 +643,7 @@ function renderHomeSportState() {
   _updateHelpSport();
   const onbSub=document.getElementById('onboardingSubtitle');
   if(onbSub){
-    const sportName=sport?{fussball:'(Nachwuchs)Fußball',volleyball:'(Nachwuchs)Volleyball',tennis:'(Nachwuchs)Tennis'}[sport.id]||sport.label:'(Nachwuchs)Sport – Fußball, Volleyball und Tennis';
+    const sportName=sport?{fussball:'(Nachwuchs)Fußball',volleyball:'(Nachwuchs)Volleyball',tennis:'(Nachwuchs)Tennis',basketball:'(Nachwuchs)Basketball'}[sport.id]||sport.label:'(Nachwuchs)Sport – Fußball, Volleyball, Tennis und Basketball';
     onbSub.textContent=`Dein Trainingsassistent für den ${sportName}. Plane Einheiten, verwalte deinen Kader und strukturiere die ganze Saison – alles an einem Ort.`;
   }
 
@@ -666,7 +677,8 @@ function _updateHelpSport() {
   const sport = window.currentSport && window.currentSport.id;
   const isVb = sport === 'volleyball';
   const isTn = sport === 'tennis';
-  const ballIcon = isVb ? '🏐' : isTn ? '🎾' : '⚽';
+  const isBb = sport === 'basketball';
+  const ballIcon = isVb ? '🏐' : isTn ? '🎾' : isBb ? '🏀' : '⚽';
 
   // Platzhalter-Symbole in Fenstern
   document.querySelectorAll('.sport-ico').forEach(el => el.textContent = ballIcon);
@@ -684,6 +696,8 @@ function _updateHelpSport() {
   if (qhEditor) {
     if (isVb) {
       qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Angriff – auch geschwungen) auf dem Volleyballfeld platzieren. Kein Tor – dafür Vollfeld, Halbfeld und Beach. Raster (⛶) für gleichmäßige Abstände.';
+    } else if (isBb) {
+      qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Dribbling, Wurf – auch geschwungen) auf dem Basketballfeld platzieren. Kein Tor – dafür ganzes und halbes Feld, in der Halle und im 3x3. Raster (⛶) für gleichmäßige Abstände.';
     } else if (isTn) {
       qhEditor.innerHTML = 'Spieler:innen, Bälle, Material und Wege (Lauf, Angriff – auch geschwungen) auf dem Tennisplatz platzieren. Raster (⛶) aktivieren für gleichmäßige Abstände.';
     } else {
@@ -694,16 +708,18 @@ function _updateHelpSport() {
   if (qhEditorIcon) qhEditorIcon.textContent = ballIcon;
 
   // Sport-specific help cards
-  document.querySelectorAll('.help-sport-fussball').forEach(el => el.style.display = (isVb || isTn) ? 'none' : '');
+  document.querySelectorAll('.help-sport-fussball').forEach(el => el.style.display = (isVb || isTn || isBb) ? 'none' : '');
   document.querySelectorAll('.help-sport-volleyball').forEach(el => el.style.display = isVb ? '' : 'none');
   document.querySelectorAll('.help-sport-tennis').forEach(el => el.style.display = isTn ? '' : 'none');
+  document.querySelectorAll('.help-sport-basketball').forEach(el => el.style.display = isBb ? '' : 'none');
 
   // Sport-specific material rows
-  const isFb = !isVb && !isTn;
+  const isFb = !isVb && !isTn && !isBb;
   document.querySelectorAll('.mat-sport-fussball').forEach(el => el.style.display = isFb ? '' : 'none');
   document.querySelectorAll('.mat-sport-volleyball').forEach(el => el.style.display = isVb ? '' : 'none');
+  document.querySelectorAll('.mat-sport-basketball').forEach(el => el.style.display = isBb ? '' : 'none');
   document.querySelectorAll('.mat-not-fussball').forEach(el => el.style.display = isFb ? 'none' : '');
-  document.querySelectorAll('.mat-not-volleyball').forEach(el => el.style.display = isVb ? 'none' : '');
+  document.querySelectorAll('.mat-not-volleyball').forEach(el => el.style.display = (isVb || isBb) ? 'none' : ''); // Rebounder gibt es nur im Fußball und Tennis
 }
 
 function initSportSelection() {
