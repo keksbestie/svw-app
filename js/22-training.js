@@ -332,13 +332,13 @@ function _trnWakeOff() { try { if (_trnWake) _trnWake.release(); } catch (e) { /
 document.addEventListener('visibilitychange', () => { if (!document.hidden && window._trainingActive) _trnWakeOn(); });
 
 // ═════════════════════════════════════════════════════
-// STOPPUHR UND PUNKTESTAND (Fußball, Volleyball und Basketball, nur im Trainingsmodus)
+// STOPPUHR UND PUNKTESTAND (Fußball, Volleyball, Basketball und Handball, nur im Trainingsmodus)
 // Gilt je Übung für sich. Beim Beenden des Trainings wird alles gelöscht (nichts wird gespeichert).
 // Teams einer Übung = die verschiedenen Spielerfarben im Felddiagramm (Torwart/Libero zählt nicht mit), mindestens 2.
 // ═════════════════════════════════════════════════════
 var _trnTick = null;
 var TRN_COLOR_NAMES = { '#ffffff': 'Weiß', '#e0e0e0': 'Grau', '#fff176': 'Gelb', '#fdd835': 'Gelb', '#ffeb3b': 'Gelb', '#e53935': 'Rot', '#b71c1c': 'Rot', '#c62828': 'Rot', '#1565c0': 'Blau', '#1e88e5': 'Blau', '#2196f3': 'Blau', '#43a047': 'Grün', '#2e7d32': 'Grün', '#4caf50': 'Grün', '#ff9800': 'Orange', '#fb8c00': 'Orange', '#f57c00': 'Orange', '#212121': 'Schwarz', '#000000': 'Schwarz', '#111111': 'Schwarz', '#9c27b0': 'Lila', '#7b1fa2': 'Lila', '#e91e63': 'Pink' };
-function _trnToolsOn() { const s = (typeof _curSportId === 'function') ? _curSportId() : 'fussball'; return s === 'fussball' || s === 'volleyball' || s === 'basketball'; }
+function _trnToolsOn() { const s = (typeof _curSportId === 'function') ? _curSportId() : 'fussball'; return s === 'fussball' || s === 'volleyball' || s === 'basketball' || s === 'handball'; }
 function _trnTeams(ex) {
   const seen = [], out = [];
   ((ex && ex.canvasObjects) || []).forEach(o => {

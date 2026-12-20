@@ -6,7 +6,7 @@ let squad = [];        // nur die Spieler der aktuell gewählten Sportart (siehe
 
 // Jahrgänge je Sportart (Volleyball: U12–U20 wie beim Erstellen der Übungen)
 const KADER_AGES_DEFAULT=['U7','U8','U9','U10','U11','U12','U13','U14','U15','U16','U17','U18','U19','U20','U21','U23','Senioren','Seniorinnen'];
-function kaderAgeList(sp){ sp=sp||currentSportId(); return sp==='volleyball' ? AGE_GROUPS_VB.slice() : sp==='basketball' ? AGE_GROUPS_BB.slice() : KADER_AGES_DEFAULT.slice(); }
+function kaderAgeList(sp){ sp=sp||currentSportId(); return sp==='volleyball' ? AGE_GROUPS_VB.slice() : sp==='basketball' ? AGE_GROUPS_BB.slice() : sp==='handball' ? AGE_GROUPS_HB.slice() : KADER_AGES_DEFAULT.slice(); }
 function fillAgeSelect(selected){
   const sel=document.getElementById('pAge'); if(!sel) return;
   const opts=kaderAgeList();
@@ -20,7 +20,8 @@ const SPORT_POSITIONS = {
   fussball: ['Torwart','Innenverteidiger','Außenverteidiger','Defensives Mittelfeld','Zentrales Mittelfeld','Offensives Mittelfeld','Außensturm','Mittelstürmer'],
   volleyball: ['Außen','Diagonal','Mitte','Libero/Libera','Zuspiel','Universal'],
   basketball: ['Point Guard','Shooting Guard','Small Forward','Power Forward','Center'],
-  tennis: []
+  tennis: [],
+  handball: ['Torwart','Linksaußen','Rückraum links','Rückraum Mitte','Rückraum rechts','Rechtsaußen','Kreis']
 };
 function currentSportId() {
   if (window.currentSport && window.currentSport.id) return window.currentSport.id;

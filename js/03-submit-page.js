@@ -682,7 +682,7 @@ function openReviewMod(id){
   openMod('reviewMod');
 }
 
-const _ALL_SPORTS=[{id:'fussball',label:'Fußball'},{id:'volleyball',label:'Volleyball'},{id:'tennis',label:'Tennis'},{id:'basketball',label:'Basketball'}];
+const _ALL_SPORTS=[{id:'fussball',label:'Fußball'},{id:'volleyball',label:'Volleyball'},{id:'tennis',label:'Tennis'},{id:'basketball',label:'Basketball'},{id:'handball',label:'Handball'}];
 
 function _roleLabel(u){
   if(u.role==='admin') return 'Admin';

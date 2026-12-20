@@ -171,6 +171,7 @@ function _lineLegendItems(){
   const sp=(window.currentSport&&window.currentSport.id)||'fussball';
   if(sp==='tennis') return [['run','Laufweg','Bewegung der Spieler:in'],['shot','Angriff','Schlag / Angriffsball']];
   if(sp==='basketball') return [['pass','Pass','Ball wird gepasst'],['run','Laufweg','Lauf ohne Ball'],['dribble','Dribbling','Lauf mit Ball'],['shot','Wurf','Wurf auf den Korb']];
+  if(sp==='handball') return [['pass','Pass','Ball wird gespielt'],['run','Laufweg','Lauf ohne Ball'],['dribble','Prellen','Lauf mit Ball (Dribbling)'],['shot','Wurf','Wurf aufs Tor']];
   if(sp==='volleyball') return [['pass','Pass / Zuspiel','Ball wird gespielt'],['run','Laufweg','Lauf ohne Ball'],['shot','Angriff','Angriffsschlag']];
   return [['pass','Passweg','Ball wird gespielt'],['run','Laufweg','Lauf ohne Ball'],['dribble','Dribbling','Lauf mit Ball'],['shot','Schuss','Torschuss']];
 }
@@ -304,6 +305,7 @@ function _gridSpec(ft,W,H,p){
     return uni((W-fw)/2,p+(H-p*2-fh)/2,fw,fh,40.32,21,4,true,false,[11,40.32-11],[5.5,11,16.5]);
   }
   if(ft==='sprint'){const fw=W-p*2,fh=H-p*2;return uni(p,p,fw,fh,30,fh/(fw/30),5,false,false);}
+  if(_isHandballFt(ft)) return _hbGridSpec(ft,W,H,p,uni);
   if(ft==='vb-full'||ft==='vb-half'||ft==='vb-beach'||ft==='vb-beach-half'){
     const dims={'vb-full':[18,9],'vb-half':[9,9],'vb-beach':[16,8],'vb-beach-half':[8,8]},[wm,hm]=dims[ft];
     const r=_vbFieldRect(ft,W,H,p);
@@ -312,7 +314,7 @@ function _gridSpec(ft,W,H,p){
   if(_isBbFt(ft)){
     const r=_bbRect(ft,W,H,p),dm=BB_DIMS[ft];
     const three=ft==='bb3-full',kw=three?4.85:4.9,cyg=dm[1]/2;
-    const kx=three?[7.5-kw/2,7.5+kw/2]:ft==='bb-full'?[5.8,14,22.2]:[5.8],ky=three?[11-5.8]:[cyg-kw/2,cyg+kw/2];
+    const kx=_bbRot(ft)?[7.5-kw/2,7.5+kw/2]:ft==='bb-full'?[5.8,14,22.2]:null,ky=_bbRot(ft)?[dm[1]-5.8]:ft==='bb-full'?[cyg-kw/2,cyg+kw/2]:null;
     return uni(r.ox,r.oy,r.fw,r.fh,dm[0],dm[1],1,false,false,kx,ky);
   }
   if(ft==='tn-full'||ft==='tn-half'||ft==='tn-service'){
@@ -459,12 +461,14 @@ function _updateFieldTypeOptions(){
   const isVb=sport==='volleyball';
   const isTn=sport==='tennis';
   const isBb=sport==='basketball';
+  const isHb=sport==='handball';
   // Show/hide options based on sport
+  const hbOpts=HB_FIELD_TYPES;
   const vbOpts=['vb-full','vb-half','vb-beach','vb-beach-half'];
   const tnOpts=['tn-full','tn-half','tn-service'];
-  const bbOpts=['bb-full','bb-half','bb3-full'];
+  const bbOpts=['bb-full','bb-half','bb3-full','bb-neutral'];
   const fbOpts=['full','half','small','neutral','blank','penalty','sprint'];
-  const own=isVb?vbOpts:isTn?tnOpts:isBb?bbOpts:fbOpts; // jede Sportart zeigt nur ihre eigenen Feldarten
+  const own=isHb?hbOpts:isVb?vbOpts:isTn?tnOpts:isBb?bbOpts:fbOpts; // jede Sportart zeigt nur ihre eigenen Feldarten
   Array.from(sel.options).forEach(opt=>{ opt.hidden=!own.includes(opt.value); });
   // Update Gelb/TW → Gelb/Libero label
   const gelbOpt=document.getElementById('playerColorGelb');
@@ -500,8 +504,15 @@ function _updateFieldTypeOptions(){
   const goalCtx=document.getElementById('ctx_goal');
   if(goalBtn) goalBtn.style.display=(isVb||isTn||isBb)?'none':'';
   if(goalCtx) goalCtx.style.display=(isVb||isTn||isBb)?'none':'';
+  // Torgrößen je Sportart: Handball nur das Handballtor (3 × 2 m), Fußball nur Fußballtore
+  const goalSel=document.getElementById('goalType');
+  if(goalSel){
+    Array.from(goalSel.options).forEach(o=>{o.hidden=isHb?o.value!=='hb':o.value==='hb';});
+    const gc=goalSel.options[goalSel.selectedIndex];
+    if(gc&&gc.hidden){const fo=Array.from(goalSel.options).find(o=>!o.hidden);if(fo)goalSel.value=fo.value;}
+  }
   // Update sport icons
-  const ballIcon=isVb?'🏐':isTn?'🎾':isBb?'🏀':'⚽';
+  const ballIcon=isVb?'🏐':isTn?'🎾':isBb?'🏀':isHb?'🤾':'⚽';
   const ballBtn=document.getElementById('tb_ball');
   if(ballBtn) ballBtn.innerHTML=ballIcon;
   const stfIco=document.getElementById('stfIco');
@@ -617,7 +628,7 @@ const _cvH={
 // ── HIT TEST ──
 function _baseR(o){
   if(o.type==='ball') return 13;
-  if(o.type==='goal') return o.subtype==='full'?42:o.subtype==='youth'?28:18;
+  if(o.type==='goal') return o.subtype==='full'?42:o.subtype==='youth'?28:o.subtype==='hb'?20:18;
   return 14; // equip
 }
 function _objSc(o){return o.scale||1;}
@@ -811,7 +822,10 @@ function placeObj(t,x,y){
   } else if(t==='equip'){
     canvasObjects.push({type:'equip',subtype:document.getElementById('equipType')?.value||'cone',x,y,angle:0,scale:1});
   } else if(t==='goal'){
-    canvasObjects.push({type:'goal',subtype:document.getElementById('goalType')?.value||'mini',x,y,angle:0,scale:1});
+    const gsub=document.getElementById('goalType')?.value||'mini';
+    let gsc=1;
+    if(gsub==='hb'&&canvasEl){const ft0=document.getElementById('fieldType')?.value||'hb-full';const hr=_hbFieldRect(_isHandballFt(ft0)?ft0:'hb-full',canvasEl.offsetWidth,canvasEl.offsetHeight,Math.round(Math.min(canvasEl.offsetWidth,canvasEl.offsetHeight)*0.04));gsc=hr.s/10;} // Handballtor 3 m × 2 m im Maßstab des Felds
+    canvasObjects.push({type:'goal',subtype:gsub,x,y,angle:0,scale:gsc});
   }
   redraw();
 }
@@ -997,6 +1011,7 @@ function drawField(){
   const W=canvasEl.offsetWidth||800;
   const H=canvasEl.offsetHeight||Math.round(W*0.6);
   const ft=document.getElementById('fieldType')?.value||'small';
+  if(_isHandballFt(ft)){ const ph=Math.round(Math.min(W,H)*0.04); ctx.lineCap='round';ctx.lineJoin='round'; _hbDrawCourt(ft,W,H,ph); return; }
   // Beach volleyball: sand background
   if(ft==='vb-beach'||ft==='vb-beach-half'){
     const bgGrad=ctx.createLinearGradient(0,0,0,H);
@@ -1004,10 +1019,10 @@ function drawField(){
     ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
   } else if(ft==='vb-full'||ft==='vb-half'){
     ctx.fillStyle='#1e3f6e'; ctx.fillRect(0,0,W,H);
-  } else if(ft==='bb-full'||ft==='bb-half'){
-    // Hallenboden rot, Linien weiß
+  } else if(ft==='bb-full'||ft==='bb-half'||ft==='bb-neutral'){
+    // Hallenboden dezent in mattem Ziegelrot, Linien weiß
     const bgGrad=ctx.createLinearGradient(0,0,0,H);
-    bgGrad.addColorStop(0,'#9e2a24'); bgGrad.addColorStop(.5,'#b3322b'); bgGrad.addColorStop(1,'#9e2a24');
+    bgGrad.addColorStop(0,'#6c3a37'); bgGrad.addColorStop(.5,'#764340'); bgGrad.addColorStop(1,'#6c3a37');
     ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
   } else if(ft==='bb3-full'){
     // 3x3: Spielfläche in Blau
@@ -1346,9 +1361,11 @@ function drawVbBeachHalf(W,H,p){
 // Alles in Metern, ein Korb links (Mittelpunkt 1,575 m vor der Grundlinie), Brett 1,80 m breit, 1,20 m vor der Grundlinie.
 // Zone 4,90 × 5,80 m (Freiwurflinie), Freiwurfkreis r = 1,80 m, Zone ohne Rempeln r = 1,25 m, Dreierlinie r = 6,75 m (Ecken 0,90 m von der Seitenlinie).
 // Bildschirmmaße in m (Breite, Höhe). 3x3: 15 m breit × 11 m tief, Grundlinie unten, Korb unten in der Mitte
-const BB_DIMS={'bb-full':[28,15],'bb-half':[14,15],'bb3-full':[15,11]};
+const BB_DIMS={'bb-full':[28,15],'bb-half':[15,14],'bb3-full':[15,11],'bb-neutral':[28,15]};
+// Halbfeld und 3x3 liegen quer (Grundlinie unten, Korb unten in der Mitte) – mehr Platz auf dem Bildschirm
+function _bbRot(ft){return ft==='bb-half'||ft==='bb3-full';}
 const BB_BASKET=1.575;
-function _isBbFt(ft){return ft==='bb-full'||ft==='bb-half'||ft==='bb3-full';}
+function _isBbFt(ft){return ft==='bb-full'||ft==='bb-half'||ft==='bb3-full'||ft==='bb-neutral';}
 function _bbRect(ft,W,H,p){
   const [wm,hm]=BB_DIMS[ft];
   const s=Math.min((W-p*2)/wm,(H-p*2)/hm), fw=wm*s, fh=hm*s;
@@ -1388,10 +1405,15 @@ function drawBasketball(ft,W,H,p){
     _bbHalfLines(ox,oy,s,wd,cy,three);
     ctx.translate(ox+fw,oy); ctx.scale(-1,1); ctx.translate(-ox,-oy); // rechte Hälfte gespiegelt
     _bbHalfLines(ox,oy,s,wd,cy,three);
+  } else if(ft==='bb-neutral'){
+    sr(ox,oy,fw,fh); // neutrales Feld: nur der Rand, keine Spielfeldlinien
   } else if(ft==='bb-half'){
-    sr(ox,oy,fw,fh);
-    _bbHalfLines(ox,oy,s,wd,cy,three);
-    ctx.beginPath(); ctx.arc(ox+fw,oy+fh/2,1.8*s,Math.PI/2,Math.PI*1.5); ctx.stroke(); // halber Mittelkreis
+    // Halbfeld quer: Grundlinie unten, Korb unten in der Mitte, oben der halbe Mittelkreis
+    ctx.save(); ctx.translate(ox,oy+fh); ctx.rotate(-Math.PI/2);
+    ctx.strokeRect(0,0,fh,fw);
+    _bbHalfLines(0,0,s,15,7.5,false);
+    ctx.beginPath(); ctx.arc(fh,fw/2,1.8*s,Math.PI/2,Math.PI*1.5); ctx.stroke();
+    ctx.restore();
   } else {
     // 3x3: Grundlinie unten (Zeichnung um 90° gedreht), Korb unten in der Mitte
     ctx.save(); ctx.translate(ox,oy+fh); ctx.rotate(-Math.PI/2);
@@ -1402,7 +1424,7 @@ function drawBasketball(ft,W,H,p){
   ctx.restore();
   ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  const lbl={'bb-full':'BASKETBALL  28m × 15m','bb-half':'HALBFELD  14m × 15m','bb3-full':'3x3  15m × 11m'}[ft];
+  const lbl={'bb-full':'BASKETBALL  28m × 15m','bb-half':'HALBFELD  15m × 14m','bb-neutral':'NEUTRAL  28m × 15m','bb3-full':'3x3  15m × 11m'}[ft];
   ctx.fillText(lbl,W/2,oy-4);
 }
 
@@ -1797,7 +1819,7 @@ function drawCoach(x,y,sel){
 // Echte Bälle (Fußball, Volleyball) aus den Sport-Bildern – gut erkennbar, mit Rand und Schatten
 var _fbBallImg=new Image(); _fbBallImg.src='/icons/sport-fussball.png';
 var _vbBallImg=new Image(); _vbBallImg.src='/icons/sport-volleyball.png';
-var _bbBallImg=new Image(); _bbBallImg.src='/icons/sport-basketball.png'; // wie bei den anderen Sportarten
+var _bbBallImg=new Image(); _bbBallImg.src='/icons/basketball-ball.png'; // orangener Basketball ohne Schriftzug
 function _drawSportBall(x,y,sel,sc,img){
   const R=13, s=sc||1, r=R*s;
   ctx.save();
@@ -1829,6 +1851,7 @@ function drawBall(x,y,sel,sc){
   if(_isVolleyballSport()){ drawVolleyball(x,y,sel,sc); return; }
   if(_isBasketballSport()){ _drawSportBall(x,y,sel,sc,_bbBallImg); return; }
   if(_isTennisSport()){ drawTennisBall(x,y,sel,sc); return; }
+  if(_isHandballSport()){ drawHandball(x,y,sel,sc); return; }
   _drawSportBall(x,y,sel,sc,_fbBallImg);
 }
 
@@ -1925,8 +1948,10 @@ function drawEquip(x,y,sub,sel,ang,sc){
 function drawGoal(x,y,sub,sel,ang,sc){
   ctx.save();
   ctx.translate(x,y); ctx.rotate(ang); ctx.scale(sc||1,sc||1);
+  if(sub==='hb'){ drawHandballGoal(sel); ctx.restore(); return; } // Handballtor: eigene, realistische Zeichnung
   // FIFA-Proportionen: Grosstor 7.32m, Jugendtor 5m, Minitor 3m
-  const [gw,gh]=sub==='mini'?[28,20]:sub==='youth'?[48,28]:[76,36];
+  // Handballtor 3 m × 2 m: 30 × 20 px bei Maßstab 1 (Feld und Tor werden über sc gemeinsam skaliert)
+  const [gw,gh]=sub==='hb'?[30,20]:sub==='mini'?[28,20]:sub==='youth'?[48,28]:[76,36];
   const postR=sub==='full'?3:2;
 
   // Drop shadow
@@ -1948,8 +1973,8 @@ function drawGoal(x,y,sub,sel,ang,sc){
   // Net lines — fine grid
   const nc=sel?'rgba(255,224,130,.3)':'rgba(255,255,255,.25)';
   ctx.strokeStyle=nc; ctx.lineWidth=.7; ctx.setLineDash([]);
-  const vn=sub==='mini'?5:sub==='youth'?8:12;
-  const hn=sub==='mini'?4:sub==='youth'?5:7;
+  const vn=sub==='hb'?6:sub==='mini'?5:sub==='youth'?8:12;
+  const hn=sub==='hb'?4:sub==='mini'?4:sub==='youth'?5:7;
   for(let i=1;i<vn;i++){
     const nx=-gw/2+postR+i*((gw-postR*2)/vn);
     ctx.beginPath(); ctx.moveTo(nx,0); ctx.lineTo(nx,-gh+postR); ctx.stroke();
@@ -2380,11 +2405,12 @@ const FORMATIONS_BB3 = {
   'bb3-post':   { name:'Mit Spieler:in am Korb', positions:[[8.6,0],[7.4,-5.4],[3.2,1.5]] },
   'bb3-zone':   { name:'Verteidigung eng',      positions:[[3.8,-2.4],[3.8,2.4],[2.2,0]] }
 };
-const _SUPPORTED_FT = ['full','half','small','vb-full','vb-half','vb-beach','vb-beach-half','bb-full','bb-half','bb3-full'];
+const _SUPPORTED_FT = ['full','half','small','vb-full','vb-half','vb-beach','vb-beach-half','bb-full','bb-half','bb3-full','bb-neutral','hb-full','hb-half'];
 
 function _getFormations(format){
   const ft = document.getElementById('fieldType')?.value || 'small';
-  if(ft==='bb-full'||ft==='bb-half') return FORMATIONS_BB5;
+  if(_isHandballFt(ft)) return FORMATIONS_HB;
+  if(ft==='bb-full'||ft==='bb-half'||ft==='bb-neutral') return FORMATIONS_BB5;
   if(ft==='bb3-full') return FORMATIONS_BB3;
   if(ft==='vb-beach'||ft==='vb-beach-half') return FORMATIONS_VB2;
   if(ft==='vb-full'||ft==='vb-half') return FORMATIONS_VB6;
@@ -2424,7 +2450,7 @@ function toggleFormationPanel(e){
   if(fmtRow) fmtRow.style.display = (ft === 'small') ? 'flex' : 'none';
 
   // Gast-Button nur auf Vollfeldern sinnvoll
-  const isHalf = ft==='vb-half'||ft==='vb-beach-half'||ft==='half'||ft==='bb-half'||ft==='bb3-full'; // nur ein Korb: kein Gast-Team
+  const isHalf = ft==='vb-half'||ft==='vb-beach-half'||ft==='half'||ft==='hb-half'||ft==='bb-half'||ft==='bb3-full'; // nur ein Korb/Tor: kein Gast-Team
   const btnAway = document.getElementById('formationBtnAway');
   if(btnAway) btnAway.style.display = isHalf ? 'none' : '';
 
@@ -2467,7 +2493,7 @@ function applyFormation(side){
     sides.forEach(sd => {
       const color = sd==='home' ? '#ffffff' : '#e53935', away = sd==='away';
       form.positions.forEach((pos, idx) => {
-        const three = ft==='bb3-full';
+        const three = _bbRot(ft);
         const cx = three ? ox+fw/2+pos[1]*s : away ? ox+fw-pos[0]*s : ox+pos[0]*s;   // Gast greift den rechten Korb an (gespiegelt); 3x3: Korb unten
         const cy = three ? oy+fh-pos[0]*s : oy+fh/2+(away?-pos[1]:pos[1])*s;
         canvasObjects.push({type:'player', x:cx, y:cy, color, label:String(idx+1), name:'', angle:0, team:sd});
@@ -2478,6 +2504,17 @@ function applyFormation(side){
     document.getElementById('formationPanel').style.display = 'none';
     const label = side==='both' ? ' (beide Teams)' : side==='home' ? ' (Heim)' : ' (Gast)';
     showToast(form.name + label + ' aufgestellt');
+    return;
+  }
+
+  // ── Handball formations ────────────────────────────
+  if(_isHandballFt(ft)){
+    _hbApplyFormation(form, side, ft, W, H, p);
+    renumberPlayers();
+    redraw();
+    document.getElementById('formationPanel').style.display = 'none';
+    const lbl2 = side==='both' ? ' (beide Teams)' : side==='home' ? ' (Heim)' : ' (Gast)';
+    showToast(form.name + lbl2 + ' aufgestellt');
     return;
   }
 

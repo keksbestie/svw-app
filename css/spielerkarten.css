@@ -95,6 +95,7 @@
 .kcard[data-sport="volleyball"]{--kc-glow:#5aa7ff;--kc-soft:#b5d6ff}
 .kcard[data-sport="tennis"]{--kc-glow:#d2e638;--kc-soft:#eef5a6}
 .kcard[data-sport="basketball"]{--kc-glow:#ff8a3d;--kc-soft:#ffd2b0}
+.kcard[data-sport="handball"]{--kc-glow:#ff9a3d;--kc-soft:#ffd3a8}
 
 /* Helles Design: Karten bleiben dunkel, nur der Schatten wird weicher */
 

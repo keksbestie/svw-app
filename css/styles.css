@@ -473,7 +473,7 @@ body.on-home { overflow: hidden; }
   display: grid;
   grid-template-columns: repeat(6, 1fr); /* jede Karte belegt 2 Spalten, damit die letzte Reihe mittig sitzt */
   gap: 20px;
-  max-width: 600px;
+  max-width: 780px;
   margin: 0 auto 40px;
   padding: 0 24px;
 }
