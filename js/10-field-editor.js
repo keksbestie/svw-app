@@ -1850,6 +1850,7 @@ function drawEquip(x,y,sub,sel,ang,sc){
 function drawGoal(x,y,sub,sel,ang,sc){
   ctx.save();
   ctx.translate(x,y); ctx.rotate(ang); ctx.scale(sc||1,sc||1);
+  if(sub==='hb'){ drawHandballGoal(sel); ctx.restore(); return; } // Handballtor: eigene, realistische Zeichnung
   // FIFA-Proportionen: Grosstor 7.32m, Jugendtor 5m, Minitor 3m
   // Handballtor 3 m × 2 m: 30 × 20 px bei Maßstab 1 (Feld und Tor werden über sc gemeinsam skaliert)
   const [gw,gh]=sub==='hb'?[30,20]:sub==='mini'?[28,20]:sub==='youth'?[48,28]:[76,36];

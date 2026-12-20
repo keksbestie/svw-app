@@ -153,3 +153,48 @@ function _hbApplyFormation(form, side, ft, W, H, p) {
 // ── Ball: Handball-Symbol aus den Sport-Bildern ──
 var _hbBallImg = new Image(); _hbBallImg.src = '/icons/sport-handball.png';
 function drawHandball(x, y, sel, sc) { _drawSportBall(x, y, sel, sc, _hbBallImg); }
+
+// ── Handballtor (Draufsicht, 3 m × 2 m): rot-weiß gestreifter Rahmen, Netz mit Tiefe, Bodenrahmen ──
+// Lokale Maße in Pixeln bei Maßstab 1: Torbreite 30 px = 3 m; Tortiefe ca. 1 m (oben 0,8 m, am Boden 1 m)
+function drawHandballGoal(sel) {
+  const hw = 15, dB = 10, dT = 8, tin = 1.6; // halbe Breite, Tiefe am Boden/oben, Einzug des oberen Rahmens
+  const hi = sel ? '#ffe082' : null;
+  ctx.save();
+  // weicher Schatten unter dem Tor
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.fillRect(-hw - 1.5, -dB - 1.5, hw * 2 + 3, dB + 3.5);
+  // Netz: Seiten- und Rückwand als Fläche, Maschen als feines Gitter
+  ctx.fillStyle = sel ? 'rgba(255,224,130,.16)' : 'rgba(255,255,255,.12)';
+  ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(-hw + tin, -dT); ctx.lineTo(hw - tin, -dT); ctx.lineTo(hw, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = sel ? 'rgba(255,224,130,.10)' : 'rgba(255,255,255,.06)';
+  ctx.fillRect(-hw, -dB, hw * 2, dB - 0);
+  ctx.strokeStyle = sel ? 'rgba(255,224,130,.55)' : 'rgba(255,255,255,.38)'; ctx.lineWidth = .45; ctx.setLineDash([]);
+  ctx.beginPath();
+  for (let x = -hw + 1.5; x < hw; x += 1.5) { ctx.moveTo(x, 0); ctx.lineTo(x * (hw - tin) / hw, -dT); }
+  for (let y = 1.5; y < dT; y += 1.5) { const k = y / dT, xx = hw - tin * k; ctx.moveTo(-xx, -y); ctx.lineTo(xx, -y); }
+  ctx.stroke();
+  // Bodenrahmen (Stahlrohr hinten und seitlich, dünn, dunkel)
+  ctx.strokeStyle = sel ? 'rgba(255,224,130,.9)' : 'rgba(235,238,245,.85)'; ctx.lineWidth = 1.1; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(-hw, -dB); ctx.lineTo(hw, -dB); ctx.lineTo(hw, 0); ctx.stroke();
+  // oberer Rahmen (Netzbügel) nach hinten
+  ctx.lineWidth = .9;
+  ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(-hw + tin, -dT); ctx.lineTo(hw - tin, -dT); ctx.lineTo(hw, 0); ctx.stroke();
+  // Streben vom oberen zum unteren Rahmen
+  ctx.lineWidth = .7;
+  ctx.beginPath(); ctx.moveTo(-hw + tin, -dT); ctx.lineTo(-hw, -dB); ctx.moveTo(hw - tin, -dT); ctx.lineTo(hw, -dB); ctx.stroke();
+  // Front: Latte (rot-weiß in 20-cm-Abschnitten) und Pfosten
+  const seg = 2, n = Math.round(hw * 2 / seg);
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1;
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = hi || (i % 2 === 0 ? '#e53935' : '#ffffff');
+    ctx.fillRect(-hw + i * seg, -1.3, seg, 2.6);
+  }
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  [-hw, hw].forEach(px => {
+    ctx.fillStyle = hi || '#e53935'; ctx.fillRect(px - 1.8, -1.8, 3.6, 3.6);
+    ctx.fillStyle = hi || '#ffffff'; ctx.fillRect(px - 1.8, -1.8, 3.6, 1.8);
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = .5; ctx.strokeRect(px - 1.8, -1.8, 3.6, 3.6);
+  });
+  if (sel) { ctx.strokeStyle = 'rgba(255,224,130,.55)'; ctx.lineWidth = 1; ctx.setLineDash([2.5, 2.5]); ctx.strokeRect(-hw - 5, -dB - 5, hw * 2 + 10, dB + 10); ctx.setLineDash([]); }
+  ctx.restore();
+}
