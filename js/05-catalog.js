@@ -764,3 +764,22 @@ function openCatalogFieldEdit(id){
   openFieldOverlay('catalog-edit');
 }
 
+
+// ── Hochformat-Grafiken (z. B. am Handy angelegt) nie abschneiden ─────────────────────────────
+// Im Katalog und in der Übungsansicht werden Bilder sonst mit „cover“ ins Querformat gezogen und beschnitten.
+// Ist ein Bild höher als breit, wird es komplett eingepasst (contain) und in der Übungsansicht höher angezeigt. Das gespeicherte Bild und die Feldform bleiben unverändert.
+function _fitPortraitImg(im){
+  if(!im||!im.naturalWidth) return;
+  const portrait=im.naturalHeight>im.naturalWidth*1.08;
+  const inDetail=!!im.closest('#exDetailBody');
+  if(portrait){
+    im.style.objectFit='contain'; im.style.background='#0d140e';
+    if(inDetail) im.style.maxHeight='min(70vh,560px)';
+  } else if(im.style.objectFit==='contain'){ // Bild wurde ersetzt (z. B. durch die frisch gezeichnete Fassung)
+    im.style.objectFit=''; im.style.background=''; if(inDetail) im.style.maxHeight='320px';
+  }
+}
+document.addEventListener('load',e=>{
+  const im=e.target;
+  if(im&&im.tagName==='IMG'&&im.closest&&im.closest('.cimg, #exDetailBody')) _fitPortraitImg(im);
+},true);
