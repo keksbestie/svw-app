@@ -364,16 +364,15 @@ function _bakeBall(sportId) {
       if (v < ink[k]) ink[k] = v;
     }
   } else if (sportId === 'handball') {
-    // Handball: 14 Lederfelder (6 Vierecke auf den Achsen, 8 Dreiecke dazwischen), Nähte dort, wo zwei Felder gleich weit entfernt sind – gleiches Muster wie das Symbol
-    const E = [[0.9533, -0.0504, 0.2978], [0.1912, 0.864, -0.4657], [-0.2338, 0.5009, 0.8333]], q = 1 / Math.sqrt(3), CT = [];
-    for (let a = 0; a < 3; a++) for (const sg of [1, -1]) { const v = [0, 0, 0]; v[a] = sg; CT.push(v); }
-    for (const sx of [1, -1]) for (const sy of [1, -1]) for (const sz of [1, -1]) CT.push([sx * q, sy * q, sz * q]);
+    // Handball: 12 Lederfelder (Fünfecke), jedes mit einer eingesetzten Kontur – gleiches Muster wie das Symbol
+    const E = [[0.9533, -0.0504, 0.2978], [0.1912, 0.864, -0.4657], [-0.2338, 0.5009, 0.8333]], phi = (1 + Math.sqrt(5)) / 2, CT = [];
+    for (const a of [1, -1]) for (const b of [1, -1]) CT.push(_vnorm([0, a, b * phi]), _vnorm([a, b * phi, 0]), _vnorm([b * phi, 0, a]));
     for (let j = 0; j < _TH; j++) for (let i = 0; i < _TW; i++) {
       const n = texN(i, j), pp = [_vdot(n, E[0]), _vdot(n, E[1]), _vdot(n, E[2])];
       let s1 = -2, s2 = -2;
       for (const c of CT) { const d = _vdot(pp, c); if (d > s1) { s2 = s1; s1 = d; } else if (d > s2) s2 = d; }
-      const dd = (Math.acos(Math.max(-1, Math.min(1, s2))) - Math.acos(Math.max(-1, Math.min(1, s1)))) / 2;
-      const v = Math.round(255 * _sstep(.03, .055, dd)), k = j * _TW + i;
+      const e = (Math.acos(Math.max(-1, Math.min(1, s2))) - Math.acos(Math.max(-1, Math.min(1, s1)))) / 2;
+      const v = Math.round(255 * Math.min(_sstep(.03, .055, e), _sstep(.012, .026, Math.abs(e - .30)))), k = j * _TW + i;
       if (v < ink[k]) ink[k] = v;
     }
   } else if (sportId === 'tennis') {
