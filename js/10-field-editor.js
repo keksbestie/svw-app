@@ -1005,9 +1005,9 @@ function drawField(){
   } else if(ft==='vb-full'||ft==='vb-half'){
     ctx.fillStyle='#1e3f6e'; ctx.fillRect(0,0,W,H);
   } else if(ft==='bb-full'||ft==='bb-half'){
-    // Hallenboden (Parkett)
+    // Hallenboden rot, Linien weiß
     const bgGrad=ctx.createLinearGradient(0,0,0,H);
-    bgGrad.addColorStop(0,'#a8763e'); bgGrad.addColorStop(.5,'#b98649'); bgGrad.addColorStop(1,'#a8763e');
+    bgGrad.addColorStop(0,'#9e2a24'); bgGrad.addColorStop(.5,'#b3322b'); bgGrad.addColorStop(1,'#9e2a24');
     ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
   } else if(ft==='bb3-full'){
     // 3x3: Spielfläche in Blau
@@ -1374,7 +1374,7 @@ function _bbHalfLines(ox,oy,s,wd,cy,three){
   ctx.beginPath(); ctx.moveTo(X(1.2),Y(cy-1.25)); ctx.lineTo(X(bx),Y(cy-1.25)); ctx.arc(X(bx),Y(cy),1.25*s,-Math.PI/2,Math.PI/2); ctx.lineTo(X(1.2),Y(cy+1.25)); ctx.stroke();
   // Brett und Korb
   ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(X(1.2),Y(cy-0.9)); ctx.lineTo(X(1.2),Y(cy+0.9)); ctx.stroke();
-  ctx.lineWidth=1.6; ctx.strokeStyle='#ff8a3d'; ctx.beginPath(); ctx.moveTo(X(1.2),Y(cy)); ctx.lineTo(X(bx-0.225),Y(cy)); ctx.stroke();
+  ctx.lineWidth=1.6; ctx.strokeStyle='#ffd54f'; ctx.beginPath(); ctx.moveTo(X(1.2),Y(cy)); ctx.lineTo(X(bx-0.225),Y(cy)); ctx.stroke();
   ctx.beginPath(); ctx.arc(X(bx),Y(cy),0.225*s,0,Math.PI*2); ctx.stroke();
   ctx.restore();
 }
@@ -1797,7 +1797,7 @@ function drawCoach(x,y,sel){
 // Echte Bälle (Fußball, Volleyball) aus den Sport-Bildern – gut erkennbar, mit Rand und Schatten
 var _fbBallImg=new Image(); _fbBallImg.src='/icons/sport-fussball.png';
 var _vbBallImg=new Image(); _vbBallImg.src='/icons/sport-volleyball.png';
-var _bbBallImg=new Image(); _bbBallImg.src='/icons/basketball-ball.png';
+var _bbBallImg=new Image(); _bbBallImg.src='/icons/sport-basketball.png'; // wie bei den anderen Sportarten
 function _drawSportBall(x,y,sel,sc,img){
   const R=13, s=sc||1, r=R*s;
   ctx.save();

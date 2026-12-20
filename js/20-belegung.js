@@ -1150,7 +1150,7 @@ const BEL_CT = {
     `<rect x="${x}" y="${y}" width="40" height="20" ${_bL}/><line x1="${x + 20}" y1="${y}" x2="${x + 20}" y2="${y + 20}" ${_bL}/><circle cx="${x + 20}" cy="${y + 10}" r="3" ${_bL}/>
     <path d="M${x} ${y + 4}A6 6 0 0 1 ${x + 6} ${y + 10}A6 6 0 0 1 ${x} ${y + 16}" ${_bL}/><path d="M${x + 40} ${y + 4}A6 6 0 0 0 ${x + 34} ${y + 10}A6 6 0 0 0 ${x + 40} ${y + 16}" ${_bL}/>
     <rect x="${x - 1}" y="${y + 8.5}" width="1" height="3" ${_bL}/><rect x="${x + 40}" y="${y + 8.5}" width="1" height="3" ${_bL}/>` },
-  bbHall: { cw: 28, ch: 15, m: 2, floor: '#0f1923', court: '#7a5530', lines: (x, y) => _bBasket(x, y, 28, 15, 'full') },
+  bbHall: { cw: 28, ch: 15, m: 2, floor: '#0f1923', court: '#8e2f2a', lines: (x, y) => _bBasket(x, y, 28, 15, 'full') },
   bb3: { cw: 11, ch: 15, m: 2, floor: '#0f1923', court: '#27506f', lines: (x, y) => _bBasket(x, y, 11, 15, '3x3') }, // 3x3: 15 m breit, 11 m tief
   tennis: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) },
   tennisIn: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) }
@@ -1162,7 +1162,7 @@ function _bBasketHalf(x0, y0, H, mir, L, three) {
     ${three ? '' : `<path d="M${f(5.8)} ${cy - 1.8}A1.8 1.8 0 0 ${sw} ${f(5.8 + 1.8)} ${cy}A1.8 1.8 0 0 ${sw} ${f(5.8)} ${cy + 1.8}" ${_bL}/>`}
     <path d="M${f(0)} ${y0 + .9}L${f(bx + dx)} ${y0 + .9}A6.75 6.75 0 0 ${sw} ${f(bx + dx)} ${y0 + H - .9}L${f(0)} ${y0 + H - .9}" ${_bL}/>
     <path d="M${f(1.2)} ${cy - 1.25}L${f(bx)} ${cy - 1.25}A1.25 1.25 0 0 ${sw} ${f(bx)} ${cy + 1.25}L${f(1.2)} ${cy + 1.25}" ${_bL}/>
-    <line x1="${f(1.2)}" y1="${cy - .9}" x2="${f(1.2)}" y2="${cy + .9}" ${_bNet}/><circle cx="${f(bx)}" cy="${cy}" r=".225" stroke="#ff8a3d" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/>`;
+    <line x1="${f(1.2)}" y1="${cy - .9}" x2="${f(1.2)}" y2="${cy + .9}" ${_bNet}/><circle cx="${f(bx)}" cy="${cy}" r=".225" stroke="#ffd54f" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/>`;
 }
 function _bBasket(x0, y0, L, H, mode) {
   let o = `<rect x="${x0}" y="${y0}" width="${L}" height="${H}" ${_bL}/>` + _bBasketHalf(x0, y0, H, false, L, mode === '3x3');
