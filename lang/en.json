@@ -2275,5 +2275,18 @@
  "dyn.1345": "You can use {} after the free sign-up. What else awaits you can be found under Offers.",
  "dyn.1346": "You can use this function after the free sign-up. What else awaits you can be found under Offers.",
  "dyn.1347": "Description – {}",
- "dyn.1348": "Add exercise – {}"
+ "dyn.1348": "Add exercise – {}",
+ "settings.automatische_ubersetzung_dee": "Automatic translation (DeepL)",
+ "settings.fehlende_ubersetzungen_jetzt": "Generate missing translations now",
+ "settings.verbrauch_anzeigen": "Show usage",
+ "dyn.1349": "Not retrieved yet.",
+ "dyn.1350": "Loading usage …",
+ "dyn.1351": "No DeepL key stored yet (Vercel: DEEPL_API_KEY). Until then, automatic translation stays off.",
+ "dyn.1352": "Usage cannot be retrieved ({}).",
+ "dyn.1353": "{} of {} characters used ({} %)",
+ "dyn.1354": "{} characters left.",
+ "dyn.1355": "Translating …",
+ "dyn.1356": "Translation: DeepL key missing",
+ "dyn.1357": "Translation: quota used up",
+ "dyn.1358": "{} translations added ({} characters)"
 }

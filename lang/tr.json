@@ -2275,5 +2275,18 @@
  "dyn.1345": "{} ücretsiz kayıttan sonra kullanabilirsin. Seni başka nelerin beklediğini Teklifler bölümünde bulursun.",
  "dyn.1346": "Bu işlevi ücretsiz kayıttan sonra kullanabilirsin. Seni başka nelerin beklediğini Teklifler bölümünde bulursun.",
  "dyn.1347": "Açıklama – {}",
- "dyn.1348": "Alıştırma ekle – {}"
+ "dyn.1348": "Alıştırma ekle – {}",
+ "settings.automatische_ubersetzung_dee": "Otomatik çeviri (DeepL)",
+ "settings.fehlende_ubersetzungen_jetzt": "Eksik çevirileri şimdi oluştur",
+ "settings.verbrauch_anzeigen": "Kullanımı göster",
+ "dyn.1349": "Henüz sorgulanmadı.",
+ "dyn.1350": "Kullanım yükleniyor …",
+ "dyn.1351": "Henüz DeepL anahtarı kaydedilmedi (Vercel: DEEPL_API_KEY). O zamana kadar otomatik çeviri kapalı kalır.",
+ "dyn.1352": "Kullanım sorgulanamadı ({}).",
+ "dyn.1353": "{} / {} karakter kullanıldı (%{})",
+ "dyn.1354": "{} karakter kaldı.",
+ "dyn.1355": "Çevriliyor …",
+ "dyn.1356": "Çeviri: DeepL anahtarı eksik",
+ "dyn.1357": "Çeviri: kota doldu",
+ "dyn.1358": "{} çeviri eklendi ({} karakter)"
 }

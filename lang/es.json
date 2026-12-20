@@ -2275,5 +2275,18 @@
  "dyn.1345": "{} puedes usarlo tras el registro gratuito. Lo que más te espera lo encuentras en Ofertas.",
  "dyn.1346": "Puedes usar esta función tras el registro gratuito. Lo que más te espera lo encuentras en Ofertas.",
  "dyn.1347": "Descripción – {}",
- "dyn.1348": "Añadir ejercicio – {}"
+ "dyn.1348": "Añadir ejercicio – {}",
+ "settings.automatische_ubersetzung_dee": "Traducción automática (DeepL)",
+ "settings.fehlende_ubersetzungen_jetzt": "Generar ahora las traducciones que faltan",
+ "settings.verbrauch_anzeigen": "Mostrar consumo",
+ "dyn.1349": "Aún no consultado.",
+ "dyn.1350": "Cargando consumo …",
+ "dyn.1351": "Aún no hay clave de DeepL (Vercel: DEEPL_API_KEY). Hasta entonces, la traducción automática sigue desactivada.",
+ "dyn.1352": "No se puede consultar el consumo ({}).",
+ "dyn.1353": "{} de {} caracteres usados ({} %)",
+ "dyn.1354": "Quedan {} caracteres.",
+ "dyn.1355": "Traduciendo …",
+ "dyn.1356": "Traducción: falta la clave de DeepL",
+ "dyn.1357": "Traducción: cuota agotada",
+ "dyn.1358": "{} traducciones añadidas ({} caracteres)"
 }

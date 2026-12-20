@@ -404,6 +404,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
       if (u.includes('/auth/v1/user')) return r(opts.token === 'good' ? 200 : 401, { id: 'u1' });
       if (u.includes('/rest/v1/profiles')) return r(200, [{ role: opts.role || 'admin' }]);
       if (u.includes('/rest/v1/content_translations') && (init.method || 'GET') === 'GET') return r(200, opts.existing || []);
+      if (u.includes('deepl.com/v2/usage')) return r(200, { character_count: 1234, character_limit: 500000 });
       if (u.includes('deepl.com')) {
         if (opts.quota) return r(456, {});
         const body = JSON.parse(init.body);
@@ -424,6 +425,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     const { res, calls } = await run({ token: 'good', body });
     expect(res.statusCode).toBe(200);
     expect(res.body.translated).toBe(4); // 2 Texte x 2 gültige Sprachen
+    expect(res.body.chars).toBe(2 * ('ENGE RÄUME'.length + 'Passen im Dreieck'.length)); // gesendete Zeichen werden gezählt
     const deepl = calls.filter(c => c.url.includes('deepl.com'));
     expect(deepl.every(c => c.url.startsWith('https://api-free.deepl.com/'))).toBe(true);
     expect(deepl.map(c => JSON.parse(c.init.body).target_lang).sort()).toEqual(['EN-GB', 'FR']);
@@ -433,12 +435,19 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     expect(rows.find(r => r.src === 'Passen im Dreieck' && r.lang === 'en').tr).toBe('T(EN-GB):passen im dreieck');
     expect(calls.every(c => !JSON.stringify(c.init.headers || {}).includes('abc:fx') || c.url.includes('deepl.com'))).toBe(true);
   });
+  test('GET liefert den Zeichenverbrauch, nur für Admins', async () => {
+    const ok = await run({ token: 'good', method: 'GET' });
+    expect(ok.res.statusCode).toBe(200);
+    expect(ok.res.body).toEqual({ used: 1234, limit: 500000 });
+    expect((await run({ token: 'good', role: 'user', method: 'GET' })).res.statusCode).toBe(403);
+    expect((await run({ method: 'GET' })).res.statusCode).toBe(401);
+  });
   test('lehnt Nicht-Admins, Anfragen ohne Anmeldung und fehlenden Schlüssel ab', async () => {
     expect((await run({ token: 'good', role: 'user', body })).res.statusCode).toBe(403);
     expect((await run({ body })).res.statusCode).toBe(401);
     expect((await run({ token: 'bad', body })).res.statusCode).toBe(403);
     expect((await run({ token: 'good', key: null, body })).res.statusCode).toBe(503);
-    expect((await run({ token: 'good', method: 'GET', body })).res.statusCode).toBe(405);
+    expect((await run({ token: 'good', method: 'PUT', body })).res.statusCode).toBe(405);
   });
   test('schickt schon übersetzte Texte nicht noch einmal an DeepL und meldet ein erschöpftes Kontingent', async () => {
     const crypto = require('crypto');
