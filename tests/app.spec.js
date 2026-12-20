@@ -684,7 +684,7 @@ test('Feldraster: gleichmäßige Abstände, Rand und Mitte genau auf den Linien,
   const r = await page.evaluate(() => {
     const out = {};
     const even = a => { const d = a.slice(1).map((v, i) => v - a[i]); return Math.max(...d) - Math.min(...d) < 0.01; };
-    ['full', 'half', 'small', 'neutral', 'penalty', 'sprint', 'vb-full', 'vb-half', 'vb-beach', 'vb-beach-half', 'tn-full', 'tn-half', 'tn-service', 'hb-full', 'hb-half'].forEach(ft => {
+    ['full', 'half', 'small', 'neutral', 'penalty', 'sprint', 'vb-full', 'vb-half', 'vb-beach', 'vb-beach-half', 'tn-full', 'tn-half', 'tn-service', 'hb-full', 'hb-half', 'hb-neutral'].forEach(ft => {
       const sel = document.getElementById('fieldType');
       if (!sel.querySelector('option[value="' + ft + '"]')) { const o = document.createElement('option'); o.value = ft; sel.appendChild(o); }
       sel.value = ft;
@@ -1781,8 +1781,8 @@ test('Handball: eigene Sportart ohne Open Field, nur Handball-Feldarten, richtig
   expect(r.hiddenOpenField).toBe(true);
   expect(r.ball).toBe('🤾');
   expect(r.ages).toBe('U8,U10,U12,U14,U16,U18,Erwachsene');
-  expect(r.visibleFt).toEqual(['hb-full', 'hb-half']);
-  expect(['hb-full', 'hb-half']).toContain(r.ftValue);
+  expect(r.visibleFt).toEqual(['hb-full', 'hb-half', 'hb-neutral']);
+  expect(['hb-full', 'hb-half', 'hb-neutral']).toContain(r.ftValue);
   expect(r.ratioFull).toBe(2); expect(r.ratioHalf).toBe(1);
   expect(r.formations).toContain('hb-60');
   expect(r.players).toBe(7); expect(r.keeper).toBe(1);
