@@ -6,8 +6,8 @@
 // Handball hat keinen Abschnitt „Open Field“ (wie Volleyball).
 // ══════════════════════════════════════════════════════════════════
 
-const HB_FIELD_TYPES = ['hb-full', 'hb-half'];
-const HB_DIMS = { 'hb-full': [40, 20], 'hb-half': [20, 20] };
+const HB_FIELD_TYPES = ['hb-full', 'hb-half', 'hb-neutral'];
+const HB_DIMS = { 'hb-full': [40, 20], 'hb-half': [20, 20], 'hb-neutral': [40, 20] }; // Neutralfeld: Hallenboden ohne Handball-Linien
 
 function _isHandballFt(ft) { return HB_FIELD_TYPES.includes(ft); }
 function _isHandballSport() {
@@ -18,7 +18,7 @@ function _isHandballSport() {
 // Gibt {ox,oy,fw,fh,s} zurück (s = Pixel pro Meter). Rand für Tor und Auslauf ist eingerechnet.
 function _hbFieldRect(ft, W, H, p) {
   const [wm, hm] = HB_DIMS[ft] || HB_DIMS['hb-full'];
-  const m = 2.2; // Meter Platz für das Tor hinter der Torlinie
+  const m = ft === 'hb-neutral' ? 0 : 2.2; // Meter Platz für das Tor hinter der Torlinie
   const goalsOnBothSides = ft === 'hb-full';
   const sx = (W - p * 2) / (wm + (goalsOnBothSides ? 2 * m : m));
   const sy = (H - p * 2) / hm;
@@ -90,7 +90,10 @@ function _hbDrawCourt(ft, W, H, p) {
   ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2.2; ctx.setLineDash([]); ctx.lineCap = 'butt';
   sr(ox, oy, fw, fh);
-  if (full) {
+  if (ft === 'hb-neutral') {
+    // Neutrales Feld: nur Spielfläche mit Mittellinie und Mittelpunkt, keine Tore und keine Torraumlinien
+    sl(ox + fw / 2, oy, ox + fw / 2, oy + fh); sl(ox, oy + fh / 2, ox + fw, oy + fh / 2); dot(ox + fw / 2, oy + fh / 2, 4);
+  } else if (full) {
     sl(ox + fw / 2, oy, ox + fw / 2, oy + fh);               // Mittellinie
     // Wechselbereich: 4,5 m beidseits der Mittellinie an der Seitenlinie (Markierungen 15 cm nach außen)
     [-4.5, 4.5].forEach(d => { const x = ox + fw / 2 + d * s; sl(x, oy - .15 * s, x, oy); sl(x, oy + fh, x, oy + fh + .15 * s); });
@@ -105,7 +108,7 @@ function _hbDrawCourt(ft, W, H, p) {
   }
   ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.font = 'bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  ctx.fillText(full ? 'HANDBALL  40m × 20m' : 'HALBFELD  20m × 20m', ox + fw / 2, oy - 4);
+  ctx.fillText(ft === 'hb-neutral' ? 'NEUTRALES FELD  40m × 20m' : full ? 'HANDBALL  40m × 20m' : 'HALBFELD  20m × 20m', ox + fw / 2, oy - 4);
 }
 function drawHbFull(W, H, p) { _hbDrawCourt('hb-full', W, H, p); }
 function drawHbHalf(W, H, p) { _hbDrawCourt('hb-half', W, H, p); }
@@ -114,6 +117,7 @@ function drawHbHalf(W, H, p) { _hbDrawCourt('hb-half', W, H, p); }
 function _hbGridSpec(ft, W, H, p, uni) {
   const r = _hbFieldRect(ft, W, H, p), [wm, hm] = HB_DIMS[ft];
   const yk = [10 - 1.5, 10 + 1.5];
+  if (ft === 'hb-neutral') return uni(r.ox, r.oy, r.fw, r.fh, wm, hm, 2, true, true, [], []);
   if (ft === 'hb-full') return uni(r.ox, r.oy, r.fw, r.fh, wm, hm, 2, true, true, [6, 9, 20, 31, 34], yk);
   return uni(r.ox, r.oy, r.fw, r.fh, wm, hm, 2, false, true, [11, 14], yk);
 }
