@@ -1760,12 +1760,12 @@ test('Basketball: eigene Feldarten (Halle und 3x3, ganz und halb), kein Open Fie
   expect(r.n3).toBe(3);
   expect(r.n5).toBe(10);
   expect(r.gridOk).toBe(true);
-  // Seitenverhältnis stimmt mit den echten Maßen überein (28:15, 14:15, 15:11, 7,5:11)
+  // Seitenverhältnis stimmt mit den echten Maßen überein (28:15, 14:15, 11:15, 11:7,5 – 3x3 ist 15 m breit und 11 m tief)
   const ratio = k => r.sizes[k][0] / r.sizes[k][1];
   expect(ratio('bb-full')).toBeCloseTo(28 / 15, 1);
   expect(ratio('bb-half')).toBeCloseTo(14 / 15, 1);
-  expect(ratio('bb3-full')).toBeCloseTo(15 / 11, 1);
-  expect(ratio('bb3-half')).toBeCloseTo(7.5 / 11, 1);
+  expect(ratio('bb3-full')).toBeCloseTo(11 / 15, 1);
+  expect(ratio('bb3-half')).toBeCloseTo(11 / 7.5, 1);
   expect(r.tnOpts).toEqual(['tn-full', 'tn-half', 'tn-service']);
   expect(errors).toEqual([]);
 });
