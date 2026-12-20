@@ -675,7 +675,7 @@ test('Feldraster: gleichmäßige Abstände, Rand und Mitte genau auf den Linien,
   const r = await page.evaluate(() => {
     const out = {};
     const even = a => { const d = a.slice(1).map((v, i) => v - a[i]); return Math.max(...d) - Math.min(...d) < 0.01; };
-    ['full', 'half', 'small', 'neutral', 'penalty', 'sprint', 'vb-full', 'vb-half', 'vb-beach', 'vb-beach-half', 'tn-full', 'tn-half', 'tn-service'].forEach(ft => {
+    ['full', 'half', 'small', 'neutral', 'penalty', 'sprint', 'vb-full', 'vb-half', 'vb-beach', 'vb-beach-half', 'tn-full', 'tn-half', 'tn-service', 'hb-full', 'hb-half'].forEach(ft => {
       const sel = document.getElementById('fieldType');
       if (!sel.querySelector('option[value="' + ft + '"]')) { const o = document.createElement('option'); o.value = ft; sel.appendChild(o); }
       sel.value = ft;
@@ -1736,5 +1736,48 @@ test('Kalender-Abo Trainer:in: Knopf im Kalender öffnet den Dialog', async ({ p
   });
   await page.locator('.cal-daypanel').getByText('In meinen privaten Kalender übernehmen').click();
   await expect(page.locator('#termAbo')).toContainText('Freiwillig');
+  expect(errors).toEqual([]);
+});
+
+test('Handball: eigene Sportart ohne Open Field, nur Handball-Feldarten, richtiger Ball, Aufstellungen und Katalog-Trennung', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const out = {};
+    saveSport(SPORTS.find(x => x.id === 'handball'));
+    out.sport = currentSport.id;
+    out.hiddenOpenField = _secHidden(0) && !sectionVisible(0);
+    out.ball = _ballIcon();
+    out.ages = _ageList().join(',');
+    goPage('submit'); openFieldOverlay('submit');
+    await new Promise(r => setTimeout(r, 500));
+    const sel = document.getElementById('fieldType');
+    out.visibleFt = Array.from(sel.options).filter(o => !o.hidden).map(o => o.value);
+    out.ftValue = sel.value;
+    // Zwei Handball-Feldarten, Maße 40 × 20 m und 20 × 20 m, Linien innerhalb der Fläche
+    const W = canvasEl.offsetWidth, H = canvasEl.offsetHeight, p = Math.round(Math.min(W, H) * 0.04);
+    const f = _hbFieldRect('hb-full', W, H, p), h = _hbFieldRect('hb-half', W, H, p);
+    out.ratioFull = Math.round(f.fw / f.fh * 100) / 100; out.ratioHalf = Math.round(h.fw / h.fh * 100) / 100;
+    out.formations = Object.keys(_getFormations());
+    // Aufstellung 6:0: Torwart + 6 Feldspieler:innen
+    sel.value = 'hb-full'; canvasObjects = []; updateFormationSelect(); document.getElementById('formationSelect').value = 'hb-60'; applyFormation('home');
+    out.players = canvasObjects.filter(o => o.type === 'player').length; out.keeper = canvasObjects.filter(o => o.label === 'TW').length;
+    // Sportarten getrennt: Handball-Übung erscheint nicht bei Fußball
+    exercises = [{ id: 'h1', name: 'Wurf', section: 1, status: 'approved', sport: 'handball', tags: [], ageGroups: [] }, { id: 'f1', name: 'Pass', section: 1, status: 'approved', sport: 'fussball', tags: [], ageGroups: [] }];
+    out.hbList = sportExercises().map(e => e.id);
+    saveSport(SPORTS.find(x => x.id === 'fussball'));
+    out.fbList = sportExercises().map(e => e.id);
+    return out;
+  });
+  expect(r.sport).toBe('handball');
+  expect(r.hiddenOpenField).toBe(true);
+  expect(r.ball).toBe('🤾');
+  expect(r.ages).toBe('U8,U10,U12,U14,U16,U18,Erwachsene');
+  expect(r.visibleFt).toEqual(['hb-full', 'hb-half']);
+  expect(['hb-full', 'hb-half']).toContain(r.ftValue);
+  expect(r.ratioFull).toBe(2); expect(r.ratioHalf).toBe(1);
+  expect(r.formations).toContain('hb-60');
+  expect(r.players).toBe(7); expect(r.keeper).toBe(1);
+  expect(r.hbList).toEqual(['h1']);
+  expect(r.fbList).toEqual(['f1']);
   expect(errors).toEqual([]);
 });

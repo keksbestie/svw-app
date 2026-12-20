@@ -2275,5 +2275,9 @@
  "dyn.1345": "You can use {} after the free sign-up. What else awaits you can be found under Offers.",
  "dyn.1346": "You can use this function after the free sign-up. What else awaits you can be found under Offers.",
  "dyn.1347": "Description – {}",
- "dyn.1348": "Add exercise – {}"
+ "dyn.1348": "Add exercise – {}",
+ "home.handball": "Handball",
+ "submit.handballtore": "Handball goals",
+ "submit.kasten": "Vaulting boxes",
+ "fieldOverlay.handballtor": "Handball goal 3 × 2 m"
 }

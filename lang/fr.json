@@ -2275,5 +2275,9 @@
  "dyn.1345": "Tu peux utiliser {} après l'inscription gratuite. Ce qui t'attend d'autre, tu le trouves dans les Offres.",
  "dyn.1346": "Tu peux utiliser cette fonction après l'inscription gratuite. Ce qui t'attend d'autre, tu le trouves dans les Offres.",
  "dyn.1347": "Description – {}",
- "dyn.1348": "Ajouter un exercice – {}"
+ "dyn.1348": "Ajouter un exercice – {}",
+ "home.handball": "Handball",
+ "submit.handballtore": "Buts de handball",
+ "submit.kasten": "Caissons",
+ "fieldOverlay.handballtor": "But de handball 3 × 2 m"
 }
