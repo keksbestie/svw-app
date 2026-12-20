@@ -32,6 +32,19 @@ function _xcTargetTags(targetId) {
   return { key, map: m };
 }
 
+// Altersstufen übernehmen; hat die Zielsportart andere Stufen (z. B. Volleyball U12 statt U11), wird auf die nächsthöhere gleichwertige Stufe gesetzt
+function _xcMapAges(ages, target) {
+  const list = (typeof _ageList === 'function') ? _ageList(target) : [];
+  if (!ages || !ages.length || !list.length) return ages ? [...ages] : [];
+  const num = a => { const m = /^U(\d+)$/.exec(a); return m ? +m[1] : 99; };
+  const out = [];
+  ages.forEach(a => {
+    const hit = list.includes(a) ? a : (list.find(x => num(x) >= num(a)) || list[list.length - 1]);
+    if (!out.includes(hit)) out.push(hit);
+  });
+  return out;
+}
+
 function openCopyToSport(id) {
   if (!IS_ADMIN) return;
   const e = exercises.find(x => x.id === id);
@@ -85,7 +98,7 @@ async function copyExToSports(id) {
     (e.tags || []).forEach(t => { const hit = tt.map.get(tt.key(t)); if (hit) { if (!tags.includes(hit)) tags.push(hit); } else dropped.push(t); });
     // Kopie ohne Datenbank-Speicherung aufbauen
     const copy = { ...JSON.parse(JSON.stringify({ name: e.name, desc: e.desc || '', players: e.players || '', material: e.material || '', difficulty: e.difficulty || '', duration: e.duration || null, canvasObjects: e.canvasObjects || [], canvasSize: e.canvasSize || null })),
-      section, tags, sport: target, ageGroups: [], fieldType: fieldType || '', image: null };
+      section, tags, sport: target, ageGroups: _xcMapAges(e.ageGroups, target), fieldType: fieldType || '', image: null };
     const hasDraw = copy.canvasObjects.length > 0;
     let note = '';
     if (hasDraw && fieldType && typeof renderExLive === 'function') {
@@ -99,7 +112,7 @@ async function copyExToSports(id) {
     if (!saved) { report.push(label + ': Speichern fehlgeschlagen'); continue; }
     copy.id = saved.id; copy.image = saved.image; copy.status = 'approved';
     exercises.push(copy);
-    report.push(label + ': kopiert' + (dropped.length ? ' (Tags nicht in ' + label + ', weggelassen: ' + dropped.join(', ') + ')' : '') + (section !== e.section ? ' (als Warm Up, weil ' + label + ' kein Open Field hat)' : '') + (e.ageGroups && e.ageGroups.length ? ' (Altersstufen bitte neu wählen)' : '') + note);
+    report.push(label + ': kopiert' + (dropped.length ? ' (Tags nicht in ' + label + ', weggelassen: ' + dropped.join(', ') + ')' : '') + (section !== e.section ? ' (als Warm Up, weil ' + label + ' kein Open Field hat)' : '') + (JSON.stringify(copy.ageGroups) !== JSON.stringify(e.ageGroups || []) ? ' (Altersstufen auf ' + label + ' angepasst: ' + copy.ageGroups.join(', ') + ')' : '') + note);
   }
   save();
   try { renderStbar(); renderSection(); } catch (x) { /* Anzeige */ }
