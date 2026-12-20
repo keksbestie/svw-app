@@ -22,17 +22,17 @@ const _belIsAdmin = () => currentClubRole === 'club_admin';
 const _belLabelDate = iso => { const d = _belParse(iso); return `${BEL_WD[_belWd(d) - 1]}, ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`; };
 
 // Sportart bestimmt, welche Platzarten es gibt: Fußball = Plätze (Hallen nur, wenn angelegt), Volleyball = Hallen + Beachfelder, Tennis = Plätze + Hallen
-const _belNoun = (kind, sport) => kind === 'indoor' ? { one: 'Halle', many: 'Hallen', art: 'Halle' } : sport === 'volleyball' ? { one: 'Beachfeld', many: 'Beachfelder', art: 'Beachfeld' } : { one: 'Platz', many: 'Plätze', art: 'Platz' };
-const _belKindLabel = (kind, sport) => kind === 'indoor' ? '🏠 Indoor (Hallen)' : sport === 'volleyball' ? '🏖 Beach (Beachfelder)' : '☀ Outdoor (Plätze)';
+const _belNoun = (kind, sport) => kind === 'indoor' ? { one: 'Halle', many: 'Hallen', art: 'Halle' } : sport === 'volleyball' ? { one: 'Beachfeld', many: 'Beachfelder', art: 'Beachfeld' } : sport === 'basketball' ? { one: '3x3-Feld', many: '3x3-Felder', art: '3x3-Feld' } : { one: 'Platz', many: 'Plätze', art: 'Platz' };
+const _belKindLabel = (kind, sport) => kind === 'indoor' ? '🏠 Indoor (Hallen)' : sport === 'volleyball' ? '🏖 Beach (Beachfelder)' : sport === 'basketball' ? '🏀 3x3 (Felder)' : '☀ Outdoor (Plätze)';
 function _belKinds(sport) {
-  if (sport === 'volleyball') return ['indoor', 'outdoor'];
+  if (sport === 'volleyball' || sport === 'basketball') return ['indoor', 'outdoor'];
   if (sport === 'handball') return ['indoor']; // Handball (Halle): nur Hallen
   if (sport === 'fussball') return BEL.venues.some(v => v.kind === 'indoor' && (v.sport || 'fussball') === 'fussball') ? ['outdoor', 'indoor'] : ['outdoor'];
   return ['outdoor', 'indoor'];
 }
 function _belFixKind() { const ks = _belKinds(BEL.sport); if (!ks.includes(BEL.kind)) BEL.kind = ks[0]; }
 const _belVenues = () => BEL.venues.filter(v => (v.sport || 'fussball') === BEL.sport); // alle Plätze und Hallen der Sportart auf einer Seite
-const _belNounAll = sport => sport === 'volleyball' ? 'Halle / Beachfeld' : sport === 'handball' ? 'Halle' : 'Platz / Halle';
+const _belNounAll = sport => sport === 'volleyball' ? 'Halle / Beachfeld' : sport === 'basketball' ? 'Halle / 3x3-Feld' : sport === 'handball' ? 'Halle' : 'Platz / Halle';
 const _belTypeHint = v => _belNoun(v.kind, v.sport || 'fussball').art;
 // Uhrzeit-Auswahl in 15-Minuten-Schritten (Liste statt Durchscrollen aller Minuten); krumme Bestandszeiten (z. B. 17:10) bleiben erhalten
 const _belQ = t => { if (!t) return ''; const m = Math.round(_belMin(t) / 15) * 15; return _belT(Math.min(m, 23 * 60 + 45)); };
@@ -458,7 +458,7 @@ function belOpenVenues(focusId) {
   if (focusId) document.getElementById('belv_' + focusId)?.scrollIntoView({ block: 'center' });
 }
 // ── Neues Feld: Typ wählen, Name, Anzahl, Teilung – „Anlegen“ speichert sofort ──
-const _belNvTypes = sport => sport === 'handball' ? [['indoor', 'Handballhalle', 'Halle']] : sport === 'volleyball' ? [['indoor', 'Halle', 'Halle'], ['outdoor', 'Beachfeld', 'Beachfeld']] : sport === 'tennis' ? [['outdoor', 'Tennisplatz', 'Platz'], ['indoor', 'Tennishalle', 'Halle']] : [['outdoor', 'Fußballplatz', 'Platz'], ['indoor', 'Halle (Fußball)', 'Halle']];
+const _belNvTypes = sport => sport === 'handball' ? [['indoor', 'Handballhalle', 'Halle']] : sport === 'basketball' ? [['indoor', 'Halle', 'Halle'], ['outdoor', '3x3-Feld', 'Feld']] : sport === 'volleyball' ? [['indoor', 'Halle', 'Halle'], ['outdoor', 'Beachfeld', 'Beachfeld']] : sport === 'tennis' ? [['outdoor', 'Tennisplatz', 'Platz'], ['indoor', 'Tennishalle', 'Halle']] : [['outdoor', 'Fußballplatz', 'Platz'], ['indoor', 'Halle (Fußball)', 'Halle']];
 function belOpenNewVenue() {
   if (!_belIsAdmin()) return;
   document.getElementById('belNewVenue')?.remove(); _belCss();
@@ -503,7 +503,7 @@ function belvClose(force) {
 }
 function belRenderVenues() {
   const m = document.getElementById('belVenues'); if (!m || !BELV) return;
-  const kinds = BEL.sport === 'handball' ? ['indoor'] : BEL.sport === 'volleyball' ? ['indoor', 'outdoor'] : ['outdoor', 'indoor'];
+  const kinds = BEL.sport === 'handball' ? ['indoor'] : (BEL.sport === 'volleyball' || BEL.sport === 'basketball') ? ['indoor', 'outdoor'] : ['outdoor', 'indoor'];
   const card = it => {
     const nn = _belNoun(it.kind, BEL.sport), pn = _belvN(it.split), pnames = pn ? _belPartNames({ name: it.name, split: it.split, part_names: it.names }) : [];
     const sameKind = BELV.items.filter(x => x.kind === it.kind), idx = sameKind.indexOf(it);
@@ -1151,10 +1151,26 @@ const BEL_CT = {
     `<rect x="${x}" y="${y}" width="40" height="20" ${_bL}/><line x1="${x + 20}" y1="${y}" x2="${x + 20}" y2="${y + 20}" ${_bL}/><circle cx="${x + 20}" cy="${y + 10}" r="3" ${_bL}/>
     <path d="M${x} ${y + 4}A6 6 0 0 1 ${x + 6} ${y + 10}A6 6 0 0 1 ${x} ${y + 16}" ${_bL}/><path d="M${x + 40} ${y + 4}A6 6 0 0 0 ${x + 34} ${y + 10}A6 6 0 0 0 ${x + 40} ${y + 16}" ${_bL}/>
     <rect x="${x - 1}" y="${y + 8.5}" width="1" height="3" ${_bL}/><rect x="${x + 40}" y="${y + 8.5}" width="1" height="3" ${_bL}/>` },
+  bbHall: { cw: 28, ch: 15, m: 2, floor: '#0f1923', court: '#76433f', lines: (x, y) => _bBasket(x, y, 28, 15, 'full') },
+  bb3: { cw: 11, ch: 15, m: 2, floor: '#0f1923', court: '#27506f', lines: (x, y) => _bBasket(x, y, 11, 15, '3x3') }, // 3x3: 15 m breit, 11 m tief
   handball: { cw: 40, ch: 20, m: 2, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bHandball(x, y) },
   tennis: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) },
   tennisIn: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) }
 };
+// Basketball (FIBA): Zone 4,90 × 5,80 m, Freiwurfkreis r 1,80 m, Dreierlinie r 6,75 m (Ecken 0,90 m von der Seitenlinie), Korb 1,575 m vor der Grundlinie
+function _bBasketHalf(x0, y0, H, mir, L, three) {
+  const f = (m) => mir ? x0 + L - m : x0 + m, cy = y0 + H / 2, sw = mir ? 0 : 1, bx = 1.575, dy = H / 2 - .9, dx = Math.sqrt(6.75 * 6.75 - dy * dy), kw = three ? 4.85 : 4.9;
+  return `<rect x="${mir ? x0 + L - 5.8 : x0}" y="${cy - kw / 2}" width="5.8" height="${kw}" ${_bL}/>
+    ${three ? '' : `<path d="M${f(5.8)} ${cy - 1.8}A1.8 1.8 0 0 ${sw} ${f(5.8 + 1.8)} ${cy}A1.8 1.8 0 0 ${sw} ${f(5.8)} ${cy + 1.8}" ${_bL}/>`}
+    <path d="M${f(0)} ${y0 + .9}L${f(bx + dx)} ${y0 + .9}A6.75 6.75 0 0 ${sw} ${f(bx + dx)} ${y0 + H - .9}L${f(0)} ${y0 + H - .9}" ${_bL}/>
+    <path d="M${f(1.2)} ${cy - 1.25}L${f(bx)} ${cy - 1.25}A1.25 1.25 0 0 ${sw} ${f(bx)} ${cy + 1.25}L${f(1.2)} ${cy + 1.25}" ${_bL}/>
+    <line x1="${f(1.2)}" y1="${cy - .9}" x2="${f(1.2)}" y2="${cy + .9}" ${_bNet}/><circle cx="${f(bx)}" cy="${cy}" r=".225" stroke="#ffd54f" stroke-width="1.4" fill="none" vector-effect="non-scaling-stroke"/>`;
+}
+function _bBasket(x0, y0, L, H, mode) {
+  let o = `<rect x="${x0}" y="${y0}" width="${L}" height="${H}" ${_bL}/>` + _bBasketHalf(x0, y0, H, false, L, mode === '3x3');
+  if (mode === 'full') o += `<line x1="${x0 + L / 2}" y1="${y0}" x2="${x0 + L / 2}" y2="${y0 + H}" ${_bL}/><circle cx="${x0 + L / 2}" cy="${y0 + H / 2}" r="1.8" ${_bL}/>` + _bBasketHalf(x0, y0, H, true, L);
+  return o;
+}
 // Handball-Halle 40 × 20 m: Mittellinie, Torraumlinie 6 m, Freiwurflinie 9 m (gestrichelt), 7-m-Linie, 4-m-Linie, Tore 3 m
 function _bHandball(x0, y0) {
   const arcs = (gx, d) => {
@@ -1188,6 +1204,7 @@ function _belCourtSpec(v) {
   const sp = v.sport || 'fussball';
   if (sp === 'volleyball') return v.kind === 'indoor' ? BEL_CT.vbHall : BEL_CT.beach;
   if (sp === 'tennis') return v.kind === 'indoor' ? BEL_CT.tennisIn : BEL_CT.tennis;
+  if (sp === 'basketball') return v.kind === 'indoor' ? BEL_CT.bbHall : BEL_CT.bb3;
   if (sp === 'handball') return BEL_CT.handball;
   if (sp === 'fussball' && v.kind === 'indoor') return BEL_CT.futsal;
   return null; // Fußballplatz: eigene Darstellung
