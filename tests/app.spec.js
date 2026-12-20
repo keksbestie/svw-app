@@ -1113,6 +1113,33 @@ test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten 
   expect(errors).toEqual([]);
 });
 
+test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#2e7d32'; x.fillRect(0, 0, w, h); return c.toDataURL('image/png'); };
+    const imgs = { p: mk(523, 900), l: mk(900, 540) };
+    exercises = [
+      { id: 'q1', name: 'Hoch', section: 1, status: 'approved', sport: 'fussball', tags: [], image: imgs.p, desc: 'x', players: '4', duration: '10', difficulty: 'Hoch' },
+      { id: 'q2', name: 'Quer', section: 1, status: 'approved', sport: 'fussball', tags: [], image: imgs.l, desc: 'x', players: '4', duration: '10', difficulty: 'Hoch' }
+    ];
+    const out = {};
+    for (const [k, id] of [['p', 'q1'], ['l', 'q2']]) {
+      openExDetail(id);
+      await new Promise(x => setTimeout(x, 400));
+      const im = document.querySelector('#exDetailBody img');
+      out[k] = { fit: getComputedStyle(im).objectFit, h: Math.round(im.getBoundingClientRect().height), src: im.src === imgs[k] };
+      closeMod('exDetailMod');
+    }
+    return out;
+  });
+  expect(r.p.fit).toBe('contain');
+  expect(r.p.h).toBeGreaterThan(320);
+  expect(r.l.fit).toBe('cover');
+  expect(r.l.h).toBeLessThanOrEqual(320);
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
