@@ -2275,5 +2275,9 @@
  "dyn.1345": "{} puedes usarlo tras el registro gratuito. Lo que más te espera lo encuentras en Ofertas.",
  "dyn.1346": "Puedes usar esta función tras el registro gratuito. Lo que más te espera lo encuentras en Ofertas.",
  "dyn.1347": "Descripción – {}",
- "dyn.1348": "Añadir ejercicio – {}"
+ "dyn.1348": "Añadir ejercicio – {}",
+ "home.handball": "Balonmano",
+ "submit.handballtore": "Porterías de balonmano",
+ "submit.kasten": "Cajones",
+ "fieldOverlay.handballtor": "Portería de balonmano 3 × 2 m"
 }
