@@ -67,7 +67,7 @@ function hideLS(){const l=document.getElementById('ls');l.classList.add('fade');
 // SUPABASE API
 // ══════════════════════════════════════════════════════
 function mapExercise(e){
-  return {id:e.id,name:e.name,players:e.players,material:e.material,section:(e.sport==='volleyball'&&e.section===0)?1:e.section,
+  return {id:e.id,name:e.name,players:e.players,material:e.material,section:((e.sport==='volleyball'||e.sport==='handball')&&e.section===0)?1:e.section,
     difficulty:e.difficulty,desc:e.description,tags:TagCanon.normList(e.tags),image:e.image,status:e.status,duration:e.duration,
     canvasObjects:_cvSplit(e.canvas_objects).objs,canvasSize:_cvSplit(e.canvas_objects).size,fieldType:e.field_type||'',sport:e.sport||'fussball',ageGroups:e.age_groups||[],createdBy:e.created_by||null,similarTo:e.similar_to||null};
 }
@@ -85,7 +85,7 @@ function _cvJoin(objs,size){
 function _curSportId(){return (window.currentSport&&window.currentSport.id)||'fussball';}
 // Gehört ein Eintrag (Übung, Einreichung, Plan, Block …) zur gerade gewählten Sportart? Ohne Angabe gilt Fußball (Altbestand).
 function _inCurSport(x){return ((x&&x.sport)||'fussball')===_curSportId();}
-function _ballIcon(){const s=_curSportId();return s==='volleyball'?'🏐':s==='tennis'?'🎾':'⚽';}
+function _ballIcon(){const s=_curSportId();return s==='volleyball'?'🏐':s==='tennis'?'🎾':s==='handball'?'🤾':'⚽';}
 // ── Zugriffsstufen ──
 // Übungen pro Abschnitt: Gast 1, Basic 6, Basic + 12, Advanced 20, Pro und Admin alle. Selbst eingereichte (freigegebene)
 // Übungen kommen immer zusätzlich dazu. Die Auswahl ist fest: zuerst die Ids aus GUEST_FIXED_IDS, danach nach Namen.
@@ -113,11 +113,11 @@ function exLimitPerSec(sec){
 function _ownEx(e){return !!(currentUser&&e.createdBy&&e.createdBy===currentUser.id);}
 function hasAdvanced(){return !!(IS_ADMIN||USER_TIER==='advanced'||USER_TIER==='pro')&&!isGuest();}
 // Volleyball hat keinen Abschnitt „Open Field“: dessen Übungen liegen im Warm Up, die Nummern der Reiter rücken auf
-function _secHidden(i,sport){return i===0&&(sport||_curSportId())==='volleyball';}
+function _secHidden(i,sport){const sp=sport||_curSportId();return i===0&&(sp==='volleyball'||sp==='handball');}
 function sectionVisible(i){return !_secHidden(i);} // sonst alle Reiter sichtbar; Sperren laufen über exLimitPerSec
 function _firstVisibleSec(){for(let i=0;i<SECS.length;i++)if(sectionVisible(i))return i;return 0;}
 function _secNum(i){let n=0;for(let k=0;k<=i;k++)if(sectionVisible(k))n++;return n;}
-function _normVbSections(){(typeof exercises!=='undefined'?exercises:[]).forEach(e=>{if(e.sport==='volleyball'&&e.section===0)e.section=1;});}
+function _normVbSections(){(typeof exercises!=='undefined'?exercises:[]).forEach(e=>{if((e.sport==='volleyball'||e.sport==='handball')&&e.section===0)e.section=1;});}
 // Ids der Übungen, die das Konto laut Stufe sehen darf (ohne die eigenen, die immer zusätzlich sichtbar sind)
 function tierAllowedIds(){
   _normVbSections();
@@ -142,13 +142,15 @@ const GUEST_PAGES={planner:'Den Trainingsplan',longterm:'Die Langzeitplanung',ca
 // Altersstufen je Sportart: Volleyball hat eigene Jahrgänge (U12/14/16/18/20), Fußball und Tennis die ungeraden
 const AGE_GROUPS_BASE=['U7','U9','U11','U13','U15','U17','U19','Erwachsene'];
 const AGE_GROUPS_VB=['U12','U14','U16','U18','U20','Erwachsene'];
-function _ageList(sport){return (sport||_curSportId())==='volleyball'?AGE_GROUPS_VB:AGE_GROUPS_BASE;}
+// Handball: Jugendklassen nach DHB (E-Jugend U10, D U12, C U14, B U16, A U18) plus Minis (U8)
+const AGE_GROUPS_HB=['U8','U10','U12','U14','U16','U18','Erwachsene'];
+function _ageList(sport){const sp=sport||_curSportId();return sp==='volleyball'?AGE_GROUPS_VB:sp==='handball'?AGE_GROUPS_HB:AGE_GROUPS_BASE;}
 let ageFilter=null;
 const _agePickState={};
 function ageLabel(arr,sport){
   if(!arr||!arr.length) return '';
   // Liste nach den Werten wählen (U12/14/… = Volleyball), sonst nach Sportart
-  const AGE_GROUPS=arr.some(a=>AGE_GROUPS_VB.includes(a)&&!AGE_GROUPS_BASE.includes(a))?AGE_GROUPS_VB:_ageList(sport);
+  const AGE_GROUPS=(sport||_curSportId())==='handball'||arr.some(a=>AGE_GROUPS_HB.includes(a)&&!AGE_GROUPS_VB.includes(a)&&!AGE_GROUPS_BASE.includes(a))?AGE_GROUPS_HB:arr.some(a=>AGE_GROUPS_VB.includes(a)&&!AGE_GROUPS_BASE.includes(a))?AGE_GROUPS_VB:_ageList(sport);
   const idx=arr.map(a=>AGE_GROUPS.indexOf(a)).filter(i=>i>=0).sort((a,b)=>a-b);
   if(!idx.length) return ''; // nur bekannte Altersstufen anzeigen, nie Rohtext aus der Datenbank
   const contiguous=idx.every((v,i)=>i===0||v===idx[i-1]+1);
