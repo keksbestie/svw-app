@@ -131,7 +131,7 @@
     if(!currentClub){
       currentClub={id:'tour-demo',name:'Dein Verein',sports:[sid]};
       currentClubRole='trainer';
-      const out=sid!=='volleyball';
+      const out=sid!=='volleyball'&&sid!=='handball';
       const V=[{id:'tv1',kind:out?'outdoor':'indoor',sport:sid,name:out?'Platz 1':'Halle 1',split:'haelfte',part_names:out?['Platz 1 links','Platz 1 rechts']:['Halle links','Halle rechts'],sort_order:1},
                {id:'tv2',kind:out?'outdoor':'indoor',sport:sid,name:out?'Platz 2':'Halle 2',split:'ganz',part_names:[out?'Platz 2':'Halle 2'],sort_order:2}];
       const mk=(id,v,parts,team,a,b,days)=>({id:id,club_id:'tour-demo',venue_id:v,parts:parts,kind:'training',team:team,title:null,spielform:null,start_time:a,end_time:b,repeat_weekly:true,weekdays:days,valid_from:_isoD(-60),valid_until:null,created_by:'x',released_dates:[]});

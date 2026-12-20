@@ -26,12 +26,13 @@ const _belNoun = (kind, sport) => kind === 'indoor' ? { one: 'Halle', many: 'Hal
 const _belKindLabel = (kind, sport) => kind === 'indoor' ? '🏠 Indoor (Hallen)' : sport === 'volleyball' ? '🏖 Beach (Beachfelder)' : '☀ Outdoor (Plätze)';
 function _belKinds(sport) {
   if (sport === 'volleyball') return ['indoor', 'outdoor'];
+  if (sport === 'handball') return ['indoor']; // Handball (Halle): nur Hallen
   if (sport === 'fussball') return BEL.venues.some(v => v.kind === 'indoor' && (v.sport || 'fussball') === 'fussball') ? ['outdoor', 'indoor'] : ['outdoor'];
   return ['outdoor', 'indoor'];
 }
 function _belFixKind() { const ks = _belKinds(BEL.sport); if (!ks.includes(BEL.kind)) BEL.kind = ks[0]; }
 const _belVenues = () => BEL.venues.filter(v => (v.sport || 'fussball') === BEL.sport); // alle Plätze und Hallen der Sportart auf einer Seite
-const _belNounAll = sport => sport === 'volleyball' ? 'Halle / Beachfeld' : 'Platz / Halle';
+const _belNounAll = sport => sport === 'volleyball' ? 'Halle / Beachfeld' : sport === 'handball' ? 'Halle' : 'Platz / Halle';
 const _belTypeHint = v => _belNoun(v.kind, v.sport || 'fussball').art;
 // Uhrzeit-Auswahl in 15-Minuten-Schritten (Liste statt Durchscrollen aller Minuten); krumme Bestandszeiten (z. B. 17:10) bleiben erhalten
 const _belQ = t => { if (!t) return ''; const m = Math.round(_belMin(t) / 15) * 15; return _belT(Math.min(m, 23 * 60 + 45)); };
@@ -457,7 +458,7 @@ function belOpenVenues(focusId) {
   if (focusId) document.getElementById('belv_' + focusId)?.scrollIntoView({ block: 'center' });
 }
 // ── Neues Feld: Typ wählen, Name, Anzahl, Teilung – „Anlegen“ speichert sofort ──
-const _belNvTypes = sport => sport === 'volleyball' ? [['indoor', 'Halle', 'Halle'], ['outdoor', 'Beachfeld', 'Beachfeld']] : sport === 'tennis' ? [['outdoor', 'Tennisplatz', 'Platz'], ['indoor', 'Tennishalle', 'Halle']] : [['outdoor', 'Fußballplatz', 'Platz'], ['indoor', 'Halle (Fußball)', 'Halle']];
+const _belNvTypes = sport => sport === 'handball' ? [['indoor', 'Handballhalle', 'Halle']] : sport === 'volleyball' ? [['indoor', 'Halle', 'Halle'], ['outdoor', 'Beachfeld', 'Beachfeld']] : sport === 'tennis' ? [['outdoor', 'Tennisplatz', 'Platz'], ['indoor', 'Tennishalle', 'Halle']] : [['outdoor', 'Fußballplatz', 'Platz'], ['indoor', 'Halle (Fußball)', 'Halle']];
 function belOpenNewVenue() {
   if (!_belIsAdmin()) return;
   document.getElementById('belNewVenue')?.remove(); _belCss();
@@ -502,7 +503,7 @@ function belvClose(force) {
 }
 function belRenderVenues() {
   const m = document.getElementById('belVenues'); if (!m || !BELV) return;
-  const kinds = BEL.sport === 'volleyball' ? ['indoor', 'outdoor'] : ['outdoor', 'indoor'];
+  const kinds = BEL.sport === 'handball' ? ['indoor'] : BEL.sport === 'volleyball' ? ['indoor', 'outdoor'] : ['outdoor', 'indoor'];
   const card = it => {
     const nn = _belNoun(it.kind, BEL.sport), pn = _belvN(it.split), pnames = pn ? _belPartNames({ name: it.name, split: it.split, part_names: it.names }) : [];
     const sameKind = BELV.items.filter(x => x.kind === it.kind), idx = sameKind.indexOf(it);
@@ -1150,9 +1151,21 @@ const BEL_CT = {
     `<rect x="${x}" y="${y}" width="40" height="20" ${_bL}/><line x1="${x + 20}" y1="${y}" x2="${x + 20}" y2="${y + 20}" ${_bL}/><circle cx="${x + 20}" cy="${y + 10}" r="3" ${_bL}/>
     <path d="M${x} ${y + 4}A6 6 0 0 1 ${x + 6} ${y + 10}A6 6 0 0 1 ${x} ${y + 16}" ${_bL}/><path d="M${x + 40} ${y + 4}A6 6 0 0 0 ${x + 34} ${y + 10}A6 6 0 0 0 ${x + 40} ${y + 16}" ${_bL}/>
     <rect x="${x - 1}" y="${y + 8.5}" width="1" height="3" ${_bL}/><rect x="${x + 40}" y="${y + 8.5}" width="1" height="3" ${_bL}/>` },
+  handball: { cw: 40, ch: 20, m: 2, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bHandball(x, y) },
   tennis: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) },
   tennisIn: { cw: 23.77, ch: 10.97, m: 4, floor: '#0f1923', court: '#1f2e3f', lines: (x, y) => _bTennis(x, y) }
 };
+// Handball-Halle 40 × 20 m: Mittellinie, Torraumlinie 6 m, Freiwurflinie 9 m (gestrichelt), 7-m-Linie, 4-m-Linie, Tore 3 m
+function _bHandball(x0, y0) {
+  const arcs = (gx, d) => {
+    const t = y0 + 8.5, b = y0 + 11.5, s6 = gx + d * 6, s9 = gx + d * 9, sw = d > 0 ? 1 : 0;
+    return `<path d="M${gx} ${t - 6}A6 6 0 0 ${sw} ${s6} ${t}L${s6} ${b}A6 6 0 0 ${sw} ${gx} ${b + 6}" ${_bL}/>` +
+      `<path clip-path="url(#hbClip)" d="M${gx} ${t - 9}A9 9 0 0 ${sw} ${s9} ${t}L${s9} ${b}A9 9 0 0 ${sw} ${gx} ${b + 9}" ${_bL} stroke-dasharray="0.45 0.45"/>` +
+      `<line x1="${gx + d * 7}" y1="${y0 + 9.5}" x2="${gx + d * 7}" y2="${y0 + 10.5}" ${_bL}/><line x1="${gx + d * 4}" y1="${y0 + 9.92}" x2="${gx + d * 4}" y2="${y0 + 10.08}" ${_bL}/>` +
+      `<rect x="${d > 0 ? gx - 1 : gx}" y="${t}" width="1" height="3" ${_bL}/>`;
+  };
+  return `<defs><clipPath id="hbClip"><rect x="${x0}" y="${y0}" width="40" height="20"/></clipPath></defs><rect x="${x0}" y="${y0}" width="40" height="20" ${_bL}/><line x1="${x0 + 20}" y1="${y0}" x2="${x0 + 20}" y2="${y0 + 20}" ${_bL}/>` + arcs(x0, 1) + arcs(x0 + 40, -1);
+}
 function _bTennis(x0, y0) {
   const L = 23.77, W = 10.97, mx = x0 + L / 2, a = 1.37;
   return `<rect x="${x0}" y="${y0}" width="${L}" height="${W}" ${_bL}/><line x1="${x0}" y1="${y0 + a}" x2="${x0 + L}" y2="${y0 + a}" ${_bL}/><line x1="${x0}" y1="${y0 + W - a}" x2="${x0 + L}" y2="${y0 + W - a}" ${_bL}/>
@@ -1175,6 +1188,7 @@ function _belCourtSpec(v) {
   const sp = v.sport || 'fussball';
   if (sp === 'volleyball') return v.kind === 'indoor' ? BEL_CT.vbHall : BEL_CT.beach;
   if (sp === 'tennis') return v.kind === 'indoor' ? BEL_CT.tennisIn : BEL_CT.tennis;
+  if (sp === 'handball') return BEL_CT.handball;
   if (sp === 'fussball' && v.kind === 'indoor') return BEL_CT.futsal;
   return null; // Fußballplatz: eigene Darstellung
 }
