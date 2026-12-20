@@ -366,11 +366,12 @@ function _bakeBall(sportId) {
       if (v < ink[k]) ink[k] = v;
     }
   } else if (sportId === 'basketball') {
-    // Basketball: Äquator, Mittelnaht und zwei gebogene Nähte (alles Großkreise der Kugel)
-    const cs = [[1, 0, 0], [0, 1, 0], _vnorm([1, 0, .65]), _vnorm([1, 0, -.65])];
+    // Basketball (acht Rippen): Äquator und Mittelnaht als Großkreise, dazu zwei gebogene Seitennähte als Kreise um die Kugel (gleiche Geometrie wie das Symbol)
+    const A = 23 * Math.PI / 180, CC = .69, nA = [Math.cos(A), 0, Math.sin(A)], nB = [-Math.cos(A), 0, Math.sin(A)], a0 = Math.acos(CC);
     for (let j = 0; j < _TH; j++) for (let i = 0; i < _TW; i++) {
-      const n = texN(i, j); let dm = 9;
-      cs.forEach(c => { dm = Math.min(dm, Math.abs(_vdot(n, c))); });
+      const n = texN(i, j);
+      const dm = Math.min(Math.abs(n[1]), Math.abs(n[0]),
+        Math.abs(Math.acos(Math.max(-1, Math.min(1, _vdot(n, nA)))) - a0), Math.abs(Math.acos(Math.max(-1, Math.min(1, _vdot(n, nB)))) - a0));
       const v = Math.round(255 * _sstep(.022, .05, dm)), k = j * _TW + i;
       if (v < ink[k]) ink[k] = v;
     }
