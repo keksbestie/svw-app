@@ -372,7 +372,7 @@ function _bakeBall(sportId) {
       const n = texN(i, j);
       const dm = Math.min(Math.abs(n[1]), Math.abs(n[0]),
         Math.abs(Math.acos(Math.max(-1, Math.min(1, _vdot(n, nA)))) - a0), Math.abs(Math.acos(Math.max(-1, Math.min(1, _vdot(n, nB)))) - a0));
-      const v = Math.round(255 * _sstep(.022, .05, dm)), k = j * _TW + i;
+      const v = Math.round(255 * _sstep(.03, .06, dm)), k = j * _TW + i;
       if (v < ink[k]) ink[k] = v;
     }
   } else if (sportId === 'handball') {
@@ -484,7 +484,8 @@ function _rollBall(card, sport) {
   const size0 = r0.width;
   const light = document.documentElement.getAttribute('data-theme') === 'light';
   const ink = light ? 0 : 255;
-  const N = 200;
+  // Rechenfläche passend zur Bildschirmgröße des Balls (weniger Pixel = flüssigere Bewegung)
+  const N = Math.max(112, Math.min(176, Math.ceil(size0 * Math.min(2, window.devicePixelRatio || 1) * 1.15 / 8) * 8));
   const ball = document.createElement('canvas'); ball.width = ball.height = N;
   const ctx = ball.getContext('2d');
   ball.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;pointer-events:none;will-change:transform;transform-origin:50% 50%;';
@@ -498,7 +499,8 @@ function _rollBall(card, sport) {
   document.body.appendChild(sh);
   // Tiefe: der Hintergrund wird beim Fallen weich unscharf und zum Ankommen wieder scharf
   const dof = document.createElement('div');
-  dof.style.cssText = 'position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:0;transition:opacity .5s ease;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);';
+  // Abdunkeln statt Unschärfe: ein animierter Vollbild-Weichzeichner ruckelt auf schwächeren Geräten
+  dof.style.cssText = 'position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:0;transition:opacity .5s ease;background:rgba(4,8,12,.38);';
   document.body.appendChild(dof);
   requestAnimationFrame(() => { dof.style.opacity = '1'; });
   src.style.visibility = 'hidden';
@@ -598,7 +600,8 @@ function _rollBall(card, sport) {
         tgt = true;
         const dx = tr.left + tr.width / 2 - bx0, dy = tr.top + tr.height / 2 - by0, len = Math.hypot(dx, dy) || 1;
         DB = 1350;
-        ball.style.transition = 'filter ' + DB + 'ms ease, opacity .3s ease';
+        // Kein Übergang des Filters: das Überblenden der Schatten-/Leuchtfarben lief über Rot/Gelb und ließ den Ball die Farbe wechseln
+        ball.style.transition = 'opacity .3s ease';
         ball.style.filter = getComputedStyle(realImg).filter;
         dof.style.transition = 'opacity ' + DB + 'ms ease'; dof.style.opacity = '0';
       }
