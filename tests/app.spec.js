@@ -1748,6 +1748,63 @@ test('Kalender-Abo Trainer:in: Knopf im Kalender öffnet den Dialog', async ({ p
   expect(errors).toEqual([]);
 });
 
+test('Basketball: eigene Feldarten (Halle ganz/halb, 3x3 ein Feld), kein Open Field, Aufstellung, Ball, Tennis/Fußball unberührt', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 2400 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    IS_ADMIN = true;
+    saveSport(SPORTS.find(x => x.id === 'basketball'));
+    const out = {};
+    out.sports = SPORTS.map(s => s.id);
+    out.noOpen = _secHidden(0) && !sectionVisible(0);
+    out.ball = _ballIcon();
+    out.ages = _ageList().join(',');
+    out.pos = SPORT_POSITIONS.basketball.length;
+    openFieldOverlay('submit');
+    await new Promise(r => setTimeout(r, 400));
+    const vis = () => Array.from(document.getElementById('fieldType').options).filter(o => !o.hidden).map(o => o.value);
+    out.bbOpts = vis();
+    out.cur = document.getElementById('fieldType').value;
+    out.formHalle = Object.keys(_getFormations());
+    document.getElementById('fieldType').value = 'bb3-full'; onFieldTypeChange();
+    out.form3 = Object.keys(_getFormations());
+    updateFormationSelect(); document.getElementById('formationSelect').value = 'bb3-spread'; applyFormation('home');
+    out.n3 = canvasObjects.filter(o => o.type === 'player').length;
+    document.getElementById('fieldType').value = 'bb-full'; onFieldTypeChange();
+    updateFormationSelect(); document.getElementById('formationSelect').value = 'bb-5out'; applyFormation('both');
+    out.n5 = canvasObjects.filter(o => o.type === 'player').length;
+    out.gridOk = !!_getFieldGrid();
+    const sizes = {};
+    for (const ft of ['bb-full', 'bb-half', 'bb3-full']) { document.getElementById('fieldType').value = ft; redraw(); const g = _getFieldGrid(); sizes[ft] = [Math.round(g.xs[g.xs.length - 1] - g.xs[0]), Math.round(g.ys[g.ys.length - 1] - g.ys[0])]; }
+    out.sizes = sizes;
+    closeFieldOverlay();
+    saveSport(SPORTS.find(x => x.id === 'tennis'));
+    openFieldOverlay('submit'); await new Promise(r => setTimeout(r, 300));
+    out.tnOpts = vis();
+    closeFieldOverlay();
+    return out;
+  });
+  expect(r.sports).toContain('basketball');
+  expect(r.noOpen).toBe(true);
+  expect(r.ball).toBe('🏀');
+  expect(r.ages).toBe('U8,U10,U12,U14,U16,U18,Erwachsene');
+  expect(r.pos).toBe(5);
+  expect(r.bbOpts).toEqual(['bb-full', 'bb-half', 'bb3-full', 'bb-neutral']);
+  expect(r.cur).toBe('bb-full');
+  expect(r.formHalle).toContain('bb-5out');
+  expect(r.form3).toEqual(['bb3-spread', 'bb3-post', 'bb3-zone']);
+  expect(r.n3).toBe(3);
+  expect(r.n5).toBe(10);
+  expect(r.gridOk).toBe(true);
+  // Seitenverhältnis stimmt mit den echten Maßen überein (28:15, 14:15, 11:15, 3x3 hat nur eine Variante, ist 15 m breit und 11 m tief)
+  const ratio = k => r.sizes[k][0] / r.sizes[k][1];
+  expect(ratio('bb-full')).toBeCloseTo(28 / 15, 1);
+  expect(ratio('bb-half')).toBeCloseTo(15 / 14, 1);
+  expect(ratio('bb3-full')).toBeCloseTo(15 / 11, 1);
+  expect(r.tnOpts).toEqual(['tn-full', 'tn-half', 'tn-service']);
+  expect(errors).toEqual([]);
+});
+
 test('Handball: eigene Sportart ohne Open Field, nur Handball-Feldarten, richtiger Ball, Aufstellungen und Katalog-Trennung', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {

@@ -45,6 +45,8 @@ const ASSETS = [
   '/icons/sport-fussball.png',
   '/icons/sport-volleyball.png',
   '/icons/sport-tennis.png',
+  '/icons/sport-basketball.png',
+  '/icons/basketball-ball.png',
   '/icons/sport-handball.png',
   '/data/exercises.default.js',
   '/icons/icon-192.png',

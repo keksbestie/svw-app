@@ -58,6 +58,7 @@ html[data-stil] .home-sport-img{mix-blend-mode:normal;width:80px;height:80px;obj
 html[data-stil] .home-sport-card[data-sport="fussball"] .home-sport-img{content:url(../icons/sport-fussball-w.png)}
 html[data-stil] .home-sport-card[data-sport="volleyball"] .home-sport-img{content:url(../icons/sport-volleyball-w.png)}
 html[data-stil] .home-sport-card[data-sport="tennis"] .home-sport-img{content:url(../icons/sport-tennis-w.png)}
+html[data-stil] .home-sport-card[data-sport="basketball"] .home-sport-img{content:url(../icons/sport-basketball-w.png)}
 html[data-stil] .home-sport-card[data-sport="handball"] .home-sport-img{content:url(../icons/sport-handball-w.png)}
 html[data-stil="nacht"] .home-sport-img{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ac-glow) 55%,transparent)) !important}
 html[data-stil="nacht"] .home-sport-label{color:#fff;letter-spacing:.14em}

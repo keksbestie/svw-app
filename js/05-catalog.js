@@ -539,7 +539,7 @@ function loadMatIntoBuilder(matStr){
   document.querySelectorAll('.mat-sel').forEach(s=>{s.value='0';});
   if(document.getElementById('mMatFree'))document.getElementById('mMatFree').value='';
   if(!matStr)return;
-  const COUNTED_MATS=['Minitore','Stangen','Jugendtore','Rebounder','Hürden','Ringe','Koordinationsleiter','Ballkorb','Zuspielring','Netze','Handballtore','Kästen'];
+  const COUNTED_MATS=['Minitore','Stangen','Jugendtore','Rebounder','Hürden','Ringe','Koordinationsleiter','Ballkorb','Zuspielring','Netze','Handballtore','Kästen','Mobile Körbe'];
   const parts=matStr.split(',').map(x=>x.trim()).filter(Boolean);
   const freeItems=[];
   parts.forEach(p=>{
