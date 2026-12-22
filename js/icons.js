@@ -9,6 +9,7 @@
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .7 3.5 2.2 4 5"/>',
     coach: '<circle cx="12" cy="7" r="3.5"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6M9 15l3 3 3-3"/>',
+    swap: '<path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/>',
     pencil: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -57,11 +58,11 @@
   };
   var MAP = {
     '📋': 'list', '📝': 'list', '📄': 'doc', '📅': 'cal', '🗓': 'cal', '👤': 'user', '👥': 'users', '🧑': 'user',
-    '🧑‍🏫': 'coach', '🏫': 'coach', '✏': 'pencil', '🗑': 'trash', '🔒': 'lock', '🔐': 'lock', '🔑': 'key', '🔍': 'search', '🔎': 'search', '🌐': 'globe', '🃏': 'cards', '🧭': 'compass',
+    '🧑‍🏫': 'coach', '🏫': 'coach', '✏': 'pencil', '🔀': 'swap', '🗑': 'trash', '🔒': 'lock', '🔐': 'lock', '🔑': 'key', '🔍': 'search', '🔎': 'search', '🌐': 'globe', '🃏': 'cards', '🧭': 'compass',
     '📚': 'book', '📖': 'book', '🏠': 'home', '⏱': 'clock', '⏰': 'clock', '⏳': 'hourglass', '💾': 'save', '⚠': 'warn',
     '⭐': 'star', '🏷': 'tag', '💬': 'chat', '⚙': 'gear', '🌙': 'moon', '☀': 'sun', '🏆': 'trophy', '🏅': 'trophy',
     '☕': 'cup', '🏟': 'stadium', '🏗': 'stadium', '🎯': 'target', '📬': 'mail', '🖼': 'img', '📲': 'phone', '📱': 'phone',
-    '❓': 'help', '➜': 'arrow', '⚽': 'ball', '🏐': 'vball', '🎾': 'tball', '🤾': 'hball', '🟠': 'dot', '🟡': 'dot', '🔵': 'dot', '🔴': 'dot',
+    '❓': 'help', '➜': 'arrow', '⚽': 'ball', '🏐': 'vball', '🎾': 'tball', '🏀': 'bball', '🤾': 'hball', '🟠': 'dot', '🟡': 'dot', '🔵': 'dot', '🔴': 'dot',
     '🟢': 'dot', '⚪': 'dot', '⚡': 'bolt', '📌': 'pin', '📤': 'send', '⬇': 'download', '☐': 'box', '☑': 'check',
     '🛒': 'cart', '📷': 'camera', '🎨': 'palette', '🥅': 'goal', '🏢': 'stadium', '👁': 'user', '🔔': 'bell'
   };
@@ -73,7 +74,7 @@
   /* bleibt stehen: Sterne, Menü-Zeichen, Haken, Kreuz (Bedienzeichen, keine Emojis) */
   var RE_ANY = /(?![\u2605\u2606\u2630\u26F6\u2713-\u2717])[\u{1F300}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF\u2B05-\u2B07\u2B50\u23F0-\u23F3\u231B]\uFE0F?/gu;
   var RE_LEAD = new RegExp('^\\s*(?:' + EM + '\\s*)+$');
-  var BALLS = { ball: 'fussball', vball: 'volleyball', tball: 'tennis', hball: 'handball' };
+  var BALLS = { ball: 'fussball', vball: 'volleyball', tball: 'tennis', bball: 'basketball', hball: 'handball' };
   function svg(name) {
     if (BALLS[name]) return '<img class="ic ic-ball" src="icons/sport-' + BALLS[name] + '-w.png" alt="" width="24" height="24">';
     return '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || P.dot) + '</svg>';

@@ -423,7 +423,7 @@ async function _renderAdminView(wrap) {
       const canSwap = swappedMonth !== thisMonth;
       const email = s.profiles?.email || null;
       const inviteUrl = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.token)}`;
-      const ageOpts = ['', ...(sp === 'volleyball' ? AGE_GROUPS_VB : sp === 'handball' ? AGE_GROUPS_HB : KADER_AGES_DEFAULT)].map(a => `<option value="${esc(a)}"${(s.age_group || '') === a ? ' selected' : ''}>${a ? esc(a) : 'Jahrgang'}</option>`).join('');
+      const ageOpts = ['', ...kaderAgeList(sp)].map(a => `<option value="${esc(a)}"${(s.age_group || '') === a ? ' selected' : ''}>${a ? esc(a) : 'Jahrgang'}</option>`).join('');
       const isAdv = s.tier === 'advanced';
       const email2 = s.second_user_id ? (s.second?.email || 'zweite:r Trainer:in') : null;
       const invite2 = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.second_token || '')}`;

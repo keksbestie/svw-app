@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v400';
+const CACHE = 'assistcoach-v402';
 const ASSETS = [
   '/js/vendor/supabase-js-2.118.0.js',
   '/js/vendor/emailjs-4.4.1.min.js',
@@ -49,6 +49,8 @@ const ASSETS = [
   '/icons/sport-fussball.png',
   '/icons/sport-volleyball.png',
   '/icons/sport-tennis.png',
+  '/icons/sport-basketball.png',
+  '/icons/basketball-ball.png',
   '/icons/sport-handball.png',
   '/data/exercises.default.js',
   '/icons/icon-192.png',

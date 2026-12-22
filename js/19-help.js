@@ -40,6 +40,7 @@ function filterHelpCards(q){
     const sportOk=(!c.classList.contains('help-sport-fussball')||sportId==='fussball'||!sportId)
                 &&(!c.classList.contains('help-sport-volleyball')||sportId==='volleyball')
                 &&(!c.classList.contains('help-sport-tennis')||sportId==='tennis')
+                &&(!c.classList.contains('help-sport-basketball')||sportId==='basketball')
                 &&(!c.classList.contains('help-sport-handball')||sportId==='handball');
     const show=areaMatch&&textMatch&&sportOk;
     c.style.display=show?'':'none';
