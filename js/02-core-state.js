@@ -533,7 +533,9 @@ function setStat(s){const d=document.getElementById('sdot');if(d)d.className='sd
 function updateApiBar(){
   const b=document.getElementById('apibar');const m=document.getElementById('apibarMsg');if(!b||!m)return;
   if(apiOnline){b.className='apibar h';}
-  else{b.className='apibar err';m.textContent='Server nicht erreichbar – Offline-Modus.';b.classList.remove('h');}
+  else{b.className='apibar err';m.textContent='Server nicht erreichbar – Offline-Modus.';b.classList.remove('h');
+    // Nach kurzer Zeit nur noch kleiner Verbinden-Knopf, damit der Hinweis das Seitenende nicht dauerhaft verdeckt
+    clearTimeout(window._apiMiniT);window._apiMiniT=setTimeout(()=>b.classList.add('mini'),6000);}
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 

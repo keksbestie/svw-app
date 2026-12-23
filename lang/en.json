@@ -2295,5 +2295,18 @@
  "helpOverlay.bb_auf_titel": "Place a setup automatically (basketball)",
  "helpOverlay.bb_auf_text": "Place a setup for offense or defense with one click, e.g. 5-Out or Zone 2-3 (in 3x3: Spread).",
  "helpOverlay.bb_auf_s2": "On a full hall court Home (white) attacks the left basket and Away (red) the right basket. Half court and 3x3 only have Home.",
- "dyn.1351": "Place players, balls, equipment and paths (pass, run, dribble, shot – also curved) on the basketball court. No goal – instead full and half court in the hall and the 3x3 court. Use the grid (⛶) for even spacing."
+ "dyn.1351": "Place players, balls, equipment and paths (pass, run, dribble, shot – also curved) on the basketball court. No goal – instead full and half court in the hall and the 3x3 court. Use the grid (⛶) for even spacing.",
+ "dyn.1352": "To the training plan",
+ "dyn.1353": "Overview",
+ "dyn.1354": "✕ End",
+ "dyn.1355": "White",
+ "dyn.1356": "Grey",
+ "dyn.1357": "Green",
+ "dyn.1358": "min",
+ "dyn.1359": "Today",
+ "dyn.1360": "Tomorrow",
+ "dyn.1361": "Planned sessions",
+ "dyn.1362": "No special equipment specified.",
+ "dyn.1363": "Note:",
+ "dyn.1364": "Exercise {} of {}"
 }

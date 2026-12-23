@@ -2295,5 +2295,18 @@
  "helpOverlay.bb_auf_titel": "Colocar una formación automáticamente (baloncesto)",
  "helpOverlay.bb_auf_text": "Coloca con un clic una formación de ataque o defensa, p. ej. 5-Out o Zona 2-3 (en 3x3: Spread).",
  "helpOverlay.bb_auf_s2": "En la cancha completa, Local (blanco) ataca la canasta izquierda y Visitante (rojo) la derecha. Media cancha y 3x3 solo tienen Local.",
- "dyn.1351": "Coloca jugadores, balones, material y trayectorias (pase, carrera, dribling, tiro, también curvas) en la cancha de baloncesto. Sin portería, pero con cancha completa y media cancha en pabellón y la cancha 3x3. Usa la cuadrícula (⛶) para espaciados regulares."
+ "dyn.1351": "Coloca jugadores, balones, material y trayectorias (pase, carrera, dribling, tiro, también curvas) en la cancha de baloncesto. Sin portería, pero con cancha completa y media cancha en pabellón y la cancha 3x3. Usa la cuadrícula (⛶) para espaciados regulares.",
+ "dyn.1352": "Al plan de entrenamiento",
+ "dyn.1353": "Resumen",
+ "dyn.1354": "✕ Terminar",
+ "dyn.1355": "Blanco",
+ "dyn.1356": "Gris",
+ "dyn.1357": "Verde",
+ "dyn.1358": "min",
+ "dyn.1359": "Hoy",
+ "dyn.1360": "Mañana",
+ "dyn.1361": "Entrenamientos planificados",
+ "dyn.1362": "No se indicó material especial.",
+ "dyn.1363": "Nota:",
+ "dyn.1364": "Ejercicio {} de {}"
 }

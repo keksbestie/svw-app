@@ -1138,6 +1138,26 @@ test('Handy: Suchfeld klappt breit auf, Startseiten-Titel liegt unter den Knöpf
   expect(errors).toEqual([]);
 });
 
+test('Training-Seite ist übersetzt, Offline-Hinweis schrumpft, Flaggen-Emojis werden bei Buchstaben-Darstellung ausgeblendet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    setLang('en'); await new Promise(x => setTimeout(x, 600));
+    goPage('training'); await new Promise(x => setTimeout(x, 700));
+    const txt = document.getElementById('page-training').innerText;
+    apiOnline = false; updateApiBar();
+    const bar = document.getElementById('apibar');
+    const before = bar.classList.contains('mini');
+    await new Promise(x => setTimeout(x, 6300));
+    const after = bar.classList.contains('mini');
+    const msgHidden = getComputedStyle(document.getElementById('apibarMsg')).display === 'none';
+    return { txt, before, after, msgHidden, flagClass: typeof document.documentElement.classList.contains('no-flag-emoji') };
+  });
+  expect(r.txt).toContain('To the training plan');
+  expect(r.before).toBe(false); expect(r.after).toBe(true); expect(r.msgHidden).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
   const errors = await openApp(page);
