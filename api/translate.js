@@ -1,7 +1,8 @@
 // POST /api/translate – übersetzt deutsche Übungstexte automatisch und speichert sie in Supabase.
 // Nur für angemeldete Admins. Der DeepL-Schlüssel steht ausschließlich in Vercel (Umgebungsvariable
 // DEEPL_API_KEY), nie im Browser oder im Repository.
-// Body: { texts: ["…"], langs: ["en","es","fr","tr"] }
+// Body: { texts: ["…"], langs: ["en","es","fr","tr"] }   Antwort: { translated, skipped, chars } (chars = an DeepL gesendete Zeichen)
+// GET /api/translate – Zeichenverbrauch des DeepL-Kontos: { used, limit } (nur Admins)
 const crypto = require('crypto');
 const L = require('./_lib');
 
@@ -59,15 +60,25 @@ function keepCase(src, tr, lang) {
   return isUpper ? tr.toLocaleUpperCase(lang === 'tr' ? 'tr' : undefined) : tr;
 }
 
+// Verbrauch des DeepL-Kontos (Zeichen im aktuellen Zeitraum und Grenze). Kostet kein Kontingent.
+async function deeplUsage(key) {
+  const host = key.endsWith(':fx') ? 'api-free.deepl.com' : 'api.deepl.com';
+  const r = await fetch('https://' + host + '/v2/usage', { headers: { Authorization: 'DeepL-Auth-Key ' + key } });
+  if (!r.ok) { const e = new Error('deepl ' + r.status); e.code = 'deepl'; throw e; }
+  const j = await r.json();
+  return { used: Number(j.character_count) || 0, limit: Number(j.character_limit) || 0 };
+}
+
 module.exports = async (req, res) => {
   try {
-    if (req.method !== 'POST') return json(res, 405, { error: 'method' });
+    if (req.method !== 'POST' && req.method !== 'GET') return json(res, 405, { error: 'method' });
     const key = process.env.DEEPL_API_KEY;
     if (!key) return json(res, 503, { error: 'no_key' });
     const auth = String(req.headers.authorization || '');
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     if (!token) return json(res, 401, { error: 'login' });
     if (!(await isAdmin(token))) return json(res, 403, { error: 'admin' });
+    if (req.method === 'GET') return json(res, 200, await deeplUsage(key));
 
     const body = await readBody(req);
     const langs = (Array.isArray(body.langs) ? body.langs : []).filter(l => LANGS[l]);
@@ -84,7 +95,7 @@ module.exports = async (req, res) => {
     if (chars > MAX_CHARS) return json(res, 400, { error: 'zu viel Text' });
 
     const h = { apikey: L.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
-    let translated = 0, skipped = 0;
+    let translated = 0, skipped = 0, sent = 0;
     for (const lang of langs) {
       // Bereits übersetzte Texte nicht noch einmal an DeepL schicken (spart das Gratis-Kontingent)
       const hashes = [...seen.keys()].map(hash);
@@ -96,6 +107,7 @@ module.exports = async (req, res) => {
       const todo = [...seen.entries()].filter(([n]) => !have.has(hash(n)));
       skipped += seen.size - todo.length;
       if (!todo.length) continue;
+      todo.forEach(([, orig]) => { sent += orig.length; });
       const out = await deepl(key, todo.map(([, orig]) => orig), lang);
       const rows = todo.map(([n], i) => ({ src_hash: hash(n), lang, src: n, tr: keepCase(n, out[i], lang) }));
       const w = await fetch(L.SUPABASE_URL + '/rest/v1/content_translations?on_conflict=src_hash,lang', {
@@ -104,7 +116,7 @@ module.exports = async (req, res) => {
       if (!w.ok) throw new Error('supabase schreiben ' + w.status);
       translated += rows.length;
     }
-    json(res, 200, { translated, skipped });
+    json(res, 200, { translated, skipped, chars: sent });
   } catch (e) {
     json(res, e.code === 'quota' ? 429 : 502, { error: e.code || 'fehler' });
   }
