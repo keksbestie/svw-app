@@ -569,3 +569,11 @@ html[data-mix] .home-sport-grid.sb-on .home-sport-card::before{display:none}
 html[data-mix] .home-sport-grid.sb-on .home-sport-img{width:var(--sb-ball,84px);height:var(--sb-ball,84px)}
 html[data-mix] .home-sport-grid.sb-on .home-sport-label{font-size:var(--sb-font,13px);letter-spacing:.22em;white-space:nowrap}
 html[data-mix] .home-sport-grid.sb-on .home-sport-soon{display:none!important}
+
+/* Handy: Titel liegt unter den Knöpfen (Sprache, Hell/Dunkel, Anmelden), nicht darunter versteckt */
+@media (max-width:600px){html[data-stil="nacht"][data-mix] .home-hero{padding-top:74px}}
+.apibar.mini #apibarMsg{display:none}
+.apibar.mini{padding:4px}
+.apibar .api-retry{min-height:32px}
+/* Windows zeigt Flaggen-Emojis als Buchstaben („DE DE“): dann Flaggen ausblenden */
+.no-flag-emoji #langFlag,.no-flag-emoji #homeLangFlag,.no-flag-emoji .lang-opt .flag{display:none}

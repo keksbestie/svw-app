@@ -2295,5 +2295,18 @@
  "helpOverlay.bb_auf_titel": "Placer un dispositif automatiquement (basket)",
  "helpOverlay.bb_auf_text": "Place d'un clic un dispositif d'attaque ou de défense, p. ex. 5-Out ou Zone 2-3 (en 3x3 : Spread).",
  "helpOverlay.bb_auf_s2": "Sur un terrain entier, Domicile (blanc) attaque le panier gauche et Extérieur (rouge) le panier droit. Demi-terrain et 3x3 n'ont que Domicile.",
- "dyn.1351": "Place des joueurs, ballons, du matériel et des trajets (passe, course, dribble, tir – aussi courbes) sur le terrain de basket. Pas de but, mais terrain entier et demi-terrain en salle et le terrain 3x3. Utilise la grille (⛶) pour des écarts réguliers."
+ "dyn.1351": "Place des joueurs, ballons, du matériel et des trajets (passe, course, dribble, tir – aussi courbes) sur le terrain de basket. Pas de but, mais terrain entier et demi-terrain en salle et le terrain 3x3. Utilise la grille (⛶) pour des écarts réguliers.",
+ "dyn.1352": "Vers le plan d’entraînement",
+ "dyn.1353": "Aperçu",
+ "dyn.1354": "✕ Terminer",
+ "dyn.1355": "Blanc",
+ "dyn.1356": "Gris",
+ "dyn.1357": "Vert",
+ "dyn.1358": "min",
+ "dyn.1359": "Aujourd’hui",
+ "dyn.1360": "Demain",
+ "dyn.1361": "Entraînements prévus",
+ "dyn.1362": "Aucun matériel particulier indiqué.",
+ "dyn.1363": "Note :",
+ "dyn.1364": "Exercice {} sur {}"
 }

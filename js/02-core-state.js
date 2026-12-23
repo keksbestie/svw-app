@@ -533,7 +533,9 @@ function setStat(s){const d=document.getElementById('sdot');if(d)d.className='sd
 function updateApiBar(){
   const b=document.getElementById('apibar');const m=document.getElementById('apibarMsg');if(!b||!m)return;
   if(apiOnline){b.className='apibar h';}
-  else{b.className='apibar err';m.textContent='Server nicht erreichbar – Offline-Modus.';b.classList.remove('h');}
+  else{b.className='apibar err';m.textContent='Server nicht erreichbar – Offline-Modus.';b.classList.remove('h');
+    // Nach kurzer Zeit nur noch kleiner Verbinden-Knopf, damit der Hinweis das Seitenende nicht dauerhaft verdeckt
+    clearTimeout(window._apiMiniT);window._apiMiniT=setTimeout(()=>b.classList.add('mini'),6000);}
 }
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 
@@ -717,7 +719,16 @@ function goPage(name,btn,noPush){
 // ══════════════════════════════════════════════════════
 // GLOBAL SEARCH
 // ══════════════════════════════════════════════════════
-function setupGS(){document.addEventListener('click',e=>{if(!e.target.closest('.gs-wrap'))closeGS();});}
+function setupGS(){
+  const wrap=()=>document.querySelector('.gs-wrap');
+  document.addEventListener('click',e=>{if(!e.target.closest('.gs-wrap')){closeGS();const w=wrap();if(w)w.classList.remove('gs-open');}});
+  // Handy: Suchfeld klappt über die ganze Kopfzeile auf, solange man es benutzt
+  const inp=document.getElementById('gsIn');
+  if(inp){
+    inp.addEventListener('focus',()=>{const w=wrap();if(w)w.classList.add('gs-open');});
+    inp.addEventListener('blur',()=>setTimeout(()=>{const w=wrap();if(w&&!inp.value.trim())w.classList.remove('gs-open');},200));
+  }
+}
 function onGS(){
   const q=document.getElementById('gsIn').value.trim();
   document.getElementById('gsX').style.display=q?'block':'none';
@@ -739,7 +750,7 @@ function onGS(){
   el.innerHTML=html;el.classList.add('open');
 }
 function closeGS(){document.getElementById('gsRes').classList.remove('open');}
-function clearGS(){document.getElementById('gsIn').value='';document.getElementById('gsX').style.display='none';closeGS();}
+function clearGS(){document.getElementById('gsIn').value='';document.getElementById('gsX').style.display='none';closeGS();const w=document.querySelector('.gs-wrap');if(w&&document.activeElement!==document.getElementById('gsIn'))w.classList.remove('gs-open');}
 function jumpTo(si,id){clearGS();activeSec=si;selectedTags=[];activeCluster=null;clusterFilterTags=[];goPage('handbook');renderStbar();renderSection();setTimeout(()=>{const c=document.querySelector(`.card[data-id="${CSS.escape(String(id))}"]`);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('hi');setTimeout(()=>c.classList.remove('hi'),2000);}},150);}
 
 // ══════════════════════════════════════════════════════

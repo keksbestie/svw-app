@@ -2295,5 +2295,18 @@
  "tour.termine_titel": "Termine und Zu-/Absage",
  "tour.training_text": "Am Handy führt dich der Trainingsmodus auf dem Platz durch die Übungen: eine Übung pro Seite, mit Material, Stoppuhr und Teamzähler, auch ohne Internet.",
  "tour.training_titel": "Trainingsmodus",
- "dyn.1351": "Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Dribbling, Wurf – auch geschwungen) auf dem Basketballfeld platzieren. Kein Tor – dafür ganzes und halbes Feld in der Halle und das 3x3-Feld. Raster (⛶) für gleichmäßige Abstände."
+ "dyn.1351": "Spieler:innen, Bälle, Material und Wege (Pass, Lauf, Dribbling, Wurf – auch geschwungen) auf dem Basketballfeld platzieren. Kein Tor – dafür ganzes und halbes Feld in der Halle und das 3x3-Feld. Raster (⛶) für gleichmäßige Abstände.",
+ "dyn.1352": "Zum Trainingsplan",
+ "dyn.1353": "Übersicht",
+ "dyn.1354": "✕ Beenden",
+ "dyn.1355": "Weiß",
+ "dyn.1356": "Grau",
+ "dyn.1357": "Grün",
+ "dyn.1358": "Min.",
+ "dyn.1359": "Heute",
+ "dyn.1360": "Morgen",
+ "dyn.1361": "Geplante Trainings",
+ "dyn.1362": "Kein besonderes Material angegeben.",
+ "dyn.1363": "Notiz:",
+ "dyn.1364": "Übung {} von {}"
 }
