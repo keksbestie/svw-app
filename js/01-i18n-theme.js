@@ -533,3 +533,5 @@ let savedPlans=[], currentPlan={name:'',lanes:[[],[],[],[],[]]};
 let ltpBlocks=[];
 let activeSec=0, selectedTags=[], activeCluster=null, clusterFilterTags=[];
 let formTags=[], formImg=null, editingId=null, descIdx=null, tagIdx=null, dragItem=null;
+// Flaggen-Emojis: Windows zeigt sie nur als Buchstaben – dann Flaggen ausblenden (siehe .no-flag-emoji)
+(function(){try{const c=document.createElement('canvas');c.width=40;c.height=24;const x=c.getContext('2d');x.font='20px sans-serif';x.fillText('\uD83C\uDDE9\uD83C\uDDEA',2,20);const d=x.getImageData(0,0,40,24).data;let col=false;for(let i=0;i<d.length;i+=4){if(d[i+3]>0&&(Math.abs(d[i]-d[i+1])>40||Math.abs(d[i+1]-d[i+2])>40)){col=true;break;}}if(!col)document.documentElement.classList.add('no-flag-emoji');}catch(e){}})();
