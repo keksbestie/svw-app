@@ -792,8 +792,9 @@ function openCatalogFieldEdit(id){
 // Ist ein Bild höher als breit, wird es komplett eingepasst (contain) und in der Übungsansicht höher angezeigt. Das gespeicherte Bild und die Feldform bleiben unverändert.
 function _fitPortraitImg(im){
   if(!im||!im.naturalWidth) return;
-  const portrait=im.naturalHeight>im.naturalWidth*1.08;
   const inDetail=!!im.closest('#exDetailBody');
+  // Katalog-Vorschau: nur sehr hohe Bilder (z. B. Handy-Hochformat) einpassen; normale Felder füllen die Karte wie bisher
+  const portrait=im.naturalHeight>im.naturalWidth*(inDetail?1.08:1.45);
   if(portrait){
     im.style.objectFit='contain'; im.style.background='#0d140e';
     if(inDetail) im.style.maxHeight='min(70vh,560px)';
