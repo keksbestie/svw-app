@@ -563,12 +563,21 @@ function loadMatIntoBuilder(matStr){
 // ══════════════════════════════════════════════════════
 function openImgLightbox(src){const lb=document.getElementById('imgLightbox');const img=document.getElementById('imgLightboxImg');if(!lb||!img)return;img.src=src;lb.style.display='flex';}
 function closeImgLightbox(){const lb=document.getElementById('imgLightbox');if(lb)lb.style.display='none';}
-function openNewEx(si){if(!IS_ADMIN)return;editingId=null;formTags=[];formImg=null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];['mName','mPl','mMat','mTagIn','mMatFree'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.querySelectorAll('.mat-sel').forEach(s=>s.value='0');document.getElementById('mDesc').value='';document.getElementById('mDif').value='';if(document.getElementById('mDur'))document.getElementById('mDur').value='';document.getElementById('mSec').value=si||activeSec;document.getElementById('mId').value='';document.getElementById('mTit').textContent='Neue Übung';document.getElementById('mIco').style.background=SECS[si||activeSec].color+'22';renderIZ();renderMTags();renderAgePicker('mAgePick',[]);{const _ft=document.getElementById('fieldType');if(_ft){_ft.value='small';if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();}}openMod('exMod');}
+function openNewEx(si){if(!IS_ADMIN)return;editingId=null;window._ftKeep='';_keepSelVal('mDur','');_keepSelVal('mDif','');formTags=[];formImg=null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];['mName','mPl','mMat','mTagIn','mMatFree'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.querySelectorAll('.mat-sel').forEach(s=>s.value='0');document.getElementById('mDesc').value='';document.getElementById('mDif').value='';if(document.getElementById('mDur'))document.getElementById('mDur').value='';document.getElementById('mSec').value=si||activeSec;document.getElementById('mId').value='';document.getElementById('mTit').textContent='Neue Übung';document.getElementById('mIco').style.background=SECS[si||activeSec].color+'22';renderIZ();renderMTags();renderAgePicker('mAgePick',[]);{const _ft=document.getElementById('fieldType');if(_ft){_ft.value='small';if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();}}openMod('exMod');}
 // Feldart der Übung beim Öffnen des Bearbeiten-Fensters: ohne gespeicherte Feldart wird beim Speichern keine erfunden
 let _editFtOrig='',_editFtSet='';
-function editEx(id){if(!IS_ADMIN)return;const e=exercises.find(x=>x.id===id);if(!e)return;editingId=e.id;formTags=[...(e.tags||[]).map(t=>t.toUpperCase())];formImg=e.image||null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];document.getElementById('mName').value=e.name;document.getElementById('mPl').value=e.players||'';document.getElementById('mDesc').value=e.desc||'';document.getElementById('mDif').value=e.difficulty||'';if(document.getElementById('mDur'))document.getElementById('mDur').value=e.duration||'';loadMatIntoBuilder(e.material||'');document.getElementById('mSec').value=e.section||0;document.getElementById('mId').value=e.id;document.getElementById('mTit').textContent='Übung bearbeiten';renderIZ();renderMTags();renderAgePicker('mAgePick',e.ageGroups||[],{sport:e.sport});openMod('exMod');
+// Wert einer Auswahlliste behalten, auch wenn er nicht in der Standardliste steht (sonst würde Speichern ihn leeren)
+function _keepSelVal(id,val){
+  const s=document.getElementById(id); if(!s) return;
+  s.querySelectorAll('option[data-extra]').forEach(o=>o.remove());
+  if(val==null||val==='') return;
+  const v=String(val);
+  if(!Array.from(s.options).some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=(id==='mDur')?v+' min':v;o.dataset.extra='1';s.appendChild(o);}
+  s.value=v;
+}
+function editEx(id){if(!IS_ADMIN)return;const e=exercises.find(x=>x.id===id);if(!e)return;editingId=e.id;formTags=[...(e.tags||[]).map(t=>t.toUpperCase())];formImg=e.image||null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];document.getElementById('mName').value=e.name;document.getElementById('mPl').value=e.players||'';document.getElementById('mDesc').value=e.desc||'';document.getElementById('mDif').value=e.difficulty||'';if(document.getElementById('mDur'))document.getElementById('mDur').value=e.duration||'';_keepSelVal('mDur',e.duration);_keepSelVal('mDif',e.difficulty);loadMatIntoBuilder(e.material||'');document.getElementById('mSec').value=e.section||0;document.getElementById('mId').value=e.id;document.getElementById('mTit').textContent='Übung bearbeiten';renderIZ();renderMTags();renderAgePicker('mAgePick',e.ageGroups||[],{sport:e.sport});openMod('exMod');
   // Feldtyp der Übung einstellen (sonst bleibt das Editor-Dropdown auf dem Wert der letzten Übung)
-  {const _ft=document.getElementById('fieldType');if(_ft){_ft.value=e.fieldType||'small';_editFtOrig=e.fieldType||'';_editFtSet=_ft.value;if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();}}
+  {const _ft=document.getElementById('fieldType');if(_ft){_ft.value=e.fieldType||'small';_editFtOrig=e.fieldType||'';window._ftKeep=e.fieldType||'';if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();if(e.fieldType&&_ft.value!==e.fieldType)_ft.value=e.fieldType;_editFtSet=_ft.value;}}
   // Restore canvas objects if saved
   if(e.canvasObjects&&e.canvasObjects.length){
     canvasObjects=JSON.parse(JSON.stringify(e.canvasObjects)); // sofort laden (kein Wettlauf mit dem Speichern)
@@ -603,8 +612,9 @@ async function saveEx(){
   if(_savingEx) return;
   const name=document.getElementById('mName').value.trim();if(!name){showToast('Bitte Name eingeben','err');return;}
   const si=parseInt(document.getElementById('mSec').value);
-  // Auto-export canvas diagram as PNG if canvas has objects (always overrides old image)
-  if(canvasObjects.length>0){
+  // Zeichnung als Bild neu erzeugen – bei einer bestehenden Übung nur, wenn die Zeichnung oder die Feldart wirklich geändert wurde (sonst bleibt das gespeicherte Bild unberührt)
+  const _pe0=editingId?exercises.find(e=>e.id===editingId):null;
+  if(canvasObjects.length>0&&(!_pe0||JSON.stringify(canvasObjects)!==JSON.stringify(_pe0.canvasObjects||[])||(document.getElementById('fieldType')?.value||'')!==_editFtSet)){
     const c=document.getElementById('feldCanvas');
     if(c) formImg=c.toDataURL('image/png');
   }
@@ -640,13 +650,23 @@ async function saveEx(){
   if(editingId&&_supabase&&apiOnline){
     let img=ex.image||null;
     if(img&&img.startsWith('data:')){const up=await uploadImageToStorage(img);if(up){img=up;ex.image=up;}}
-    _supabase.from('exercises').update({
-      name:ex.name,players:ex.players,material:ex.material,section:ex.section,
-      difficulty:ex.difficulty,duration:ex.duration,description:ex.desc,tags:ex.tags,
-      image:img,canvas_objects:_cvJoin(ex.canvasObjects||[],ex.canvasSize),
-      ...(ex.fieldType?{field_type:ex.fieldType}:{}),
-      ...((_prevAges.length||ex.ageGroups.length)?{age_groups:ex.ageGroups.length?ex.ageGroups:null}:{})
-    }).eq('id',editingId).then(({error})=>{
+    // Nur Felder schicken, die sich wirklich geändert haben – alles andere bleibt in der Datenbank unberührt
+    const _same=(a,b)=>JSON.stringify(a==null||a===''?null:a)===JSON.stringify(b==null||b===''?null:b);
+    const _pl={};
+    if(!_same(ex.name,_prevEx.name)) _pl.name=ex.name;
+    if(!_same(ex.players,_prevEx.players)) _pl.players=ex.players;
+    if(!_same(ex.material,_prevEx.material)) _pl.material=ex.material;
+    if(!_same(ex.section,_prevEx.section)) _pl.section=ex.section;
+    if(!_same(ex.difficulty,_prevEx.difficulty)) _pl.difficulty=ex.difficulty;
+    if(!_same(ex.duration,_prevEx.duration)) _pl.duration=ex.duration;
+    if(!_same(ex.desc,_prevEx.desc)) _pl.description=ex.desc;
+    if(!_same(ex.tags,_prevEx.tags)) _pl.tags=ex.tags;
+    if(!_same(img,_prevEx.image||null)) _pl.image=img;
+    if(!_same(ex.canvasObjects||[],_prevEx.canvasObjects||[])||!_same(ex.canvasSize,_prevEx.canvasSize)) _pl.canvas_objects=_cvJoin(ex.canvasObjects||[],ex.canvasSize);
+    if(ex.fieldType&&!_same(ex.fieldType,_prevEx.fieldType)) _pl.field_type=ex.fieldType;
+    if(!_same(ex.ageGroups,_prevEx.ageGroups||[])&&(_prevAges.length||ex.ageGroups.length)) _pl.age_groups=ex.ageGroups.length?ex.ageGroups:null;
+    if(!Object.keys(_pl).length) return;
+    _supabase.from('exercises').update(_pl).eq('id',editingId).then(({error})=>{
       if(error)showToast('Speichern fehlgeschlagen – bitte neu versuchen','err');
     });
   } else if(editingId){
@@ -759,9 +779,11 @@ function openCatalogFieldEdit(id){
     canvasObjects=[];
   }
   const ftSel=document.getElementById('fieldType');
+  window._ftKeep=e.fieldType||'';
   if(ftSel) ftSel.value=e.fieldType||'small';
   playerCounters={}; undoStack=[]; selectedObjIdx=null; selectedIndices=[];
   openFieldOverlay('catalog-edit');
+  window._catEditFtSet=ftSel?ftSel.value:'';
 }
 
 
