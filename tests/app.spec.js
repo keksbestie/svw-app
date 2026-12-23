@@ -1140,6 +1140,27 @@ test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst sta
   expect(errors).toEqual([]);
 });
 
+test('Katalog-Vorschau: normale Hochformat-Felder füllen die Karte, nur sehr hohe Bilder werden eingepasst', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').fillRect(0, 0, w, h); return c.toDataURL('image/png'); };
+    const box = document.createElement('div'); box.className = 'cimg'; document.body.appendChild(box);
+    const out = {};
+    for (const [k, w, h] of [['feld', 400, 500], ['hoch', 360, 800]]) {
+      const im = document.createElement('img'); box.appendChild(im);
+      await new Promise(res => { im.onload = res; im.src = mk(w, h); });
+      await new Promise(x => setTimeout(x, 50));
+      out[k] = getComputedStyle(im).objectFit;
+      im.remove();
+    }
+    box.remove();
+    return out;
+  });
+  expect(r.feld).toBe('cover');
+  expect(r.hoch).toBe('contain');
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
