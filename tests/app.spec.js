@@ -1881,3 +1881,18 @@ test('Startseite: Sportart-Bälle ohne Kachel in zwei Reihen, alle sichtbar und 
   expect(errors).toEqual([]);
 });
 
+test('Startseite: Tribüne zeigt alle Vereinslogos (auch den eigenen), auf der Sportart-Seite schwebt das eigene unter dem Ball', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const logos = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+    currentClub = { id: 'b' };
+    window.currentSport = null; const start = _tribuneLogos(logos).map(c => c.id);
+    window.currentSport = { id: 'fussball' }; const sport = _tribuneLogos(logos).map(c => c.id);
+    window.currentSport = null; currentClub = null;
+    return { start, sport };
+  });
+  expect(r.start).toEqual(['a', 'b', 'c']);
+  expect(r.sport).toEqual(['a', 'c']);
+  expect(errors).toEqual([]);
+});
+
