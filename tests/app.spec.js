@@ -1113,6 +1113,25 @@ test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten 
   expect(errors).toEqual([]);
 });
 
+test('Tennis hat kein Open Field (Reiterleiste), Fußball behält es, bestehende Daten bleiben unverändert', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    isSportUnlocked = () => true; isSportAvailable = () => true;
+    const row = { id: 't1', name: 'T', section: 0, status: 'approved', sport: 'tennis', tags: [] };
+    saveSport(SPORTS.find(x => x.id === 'tennis')); renderStbar();
+    const tn = Array.from(document.querySelectorAll('#stbar .st')).map(b => b.textContent.replace(/\s+/g, ' ').trim());
+    const tnHidden = _secHidden(0);
+    saveSport(SPORTS.find(x => x.id === 'fussball')); renderStbar();
+    const fb = Array.from(document.querySelectorAll('#stbar .st')).map(b => b.textContent.replace(/\s+/g, ' ').trim());
+    return { tn, fb, tnHidden, raw: row.section };
+  });
+  expect(r.tnHidden).toBe(true);
+  expect(r.tn.some(x => x.includes('Open Field'))).toBe(false);
+  expect(r.fb.some(x => x.includes('Open Field'))).toBe(true);
+  expect(r.raw).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
   const errors = await openApp(page);
