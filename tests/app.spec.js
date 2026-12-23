@@ -1792,6 +1792,9 @@ test('Basketball: eigene Feldarten (Halle ganz/halb, 3x3 ein Feld), kein Open Fi
   expect(ratio('bb-full')).toBeCloseTo(28 / 15, 1);
   expect(ratio('bb-half')).toBeCloseTo(15 / 14, 1);
   expect(ratio('bb3-full')).toBeCloseTo(15 / 11, 1);
+  // 15 m sind bei Halbfeld und 3x3 gleich breit dargestellt (gleicher Maßstab), 3x3 ist nur flacher
+  expect(Math.abs(r.sizes['bb-half'][0] - r.sizes['bb3-full'][0])).toBeLessThanOrEqual(2);
+  expect(r.sizes['bb3-full'][1]).toBeLessThan(r.sizes['bb-half'][1]);
   expect(r.tnOpts).toEqual(['tn-full', 'tn-half', 'tn-service']);
   expect(errors).toEqual([]);
 });
@@ -1836,5 +1839,26 @@ test('Handball: eigene Sportart ohne Open Field, nur Handball-Feldarten, richtig
   expect(r.players).toBe(7); expect(r.keeper).toBe(1);
   expect(r.hbList).toEqual(['h1']);
   expect(r.fbList).toEqual(['f1']);
+  expect(errors).toEqual([]);
+});
+
+test('Basketball: 3D-Ball der Animation hat dieselben Nähte wie das Symbol (kein Designwechsel)', async ({ page }) => {
+  const errors = await openApp(page);
+  const diff = await page.evaluate(async () => {
+    const tex = _ballTexture('basketball');
+    await new Promise(r => { const t = setInterval(() => { if ((tex.ready && tex.icon) || tex.failed) { clearInterval(t); r(); } }, 100); });
+    const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+    _drawBallSphere(c.getContext('2d'), tex, _BALL_FIT.basketball, 0, 255, N, 0, 0);
+    const a = c.getContext('2d').getImageData(0, 0, N, N).data;
+    let bad = 0, tot = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const dx = x - N / 2, dy = y - N / 2; if (Math.hypot(dx, dy) > N * .4) continue;
+      const sx = Math.round((x / N) * 256), sy = Math.round((y / N) * 256);
+      const sph = a[(y * N + x) * 4 + 3] > 128, ico = tex.icon[Math.min(255, sy) * 256 + Math.min(255, sx)] > 128;
+      tot++; if (sph !== ico) bad++;
+    }
+    return bad / tot;
+  });
+  expect(diff).toBeLessThan(0.08);
   expect(errors).toEqual([]);
 });
