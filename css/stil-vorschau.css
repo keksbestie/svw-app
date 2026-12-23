@@ -557,3 +557,15 @@ html[data-mix]:not([data-theme="light"]) .card:hover,html[data-mix]:not([data-th
 /* 5b  Alle weiteren Suchfelder: Lichtring um das Feld, sobald man hineintippt */
 html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{border:1.5px solid transparent!important;outline:none;background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,conic-gradient(from var(--ga),rgba(61,214,198,.12) 0 52%,#3dd6c6,#2fd08f,rgba(61,214,198,.12) 95%) border-box!important;animation:ideeRing 3.2s linear infinite}
 @media (prefers-reduced-motion:reduce){html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{animation:none!important}}
+
+/* Startseite: Sportarten als freie Bälle mit Namen (ohne Kachel), auf den Stadionlinien des Hintergrunds (Positionen setzt js/sport-baelle.js) */
+html[data-mix] .home-sport-grid.sb-on{display:block;position:relative;max-width:none;width:100%;padding:0;margin:0 auto 56px;height:var(--sb-h,420px)}
+html[data-mix] .home-sport-grid.sb-on .home-sport-card,
+html[data-mix][data-theme="light"] .home-sport-grid.sb-on .home-sport-card,
+html[data-stil="nacht"][data-mix] .home-sport-grid.sb-on .home-sport-card,
+html[data-stil="nacht"][data-mix][data-theme="light"] .home-sport-grid.sb-on .home-sport-card{position:absolute;grid-column:auto;width:var(--sb-w,170px);margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;translate:-50% -100%;transition:translate .25s ease,opacity .3s ease;gap:10px}
+html[data-mix] .home-sport-grid.sb-on .home-sport-card:hover{translate:-50% calc(-100% - 6px);background:none;box-shadow:none}
+html[data-mix] .home-sport-grid.sb-on .home-sport-card::before{display:none}
+html[data-mix] .home-sport-grid.sb-on .home-sport-img{width:var(--sb-ball,84px);height:var(--sb-ball,84px)}
+html[data-mix] .home-sport-grid.sb-on .home-sport-label{font-size:var(--sb-font,13px);letter-spacing:.22em;white-space:nowrap}
+html[data-mix] .home-sport-grid.sb-on .home-sport-soon{display:none!important}

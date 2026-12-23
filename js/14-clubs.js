@@ -13,6 +13,12 @@ let _bgLogos = [];
 let _bgInterval = null;
 
 // sportId: null = alle Vereine, string = nur Vereine mit dieser Sportart
+// Logos auf der Tribüne: Auf der Startseite (keine Sportart gewählt) sitzen alle Vereine. Auf der Sportart-Seite schwebt das eigene Vereinslogo unter dem Ball, deshalb fehlt es dort auf der Tribüne.
+function _tribuneLogos(logos) {
+  const own = window.currentSport && typeof currentClub !== 'undefined' && currentClub ? currentClub.id : null;
+  return logos.filter(c => !(own && c.id === own));
+}
+
 async function initClubLogoBg(sportId) {
   if (window.innerWidth < 768) return;
   const wrap = document.getElementById('clubLogoBg');
@@ -30,7 +36,7 @@ async function initClubLogoBg(sportId) {
     logos = logos.filter(c => (c.sports || []).includes(sportId));
   }
 
-  if (document.documentElement.hasAttribute('data-mix') && window.renderTribune) { window.renderTribune(wrap, logos.filter(c => !(currentClub && c.id === currentClub.id))); return; }
+  if (document.documentElement.hasAttribute('data-mix') && window.renderTribune) { window.renderTribune(wrap, _tribuneLogos(logos)); return; }
   if (!logos.length) return;
   const W = window.innerWidth;
   const H = window.innerHeight;
