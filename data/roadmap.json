@@ -4,22 +4,17 @@
   {
    "status": "now",
    "title": "Automatische Übersetzung der Übungen",
-   "text": "Übungen und Tags erscheinen automatisch auf Englisch, Spanisch, Französisch und Türkisch."
+   "text": "Übungen und Tags werden automatisch übersetzt, die Oberfläche gibt es schon auf Englisch, Spanisch, Französisch und Türkisch."
   },
   {
    "status": "now",
-   "title": "Spielerkarte überarbeiten",
-   "text": ""
-  },
-  {
-   "status": "next",
-   "title": "Zu- und Absage für Spieler",
-   "text": "Spieler sagen für Training und Spiel selbst zu oder ab. Trainer sehen sofort, wer kommt."
+   "title": "Neue Sportarten: Handball und Basketball",
+   "text": "Handball und Basketball kommen als weitere Sportarten dazu."
   },
   {
    "status": "next",
    "title": "Bereich für Spieler",
-   "text": "Spieler bekommen eigene Ansichten: Termine, Kader und Zu-/Absage."
+   "text": "Spieler bekommen einen eigenen Zugang mit Terminen, Kader und Zu-/Absage."
   },
   {
    "status": "later",
