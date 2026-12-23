@@ -1862,3 +1862,22 @@ test('Basketball: 3D-Ball der Animation hat dieselben Nähte wie das Symbol (kei
   expect(diff).toBeLessThan(0.08);
   expect(errors).toEqual([]);
 });
+
+test('Startseite: Sportart-Bälle ohne Kachel in zwei Reihen, alle sichtbar und ohne Überlappung', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    currentUser = { id: 'test-user' }; IS_ADMIN = true; saveSport(null); window.currentSport = null; renderHomeSportState(); window.layoutSportBalls();
+    const g = document.getElementById('homeSportGrid'), cs = [...g.querySelectorAll('.home-sport-card')].map(c => { const i = c.querySelector('.home-sport-img').getBoundingClientRect(), l = c.querySelector('.home-sport-label').getBoundingClientRect(); return { left: Math.min(i.left, l.left), right: Math.max(i.right, l.right), top: i.top, bottom: l.bottom }; });
+    const bg = getComputedStyle(g.querySelector('.home-sport-card')).backgroundColor, bd = getComputedStyle(g.querySelector('.home-sport-card')).borderTopWidth;
+    let overlap = false; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const a = cs[i], b = cs[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true; }
+    return { on: g.classList.contains('sb-on'), n: cs.length, rows: new Set(cs.map(c => Math.round(c.bottom / 20))).size, inView: cs.every(c => c.left >= 0 && c.right <= innerWidth), overlap, bg, bd, gridBottom: g.getBoundingClientRect().bottom };
+  });
+  expect(r.on).toBe(true);
+  expect(r.n).toBeGreaterThanOrEqual(5);
+  expect(r.rows).toBeGreaterThanOrEqual(2);
+  expect(r.inView).toBe(true);
+  expect(r.overlap).toBe(false);
+  expect(r.bd).toBe('0px');
+  expect(errors).toEqual([]);
+});
+
