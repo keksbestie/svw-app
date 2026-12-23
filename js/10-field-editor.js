@@ -527,7 +527,7 @@ function _updateFieldTypeOptions(){
   if(gsIco) gsIco.textContent=ballIcon;
   // If current value is now hidden, switch to first valid option
   const cur=sel.options[sel.selectedIndex];
-  if(cur&&cur.hidden){
+  if(cur&&cur.hidden&&!(window._ftKeep&&sel.value===window._ftKeep)){ // die eigene Feldart einer bestehenden Übung nie still wechseln
     const first=Array.from(sel.options).find(o=>!o.hidden);
     if(first) sel.value=first.value;
   }
@@ -537,7 +537,7 @@ function openFieldOverlay(mode){
   _cvMode=mode||'edit';
   // Nur beim Einreichen leeren; im Bearbeiten-Fenster (✏️) und catalog-edit (🎨) sind die Objekte der Übung bereits geladen
   if(mode==='submit'){
-    canvasObjects=[]; playerCounters={}; undoStack=[]; linePhase=0; lineStart=null;
+    canvasObjects=[]; playerCounters={}; undoStack=[]; linePhase=0; lineStart=null; window._ftKeep='';
     selectedObjIdx=null; selectedIndices=[];
     // Kopie einer Katalog-Übung: Diagramm der Vorlage (bzw. zuletzt übernommene Fassung) zum Weiterzeichnen laden
     // Bereits übernommene Zeichnung (oder Vorlage einer Kopie) wieder laden, damit nichts verloren geht
@@ -2218,7 +2218,9 @@ function exportCanvas(){
       if(e){
         e.canvasObjects=[...canvasObjects];
         e.canvasSize=canvasEl?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null;
-        e.fieldType=document.getElementById('fieldType')?.value||e.fieldType||'small'; // gespeicherte Feldart und lokale Übung bleiben gleich (sonst zeichnet das Live-Bild mit dem alten Feld)
+        const _ftNow=document.getElementById('fieldType')?.value||'';
+        const _ftChanged=!!_ftNow&&_ftNow!==window._catEditFtSet; // Feldart nur ändern, wenn sie hier wirklich umgestellt wurde
+        if(_ftChanged) e.fieldType=_ftNow;
         e.image=croppedUrl;
         save();
         renderSection();
@@ -2227,7 +2229,7 @@ function exportCanvas(){
           uploadImageToStorage(croppedUrl).then(url=>{
             const imgUrl=url||croppedUrl;
             e.image=imgUrl;
-            _supabase.from('exercises').update({image:imgUrl,canvas_objects:_cvJoin(canvasObjects,e.canvasSize),field_type:document.getElementById('fieldType')?.value||'small'}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
+            _supabase.from('exercises').update({image:imgUrl,canvas_objects:_cvJoin(canvasObjects,e.canvasSize),...(_ftChanged?{field_type:_ftNow}:{})}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
             renderSection();
           });
         }

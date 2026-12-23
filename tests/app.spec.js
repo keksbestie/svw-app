@@ -1140,6 +1140,58 @@ test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst sta
   expect(errors).toEqual([]);
 });
 
+test('Schutz: Bearbeiten ändert nur das Geänderte (Belastungszeit, Intensität, Feldart, Bild bleiben unberührt)', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    IS_ADMIN = true; apiOnline = true;
+    const sent = [];
+    _supabase = { from: () => ({ update: p => { sent.push(JSON.parse(JSON.stringify(p))); return { eq: () => ({ then: cb => cb({ error: null }) }) }; } }) };
+    const objs = [{ type: 'player', x: 40, y: 40, label: '1', color: '#fff' }, { type: 'player', x: 860, y: 560, label: '2', color: '#fff' }];
+    const rows = [
+      { id: 'a1', name: 'A', section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/img0.png', duration: 18, difficulty: 'Hoch', description: 'x', players: '6', canvas_objects: _cvJoin(objs, { w: 900, h: 600 }), field_type: 'full' },
+      { id: 'a2', name: 'B', section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/img1.png', duration: 7, difficulty: 'Mittel', description: 'x', players: '6', canvas_objects: [], field_type: null }
+    ];
+    exercises = rows.map(mapExercise);
+    const out = {};
+    for (const id of ['a1', 'a2']) {
+      sent.length = 0;
+      editEx(id);
+      document.getElementById('mName').value = 'Neu ' + id; // nur der Name wird geändert
+      await saveEx();
+      await new Promise(x => setTimeout(x, 200));
+      out[id] = { sent: JSON.parse(JSON.stringify(sent)), dur: exercises.find(e => e.id === id).duration, ft: exercises.find(e => e.id === id).fieldType, img: exercises.find(e => e.id === id).image };
+    }
+    return out;
+  });
+  expect(r.a1.sent).toEqual([{ name: 'Neu a1' }]);
+  expect(r.a1.dur).toBe(18); expect(r.a1.ft).toBe('full'); expect(r.a1.img).toBe('icons/img0.png');
+  expect(r.a2.sent).toEqual([{ name: 'Neu a2' }]);
+  expect(r.a2.dur).toBe(7); expect(r.a2.ft).toBe('');
+  expect(errors).toEqual([]);
+});
+
+test('Katalog-Vorschau: normale Hochformat-Felder füllen die Karte, nur sehr hohe Bilder werden eingepasst', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').fillRect(0, 0, w, h); return c.toDataURL('image/png'); };
+    const box = document.createElement('div'); box.className = 'cimg'; document.body.appendChild(box);
+    const out = {};
+    for (const [k, w, h] of [['feld', 400, 500], ['hoch', 360, 800]]) {
+      const im = document.createElement('img'); box.appendChild(im);
+      await new Promise(res => { im.onload = res; im.src = mk(w, h); });
+      await new Promise(x => setTimeout(x, 50));
+      out[k] = getComputedStyle(im).objectFit;
+      im.remove();
+    }
+    box.remove();
+    return out;
+  });
+  expect(r.feld).toBe('cover');
+  expect(r.hoch).toBe('contain');
+  expect(errors).toEqual([]);
+});
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
