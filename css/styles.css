@@ -1631,6 +1631,13 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
   .gs-wrap .gs-in { min-width: 0; width: 100%; padding-right: 6px; }
   .gs-wrap .gs-in::placeholder { color: transparent; }
   header #authBtn { padding: 7px 10px !important; }
+  /* Suchfeld aufgeklappt: füllt die ganze Kopfzeile, Tippen und Trefferliste gut lesbar */
+  .gs-wrap.gs-open { position: fixed; top: 0; left: 0; right: 0; max-width: none; margin: 0; height: 56px; display: flex; align-items: center; background: var(--surface); border-bottom: 1px solid var(--border); z-index: 600; box-sizing: border-box; }
+  .gs-wrap.gs-open .gs-in { width: calc(100% - 20px); margin: 0 10px; padding-left: 34px; padding-right: 30px; height: 40px; }
+  .gs-wrap.gs-open .gs-in::placeholder { color: var(--text-3); }
+  .gs-wrap.gs-open .gs-ico { left: 22px; }
+  .gs-wrap.gs-open .gs-x { right: 22px; }
+  .gs-wrap.gs-open .gs-res { top: 100%; left: 0; right: 0; border-radius: 0 0 12px 12px; max-height: calc(100vh - 140px); }
 }
 
 /* ── Handy im Querformat (niedrige Bildschirme): weniger Kopf- und Navigationshöhe, mehr Platz für den Inhalt ── */
@@ -1680,3 +1687,12 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
 .cal-day.cal-sem { --cb-top: linear-gradient(#8e63d9, #8e63d9); }
 .cal-day.cal-semfrei { --cb-top: linear-gradient(rgba(142,99,217,.45), rgba(142,99,217,.45)); }
 .cal-day.cal-fer { --cb-bot: linear-gradient(#4f8fe0, #4f8fe0); }
+
+/* Bedienung am Handy: größere Tippflächen, nichts abgeschnitten, Titel nicht von den Knöpfen verdeckt */
+footer button { padding: 10px 6px !important; min-height: 36px; }
+#page-angebote .offer-btn { white-space: normal; text-align: center; line-height: 1.3; }
+@media (max-width: 600px) {
+  header #langBtn, header #themeBtn, header .cfg-btn, header #cfgBtn, header #authBtn,
+  .home-topbar button, .home-topbar .lang-btn { min-height: 40px; min-width: 40px; }
+  .plan-hdr .plan-in { flex: 1 1 100%; min-width: 0; font-size: 20px; }
+}

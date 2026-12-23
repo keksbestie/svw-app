@@ -1113,6 +1113,31 @@ test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten 
   expect(errors).toEqual([]);
 });
 
+test('Handy: Suchfeld klappt breit auf, Startseiten-Titel liegt unter den Knöpfen, Fußzeilen-Links gut tippbar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); await new Promise(x => setTimeout(x, 300));
+    const inp = document.getElementById('gsIn');
+    const w0 = inp.getBoundingClientRect().width;
+    inp.focus(); await new Promise(x => setTimeout(x, 300));
+    const w1 = inp.getBoundingClientRect().width;
+    const open = document.querySelector('.gs-wrap').classList.contains('gs-open');
+    inp.blur(); await new Promise(x => setTimeout(x, 500));
+    const closed = !document.querySelector('.gs-wrap').classList.contains('gs-open');
+    goPage('home'); await new Promise(x => setTimeout(x, 500));
+    const bar = Math.max(...Array.from(document.querySelectorAll('#homeTopbar button')).map(b => b.getBoundingClientRect().bottom));
+    const title = document.querySelector('.home-hero-title').getBoundingClientRect().top;
+    const fb = Array.from(document.querySelectorAll('footer button')).filter(b => b.getBoundingClientRect().height > 0).map(b => b.getBoundingClientRect().height);
+    return { w0, w1, open, closed, bar, title, minFb: Math.min(...fb) };
+  });
+  expect(r.w0).toBeLessThan(80); expect(r.w1).toBeGreaterThan(250);
+  expect(r.open).toBe(true); expect(r.closed).toBe(true);
+  expect(r.title).toBeGreaterThanOrEqual(r.bar);
+  expect(r.minFb).toBeGreaterThanOrEqual(34);
+  expect(errors).toEqual([]);
+});
+
 test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
   const errors = await openApp(page);
