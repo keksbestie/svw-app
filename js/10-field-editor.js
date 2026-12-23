@@ -527,7 +527,7 @@ function _updateFieldTypeOptions(){
   if(gsIco) gsIco.textContent=ballIcon;
   // If current value is now hidden, switch to first valid option
   const cur=sel.options[sel.selectedIndex];
-  if(cur&&cur.hidden){
+  if(cur&&cur.hidden&&!(window._ftKeep&&sel.value===window._ftKeep)){ // die eigene Feldart einer bestehenden Übung nie still wechseln
     const first=Array.from(sel.options).find(o=>!o.hidden);
     if(first) sel.value=first.value;
   }
@@ -537,7 +537,7 @@ function openFieldOverlay(mode){
   _cvMode=mode||'edit';
   // Nur beim Einreichen leeren; im Bearbeiten-Fenster (✏️) und catalog-edit (🎨) sind die Objekte der Übung bereits geladen
   if(mode==='submit'){
-    canvasObjects=[]; playerCounters={}; undoStack=[]; linePhase=0; lineStart=null;
+    canvasObjects=[]; playerCounters={}; undoStack=[]; linePhase=0; lineStart=null; window._ftKeep='';
     selectedObjIdx=null; selectedIndices=[];
     // Kopie einer Katalog-Übung: Diagramm der Vorlage (bzw. zuletzt übernommene Fassung) zum Weiterzeichnen laden
     // Bereits übernommene Zeichnung (oder Vorlage einer Kopie) wieder laden, damit nichts verloren geht
@@ -1019,15 +1019,10 @@ function drawField(){
     ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
   } else if(ft==='vb-full'||ft==='vb-half'){
     ctx.fillStyle='#1e3f6e'; ctx.fillRect(0,0,W,H);
-  } else if(ft==='bb-full'||ft==='bb-half'||ft==='bb-neutral'){
-    // Hallenboden dezent in mattem Ziegelrot, Linien weiß
+  } else if(_isBbFt(ft)){
+    // Hallenboden: Standard hellgrau mit dunklen Linien (Varianten in BB_FLOORS)
     const bgGrad=ctx.createLinearGradient(0,0,0,H);
-    bgGrad.addColorStop(0,'#6c3a37'); bgGrad.addColorStop(.5,'#764340'); bgGrad.addColorStop(1,'#6c3a37');
-    ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
-  } else if(ft==='bb3-full'){
-    // 3x3: Spielfläche in Blau
-    const bgGrad=ctx.createLinearGradient(0,0,0,H);
-    bgGrad.addColorStop(0,'#27506f'); bgGrad.addColorStop(.5,'#2d5b7d'); bgGrad.addColorStop(1,'#27506f');
+    {const b=_bbPal().bg; bgGrad.addColorStop(0,b[0]); bgGrad.addColorStop(.5,b[1]); bgGrad.addColorStop(1,b[2]);}
     ctx.fillStyle=bgGrad; ctx.fillRect(0,0,W,H);
   } else if(ft==='tn-full'||ft==='tn-half'||ft==='tn-service'){
     // Hard court blue
@@ -1365,10 +1360,18 @@ const BB_DIMS={'bb-full':[28,15],'bb-half':[15,14],'bb3-full':[15,11],'bb-neutra
 // Halbfeld und 3x3 liegen quer (Grundlinie unten, Korb unten in der Mitte) – mehr Platz auf dem Bildschirm
 function _bbRot(ft){return ft==='bb-half'||ft==='bb3-full';}
 const BB_BASKET=1.575;
+// Hallenboden-Varianten: bg = Verlauf (oben/mitte/unten), line = Linienfarbe, tint = Farbe der Zone
+const BB_FLOORS={dark:{bg:['#6c3a37','#764340','#6c3a37'],line:'rgba(255,255,255,.95)',tint:'rgba(255,255,255,.10)'},
+  grau:{bg:['#c3c8cc','#cfd4d8','#c3c8cc'],line:'rgba(30,42,50,.92)',tint:'rgba(30,42,50,.08)'},
+  hellblau:{bg:['#b7d2e6','#c4dcee','#b7d2e6'],line:'rgba(255,255,255,.98)',tint:'rgba(30,80,130,.12)'}};
+var _bbFloor='grau'; // Standard: heller grauer Hallenboden mit dunklen Linien
+function _bbPal(){return BB_FLOORS[_bbFloor]||BB_FLOORS.dark;}
 function _isBbFt(ft){return ft==='bb-full'||ft==='bb-half'||ft==='bb3-full'||ft==='bb-neutral';}
 function _bbRect(ft,W,H,p){
   const [wm,hm]=BB_DIMS[ft];
-  const s=Math.min((W-p*2)/wm,(H-p*2)/hm), fw=wm*s, fh=hm*s;
+  // Halbfeld (15×14 m) und 3x3 (15×11 m) teilen sich denselben Maßstab: 15 m sind überall gleich breit, das 3x3-Feld ist nur flacher
+  const rm=_bbRot(ft)?[15,14]:[wm,hm];
+  const s=Math.min((W-p*2)/rm[0],(H-p*2)/rm[1]), fw=wm*s, fh=hm*s;
   return {ox:(W-fw)/2,oy:(H-fh)/2,fw,fh,s,wm,hm};
 }
 // Eine Spielfeldhälfte mit dem Korb links (ox,oy = linke obere Ecke, s = Pixel je Meter, hm = Breite des Feldes in m)
@@ -1376,7 +1379,7 @@ function _bbHalfLines(ox,oy,s,wd,cy,three){
   const X=m=>ox+m*s, Y=m=>oy+m*s, bx=BB_BASKET, kw=three?4.85:4.9;
   ctx.save();
   // Zone (Painted Area) leicht getönt
-  ctx.fillStyle='rgba(255,255,255,.10)'; ctx.fillRect(X(0),Y(cy-kw/2),5.8*s,kw*s);
+  ctx.fillStyle=_bbPal().tint; ctx.fillRect(X(0),Y(cy-kw/2),5.8*s,kw*s);
   ctx.strokeRect(X(0),Y(cy-kw/2),5.8*s,kw*s);
   if(!three){
     // Freiwurfkreis: durchgezogene Hälfte zum Spielfeld, gestrichelte Hälfte in der Zone
@@ -1398,7 +1401,7 @@ function _bbHalfLines(ox,oy,s,wd,cy,three){
 function drawBasketball(ft,W,H,p){
   const {ox,oy,fw,fh,s,wm,hm}=_bbRect(ft,W,H,p);
   const three=ft==='bb3-full', wd=hm, cy=hm/2;
-  ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.lineWidth=2.4; ctx.setLineDash([]);
+  ctx.strokeStyle=_bbPal().line; ctx.lineWidth=2.4; ctx.setLineDash([]);
   ctx.save(); ctx.beginPath(); ctx.rect(ox-1,oy-1,fw+2,fh+2); ctx.clip();
   if(ft==='bb-full'){
     sr(ox,oy,fw,fh); sl(ox+fw/2,oy,ox+fw/2,oy+fh); sc(ox+fw/2,oy+fh/2,1.8*s);
@@ -1422,7 +1425,7 @@ function drawBasketball(ft,W,H,p){
     ctx.restore();
   }
   ctx.restore();
-  ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
+  ctx.fillStyle=_bbFloor==='dark'?'rgba(255,255,255,.5)':'rgba(30,42,50,.6)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
   const lbl={'bb-full':'BASKETBALL  28m × 15m','bb-half':'HALBFELD  15m × 14m','bb-neutral':'NEUTRAL  28m × 15m','bb3-full':'3x3  15m × 11m'}[ft];
   ctx.fillText(lbl,W/2,oy-4);
@@ -2215,7 +2218,9 @@ function exportCanvas(){
       if(e){
         e.canvasObjects=[...canvasObjects];
         e.canvasSize=canvasEl?{w:canvasEl.offsetWidth,h:canvasEl.offsetHeight}:null;
-        e.fieldType=document.getElementById('fieldType')?.value||e.fieldType||'small'; // gespeicherte Feldart und lokale Übung bleiben gleich (sonst zeichnet das Live-Bild mit dem alten Feld)
+        const _ftNow=document.getElementById('fieldType')?.value||'';
+        const _ftChanged=!!_ftNow&&_ftNow!==window._catEditFtSet; // Feldart nur ändern, wenn sie hier wirklich umgestellt wurde
+        if(_ftChanged) e.fieldType=_ftNow;
         e.image=croppedUrl;
         save();
         renderSection();
@@ -2224,7 +2229,7 @@ function exportCanvas(){
           uploadImageToStorage(croppedUrl).then(url=>{
             const imgUrl=url||croppedUrl;
             e.image=imgUrl;
-            _supabase.from('exercises').update({image:imgUrl,canvas_objects:_cvJoin(canvasObjects,e.canvasSize),field_type:document.getElementById('fieldType')?.value||'small'}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
+            _supabase.from('exercises').update({image:imgUrl,canvas_objects:_cvJoin(canvasObjects,e.canvasSize),...(_ftChanged?{field_type:_ftNow}:{})}).eq('id',_catalogEditExId).then(({error})=>{ if(error) showToast('Felddiagramm konnte nicht gespeichert werden – bitte erneut versuchen','err'); });
             renderSection();
           });
         }

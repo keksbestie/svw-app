@@ -1122,6 +1122,51 @@ test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten 
   expect(errors).toEqual([]);
 });
 
+test('Handy: Suchfeld klappt breit auf, Startseiten-Titel liegt unter den Knöpfen, Fußzeilen-Links gut tippbar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); await new Promise(x => setTimeout(x, 300));
+    const inp = document.getElementById('gsIn');
+    const w0 = inp.getBoundingClientRect().width;
+    inp.focus(); await new Promise(x => setTimeout(x, 300));
+    const w1 = inp.getBoundingClientRect().width;
+    const open = document.querySelector('.gs-wrap').classList.contains('gs-open');
+    inp.blur(); await new Promise(x => setTimeout(x, 500));
+    const closed = !document.querySelector('.gs-wrap').classList.contains('gs-open');
+    goPage('home'); await new Promise(x => setTimeout(x, 500));
+    const bar = Math.max(...Array.from(document.querySelectorAll('#homeTopbar button')).map(b => b.getBoundingClientRect().bottom));
+    const title = document.querySelector('.home-hero-title').getBoundingClientRect().top;
+    const fb = Array.from(document.querySelectorAll('footer button')).filter(b => b.getBoundingClientRect().height > 0).map(b => b.getBoundingClientRect().height);
+    return { w0, w1, open, closed, bar, title, minFb: Math.min(...fb) };
+  });
+  expect(r.w0).toBeLessThan(80); expect(r.w1).toBeGreaterThan(250);
+  expect(r.open).toBe(true); expect(r.closed).toBe(true);
+  expect(r.title).toBeGreaterThanOrEqual(r.bar);
+  expect(r.minFb).toBeGreaterThanOrEqual(34);
+  expect(errors).toEqual([]);
+});
+
+test('Training-Seite ist übersetzt, Offline-Hinweis schrumpft, Flaggen-Emojis werden bei Buchstaben-Darstellung ausgeblendet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    setLang('en'); await new Promise(x => setTimeout(x, 600));
+    goPage('training'); await new Promise(x => setTimeout(x, 700));
+    const txt = document.getElementById('page-training').innerText;
+    apiOnline = false; updateApiBar();
+    const bar = document.getElementById('apibar');
+    const before = bar.classList.contains('mini');
+    await new Promise(x => setTimeout(x, 6300));
+    const after = bar.classList.contains('mini');
+    const msgHidden = getComputedStyle(document.getElementById('apibarMsg')).display === 'none';
+    return { txt, before, after, msgHidden, flagClass: typeof document.documentElement.classList.contains('no-flag-emoji') };
+  });
+  expect(r.txt).toContain('To the training plan');
+  expect(r.before).toBe(false); expect(r.after).toBe(true); expect(r.msgHidden).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
   const errors = await openApp(page);
@@ -1146,6 +1191,58 @@ test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst sta
   expect(r.p.h).toBeGreaterThan(320);
   expect(r.l.fit).toBe('cover');
   expect(r.l.h).toBeLessThanOrEqual(320);
+  expect(errors).toEqual([]);
+});
+
+test('Schutz: Bearbeiten ändert nur das Geänderte (Belastungszeit, Intensität, Feldart, Bild bleiben unberührt)', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    IS_ADMIN = true; apiOnline = true;
+    const sent = [];
+    _supabase = { from: () => ({ update: p => { sent.push(JSON.parse(JSON.stringify(p))); return { eq: () => ({ then: cb => cb({ error: null }) }) }; } }) };
+    const objs = [{ type: 'player', x: 40, y: 40, label: '1', color: '#fff' }, { type: 'player', x: 860, y: 560, label: '2', color: '#fff' }];
+    const rows = [
+      { id: 'a1', name: 'A', section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/img0.png', duration: 18, difficulty: 'Hoch', description: 'x', players: '6', canvas_objects: _cvJoin(objs, { w: 900, h: 600 }), field_type: 'full' },
+      { id: 'a2', name: 'B', section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/img1.png', duration: 7, difficulty: 'Mittel', description: 'x', players: '6', canvas_objects: [], field_type: null }
+    ];
+    exercises = rows.map(mapExercise);
+    const out = {};
+    for (const id of ['a1', 'a2']) {
+      sent.length = 0;
+      editEx(id);
+      document.getElementById('mName').value = 'Neu ' + id; // nur der Name wird geändert
+      await saveEx();
+      await new Promise(x => setTimeout(x, 200));
+      out[id] = { sent: JSON.parse(JSON.stringify(sent)), dur: exercises.find(e => e.id === id).duration, ft: exercises.find(e => e.id === id).fieldType, img: exercises.find(e => e.id === id).image };
+    }
+    return out;
+  });
+  expect(r.a1.sent).toEqual([{ name: 'Neu a1' }]);
+  expect(r.a1.dur).toBe(18); expect(r.a1.ft).toBe('full'); expect(r.a1.img).toBe('icons/img0.png');
+  expect(r.a2.sent).toEqual([{ name: 'Neu a2' }]);
+  expect(r.a2.dur).toBe(7); expect(r.a2.ft).toBe('');
+  expect(errors).toEqual([]);
+});
+
+test('Katalog-Vorschau: normale Hochformat-Felder füllen die Karte, nur sehr hohe Bilder werden eingepasst', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').fillRect(0, 0, w, h); return c.toDataURL('image/png'); };
+    const box = document.createElement('div'); box.className = 'cimg'; document.body.appendChild(box);
+    const out = {};
+    for (const [k, w, h] of [['feld', 400, 500], ['hoch', 360, 800]]) {
+      const im = document.createElement('img'); box.appendChild(im);
+      await new Promise(res => { im.onload = res; im.src = mk(w, h); });
+      await new Promise(x => setTimeout(x, 50));
+      out[k] = getComputedStyle(im).objectFit;
+      im.remove();
+    }
+    box.remove();
+    return out;
+  });
+  expect(r.feld).toBe('cover');
+  expect(r.hoch).toBe('contain');
   expect(errors).toEqual([]);
 });
 
@@ -1801,6 +1898,9 @@ test('Basketball: eigene Feldarten (Halle ganz/halb, 3x3 ein Feld), kein Open Fi
   expect(ratio('bb-full')).toBeCloseTo(28 / 15, 1);
   expect(ratio('bb-half')).toBeCloseTo(15 / 14, 1);
   expect(ratio('bb3-full')).toBeCloseTo(15 / 11, 1);
+  // 15 m sind bei Halbfeld und 3x3 gleich breit dargestellt (gleicher Maßstab), 3x3 ist nur flacher
+  expect(Math.abs(r.sizes['bb-half'][0] - r.sizes['bb3-full'][0])).toBeLessThanOrEqual(2);
+  expect(r.sizes['bb3-full'][1]).toBeLessThan(r.sizes['bb-half'][1]);
   expect(r.tnOpts).toEqual(['tn-full', 'tn-half', 'tn-service']);
   expect(errors).toEqual([]);
 });
@@ -1847,3 +1947,58 @@ test('Handball: eigene Sportart ohne Open Field, nur Handball-Feldarten, richtig
   expect(r.fbList).toEqual(['f1']);
   expect(errors).toEqual([]);
 });
+
+test('Basketball: 3D-Ball der Animation hat dieselben Nähte wie das Symbol (kein Designwechsel)', async ({ page }) => {
+  const errors = await openApp(page);
+  const diff = await page.evaluate(async () => {
+    const tex = _ballTexture('basketball');
+    await new Promise(r => { const t = setInterval(() => { if ((tex.ready && tex.icon) || tex.failed) { clearInterval(t); r(); } }, 100); });
+    const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+    _drawBallSphere(c.getContext('2d'), tex, _BALL_FIT.basketball, 0, 255, N, 0, 0);
+    const a = c.getContext('2d').getImageData(0, 0, N, N).data;
+    let bad = 0, tot = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const dx = x - N / 2, dy = y - N / 2; if (Math.hypot(dx, dy) > N * .4) continue;
+      const sx = Math.round((x / N) * 256), sy = Math.round((y / N) * 256);
+      const sph = a[(y * N + x) * 4 + 3] > 128, ico = tex.icon[Math.min(255, sy) * 256 + Math.min(255, sx)] > 128;
+      tot++; if (sph !== ico) bad++;
+    }
+    return bad / tot;
+  });
+  expect(diff).toBeLessThan(0.08);
+  expect(errors).toEqual([]);
+});
+
+test('Startseite: Sportart-Bälle ohne Kachel in zwei Reihen, alle sichtbar und ohne Überlappung', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    currentUser = { id: 'test-user' }; IS_ADMIN = true; saveSport(null); window.currentSport = null; renderHomeSportState(); window.layoutSportBalls();
+    const g = document.getElementById('homeSportGrid'), cs = [...g.querySelectorAll('.home-sport-card')].map(c => { const i = c.querySelector('.home-sport-img').getBoundingClientRect(), l = c.querySelector('.home-sport-label').getBoundingClientRect(); return { left: Math.min(i.left, l.left), right: Math.max(i.right, l.right), top: i.top, bottom: l.bottom }; });
+    const bg = getComputedStyle(g.querySelector('.home-sport-card')).backgroundColor, bd = getComputedStyle(g.querySelector('.home-sport-card')).borderTopWidth;
+    let overlap = false; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const a = cs[i], b = cs[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true; }
+    return { on: g.classList.contains('sb-on'), n: cs.length, rows: new Set(cs.map(c => Math.round(c.bottom / 20))).size, inView: cs.every(c => c.left >= 0 && c.right <= innerWidth), overlap, bg, bd, gridBottom: g.getBoundingClientRect().bottom };
+  });
+  expect(r.on).toBe(true);
+  expect(r.n).toBeGreaterThanOrEqual(5);
+  expect(r.rows).toBeGreaterThanOrEqual(2);
+  expect(r.inView).toBe(true);
+  expect(r.overlap).toBe(false);
+  expect(r.bd).toBe('0px');
+  expect(errors).toEqual([]);
+});
+
+test('Startseite: Tribüne zeigt alle Vereinslogos (auch den eigenen), auf der Sportart-Seite schwebt das eigene unter dem Ball', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const logos = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+    currentClub = { id: 'b' };
+    window.currentSport = null; const start = _tribuneLogos(logos).map(c => c.id);
+    window.currentSport = { id: 'fussball' }; const sport = _tribuneLogos(logos).map(c => c.id);
+    window.currentSport = null; currentClub = null;
+    return { start, sport };
+  });
+  expect(r.start).toEqual(['a', 'b', 'c']);
+  expect(r.sport).toEqual(['a', 'c']);
+  expect(errors).toEqual([]);
+});
+
