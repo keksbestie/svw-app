@@ -1696,3 +1696,7 @@ footer button { padding: 10px 6px !important; min-height: 36px; }
   .home-topbar button, .home-topbar .lang-btn { min-height: 40px; min-width: 40px; }
   .plan-hdr .plan-in { flex: 1 1 100%; min-width: 0; font-size: 20px; }
 }
+/* Hinweis auf neue Beitrittsanfragen */
+.req-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 99px; background: #e53935; color: #fff; font: 800 11px 'Barlow', sans-serif; line-height: 1; vertical-align: middle; }
+.bnav-item { position: relative; }
+.req-dot { position: absolute; top: 6px; left: calc(50% + 6px); width: 10px; height: 10px; border-radius: 50%; background: #e53935; border: 2px solid var(--surface, #111); }

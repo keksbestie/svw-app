@@ -1158,6 +1158,83 @@ test('Training-Seite ist übersetzt, Offline-Hinweis schrumpft, Flaggen-Emojis w
   expect(errors).toEqual([]);
 });
 
+test('Vereins-Admin sieht neue Beitrittsanfragen als Zahl und Hinweis, normale Trainer:innen nicht', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = n => ({ from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: Array.from({ length: n }, (_, i) => ({ id: 'r' + i, user_id: 'u' + i })), error: null }) }), in: () => Promise.resolve({ data: [] }) }) }) });
+    currentClub = { id: 'c1', name: 'V', logo_url: null }; clubLogoUrl = null;
+    currentClubRole = 'club_trainer'; _supabase = mk(3); await refreshClubJoinBadge(true);
+    const trainer = { count: _clubPendingCount, dot: !!document.querySelector('#bnavMore .req-dot') };
+    currentClubRole = 'club_admin'; _supabase = mk(2); await refreshClubJoinBadge(true);
+    const admin = { count: _clubPendingCount, dot: !!document.querySelector('#bnavMore .req-dot'), btn: (document.getElementById('navClubBtn').textContent || '').includes('2'), toast: (document.getElementById('toast') || document.body).innerText.includes('Beitrittsanfragen') };
+    openMoreSheet(); const more = !!document.querySelector('#moreClubItem .req-badge'); closeMoreSheet();
+    _supabase = mk(0); await refreshClubJoinBadge();
+    return { trainer, admin, more, after: _clubPendingCount, dotGone: !document.querySelector('#bnavMore .req-dot') };
+  });
+  expect(r.trainer).toEqual({ count: 0, dot: false });
+  expect(r.admin.count).toBe(2); expect(r.admin.dot).toBe(true); expect(r.admin.btn).toBe(true); expect(r.admin.toast).toBe(true);
+  expect(r.more).toBe(true); expect(r.after).toBe(0); expect(r.dotGone).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat, Fehler sind sichtbar', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const q = (rows, err) => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: rows, error: err }) }), in: () => Promise.resolve({ data: [{ id: 'u1', email: 'a@b.de' }] }) }) });
+    _supabase = { from: t => t === 'club_join_requests' ? q([{ id: 'r1', user_id: 'u1' }], null) : q([], null) };
+    const ok = await _loadJoinRequests('c1');
+    _supabase = { from: () => q(null, { message: 'permission denied' }) };
+    const bad = await _loadJoinRequests('c1');
+    return { n: ok.list.length, mail: ok.list[0].email, err: !!bad.error, badN: bad.list.length };
+  });
+  expect(r).toEqual({ n: 1, mail: 'a@b.de', err: true, badN: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('Beitrittsanfragen: Datenbank-Funktion wird bevorzugt, ohne sie greift die direkte Abfrage', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
+    const a = await _loadJoinRequests('c1');
+    _supabase = { rpc: () => Promise.resolve({ data: null, error: { message: 'function does not exist' } }), from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: [{ id: 'r2', user_id: 'u2' }], error: null }) }), in: () => Promise.resolve({ data: [] }) }) }) };
+    const b = await _loadJoinRequests('c1');
+    return { a: a.list, b: b.list.map(x => x.id) };
+  });
+  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', email: 'x@y.de' }]);
+  expect(r.b).toEqual(['r2']);
+  expect(errors).toEqual([]);
+});
+
+test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('home'));
+  const btn = page.locator('#homeQrBtn');
+  await expect(btn).toBeVisible();
+  await btn.tap();
+  await expect(page.locator('#homeQrSheet svg')).toBeVisible();
+  await page.locator('#homeQrSheet button').tap();
+  await expect(page.locator('#homeQrSheet')).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test('Handy/Tablet: Unschärfe hinter Übungskarten aus, Tour gleitet nicht mehr über den Bildschirm', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); await new Promise(x => setTimeout(x, 400));
+    const card = document.querySelector('.card');
+    const hl = document.getElementById('tourHighlight');
+    return { blur: card ? getComputedStyle(card).backdropFilter : 'keine Karte', hlTr: getComputedStyle(hl).transitionProperty, hlAnim: getComputedStyle(hl).animationName };
+  });
+  expect(r.blur === 'none' || r.blur === 'keine Karte').toBe(true);
+  expect(r.hlTr).toBe('opacity'); expect(r.hlAnim).toBe('none');
+  expect(errors).toEqual([]);
+});
+
 test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
   const errors = await openApp(page);
