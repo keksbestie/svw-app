@@ -1292,6 +1292,28 @@ test('Einreichen: Admin-Warteschlange zeigt nur Abschnitte der Sportart (kein Op
   expect(errors).toEqual([]);
 });
 
+test('Open Field gibt es nur im Fußball: Reiter, Planer, Auswahlfelder und Warteschlange in allen anderen Sportarten ohne', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const out = {};
+    for (const sp of ['fussball', 'volleyball', 'tennis', 'basketball', 'handball', 'badminton']) {
+      const sport = SPORTS.find(s => s.id === sp) || { id: sp, label: sp };
+      saveSport(sport); goPage('catalog');
+      const sel = [...document.querySelectorAll('select option[value="0"]')].filter(o => /open_field/.test(o.getAttribute('data-i18n') || '')).every(o => o.hidden);
+      out[sp] = { hidden: _secHidden(0), tabs: document.getElementById('stbar') ? document.getElementById('stbar').textContent.includes('Open Field') : null, optsHidden: sel };
+      _renderAdminQueueFromCache();
+      out[sp].queue = [...document.querySelectorAll('#queueCards .queue-card-name')].some(e => e.textContent.includes('Open Field'));
+    }
+    return out;
+  });
+  expect(r.fussball.hidden).toBe(false);
+  expect(r.fussball.queue).toBe(true);
+  for (const sp of ['volleyball', 'tennis', 'basketball', 'handball', 'badminton']) {
+    expect(r[sp].hidden, sp).toBe(true); expect(r[sp].tabs, sp).not.toBe(true); expect(r[sp].optsHidden, sp).toBe(true); expect(r[sp].queue, sp).toBe(false);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
