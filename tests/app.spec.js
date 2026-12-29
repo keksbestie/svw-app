@@ -1178,6 +1178,20 @@ test('Vereins-Admin sieht neue Beitrittsanfragen als Zahl und Hinweis, normale T
   expect(errors).toEqual([]);
 });
 
+test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat, Fehler sind sichtbar', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const q = (rows, err) => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: rows, error: err }) }), in: () => Promise.resolve({ data: [{ id: 'u1', email: 'a@b.de' }] }) }) });
+    _supabase = { from: t => t === 'club_join_requests' ? q([{ id: 'r1', user_id: 'u1' }], null) : q([], null) };
+    const ok = await _loadJoinRequests('c1');
+    _supabase = { from: () => q(null, { message: 'permission denied' }) };
+    const bad = await _loadJoinRequests('c1');
+    return { n: ok.list.length, mail: ok.list[0].email, err: !!bad.error, badN: bad.list.length };
+  });
+  expect(r).toEqual({ n: 1, mail: 'a@b.de', err: true, badN: 0 });
+  expect(errors).toEqual([]);
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();

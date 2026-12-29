@@ -410,10 +410,11 @@ async function requestJoinClub(clubId, clubName) {
   const { data: { user } } = await _supabase.auth.getUser();
   if (!user) { showToast('Nicht eingeloggt.', 'err'); return; }
 
-  const { error } = await _supabase.from('club_join_requests').insert({ club_id: clubId, user_id: user.id });
+  const { error } = await _supabase.from('club_join_requests').insert({ club_id: clubId, user_id: user.id, status: 'pending' });
   if (error) {
+    console.warn('Anfrage senden:', error);
     if (error.code === '23505') showToast('Du hast bereits eine Anfrage gestellt.', 'err');
-    else showToast('Fehler beim Anfragen.', 'err');
+    else showToast('Fehler beim Anfragen: ' + (error.message || error.code || ''), 'err');
     return;
   }
   showToast(`Anfrage an „${clubName}" gesendet!`);
@@ -421,10 +422,23 @@ async function requestJoinClub(clubId, clubName) {
 }
 
 // ── Admin-Ansicht ─────────────────────────────────────────────────
+// Offene Beitrittsanfragen laden: ohne verknüpfte Abfrage (ein Fehler dort ließ die Liste still leer erscheinen), E-Mail-Adressen separat
+async function _loadJoinRequests(clubId) {
+  const res = await _supabase.from('club_join_requests').select('id, user_id').eq('club_id', clubId).eq('status', 'pending');
+  if (res.error) { console.warn('Beitrittsanfragen:', res.error); return { list: [], error: res.error }; }
+  const list = res.data || [];
+  if (list.length) {
+    try {
+      const { data: pr } = await _supabase.from('profiles').select('id, email').in('id', list.map(x => x.user_id));
+      list.forEach(x => { x.email = ((pr || []).find(p => p.id === x.user_id) || {}).email || ''; });
+    } catch (e) { /* E-Mail nicht lesbar: Anfrage trotzdem zeigen */ }
+  }
+  return { list, error: null };
+}
 async function _renderAdminView(wrap) {
-  const [slotsRes, requestsRes] = await Promise.all([
+  const [slotsRes, reqRes] = await Promise.all([
     _supabase.from('club_slots').select('*, profiles(email)').eq('club_id', currentClub.id).order('slot_index'),
-    _supabase.from('club_join_requests').select('id, user_id, profiles(email)').eq('club_id', currentClub.id).eq('status', 'pending')
+    _loadJoinRequests(currentClub.id)
   ]);
 
   const slots = slotsRes.data || [];
@@ -434,7 +448,7 @@ async function _renderAdminView(wrap) {
     slots.forEach(x => { if (x.second_user_id) x.second = (sp || []).find(q => q.id === x.second_user_id) || null; });
   }
   window._clubSlotsCache = slots;
-  const requests = requestsRes.data || [];
+  const requests = reqRes.list;
   const now = new Date();
   const thisMonth = `${now.getFullYear()}-${now.getMonth()}`;
   const clubSports = currentClub.sports || [];
@@ -488,10 +502,10 @@ async function _renderAdminView(wrap) {
 
   const requestRows = requests.length ? requests.map(r => `
     <div class="club-slot-row">
-      <span class="slot-email" style="flex:1;">${esc(r.profiles?.email || '–')}</span>
+      <span class="slot-email" style="flex:1;">${esc(r.email || 'Anfrage (E-Mail nicht sichtbar)')}</span>
       <button class="slot-btn slot-btn-copy" onclick="approveJoinRequest('${escJs(r.id)}','${escJs(r.user_id)}')">Annehmen</button>
       <button class="slot-btn slot-btn-remove" onclick="rejectJoinRequest('${escJs(r.id)}')">Ablehnen</button>
-    </div>`).join('') : '<div class="slot-free">Keine offenen Anfragen.</div>';
+    </div>`).join('') : (reqRes.error ? '<div class="slot-free" style="color:#e53935;">Anfragen konnten nicht geladen werden (' + esc(reqRes.error.message || reqRes.error.code || 'Fehler') + '). SQL docs/sql/club-beitrittsanfragen.sql ausführen.</div>' : '<div class="slot-free">Keine offenen Anfragen.</div>');
 
   const consentChecked = currentClub?.logo_public_consent ? 'checked' : '';
   const { data: members } = await _supabase.from('profiles').select('id, email').eq('club_id', currentClub.id).eq('club_role', 'club_trainer');
