@@ -2635,5 +2635,16 @@
  "dyn.1666": "BEACH",
  "dyn.1667": "BASKETBALL",
  "dyn.1668": "TENNIS",
- "dyn.1669": "HANDBALL"
+ "dyn.1669": "HANDBALL",
+ "submit.fb_bilder": "Screenshots / images (optional)",
+ "submit.fb_bild_waehlen": "📎 Choose image",
+ "submit.fb_bild_hinweis": "Signed-in users only. Up to 3 images (PNG, JPG or WebP). On a computer you can also paste a screenshot with Ctrl+V. Please make sure no other people's data is visible. Images are deleted automatically after 7 days.",
+ "dyn.1670": "Maximum 3 images allowed",
+ "dyn.1671": "Only PNG, JPG or WebP images are allowed",
+ "dyn.1672": "Image is too large (max. 15 MB)",
+ "dyn.1673": "Image could not be read",
+ "dyn.1674": "Remove image",
+ "dyn.1675": "Uploading images…",
+ "dyn.1676": "Image upload failed – please try again or send without an image",
+ "dyn.1677": "Attaching images requires signing in"
 }

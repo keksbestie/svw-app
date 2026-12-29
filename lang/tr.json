@@ -2635,5 +2635,16 @@
  "dyn.1666": "PLAJ",
  "dyn.1667": "BASKETBOL",
  "dyn.1668": "TENİS",
- "dyn.1669": "HENTBOL"
+ "dyn.1669": "HENTBOL",
+ "submit.fb_bilder": "Ekran görüntüleri / görseller (isteğe bağlı)",
+ "submit.fb_bild_waehlen": "📎 Görsel seç",
+ "submit.fb_bild_hinweis": "Yalnızca giriş yapmış kullanıcılar. En fazla 3 görsel (PNG, JPG veya WebP). Bilgisayarda ekran görüntüsünü Ctrl+V ile de yapıştırabilirsin. Başka kişilerin verilerinin görünmediğinden emin ol. Görseller 7 gün sonra otomatik silinir.",
+ "dyn.1670": "En fazla 3 görsel eklenebilir",
+ "dyn.1671": "Yalnızca PNG, JPG veya WebP görseller kabul edilir",
+ "dyn.1672": "Görsel çok büyük (en fazla 15 MB)",
+ "dyn.1673": "Görsel okunamadı",
+ "dyn.1674": "Görseli kaldır",
+ "dyn.1675": "Görseller yükleniyor…",
+ "dyn.1676": "Görsel yüklenemedi – lütfen tekrar dene veya görselsiz gönder",
+ "dyn.1677": "Görsel eklemek için giriş yapmak gerekir"
 }
