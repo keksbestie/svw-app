@@ -83,7 +83,7 @@ async function ctSync(force) {
   if (_ctSyncing || !(typeof IS_ADMIN !== 'undefined' && IS_ADMIN) || typeof _supabase === 'undefined' || !_supabase) return { translated: 0 };
   if (!force && Date.now() - _ctSyncedAt < 5 * 60 * 1000) return { translated: 0 };
   _ctSyncing = true; _ctSyncedAt = Date.now();
-  let translated = 0;
+  let translated = 0, chars = 0;
   try {
     for (const l of CT_LANGS) { if (!CT_MAP[l]) { try { _ctStore(l, await _ctFetch(l)); } catch (e) { return { translated: 0, error: 'lesen' }; } } }
     const missing = ctMissing(ctCollectTexts());
@@ -104,15 +104,16 @@ async function ctSync(force) {
         });
         if (!r.ok) {
           const e = await r.json().catch(() => ({}));
-          return { translated, error: e.error || String(r.status) };
+          return { translated, chars, error: e.error || String(r.status) };
         }
-        translated += (await r.json()).translated || 0;
+        const rj = await r.json();
+        translated += rj.translated || 0; chars += rj.chars || 0;
       }
     }
     for (const l of CT_LANGS) await ctLoad(l, true);
-    return { translated };
+    return { translated, chars };
   } catch (e) {
-    return { translated, error: 'netz' };
+    return { translated, chars, error: 'netz' };
   } finally { _ctSyncing = false; }
 }
 
@@ -121,6 +122,44 @@ async function ctAfterLoad() {
   if (typeof currentLang !== 'undefined' && currentLang !== 'de') ctLoad(currentLang);
   if (!(typeof IS_ADMIN !== 'undefined' && IS_ADMIN)) return;
   const r = await ctSync(false);
-  if (r && r.translated && typeof showToast === 'function') showToast(r.translated + ' Übersetzungen ergänzt');
+  if (r && r.translated && typeof showToast === 'function') showToast(r.translated + ' Übersetzungen ergänzt (' + (r.chars || 0).toLocaleString('de-DE') + ' Zeichen)');
   else if (r && r.error === 'no_key') console.info('Übersetzung: DEEPL_API_KEY fehlt in Vercel');
+}
+
+// ── Zeichenverbrauch des DeepL-Kontos (nur Admins, Karte unter Einstellungen) ──
+async function ctUsage() {
+  if (typeof _supabase === 'undefined' || !_supabase) return { error: 'netz' };
+  const { data } = await _supabase.auth.getSession();
+  const token = data && data.session && data.session.access_token;
+  if (!token) return { error: 'login' };
+  try {
+    const r = await fetch('/api/translate', { headers: { Authorization: 'Bearer ' + token } });
+    const j = await r.json().catch(() => ({}));
+    return r.ok ? j : { error: j.error || String(r.status) };
+  } catch (e) { return { error: 'netz' }; }
+}
+
+async function ctRenderUsage() {
+  const box = document.getElementById('ctUsageBox');
+  if (!box || !(typeof IS_ADMIN !== 'undefined' && IS_ADMIN)) return;
+  box.textContent = 'Verbrauch wird geladen …';
+  const u = await ctUsage();
+  if (u.error === 'no_key') { box.textContent = 'Noch kein DeepL-Schlüssel hinterlegt (Vercel: DEEPL_API_KEY). Bis dahin bleibt die automatische Übersetzung aus.'; return; }
+  if (u.error) { box.textContent = 'Verbrauch nicht abrufbar (' + u.error + ').'; return; }
+  const f = n => Number(n).toLocaleString('de-DE');
+  const pct = u.limit ? Math.min(100, Math.round(u.used / u.limit * 100)) : 0;
+  box.innerHTML = '<div style="font-weight:800;">' + f(u.used) + ' von ' + f(u.limit) + ' Zeichen verbraucht (' + pct + ' %)</div>' +
+    '<div style="height:8px;border-radius:4px;background:var(--gray);margin-top:6px;overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:' + (pct >= 90 ? '#c62828' : 'var(--green, #008149)') + ';"></div></div>' +
+    '<div style="margin-top:6px;">Noch ' + f(Math.max(0, u.limit - u.used)) + ' Zeichen frei.</div>';
+}
+
+async function ctSyncNow() {
+  const box = document.getElementById('ctUsageBox');
+  if (box) box.textContent = 'Übersetze …';
+  const r = await ctSync(true);
+  if (typeof showToast === 'function') {
+    if (r && r.error) showToast('Übersetzung: ' + (r.error === 'no_key' ? 'DeepL-Schlüssel fehlt' : r.error === 'quota' ? 'Kontingent aufgebraucht' : r.error));
+    else showToast(((r && r.translated) || 0) + ' Übersetzungen ergänzt (' + ((r && r.chars) || 0).toLocaleString('de-DE') + ' Zeichen)');
+  }
+  ctRenderUsage();
 }

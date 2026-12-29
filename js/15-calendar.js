@@ -87,7 +87,7 @@ function paintCalendar() {
         const es = p.entries || [], ts = es.map(x => x.startTime).filter(Boolean).sort();
         return '<div class="cal-entry" onclick="openCalEntry(\'' + escJs(e.id) + '\')">'
           + '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:14px;">📅 ' + esc(e.name || 'Tag') + '</div>'
-          + '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + es.length + ' Eintrag' + (es.length !== 1 ? 'e' : '') + (ts.length ? ' · ' + esc(ts[0]) + (ts.length > 1 ? ' – ' + esc(ts[ts.length - 1]) : '') : '') + '</div></div>'
+          + '<div style="font-size:11px;color:var(--text-3);margin-top:2px;">' + es.length + (es.length !== 1 ? ' Einträge' : ' Eintrag') + (ts.length ? ' · ' + esc(ts[0]) + (ts.length > 1 ? ' – ' + esc(ts[ts.length - 1]) : '') : '') + '</div></div>'
           + '<div style="color:var(--text-3);">›</div></div>';
       }
       return '<div class="cal-entry" onclick="openCalEntry(\'' + escJs(e.id) + '\')">'
