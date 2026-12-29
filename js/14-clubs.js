@@ -95,6 +95,7 @@ async function loadClubData(userId) {
     _renderClubBtn();
     if (typeof initClubLogoBg === 'function' && document.getElementById('page-home')?.classList.contains('active')) initClubLogoBg(window.currentSport?.id || null);
     renderClubFocusPlanner();
+    refreshClubJoinBadge(true);
   } catch(e) { console.warn('Club load error', e); }
 }
 
@@ -139,6 +140,33 @@ function _clearClubState() {
   renderClubFocusPlanner();
 }
 
+// ── Hinweis auf neue Beitrittsanfragen (nur Vereins-Admin:in) ──
+let _clubPendingCount = 0;
+function _setJoinBadge(n) {
+  _clubPendingCount = n;
+  const txt = n > 99 ? '99+' : String(n);
+  const mark = (el, cls) => { if (!el) return; el.querySelectorAll('.' + cls).forEach(x => x.remove()); if (n > 0) { const s = document.createElement('span'); s.className = cls; s.textContent = cls === 'req-dot' ? '' : txt; el.appendChild(s); } };
+  mark(document.getElementById('bnavMore'), 'req-dot');
+  mark(document.getElementById('accTabClub'), 'req-badge');
+  mark(document.getElementById('moreClubItem'), 'req-badge');
+  _renderClubBtn();
+}
+async function refreshClubJoinBadge(announce) {
+  if (!_supabase || !currentClub || currentClubRole !== 'club_admin') { if (_clubPendingCount) _setJoinBadge(0); return; }
+  try {
+    const { count, error } = await _supabase.from('club_join_requests').select('id', { count: 'exact', head: true }).eq('club_id', currentClub.id).eq('status', 'pending');
+    if (error) return;
+    const n = count || 0, prev = _clubPendingCount;
+    _setJoinBadge(n);
+    if (n > 0 && (announce === true && !window._joinAnnounced || n > prev && window._joinAnnounced)) {
+      window._joinAnnounced = true;
+      showToast(n + (n === 1 ? ' neue Beitrittsanfrage' : ' neue Beitrittsanfragen'));
+    } else if (announce === true) window._joinAnnounced = true;
+  } catch (e) { /* ohne Verbindung kein Hinweis */ }
+}
+setInterval(() => { if (!document.hidden) refreshClubJoinBadge(); }, 90000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshClubJoinBadge(); });
+
 function _renderClubBtn() {
   const btn = document.getElementById('navClubBtn');
   if (!btn) return;
@@ -146,7 +174,7 @@ function _renderClubBtn() {
     const logoHtml = clubLogoUrl
       ? `<img src="${esc(clubLogoUrl)}" alt="" style="height:20px;max-width:48px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:5px;">`
       : '';
-    btn.innerHTML = `${logoHtml}Mein Verein`;
+    btn.innerHTML = `${logoHtml}Mein Verein${_clubPendingCount > 0 ? ` <span class="req-badge">${_clubPendingCount}</span>` : ''}`;
     btn.style.display = 'inline-flex';
   } else {
     btn.style.display = 'none';
@@ -706,12 +734,14 @@ async function _doApproveJoinRequest(requestId, userId, sport) {
   currentClub.slot_count = nextIndex;
   showToast('Mitglied aufgenommen.');
   renderClubTab();
+  refreshClubJoinBadge();
 }
 
 async function rejectJoinRequest(requestId) {
   await _supabase.from('club_join_requests').update({ status: 'rejected' }).eq('id', requestId);
   showToast('Anfrage abgelehnt.');
   renderClubTab();
+  refreshClubJoinBadge();
 }
 
 async function removeTrainerFromSlot(slotId) {

@@ -577,3 +577,13 @@ html[data-mix] .home-sport-grid.sb-on .home-sport-soon{display:none!important}
 .apibar .api-retry{min-height:32px}
 /* Windows zeigt Flaggen-Emojis als Buchstaben („DE DE“): dann Flaggen ausblenden */
 .no-flag-emoji #langFlag,.no-flag-emoji #homeLangFlag,.no-flag-emoji .lang-opt .flag{display:none}
+/* Handy/Tablet: Unschärfe hinter Karten und Fenstern ist sehr rechenintensiv (jede Übungskarte einzeln) und kaum sichtbar – dort aus.
+   Die Tour blendet nur noch weich ein statt Rahmen und Blase über den ganzen Bildschirm zu animieren. */
+@media (max-width:1024px),(hover:none) and (pointer:coarse){
+  html[data-mix] .card,html[data-mix]:not([data-theme="light"]) .card,
+  html[data-mix]:not([data-theme="light"]) .cal-day,html[data-mix]:not([data-theme="light"]) .cal-entry,html[data-mix]:not([data-theme="light"]) .cal-nav,
+  .club-chip,.rev-card,.focus-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .mbg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.66)!important}
+  html[data-mix] #tourHighlight{transition:opacity .22s ease!important;animation:none!important;will-change:opacity}
+  html[data-mix] #tourBubble{transition:opacity .22s ease!important;will-change:opacity}
+}

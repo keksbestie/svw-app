@@ -1158,6 +1158,55 @@ test('Training-Seite ist übersetzt, Offline-Hinweis schrumpft, Flaggen-Emojis w
   expect(errors).toEqual([]);
 });
 
+test('Vereins-Admin sieht neue Beitrittsanfragen als Zahl und Hinweis, normale Trainer:innen nicht', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = n => ({ from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ count: n, error: null }) }) }) }) });
+    currentClub = { id: 'c1', name: 'V', logo_url: null }; clubLogoUrl = null;
+    currentClubRole = 'club_trainer'; _supabase = mk(3); await refreshClubJoinBadge(true);
+    const trainer = { count: _clubPendingCount, dot: !!document.querySelector('#bnavMore .req-dot') };
+    currentClubRole = 'club_admin'; _supabase = mk(2); await refreshClubJoinBadge(true);
+    const admin = { count: _clubPendingCount, dot: !!document.querySelector('#bnavMore .req-dot'), btn: (document.getElementById('navClubBtn').textContent || '').includes('2'), toast: (document.getElementById('toast') || document.body).innerText.includes('Beitrittsanfragen') };
+    openMoreSheet(); const more = !!document.querySelector('#moreClubItem .req-badge'); closeMoreSheet();
+    _supabase = mk(0); await refreshClubJoinBadge();
+    return { trainer, admin, more, after: _clubPendingCount, dotGone: !document.querySelector('#bnavMore .req-dot') };
+  });
+  expect(r.trainer).toEqual({ count: 0, dot: false });
+  expect(r.admin.count).toBe(2); expect(r.admin.dot).toBe(true); expect(r.admin.btn).toBe(true); expect(r.admin.toast).toBe(true);
+  expect(r.more).toBe(true); expect(r.after).toBe(0); expect(r.dotGone).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('home'));
+  const btn = page.locator('#homeQrBtn');
+  await expect(btn).toBeVisible();
+  await btn.tap();
+  await expect(page.locator('#homeQrSheet svg')).toBeVisible();
+  await page.locator('#homeQrSheet button').tap();
+  await expect(page.locator('#homeQrSheet')).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test('Handy/Tablet: Unschärfe hinter Übungskarten aus, Tour gleitet nicht mehr über den Bildschirm', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); await new Promise(x => setTimeout(x, 400));
+    const card = document.querySelector('.card');
+    const hl = document.getElementById('tourHighlight');
+    return { blur: card ? getComputedStyle(card).backdropFilter : 'keine Karte', hlTr: getComputedStyle(hl).transitionProperty, hlAnim: getComputedStyle(hl).animationName };
+  });
+  expect(r.blur === 'none' || r.blur === 'keine Karte').toBe(true);
+  expect(r.hlTr).toBe('opacity'); expect(r.hlAnim).toBe('none');
+  expect(errors).toEqual([]);
+});
+
 test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 });
   const errors = await openApp(page);
