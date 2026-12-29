@@ -1187,7 +1187,7 @@ test('Vereins-Admin sieht neue Beitrittsanfragen als Zahl und Hinweis, normale T
   expect(errors).toEqual([]);
 });
 
-test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat, Fehler sind sichtbar', async ({ page }) => {
+test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, ohne E-Mail, Fehler sind sichtbar', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
     const q = (rows, err) => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: rows, error: err }) }), in: () => Promise.resolve({ data: [{ id: 'u1', email: 'a@b.de' }] }) }) });
@@ -1195,24 +1195,80 @@ test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat,
     const ok = await _loadJoinRequests('c1');
     _supabase = { from: () => q(null, { message: 'permission denied' }) };
     const bad = await _loadJoinRequests('c1');
-    return { n: ok.list.length, mail: ok.list[0].email, err: !!bad.error, badN: bad.list.length };
+    return { n: ok.list.length, mail: ok.list[0].email === undefined, err: !!bad.error, badN: bad.list.length };
   });
-  expect(r).toEqual({ n: 1, mail: 'a@b.de', err: true, badN: 0 });
+  expect(r).toEqual({ n: 1, mail: true, err: true, badN: 0 });
   expect(errors).toEqual([]);
 });
 
 test('Beitrittsanfragen: Datenbank-Funktion wird bevorzugt, ohne sie greift die direkte Abfrage', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
-    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', name: 'Max Muster', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
     const a = await _loadJoinRequests('c1');
     _supabase = { rpc: () => Promise.resolve({ data: null, error: { message: 'function does not exist' } }), from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: [{ id: 'r2', user_id: 'u2' }], error: null }) }), in: () => Promise.resolve({ data: [] }) }) }) };
     const b = await _loadJoinRequests('c1');
     return { a: a.list, b: b.list.map(x => x.id) };
   });
-  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', email: 'x@y.de' }]);
+  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', name: 'Max Muster' }]); // keine E-Mail in der Liste
   expect(r.b).toEqual(['r2']);
   expect(errors).toEqual([]);
+});
+
+test('Datenschutz: Nutzerliste und Namenssuche zeigen nur Namen, nie E-Mail-Adressen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const users = [{ id: 'aaaaaa-1', role: 'coach', club_id: null, club_role: null }, { id: 'bbbbbb-2', role: 'coach', club_id: null, club_role: null }];
+    let asked = '';
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'aaaaaa-1', name: 'Zora' }], error: null }),
+      from: t => ({ select: cols => { asked += t + ':' + cols + ';'; return Object.assign(Promise.resolve({ data: t === 'profiles' ? users : [] }), { eq: () => Promise.resolve({ data: [] }) }); } }) };
+    currentUser = { id: 'me' };
+    let el = document.getElementById('userList'); if (!el) { el = document.createElement('div'); el.id = 'userList'; document.body.appendChild(el); }
+    await renderUserList();
+    return { txt: el.textContent, asked };
+  });
+  expect(r.txt).toContain('Zora');
+  expect(r.txt).toContain('Nutzer:in bbbbbb');
+  expect(r.txt).not.toContain('@');
+  expect(r.asked).not.toContain('email');
+  expect(errors).toEqual([]);
+});
+
+test('PC: QR-Kasten verdeckt bei keiner Fenstergröße die Sportart-Bälle (wird sonst zum Symbol)', async ({ page }) => {
+  const errors = await openApp(page);
+  for (const [w, h] of [[1870, 969], [1366, 768], [1280, 720], [1024, 700]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => { currentUser = { id: 't' }; goPage('home'); });
+    await page.waitForTimeout(2800);
+    const r = await page.evaluate(() => {
+      const box = document.getElementById('homeQr'); if (!box) return { skip: true };
+      const bb = box.getBoundingClientRect(), vis = getComputedStyle(box).display !== 'none';
+      let over = false;
+      document.querySelectorAll('#page-home .home-sport-card').forEach(c => { const r = c.getBoundingClientRect(); if (vis && !(r.right < bb.left || r.left > bb.right || r.bottom + 4 < bb.top || r.top > bb.bottom)) over = true; });
+      return { vis, over, btn: getComputedStyle(document.getElementById('homeQrBtn')).display };
+    });
+    if (r.skip) break; // QR-Bibliothek offline nicht geladen
+    expect(r.over, w + 'x' + h).toBe(false);
+    if (!r.vis) expect(r.btn, w + 'x' + h).not.toBe('none');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Handy: Startseiten-Titel rutscht nach unten, wenn die Knöpfe oben größer werden (große Schrift)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = await openApp(page);
+  await page.addStyleTag({ content: '#homeTopbar button,#homeTopbar select{font-size:17px!important;min-height:64px!important}' });
+  await page.evaluate(() => { goPage('home'); });
+  await page.waitForTimeout(2200);
+  const r = await page.evaluate(() => {
+    const tr = document.querySelector('#page-home .home-hero-title').getBoundingClientRect(); let bot = 0;
+    document.querySelectorAll('#homeTopbar button,#homeTopbar select').forEach(e => { const q = e.getBoundingClientRect(); if (q.width) bot = Math.max(bot, q.bottom); });
+    return { top: tr.top, bot };
+  });
+  expect(r.top).toBeGreaterThanOrEqual(r.bot);
+  expect(errors).toEqual([]);
+  await ctx.close();
 });
 
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {

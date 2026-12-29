@@ -424,34 +424,32 @@ async function requestJoinClub(clubId, clubName) {
 // ── Admin-Ansicht ─────────────────────────────────────────────────
 // Offene Beitrittsanfragen laden: ohne verknüpfte Abfrage (ein Fehler dort ließ die Liste still leer erscheinen), E-Mail-Adressen separat
 async function _loadJoinRequests(clubId) {
-  // Bevorzugt die Datenbank-Funktion (prüft Admin-Recht selbst, liefert E-Mail mit); sonst direkte Abfrage
+  // Datenschutz: Anfragen zeigen nur den Namen (Benutzername), nie die E-Mail-Adresse.
+  // 1) neue Funktion mit Namen, 2) direkte Abfrage ohne Namen (Funktion fehlt noch). Die alte E-Mail-Funktion wird nicht mehr benutzt.
   try {
-    const rp = await _supabase.rpc('club_join_requests_for_admin', { cid: String(clubId) });
-    if (!rp.error && Array.isArray(rp.data)) return { list: rp.data.map(x => ({ id: x.id, user_id: x.user_id, email: x.email || '' })), error: null };
+    const rp = await _supabase.rpc('club_join_requests_names', { cid: String(clubId) });
+    if (!rp.error && Array.isArray(rp.data)) return { list: rp.data.map(x => ({ id: x.id, user_id: x.user_id, name: (x.name || '').trim() })), error: null };
   } catch (e) { /* Funktion fehlt: direkte Abfrage */ }
   const res = await _supabase.from('club_join_requests').select('id, user_id').eq('club_id', clubId).eq('status', 'pending');
   if (res.error) { console.warn('Beitrittsanfragen:', res.error); return { list: [], error: res.error }; }
-  const list = res.data || [];
-  if (list.length) {
-    try {
-      const { data: pr } = await _supabase.from('profiles').select('id, email').in('id', list.map(x => x.user_id));
-      list.forEach(x => { x.email = ((pr || []).find(p => p.id === x.user_id) || {}).email || ''; });
-    } catch (e) { /* E-Mail nicht lesbar: Anfrage trotzdem zeigen */ }
-  }
-  return { list, error: null };
+  return { list: (res.data || []).map(x => ({ id: x.id, user_id: x.user_id, name: '' })), error: null };
+}
+// Namen (nie E-Mail-Adressen) für Listen; Datenbank-Funktion people_names, ohne sie: leere Liste (Platzhalter-Text)
+async function _loadNames(ids) {
+  const map = {}; const list = [...new Set((ids || []).filter(Boolean))];
+  if (!list.length || !_supabase) return map;
+  try { const r = await _supabase.rpc('people_names', { ids: list }); if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (x.name) map[x.id] = x.name; }); } catch (e) { /* Funktion fehlt */ }
+  return map;
 }
 async function _renderAdminView(wrap) {
   const [slotsRes, reqRes] = await Promise.all([
-    _supabase.from('club_slots').select('*, profiles(email)').eq('club_id', currentClub.id).order('slot_index'),
+    _supabase.from('club_slots').select('*').eq('club_id', currentClub.id).order('slot_index'),
     _loadJoinRequests(currentClub.id)
   ]);
 
   const slots = slotsRes.data || [];
-  const secIds = slots.map(x => x.second_user_id).filter(Boolean);
-  if (secIds.length) {
-    const { data: sp } = await _supabase.from('profiles').select('id, email').in('id', secIds);
-    slots.forEach(x => { if (x.second_user_id) x.second = (sp || []).find(q => q.id === x.second_user_id) || null; });
-  }
+  const { data: members } = await _supabase.from('profiles').select('id').eq('club_id', currentClub.id).eq('club_role', 'club_trainer');
+  const nameMap = await _loadNames([...slots.map(x => x.user_id), ...slots.map(x => x.second_user_id), ...(members || []).map(m => m.id)]);
   window._clubSlotsCache = slots;
   const requests = reqRes.list;
   const now = new Date();
@@ -474,11 +472,11 @@ async function _renderAdminView(wrap) {
     const rows = spSlots.map(s => {
       const swappedMonth = s.last_swapped_at ? (() => { const d = new Date(s.last_swapped_at); return `${d.getFullYear()}-${d.getMonth()}`; })() : null;
       const canSwap = swappedMonth !== thisMonth;
-      const email = s.profiles?.email || null;
+      const email = s.user_id ? (nameMap[s.user_id] || 'Trainer:in') : null;
       const inviteUrl = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.token)}`;
       const ageOpts = ['', ...kaderAgeList(sp)].map(a => `<option value="${esc(a)}"${(s.age_group || '') === a ? ' selected' : ''}>${a ? esc(a) : 'Jahrgang'}</option>`).join('');
       const isAdv = s.tier === 'advanced';
-      const email2 = s.second_user_id ? (s.second?.email || 'zweite:r Trainer:in') : null;
+      const email2 = s.second_user_id ? (nameMap[s.second_user_id] || 'zweite:r Trainer:in') : null;
       const invite2 = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.second_token || '')}`;
       const second = isAdv ? `<div class="club-slot-row" style="margin-left:18px;">
           <span class="slot-idx">2. Zugang</span>
@@ -507,14 +505,13 @@ async function _renderAdminView(wrap) {
 
   const requestRows = requests.length ? requests.map(r => `
     <div class="club-slot-row">
-      <span class="slot-email" style="flex:1;">${esc(r.email || 'Anfrage (E-Mail nicht sichtbar)')}</span>
+      <span class="slot-email" style="flex:1;">${esc(r.name || 'Neue Anfrage')}</span>
       <button class="slot-btn slot-btn-copy" onclick="approveJoinRequest('${escJs(r.id)}','${escJs(r.user_id)}')">Annehmen</button>
       <button class="slot-btn slot-btn-remove" onclick="rejectJoinRequest('${escJs(r.id)}')">Ablehnen</button>
     </div>`).join('') : (reqRes.error ? '<div class="slot-free" style="color:#e53935;">Anfragen konnten nicht geladen werden (' + esc(reqRes.error.message || reqRes.error.code || 'Fehler') + '). SQL docs/sql/club-beitrittsanfragen.sql ausführen.</div>' : '<div class="slot-free">Keine offenen Anfragen.</div>');
 
   const consentChecked = currentClub?.logo_public_consent ? 'checked' : '';
-  const { data: members } = await _supabase.from('profiles').select('id, email').eq('club_id', currentClub.id).eq('club_role', 'club_trainer');
-  const memberOpts = (members || []).map(m => `<option value="${esc(m.id)}">${esc(m.email)}</option>`).join('');
+  const memberOpts = (members || []).map((m, i) => `<option value="${esc(m.id)}">${esc(nameMap[m.id] || ('Trainer:in ' + (i + 1)))}</option>`).join('');
 
   // Sportarten die noch nicht aktiv sind (zum Hinzufügen)
   const addableSports = availSports.filter(s => !clubSports.includes(s.id));
