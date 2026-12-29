@@ -1976,7 +1976,6 @@
  "dyn.1114": "Quién entrena o juega cuándo y en qué campo o pabellón.",
  "dyn.1115": "📅 Abrir plan de ocupación",
  "dyn.1116": "Seleccionar para la línea de tiempo",
- "dyn.1117": "Ocupación el {}{}",
  "dyn.1118": "Una mitad",
  "dyn.1119": "Encontrar campos libres",
  "dyn.1120": "Muestra dónde queda sitio en el periodo elegido. Se tienen en cuenta las franjas puntuales y recurrentes.",
@@ -2646,5 +2645,7 @@
  "dyn.1674": "Quitar imagen",
  "dyn.1675": "Subiendo imágenes…",
  "dyn.1676": "Error al subir la imagen: inténtalo de nuevo o envía sin imagen",
- "dyn.1677": "Adjuntar imágenes requiere iniciar sesión"
+ "dyn.1677": "Adjuntar imágenes requiere iniciar sesión",
+ "dyn.1678": "Mostrar periodos de semestre y de clases",
+ "dyn.1679": "Ocupación el {}"
 }
