@@ -236,6 +236,7 @@ function _applySportSections() {
   if (typeof renderStbar === 'function') renderStbar();
   if (typeof renderSection === 'function' && document.getElementById('scontent')) renderSection();
   if (typeof renderLanes === 'function') renderLanes();
+  if (typeof _renderAdminQueueFromCache === 'function') { try { _renderAdminQueueFromCache(); } catch (e) { /* Anzeige bleibt */ } }
 }
 
 function saveSport(sport) {

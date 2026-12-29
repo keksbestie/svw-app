@@ -113,7 +113,7 @@ function exLimitPerSec(sec){
 function _ownEx(e){return !!(currentUser&&e.createdBy&&e.createdBy===currentUser.id);}
 function hasAdvanced(){return !!(IS_ADMIN||USER_TIER==='advanced'||USER_TIER==='pro')&&!isGuest();}
 // Volleyball, Basketball und Handball haben keinen Abschnitt „Open Field“: dessen Übungen liegen im Warm Up, die Nummern der Reiter rücken auf
-const SPORTS_NO_OPENFIELD=['volleyball','basketball','handball'];
+const SPORTS_NO_OPENFIELD=['volleyball','tennis','basketball','handball'];
 function _secHidden(i,sport){return i===0&&SPORTS_NO_OPENFIELD.includes(sport||_curSportId());}
 function sectionVisible(i){return !_secHidden(i);} // sonst alle Reiter sichtbar; Sperren laufen über exLimitPerSec
 function _firstVisibleSec(){for(let i=0;i<SECS.length;i++)if(sectionVisible(i))return i;return 0;}

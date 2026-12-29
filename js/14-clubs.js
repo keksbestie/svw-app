@@ -108,7 +108,7 @@ function teamLabel(t) {
 async function setSlotMeta(slotId, field, value) {
   if (field !== 'name' && field !== 'age_group') return;
   const { error } = await _supabase.from('club_slots').update({ [field]: value.trim() || null }).eq('id', slotId);
-  if (error) { showToast('Konnte nicht gespeichert werden (SQL docs/sql/mannschaften.sql fehlt?).', 'err'); return; }
+  if (error) { console.warn('Mannschaft speichern:', error); showToast('Konnte nicht gespeichert werden: ' + (error.message || error.code || 'unbekannter Fehler'), 'err'); renderClubTab(); return; }
   showToast(field === 'age_group' ? 'Mannschaft in neuen Jahrgang verschoben.' : 'Name gespeichert.');
   renderClubTab();
 }

@@ -1036,7 +1036,7 @@ test('Sportarten sauber getrennt: Einreichungen, eingereichte Pläne, Warteschla
   expect(r.volleyball.mySub).toContain('Volleyball-Einreichung');
   expect(r.volleyball.mySub).not.toContain('Fußball-Einreichung');
   expect(r.volleyball.mySub).not.toContain('Altbestand');
-  expect(r.volleyball.queue).toBe('0,0,0,1,0,0'); // Zähler der Admin-Warteschlange nur für Volleyball
+  expect(r.volleyball.queue).toBe('0,0,1,0,0'); // Zähler der Admin-Warteschlange nur für Volleyball (ohne Open-Field-Kachel)
   expect(r.fussball.queue).toBe('0,0,0,2,0,0');
   expect(r.volleyball.myPlans).toContain('Volleyballplan');
   expect(r.volleyball.myPlans).not.toContain('Fußballplan');
@@ -1269,6 +1269,27 @@ test('Handy: Startseiten-Titel rutscht nach unten, wenn die Knöpfe oben größe
   expect(r.top).toBeGreaterThanOrEqual(r.bot);
   expect(errors).toEqual([]);
   await ctx.close();
+});
+
+test('Einreichen: Admin-Warteschlange zeigt nur Abschnitte der Sportart (kein Open Field bei Volleyball, Tennis, Basketball, Handball)', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const out = {};
+    submissions = [{ id: 's1', status: 'pending', section: 0, sport: 'volleyball', name: 'x', tags: [], author: 'a' }];
+    for (const sp of ['fussball', 'volleyball', 'tennis', 'basketball', 'handball']) {
+      saveSport(SPORTS.find(s => s.id === sp));
+      _renderAdminQueueFromCache();
+      const cards = [...document.querySelectorAll('#queueCards .queue-card-name')].map(e => e.textContent.trim());
+      out[sp] = { open: cards.includes('Open Field'), n: cards.length };
+    }
+    saveSport(SPORTS.find(s => s.id === 'volleyball'));
+    out.vbWarm = document.querySelector('#queueCards .queue-card:nth-child(1) .queue-badge')?.textContent;
+    return out;
+  });
+  expect(r.fussball.open).toBe(true);
+  for (const sp of ['volleyball', 'tennis', 'basketball', 'handball']) { expect(r[sp].open, sp).toBe(false); expect(r[sp].n, sp).toBe(5); }
+  expect(r.vbWarm).toBe('1'); // wartende Einreichung aus Open Field zählt im Warm Up
+  expect(errors).toEqual([]);
 });
 
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
@@ -2180,5 +2201,25 @@ test('Feldbild-Beschriftungen werden mit der Sprache übersetzt', async ({ page 
   expect(r.tr[0]).toBe('YARIM SAHA  9m × 9m');
   expect(r.de[0]).toBe('HALBFELD  9m × 9m');
   expect(r.de[1]).toBe('TENNIS  23,77m × 10,97m');
+  expect(errors).toEqual([]);
+});
+
+test('Kalender: Klick auf Tag ohne Termine öffnet das Fenster für neue Termine, Tag mit Termin nicht', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('calendar'));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => {
+    const iso = _calISO(new Date());
+    termineReady = true; calEntries = []; calSelDay = _calISO(new Date());
+    teamEvents = [{ id: 'e1', sport: 'fussball', kind: 'training', title: 'Training', day: iso, player_ids: null }];
+    squadAll = []; paintCalendar();
+  });
+  const cells = page.locator('.cal-day');
+  const today = page.locator('.cal-day.cal-today');
+  await today.click();
+  await expect(page.locator('#termModal')).toHaveCount(0);
+  await page.locator('.cal-day:not(.cal-today)').first().click();
+  await expect(page.locator('#termModal')).toBeVisible();
+  await expect(page.locator('#tDay')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
   expect(errors).toEqual([]);
 });
