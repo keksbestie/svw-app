@@ -1,5 +1,7 @@
-const CACHE = 'assistcoach-v390';
+const CACHE = 'assistcoach-v420';
 const ASSETS = [
+  '/js/vendor/supabase-js-2.118.0.js',
+  '/js/vendor/emailjs-4.4.1.min.js',
   '/',
   '/index.html',
   '/lang/de.json',
@@ -15,6 +17,7 @@ const ASSETS = [
   '/css/spielerkarten.css',
   '/css/training.css',
   '/js/22-training.js',
+  '/js/24-uebung-kopieren.js',
   '/js/icons.js',
   '/js/roadmap.js',
   '/data/roadmap.json',
@@ -35,12 +38,16 @@ const ASSETS = [
   '/js/08-modals-toast.js',
   '/js/09-default-descs.js',
   '/js/10-field-editor.js',
+  '/js/23-handball.js',
   '/js/11-app-start.js',
   '/js/12-kader.js',
   '/js/13-sport.js',
   '/icons/sport-fussball.png',
   '/icons/sport-volleyball.png',
   '/icons/sport-tennis.png',
+  '/icons/sport-basketball.png',
+  '/icons/basketball-ball.png',
+  '/icons/sport-handball.png',
   '/data/exercises.default.js',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -64,7 +71,7 @@ const ASSETS = [
 // Fremde Bibliotheken mit fester Versionsnummer: ändern sich nie, daher aus dem Zwischenspeicher
 // (schneller Start, funktioniert offline und wenn das CDN gesperrt ist). Muss zu index.html passen.
 const CDN_ASSETS = [
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0'
+  // leer: Supabase- und EmailJS-Bibliothek liegen seit Dezember 2026 auf unserem eigenen Server (js/vendor/)
 ];
 
 self.addEventListener('install', e => {

@@ -14,7 +14,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css?v=20261125">
-<link rel="stylesheet" href="css/styles.css?v=20261232">
+<link rel="stylesheet" href="css/styles.css?v=20262901">
 <script>document.documentElement.setAttribute("data-stil","nacht");document.documentElement.setAttribute("data-mix","1")</script>
 <link rel="stylesheet" href="css/training.css">
 <link rel="stylesheet" href="css/stil-vorschau.css">
@@ -274,6 +274,16 @@
       <span class="home-sport-label" data-i18n="home.tennis">Tennis</span>
       <span class="home-sport-soon" style="display:none;"></span>
     </button>
+    <button class="home-sport-card" data-sport="basketball" onclick="selectSport('basketball')">
+      <img src="icons/sport-basketball.png" class="home-sport-img" alt="Basketball">
+      <span class="home-sport-label" data-i18n="home.basketball">Basketball</span>
+      <span class="home-sport-soon" style="display:none;"></span>
+    </button>
+    <button class="home-sport-card" data-sport="handball" onclick="selectSport('handball')">
+      <img src="icons/sport-handball.png" class="home-sport-img" alt="Handball">
+      <span class="home-sport-label" data-i18n="home.handball">Handball</span>
+      <span class="home-sport-soon" style="display:none;"></span>
+    </button>
   </div>
 
   <!-- Sport-Badge (zeigt gewählte Sportart über den Karten) -->
@@ -339,23 +349,23 @@
   </div>
   <!-- QR-Code: nur Desktop (Handy hat das Installationsbanner) -->
   <div id="homeQr" style="display:none;align-items:center;justify-content:center;gap:16px;margin:0 auto 22px;padding:14px 18px;max-width:420px;border-radius:14px;background:rgba(20,40,22,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);position:relative;z-index:2;">
-    <div id="homeQrCode" aria-label="QR-Code zur Seite" data-i18n-aria-label="home.qr_code_zur_seite" style="width:104px;height:104px;flex-shrink:0;background:#fff;border-radius:8px;padding:0;box-sizing:border-box;overflow:hidden;"></div>
+    <div id="homeQrCode" role="img" aria-label="QR-Code zur Seite" data-i18n-aria-label="home.qr_code_zur_seite" style="width:104px;height:104px;flex-shrink:0;background:#fff;border-radius:8px;padding:0;box-sizing:border-box;overflow:hidden;"></div>
     <div style="text-align:left;">
       <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;color:#fff;letter-spacing:.3px;" data-i18n="home.auch_auf_dem_handy">📲 Auch auf dem Handy</div>
       <div style="font-size:12px;color:rgba(255,255,255,.85);line-height:1.5;margin-top:2px;" data-i18n="home.qr_code_mit_der_handykamera">QR-Code mit der Handykamera scannen und AssistCoach als App speichern.</div>
       <div style="font-size:11px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:4px;"><span data-i18n="home.ios_hint">iPhone: Teilen ↗ → Zum Home-Bildschirm</span><br><span data-i18n="home.android_hint">Android: Menü ⋮ → App installieren</span></div>
     </div>
   </div>
-  <footer style="text-align:center;padding:20px 24px;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:rgba(255,255,255,.45);letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;">
+  <footer style="text-align:center;padding:20px 24px;font-family:'Barlow Condensed',sans-serif;font-size:12px;color:rgba(255,255,255,.62);letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto;">
     <span data-i18n="home.2026_assistcoach">© 2026 AssistCoach</span>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('roadmap')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.roadmap">Roadmap</button>
+    <button onclick="goPage('roadmap')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.roadmap">Roadmap</button>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('impressum')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.impressum">Impressum</button>
+    <button onclick="goPage('impressum')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.impressum">Impressum</button>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('datenschutz')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.datenschutz">Datenschutz</button>
+    <button onclick="goPage('datenschutz')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.datenschutz">Datenschutz</button>
     <span style="margin:0 8px;opacity:.4;">·</span>
-    <button onclick="goPage('agb')" style="background:none;border:none;color:rgba(255,255,255,.45);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.agb">AGB</button>
+    <button onclick="goPage('agb')" style="background:none;border:none;color:rgba(255,255,255,.62);font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.3px;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px;" data-i18n="home.agb">AGB</button>
   </footer>
 </div>
 
@@ -473,7 +483,7 @@
                 <select class="fc mat-sel" data-smat="Jugendtore" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
                 </select></div>
-              <div class="mat-select-row mat-not-volleyball"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
+              <div class="mat-select-row mat-not-volleyball mat-not-handball"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
                 <select class="fc mat-sel" data-smat="Rebounder" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
                 </select></div>
@@ -497,9 +507,21 @@
                 <select class="fc mat-sel" data-smat="Netze" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
                 </select></div>
+            <div class="mat-select-row mat-sport-basketball"><label class="mat-sel-lbl" data-i18n="submit.mobile_korbe">Mobile Körbe</label>
+                <select class="fc mat-sel" data-smat="Mobile Körbe" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
             <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.zuspielring">Zuspielring</label>
                 <select class="fc mat-sel" data-smat="Zuspielring" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
                   <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                </select></div>
+            <div class="mat-select-row mat-sport-handball"><label class="mat-sel-lbl" data-i18n="submit.handballtore">Handballtore</label>
+                <select class="fc mat-sel" data-smat="Handballtore" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
+            <div class="mat-select-row mat-sport-handball"><label class="mat-sel-lbl" data-i18n="submit.kasten">Kästen</label>
+                <select class="fc mat-sel" data-smat="Kästen" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
                 </select></div>
             </div>
             <div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:5px;" data-i18n="submit.weiteres_material">Weiteres Material:</div>
@@ -611,6 +633,7 @@
       <input class="fc" id="fbEmail" type="email" placeholder="deine@email.de" data-i18n-placeholder="submit.deine_email_de" style="margin-bottom:14px;">
       <label class="flbl" data-i18n="submit.nachricht">Nachricht</label>
       <textarea class="fc" id="fbMessage" rows="7" placeholder="Dein Feedback…" data-i18n-placeholder="submit.dein_feedback" style="resize:vertical;min-height:130px;"></textarea>
+      <p style="font-size:12px;line-height:1.5;color:var(--text-3);margin:8px 0 12px;">Deine Angaben nutzen wir nur, um dein Anliegen zu bearbeiten. Mehr in der <button type="button" onclick="closeMod('feedbackMod');goPage('datenschutz')" style="background:none;border:none;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;" data-i18n="submit.datenschutzerklarung">Datenschutzerkl&auml;rung</button> (Abschnitt Feedback-Formular).</p>
       <button class="bpr" onclick="sendFeedback()" style="width:100%;margin-top:18px;padding:14px;font-size:14px;" data-i18n="submit.feedback_absenden">Feedback absenden</button>
     </div>
   </div>
@@ -737,6 +760,14 @@
 <div id="page-settings" class="page">
   <div class="inner" style="max-width:620px;">
     <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;margin-bottom:18px;" data-i18n="app.einstellungen">Einstellungen</h2>
+    <div id="ctUsageCard" style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:12px;">
+      <div class="fsec" style="margin-top:0;" data-i18n="settings.automatische_ubersetzung_dee">Automatische Übersetzung (DeepL)</div>
+      <div id="ctUsageBox" style="font-size:12px;color:var(--gd2);line-height:1.5;margin-bottom:10px;">Noch nicht abgerufen.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="bpr" style="font-size:12px;padding:9px 14px;" onclick="ctRenderUsage()" data-i18n="settings.verbrauch_anzeigen">Verbrauch anzeigen</button>
+        <button class="bsc" style="font-size:12px;padding:9px 14px;" onclick="ctSyncNow()" data-i18n="settings.fehlende_ubersetzungen_jetzt">Fehlende Übersetzungen jetzt erzeugen</button>
+      </div>
+    </div>
     <div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:12px;">
       <div class="fsec" style="margin-top:0;" data-i18n="settings.api_verbindung">API Verbindung</div>
       <div style="background:var(--off);border-radius:8px;padding:12px;border:1px solid var(--gray);">
@@ -867,7 +898,7 @@
           <span id="userListChevron" style="font-size:18px;color:var(--gd2);">▾</span>
         </div>
         <div id="userListBody" style="margin-top:14px;">
-          <input type="text" id="userSearch" class="fc" placeholder="Nach E-Mail suchen …" data-i18n-placeholder="account.nach_e_mail_suchen" oninput="_userQuery=this.value;renderUserListView()" style="margin-bottom:10px;">
+          <input type="text" id="userSearch" class="fc" placeholder="Nach Name suchen …" data-i18n-placeholder="account.nach_e_mail_suchen" oninput="_userQuery=this.value;renderUserListView()" style="margin-bottom:10px;">
           <div id="userFilterChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
           <div id="userList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
@@ -950,7 +981,7 @@
   <div class="inner" style="max-width:1100px;padding-bottom:70px;">
     <button onclick="goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;" data-i18n="account.zuruck">&larr; Zur&uuml;ck</button>
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;margin:0 0 6px;" data-i18n="angebote.angebote">Angebote</h1>
-    <p style="font-size:14px;color:var(--gd2);margin:0 0 26px;max-width:640px;line-height:1.6;">Das bekommst du bei AssistCoach. <strong data-i18n="angebote.gaste_und_basic_sind_immer_k">Gäste und Basic sind immer kostenlos.</strong> Basic +, Advanced und Verein sind <strong data-i18n="angebote.bis_30_06_2027_kostenlos_nut">bis 30.06.2027 kostenlos nutzbar</strong>, danach folgen Preise. Die Stufen und Übungsgrenzen gelten ab dem 1. Januar 2027.</p>
+    <p style="font-size:14px;color:var(--gd2);margin:0 0 26px;max-width:640px;line-height:1.6;">Das bekommst du bei AssistCoach. <strong data-i18n="angebote.gaste_und_basic_sind_immer_k">Gäste und Basic sind immer kostenlos.</strong> Basic +, Advanced und Verein sind <strong data-i18n="angebote.bis_30_06_2027_kostenlos_nut">bis 30.06.2027 kostenlos nutzbar</strong>, danach folgen Preise. Die Stufen und Übungsgrenzen gelten ab dem 15. Januar 2027.</p>
     <div class="offer-grid">
       <div class="home-card home-card--catalog offer-card offer-card--min">
         <div class="home-card-num" data-i18n="angebote.gast">GAST</div>
@@ -1204,7 +1235,8 @@
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">13. Programmbibliotheken (jsDelivr)</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Einige Programmbibliotheken (Datenbankanbindung, E-Mail-Versand) l&auml;dt die App &uuml;ber das Content Delivery Network jsDelivr. Dabei wird Ihre IP-Adresse an den Betreiber &uuml;bermittelt. Beim Import eines Spielplans l&auml;dt die App au&szlig;erdem einen PDF-Leser (PDF.js) und eine Texterkennung (Tesseract.js) samt Sprachdaten &uuml;ber jsDelivr. Ihre Datei, also CSV, Foto oder PDF, wird nur in Ihrem Browser gelesen und nicht an uns oder Dritte hochgeladen. Gespeichert werden nur die Termine, die Sie danach &uuml;bernehmen. Rechtsgrundlage ist unser berechtigtes Interesse an schneller und zuverl&auml;ssiger Auslieferung (Art. 6 Abs. 1 lit. f DSGVO). Schriftarten laden wir nicht von Google, sie liegen direkt auf unserem Server.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Die Programmbibliotheken f&uuml;r Datenbankanbindung und E-Mail-Versand liegen auf unserem eigenen Server. Nur wenn Sie einen Spielplan importieren, l&auml;dt die App einen PDF-Leser (PDF.js) und eine Texterkennung (Tesseract.js) samt Sprachdaten &uuml;ber jsDelivr; dabei wird Ihre IP-Adresse an den Betreiber &uuml;bermittelt. Ihre Datei, also CSV, Foto oder PDF, wird nur in Ihrem Browser gelesen und nicht an uns oder Dritte hochgeladen. Gespeichert werden nur die Termine, die Sie danach &uuml;bernehmen. Rechtsgrundlage ist unser berechtigtes Interesse an schneller und zuverl&auml;ssiger Auslieferung (Art. 6 Abs. 1 lit. f DSGVO). Schriftarten laden wir nicht von Google, sie liegen direkt auf unserem Server.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;"><strong>Feiertage und Schulferien (OpenHolidays):</strong> Schaltet eine Vereinsadmin:in im Belegungsplan oder Kalender die Anzeige von Feiertagen und Schulferien ein, ruft Ihr Browser die Daten direkt bei der OpenHolidays API (openholidaysapi.org) ab. Dabei wird Ihre IP-Adresse an deren Betreiber &uuml;bermittelt. Gesendet werden nur das Bundesland und das Jahr, keine Angaben zu Ihrer Person. Rechtsgrundlage ist unser berechtigtes Interesse, Feiertage und Ferien in der Planung anzuzeigen (Art. 6 Abs. 1 lit. f DSGVO). Die Antwort speichert Ihr Browser 7 Tage zwischen.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">14. &Uuml;bermittlung in Drittl&auml;nder</div>
@@ -1252,7 +1284,7 @@
       <div class="fsec" style="margin-top:0;">&sect; 2 Leistungen und Nutzungsstufen</div>
       <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(1) AssistCoach ist eine digitale Plattform, mit der Trainer:innen &Uuml;bungen und Trainingseinheiten finden, erstellen, planen und durchf&uuml;hren, ihren Kader verwalten, Termine organisieren und Zu- und Absagen ihrer Spieler:innen einholen k&ouml;nnen.</p>
       <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(2) Es gibt die Stufen Gast, Basic, Basic +, Advanced, Pro und Verein mit unterschiedlichem Funktionsumfang. Gast und Basic sind dauerhaft kostenlos. Basic +, Advanced und Verein sind bis zum 30.06.2027 kostenlos. Die Stufe Pro ist in Entwicklung.</p>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Die Stufen unterscheiden sich unter anderem darin, wie viele &Uuml;bungen pro Trainingsabschnitt im Katalog sichtbar sind: Gast 1, Basic 6, Basic + 12, Advanced 20, Pro alle. Eigene freigegebene &Uuml;bungen sind immer zus&auml;tzlich sichtbar. Den genauen Funktionsumfang zeigt die Seite &bdquo;Angebote&ldquo; in der App. W&auml;hrend der kostenlosen Phase w&auml;hlen registrierte Nutzer:innen selbst zwischen Basic, Basic + und Advanced und k&ouml;nnen jederzeit wechseln. Die Stufen und &Uuml;bungsgrenzen gelten ab dem 1. Januar 2027. In der Stufe Verein geh&ouml;ren Stufe und Trainerzug&auml;nge zur Mannschaft: Basic + hat einen, Advanced zwei Trainerzug&auml;nge.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(3) Die Stufen unterscheiden sich unter anderem darin, wie viele &Uuml;bungen pro Trainingsabschnitt im Katalog sichtbar sind: Gast 1, Basic 6, Basic + 12, Advanced 20, Pro alle. Eigene freigegebene &Uuml;bungen sind immer zus&auml;tzlich sichtbar. Den genauen Funktionsumfang zeigt die Seite &bdquo;Angebote&ldquo; in der App. W&auml;hrend der kostenlosen Phase w&auml;hlen registrierte Nutzer:innen selbst zwischen Basic, Basic + und Advanced und k&ouml;nnen jederzeit wechseln. Die Stufen und &Uuml;bungsgrenzen gelten ab dem 15. Januar 2027. In der Stufe Verein geh&ouml;ren Stufe und Trainerzug&auml;nge zur Mannschaft: Basic + hat einen, Advanced zwei Trainerzug&auml;nge.</p>
       <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(4) Rechtzeitig vor Ablauf der kostenlosen Phase informiert der Anbieter per E-Mail, ob und zu welchen Preisen die Stufe weiter angeboten wird. Eine kostenpflichtige Nutzung entsteht nur, wenn die Nutzer:in sie ausdr&uuml;cklich bestellt. Ohne Bestellung wird das Konto auf eine kostenlose Stufe umgestellt; Inhalte bleiben erhalten. Die auf der Seite &bdquo;Angebote&ldquo; genannten Preise sind voraussichtliche Preise und noch kein Angebot. Vor Beginn kostenpflichtiger Stufen erg&auml;nzt der Anbieter diese AGB um Regeln zu Zahlung, Laufzeit, K&uuml;ndigung und Widerruf.</p>
       <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">(5) Die App befindet sich in der Beta-Phase. Der Anbieter kann Funktionen weiterentwickeln, &auml;ndern oder einstellen, soweit das f&uuml;r die Nutzer:innen zumutbar ist. Ein Anspruch auf eine bestimmte Verf&uuml;gbarkeit besteht nicht.</p>
     </div>
@@ -1441,7 +1473,7 @@
     </div>
   </div>
 </div>
-<script src="js/18-tour.js?v=20262903"></script>
+<script src="js/18-tour.js?v=20262901"></script>
 
 <!-- HELP PANEL -->
 <div id="helpOverlay" onclick="closeHelpPanel()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8000;backdrop-filter:blur(2px);"></div>
@@ -1822,7 +1854,69 @@
       </div>
     </div>
 
+    <!-- Feldeditor – Basketball -->
+    <div class="help-card help-sport-basketball" data-area="editor" data-tags="felddiagramm editor zeichnen werkzeug spieler basketball hütchen platzieren feldtyp halle 3x3 ganzes halbes feld korb dribbling wurf" style="display:none;">
+      <div class="help-card-icon" style="background:#bf5b17;">🏀</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.bb_editor_titel">Feldeditor – Grundlagen (Basketball)</div>
+        <p class="help-card-text" data-i18n="helpOverlay.bb_editor_text">Taktische Aufstellungen und Übungsabläufe direkt auf dem Basketballfeld zeichnen.</p>
+        <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.feldtyp">Feldtyp</strong> <span data-i18n="helpOverlay.bb_editor_s1">oben links wählen: Halle ganz (28×15 m) oder halb (14×15 m), 3x3 ganz (15×11 m) oder halb (7,5×11 m)</span></span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="helpOverlay.bb_editor_s2">Werkzeug wählen (Spieler:in, Coach als schwarzes Dreieck mit C, Ball, Hütchen, Equipment) – kein Tor</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.ins_feld_klicken_objekt_wird">Ins Feld klicken → Objekt wird platziert</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="helpOverlay.bb_editor_s4">Linien: Pass (durchgezogen), Laufweg (gestrichelt), Dribbling (Schlangenlinie) und Wurf (Doppellinie)</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.ubernehmen_zuschneidedialog">„✓ Übernehmen" → Zuschneidedialog → an Übung anhängen</span></div>
+      </div>
+    </div>
+
+    <div class="help-card help-sport-basketball" data-area="editor" data-tags="aufstellung formation basketball 5-out zone heim gast beide" style="display:none;">
+      <div class="help-card-icon" style="background:#1a4d2e;">▦</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.bb_auf_titel">Aufstellung automatisch platzieren (Basketball)</div>
+        <p class="help-card-text" data-i18n="helpOverlay.bb_auf_text">Mit einem Klick eine Aufstellung für Angriff oder Verteidigung platzieren, z. B. 5-Out oder Zone 2-3 (im 3x3: Spread).</p>
+        <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.aufst_button">„Aufst."-Button</strong> in der Toolbar klicken, Aufstellung wählen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="helpOverlay.bb_auf_s2">Im ganzen Hallenfeld greift Heim (weiß) den linken und Gast (rot) den rechten Korb an. Halbes Feld und 3x3 haben nur Heim.</span></div>
+      </div>
+    </div>
+
     <!-- Feldeditor – Volleyball -->
+    <div class="help-card help-sport-handball" data-area="editor" data-tags="felddiagramm editor zeichnen werkzeug spieler handball tor torraum hütchen platzieren feldtyp vollfeld halbfeld" style="display:none;">
+      <div class="help-card-icon" style="background:#8a4b12;">🤾</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.feldeditor_grundlagen_handba">Feldeditor – Grundlagen (Handball)</div>
+        <p class="help-card-text" data-i18n="helpOverlay.taktische_aufstellungen_und_4">Taktische Aufstellungen und Übungsabläufe direkt auf dem Handballfeld zeichnen.</p>
+        <div class="help-step"><span class="help-num">1</span><span><strong data-i18n="helpOverlay.feldtyp">Feldtyp</strong> oben links wählen: Vollfeld (40×20 m, zwei Tore) oder Halbfeld (20×20 m, ein Tor)</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="helpOverlay.werkzeug_wahlen_spieler_in_c_4">Werkzeug wählen (Spieler:in, Coach, Ball, Tor, Hütchen, Equipment) – das Handballtor ist 3×2 m groß</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.ins_feld_klicken_objekt_wird_2">Ins Feld klicken → Objekt wird platziert. Torraum (6 m), Freiwurflinie (9 m, gestrichelt), 7-m- und 4-m-Linie sind eingezeichnet</span></div>
+        <div class="help-step"><span class="help-num">4</span><span data-i18n="helpOverlay.auswahlen_werkzeug_objekte_v_2">Auswählen-Werkzeug (↖) → Objekte verschieben oder drehen, Rechtsklick dreht um 22,5°</span></div>
+        <div class="help-step"><span class="help-num">5</span><span data-i18n="helpOverlay.ubernehmen_zuschneidedialog">„✓ Übernehmen" → Zuschneidedialog → an Übung anhängen</span></div>
+        <div class="help-pill-row" style="margin-top:8px;">
+          <span class="help-pill" data-i18n="helpOverlay.spieler_in">👤 Spieler:in</span><span class="help-pill" data-i18n="helpOverlay.ball_4">🤾 Ball</span><span class="help-pill">🥅 Tor</span><span class="help-pill" data-i18n="helpOverlay.pass">→ Pass</span><span class="help-pill" data-i18n="helpOverlay.laufweg">⤳ Laufweg</span><span class="help-pill" data-i18n="helpOverlay.prellen">〰 Prellen</span><span class="help-pill" data-i18n="helpOverlay.wurf">⇒ Wurf</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-card help-sport-handball" data-area="editor" data-tags="aufstellung formation handball abwehr angriff 60 51 321 33 24 heim gast beide kreis rückraum außen" style="display:none;">
+      <div class="help-card-icon" style="background:#1a4d2e;">▦</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.aufstellungen_handball">Aufstellungen (Handball)</div>
+        <p class="help-card-text" data-i18n="helpOverlay.fertige_aufstellungen_mit_ei">Fertige Aufstellungen mit einem Klick setzen: Abwehr 6:0, 5:1, 3:2:1, 3:3 sowie Angriff 3:3 und 2:4.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="helpOverlay.im_feldeditor_auf_das_aufste">Im Feldeditor auf das Aufstellungs-Symbol tippen und die Aufstellung wählen</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="helpOverlay.heim_gast_oder_beide_tippen">„Heim", „Gast" oder „Beide" tippen – in der Abwehr steht der Torwart (gelb, TW) im eigenen Tor, im Angriff werden sechs Feldspieler:innen gesetzt</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.auf_dem_halbfeld_gibt_es_nur">Auf dem Halbfeld gibt es nur ein Team am Tor rechts</span></div>
+      </div>
+    </div>
+
+    <div class="help-card help-sport-handball" data-area="editor" data-tags="linien pfeile pass laufweg prellen dribbling wurf doppelpfeil nummer beschriften" style="display:none;">
+      <div class="help-card-icon" style="background:#6a1b9a;">↗</div>
+      <div>
+        <div class="help-card-title" data-i18n="helpOverlay.linien_pfeile_handball">Linien &amp; Pfeile (Handball)</div>
+        <p class="help-card-text" data-i18n="helpOverlay.wege_im_handball_pass_laufwe">Wege im Handball: Pass, Laufweg, Prellen (Lauf mit Ball) und Wurf.</p>
+        <div class="help-step"><span class="help-num">1</span><span data-i18n="helpOverlay.pfeil_werkzeug_wahlen_und_zw">Pfeil-Werkzeug wählen und zweimal ins Feld klicken: Start, dann Ende</span></div>
+        <div class="help-step"><span class="help-num">2</span><span data-i18n="helpOverlay.mit_einem_dritten_klick_lass">Mit einem dritten Klick lässt sich der Weg biegen (geschwungen)</span></div>
+        <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.die_legende_unter_dem_feld_z">Die Legende unter dem Feld zeigt, welche Linie welche Bedeutung hat</span></div>
+      </div>
+    </div>
+
     <div class="help-card help-sport-volleyball" data-area="editor" data-tags="felddiagramm editor zeichnen werkzeug spieler volleyball hütchen platzieren feldtyp vollfeld halbfeld beach" style="display:none;">
       <div class="help-card-icon" style="background:#006064;">🏐</div>
       <div>
@@ -2029,7 +2123,7 @@
       <div class="help-card-icon" style="background:#1d4ed8;">🏷️</div>
       <div>
         <div class="help-card-title" data-i18n="helpOverlay.angebote_was_bekomme_ich">Angebote – was bekomme ich?</div>
-        <p class="help-card-text">Die Angebote-Seite zeigt alle Stufen. <strong data-i18n="helpOverlay.gaste_und_basic_sind_immer_k">Gäste und Basic sind immer kostenlos</strong>, Basic +, Advanced und Verein sind <strong data-i18n="angebote.bis_30_06_2027_kostenlos_nut">bis 30.06.2027 kostenlos nutzbar</strong> (Preis folgt). Die Stufen und Übungsgrenzen gelten ab dem 1. Januar 2027.</p>
+        <p class="help-card-text">Die Angebote-Seite zeigt alle Stufen. <strong data-i18n="helpOverlay.gaste_und_basic_sind_immer_k">Gäste und Basic sind immer kostenlos</strong>, Basic +, Advanced und Verein sind <strong data-i18n="angebote.bis_30_06_2027_kostenlos_nut">bis 30.06.2027 kostenlos nutzbar</strong> (Preis folgt). Die Stufen und Übungsgrenzen gelten ab dem 15. Januar 2027.</p>
         <div class="help-step"><span class="help-num">1</span><span>Öffnen: Startseite → Button <strong data-i18n="angebote.angebote">Angebote</strong> (neben „Einführung“), am Handy auch unter <strong data-i18n="app.mehr">Mehr</strong>, am Desktop im Zahnrad-Menü</span></div>
         <div class="help-step"><span class="help-num">2</span><span><strong data-i18n="angebote.gaste">Gäste</strong> (ohne Konto): 1 Übung pro Abschnitt ansehen, für alles Weitere (z. B. Trainingsplan erstellen) anmelden</span></div>
         <div class="help-step"><span class="help-num">3</span><span><strong data-i18n="angebote.basic_2">Basic</strong> (kostenloses Konto): 6 Übungen pro Abschnitt (eigene eingereichte Übungen immer zusätzlich), Übungen erstellen, einreichen und bewerten, Notizen zu Übungen, Verein beitreten</span></div>
@@ -2084,7 +2178,7 @@
         <div class="help-step"><span class="help-num">3</span><span data-i18n="helpOverlay.klick_auf_name_mein_bereich">Klick auf Name → „Mein Bereich" oder „Abmelden"</span></div>
         <div class="help-step"><span class="help-num">4</span><span><strong data-i18n="helpOverlay.mein_bereich">Mein Bereich:</strong> eigene Übungen mit Status (In Prüfung / Freigegeben)</span></div>
         <div class="help-step"><span class="help-num">5</span><span><strong data-i18n="helpOverlay.mein_bereich">Mein Bereich:</strong> eingereichte Trainingspläne verwalten &amp; zurückziehen</span></div>
-        <div class="help-step"><span class="help-num">6</span><span><em data-i18n="helpOverlay.app_admins">App-Admins:</em> Im „Mein Account" gibt es den Tab <strong data-i18n="helpOverlay.trainer_innen">„Trainer:innen"</strong> – Nutzer:innen per E-Mail suchen, nach Admin:innen / Reviewer:innen / Vereinsadmin:innen / Trainer:innen filtern, Rechte vergeben und die Liste ein- und ausklappen</span></div>
+        <div class="help-step"><span class="help-num">6</span><span><em data-i18n="helpOverlay.app_admins">App-Admins:</em> Im „Mein Account" gibt es den Tab <strong data-i18n="helpOverlay.trainer_innen">„Trainer:innen"</strong> – Nutzer:innen nach Name suchen, nach Admin:innen / Reviewer:innen / Vereinsadmin:innen / Trainer:innen filtern, Rechte vergeben und die Liste ein- und ausklappen</span></div>
         <div class="help-step"><span class="help-num">7</span><span><strong data-i18n="helpOverlay.konto_loschen">Konto löschen:</strong> Mein Account → Profil → roter Block „Konto löschen". Entfernt Login, Kader, Pläne und Bewertungen dauerhaft; eingereichte Übungen und Pläne bleiben anonym erhalten. Vereinsadmin:innen müssen vorher die Admin-Rolle übergeben oder den Verein löschen</span></div>
       </div>
     </div>
@@ -2387,7 +2481,7 @@
               <select class="fc mat-sel" data-mat="Jugendtore" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
               </select></div>
-            <div class="mat-select-row mat-not-volleyball"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
+            <div class="mat-select-row mat-not-volleyball mat-not-handball"><label class="mat-sel-lbl" data-i18n="submit.rebounder">Rebounder</label>
               <select class="fc mat-sel" data-mat="Rebounder" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
               </select></div>
@@ -2411,10 +2505,22 @@
               <select class="fc mat-sel" data-mat="Netze" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
               </select></div>
+            <div class="mat-select-row mat-sport-basketball"><label class="mat-sel-lbl" data-i18n="submit.mobile_korbe">Mobile Körbe</label>
+                <select class="fc mat-sel" data-mat="Mobile Körbe" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
             <div class="mat-select-row mat-sport-volleyball"><label class="mat-sel-lbl" data-i18n="submit.zuspielring">Zuspielring</label>
               <select class="fc mat-sel" data-mat="Zuspielring" style="padding:5px 8px;font-size:12px;" onchange="updateMatField()">
                 <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
               </select></div>
+            <div class="mat-select-row mat-sport-handball"><label class="mat-sel-lbl" data-i18n="submit.handballtore">Handballtore</label>
+                <select class="fc mat-sel" data-smat="Handballtore" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
+            <div class="mat-select-row mat-sport-handball"><label class="mat-sel-lbl" data-i18n="submit.kasten">Kästen</label>
+                <select class="fc mat-sel" data-smat="Kästen" style="padding:5px 8px;font-size:12px;" onchange="updateSMatField()">
+                  <option value="0">–</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+                </select></div>
           </div>
           <div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gm);margin-bottom:5px;" data-i18n="submit.weiteres_material">Weiteres Material:</div>
           <input class="fc" id="mMatFree" type="text" placeholder="z.B. Hütchen, Bälle, Leibchen" data-i18n-placeholder="submit.z_b_hutchen_balle_leibchen" style="font-size:12px;" oninput="updateMatField()">
@@ -2782,32 +2888,33 @@
      4. Restliche Module (nutzen den globalen State aus core-state.js)
      5. App-Start (init()) als LETZTES
      ════════════════════════════════════════════════════════════════ -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0" crossorigin="anonymous"></script>
+<script src="/js/vendor/supabase-js-2.118.0.js" crossorigin="anonymous"></script>
 <script src="js/tag-canon.js?v=20261130"></script>
 <script src="js/00-supabase.js?v=20261125"></script>
 <script src="data/exercises.default.js?v=20261008"></script>
-<script src="js/01-i18n-theme.js?v=20261008"></script>
-<script src="js/02-core-state.js?v=20261305"></script>
+<script src="js/01-i18n-theme.js?v=20262402"></script>
+<script src="js/02-core-state.js?v=20262402"></script>
 <script src="js/21-content-translate.js?v=20261204"></script>
 <script src="js/ex-similarity.js?v=20261207"></script>
 <script src="js/ex-similarity-ui.js?v=20261305"></script>
-<script src="js/03-submit-page.js?v=20261305"></script>
+<script src="js/03-submit-page.js?v=20262907"></script>
 <script src="js/04-planner.js?v=20261232"></script>
-<script src="js/05-catalog.js?v=20261401"></script>
+<script src="js/05-catalog.js?v=20262302"></script>
 <script src="js/06-plan-save-load.js?v=20261305"></script>
 <script src="js/07-longterm-planning.js?v=20261008"></script>
-<script src="js/08-modals-toast.js?v=20261301"></script>
+<script src="js/08-modals-toast.js?v=20262901"></script>
 <script src="js/09-default-descs.js?v=20261008"></script>
-<script src="js/10-field-editor.js?v=20261212"></script>
-<script src="js/icons.js?v=20261129"></script>
-<script src="js/11-app-start.js?v=20262903"></script>
+<script src="js/10-field-editor.js?v=20262302"></script>
+<script src="js/23-handball.js?v=20261220"></script>
+<script src="js/icons.js?v=20261222"></script>
+<script src="js/11-app-start.js?v=20262909"></script>
 <script src="js/12-kader.js?v=20261127"></script>
 <script src="js/13-sport.js?v=20261304"></script>
-<script src="js/14-clubs.js?v=20261018"></script>
+<script src="js/14-clubs.js?v=20262906"></script>
 <script src="js/15-calendar.js?v=20261214"></script>
 <script src="js/20-spielplan-import.js?v=20261214"></script>
 <script src="js/16-block-share.js?v=20261305"></script>
-<script src="js/22-termine.js?v=20261216"></script>
+<script src="js/22-termine.js?v=20261218"></script>
 <!-- Hinweis, wenn während der Nutzung eine neue Version aktiv wird -->
 <div id="updateBanner" role="status" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9100;max-width:calc(100% - 24px);align-items:center;gap:10px;padding:9px 12px;background:#1a2b1c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;">
   <span data-i18n="helpOverlay.neue_version_verfugbar">Neue Version verfügbar</span>
@@ -2869,6 +2976,13 @@ if('serviceWorker' in navigator){
       <option value="tn-full" data-i18n="fieldOverlay.vollfeld">Vollfeld</option>
       <option value="tn-half" data-i18n="fieldOverlay.halbfeld">Halbfeld</option>
       <option value="tn-service" data-i18n="fieldOverlay.t_feld">T-Feld</option>
+      <option value="bb-full" data-i18n="fieldOverlay.bb_halle_ganz">Halle ganz</option>
+      <option value="bb-half" data-i18n="fieldOverlay.bb_halle_halb">Halle halb</option>
+      <option value="bb3-full" data-i18n="fieldOverlay.bb3_ganz">3x3 Feld</option>
+      <option value="bb-neutral" data-i18n="fieldOverlay.neutrales_feld">Neutrales Feld</option>
+      <option value="hb-full" data-i18n="fieldOverlay.vollfeld">Vollfeld</option>
+      <option value="hb-half" data-i18n="fieldOverlay.halbfeld">Halbfeld</option>
+      <option value="hb-neutral" data-i18n="fieldOverlay.neutrales_feld">Neutrales Feld</option>
     </select>
 
     <div style="width:1px;height:22px;background:rgba(255,255,255,.12);flex-shrink:0;"></div>
@@ -2982,6 +3096,7 @@ if('serviceWorker' in navigator){
         <option value="mini" data-i18n="fieldOverlay.minitor">Minitor</option>
         <option value="youth" data-i18n="fieldOverlay.jugendtor">Jugendtor</option>
         <option value="full" data-i18n="fieldOverlay.grotor">Großtor</option>
+        <option value="hb" data-i18n="fieldOverlay.handballtor" hidden>Handballtor 3 × 2 m</option>
       </select>
     </div>
 
@@ -3213,8 +3328,10 @@ if('serviceWorker' in navigator){
 </footer>
 
 <script src="js/22-training.js?v=20261402"></script>
+<script src="js/24-uebung-kopieren.js?v=1"></script>
 <script src="js/stil-vorschau.js"></script>
 <script src="js/tribuene-vorschau.js"></script>
+<script src="js/sport-baelle.js"></script>
 <script src="js/angebote-vorschau.js"></script>
 <script src="js/preise.js"></script>
 <script src="js/roadmap.js"></script>

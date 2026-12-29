@@ -1,9 +1,47 @@
 {
   "rewrites": [
-    { "source": "/uebungen", "destination": "/api/uebungen" },
-    { "source": "/uebungen/:slug", "destination": "/api/uebung?slug=:slug" },
-    { "source": "/kalender/:tok.ics", "destination": "/api/kalender?tok=:tok" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/robots.txt", "destination": "/api/robots" }
+    {
+      "source": "/uebungen",
+      "destination": "/api/uebungen"
+    },
+    {
+      "source": "/uebungen/:slug",
+      "destination": "/api/uebung?slug=:slug"
+    },
+    {
+      "source": "/kalender/:tok.ics",
+      "destination": "/api/kalender?tok=:tok"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/robots"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+        }
+      ]
+    }
   ]
 }

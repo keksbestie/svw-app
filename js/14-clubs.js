@@ -13,6 +13,12 @@ let _bgLogos = [];
 let _bgInterval = null;
 
 // sportId: null = alle Vereine, string = nur Vereine mit dieser Sportart
+// Logos auf der Tribüne: Auf der Startseite (keine Sportart gewählt) sitzen alle Vereine. Auf der Sportart-Seite schwebt das eigene Vereinslogo unter dem Ball, deshalb fehlt es dort auf der Tribüne.
+function _tribuneLogos(logos) {
+  const own = window.currentSport && typeof currentClub !== 'undefined' && currentClub ? currentClub.id : null;
+  return logos.filter(c => !(own && c.id === own));
+}
+
 async function initClubLogoBg(sportId) {
   if (window.innerWidth < 768) return;
   const wrap = document.getElementById('clubLogoBg');
@@ -30,7 +36,7 @@ async function initClubLogoBg(sportId) {
     logos = logos.filter(c => (c.sports || []).includes(sportId));
   }
 
-  if (document.documentElement.hasAttribute('data-mix') && window.renderTribune) { window.renderTribune(wrap, logos.filter(c => !(currentClub && c.id === currentClub.id))); return; }
+  if (document.documentElement.hasAttribute('data-mix') && window.renderTribune) { window.renderTribune(wrap, _tribuneLogos(logos)); return; }
   if (!logos.length) return;
   const W = window.innerWidth;
   const H = window.innerHeight;
@@ -89,6 +95,7 @@ async function loadClubData(userId) {
     _renderClubBtn();
     if (typeof initClubLogoBg === 'function' && document.getElementById('page-home')?.classList.contains('active')) initClubLogoBg(window.currentSport?.id || null);
     renderClubFocusPlanner();
+    refreshClubJoinBadge(true);
   } catch(e) { console.warn('Club load error', e); }
 }
 
@@ -133,6 +140,33 @@ function _clearClubState() {
   renderClubFocusPlanner();
 }
 
+// ── Hinweis auf neue Beitrittsanfragen (nur Vereins-Admin:in) ──
+let _clubPendingCount = 0;
+function _setJoinBadge(n) {
+  _clubPendingCount = n;
+  const txt = n > 99 ? '99+' : String(n);
+  const mark = (el, cls) => { if (!el) return; el.querySelectorAll('.' + cls).forEach(x => x.remove()); if (n > 0) { const s = document.createElement('span'); s.className = cls; s.textContent = cls === 'req-dot' ? '' : txt; el.appendChild(s); } };
+  mark(document.getElementById('bnavMore'), 'req-dot');
+  mark(document.getElementById('accTabClub'), 'req-badge');
+  mark(document.getElementById('moreClubItem'), 'req-badge');
+  _renderClubBtn();
+}
+async function refreshClubJoinBadge(announce) {
+  if (!_supabase || !currentClub || currentClubRole !== 'club_admin') { if (_clubPendingCount) _setJoinBadge(0); return; }
+  try {
+    const lr = await _loadJoinRequests(currentClub.id);
+    if (lr.error) return;
+    const n = lr.list.length, prev = _clubPendingCount;
+    _setJoinBadge(n);
+    if (n > 0 && (announce === true && !window._joinAnnounced || n > prev && window._joinAnnounced)) {
+      window._joinAnnounced = true;
+      showToast(n + (n === 1 ? ' neue Beitrittsanfrage' : ' neue Beitrittsanfragen'));
+    } else if (announce === true) window._joinAnnounced = true;
+  } catch (e) { /* ohne Verbindung kein Hinweis */ }
+}
+setInterval(() => { if (!document.hidden) refreshClubJoinBadge(); }, 90000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshClubJoinBadge(); });
+
 function _renderClubBtn() {
   const btn = document.getElementById('navClubBtn');
   if (!btn) return;
@@ -140,7 +174,7 @@ function _renderClubBtn() {
     const logoHtml = clubLogoUrl
       ? `<img src="${esc(clubLogoUrl)}" alt="" style="height:20px;max-width:48px;object-fit:contain;border-radius:3px;vertical-align:middle;margin-right:5px;">`
       : '';
-    btn.innerHTML = `${logoHtml}Mein Verein`;
+    btn.innerHTML = `${logoHtml}Mein Verein${_clubPendingCount > 0 ? ` <span class="req-badge">${_clubPendingCount}</span>` : ''}`;
     btn.style.display = 'inline-flex';
   } else {
     btn.style.display = 'none';
@@ -301,7 +335,7 @@ function showCreateClub() {
       <label class="club-section-label">Sportarten (mind. 1 auswählen)</label>
       <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">${_sportCheckboxes()}</div>
       <label class="club-section-label">Logo (optional)</label>
-      <input type="file" id="createClubLogo" accept="image/*" style="margin-bottom:16px;font-size:13px;">
+      <input type="file" id="createClubLogo" accept="image/png,image/jpeg,image/webp" style="margin-bottom:16px;font-size:13px;">
       <button class="bpr" style="width:100%;" onclick="submitCreateClub()">Verein anlegen</button>
     </div>`;
 }
@@ -320,13 +354,15 @@ async function submitCreateClub() {
   const logoInput = document.getElementById('createClubLogo');
   if (logoInput?.files?.[0]) {
     const file = logoInput.files[0];
-    const ext = file.name.split('.').pop();
+    if (!_logoOk(file)) { showToast('Logo nicht gespeichert: nur PNG, JPG oder WebP bis 2 MB.', 'err'); } else {
+    const ext = _LOGO_TYPES[file.type];
     const path = `club-logos/${club.id}.${ext}`;
     const { error: upErr } = await _supabase.storage.from('exercise-images').upload(path, file, { upsert: true, contentType: file.type });
     if (!upErr) {
       const { data: { publicUrl } } = _supabase.storage.from('exercise-images').getPublicUrl(path);
       await _supabase.from('clubs').update({ logo_url: publicUrl }).eq('id', club.id);
       club.logo_url = publicUrl;
+    }
     }
   }
 
@@ -374,10 +410,11 @@ async function requestJoinClub(clubId, clubName) {
   const { data: { user } } = await _supabase.auth.getUser();
   if (!user) { showToast('Nicht eingeloggt.', 'err'); return; }
 
-  const { error } = await _supabase.from('club_join_requests').insert({ club_id: clubId, user_id: user.id });
+  const { error } = await _supabase.from('club_join_requests').insert({ club_id: clubId, user_id: user.id, status: 'pending' });
   if (error) {
+    console.warn('Anfrage senden:', error);
     if (error.code === '23505') showToast('Du hast bereits eine Anfrage gestellt.', 'err');
-    else showToast('Fehler beim Anfragen.', 'err');
+    else showToast('Fehler beim Anfragen: ' + (error.message || error.code || ''), 'err');
     return;
   }
   showToast(`Anfrage an „${clubName}" gesendet!`);
@@ -385,20 +422,36 @@ async function requestJoinClub(clubId, clubName) {
 }
 
 // ── Admin-Ansicht ─────────────────────────────────────────────────
+// Offene Beitrittsanfragen laden: ohne verknüpfte Abfrage (ein Fehler dort ließ die Liste still leer erscheinen), E-Mail-Adressen separat
+async function _loadJoinRequests(clubId) {
+  // Datenschutz: Anfragen zeigen nur den Namen (Benutzername), nie die E-Mail-Adresse.
+  // 1) neue Funktion mit Namen, 2) direkte Abfrage ohne Namen (Funktion fehlt noch). Die alte E-Mail-Funktion wird nicht mehr benutzt.
+  try {
+    const rp = await _supabase.rpc('club_join_requests_names', { cid: String(clubId) });
+    if (!rp.error && Array.isArray(rp.data)) return { list: rp.data.map(x => ({ id: x.id, user_id: x.user_id, name: (x.name || '').trim() })), error: null };
+  } catch (e) { /* Funktion fehlt: direkte Abfrage */ }
+  const res = await _supabase.from('club_join_requests').select('id, user_id').eq('club_id', clubId).eq('status', 'pending');
+  if (res.error) { console.warn('Beitrittsanfragen:', res.error); return { list: [], error: res.error }; }
+  return { list: (res.data || []).map(x => ({ id: x.id, user_id: x.user_id, name: '' })), error: null };
+}
+// Namen (nie E-Mail-Adressen) für Listen; Datenbank-Funktion people_names, ohne sie: leere Liste (Platzhalter-Text)
+async function _loadNames(ids) {
+  const map = {}; const list = [...new Set((ids || []).filter(Boolean))];
+  if (!list.length || !_supabase) return map;
+  try { const r = await _supabase.rpc('people_names', { ids: list }); if (!r.error && Array.isArray(r.data)) r.data.forEach(x => { if (x.name) map[x.id] = x.name; }); } catch (e) { /* Funktion fehlt */ }
+  return map;
+}
 async function _renderAdminView(wrap) {
-  const [slotsRes, requestsRes] = await Promise.all([
-    _supabase.from('club_slots').select('*, profiles(email)').eq('club_id', currentClub.id).order('slot_index'),
-    _supabase.from('club_join_requests').select('id, user_id, profiles(email)').eq('club_id', currentClub.id).eq('status', 'pending')
+  const [slotsRes, reqRes] = await Promise.all([
+    _supabase.from('club_slots').select('*').eq('club_id', currentClub.id).order('slot_index'),
+    _loadJoinRequests(currentClub.id)
   ]);
 
   const slots = slotsRes.data || [];
-  const secIds = slots.map(x => x.second_user_id).filter(Boolean);
-  if (secIds.length) {
-    const { data: sp } = await _supabase.from('profiles').select('id, email').in('id', secIds);
-    slots.forEach(x => { if (x.second_user_id) x.second = (sp || []).find(q => q.id === x.second_user_id) || null; });
-  }
+  const { data: members } = await _supabase.from('profiles').select('id').eq('club_id', currentClub.id).eq('club_role', 'club_trainer');
+  const nameMap = await _loadNames([...slots.map(x => x.user_id), ...slots.map(x => x.second_user_id), ...(members || []).map(m => m.id)]);
   window._clubSlotsCache = slots;
-  const requests = requestsRes.data || [];
+  const requests = reqRes.list;
   const now = new Date();
   const thisMonth = `${now.getFullYear()}-${now.getMonth()}`;
   const clubSports = currentClub.sports || [];
@@ -419,11 +472,11 @@ async function _renderAdminView(wrap) {
     const rows = spSlots.map(s => {
       const swappedMonth = s.last_swapped_at ? (() => { const d = new Date(s.last_swapped_at); return `${d.getFullYear()}-${d.getMonth()}`; })() : null;
       const canSwap = swappedMonth !== thisMonth;
-      const email = s.profiles?.email || null;
+      const email = s.user_id ? (nameMap[s.user_id] || 'Trainer:in') : null;
       const inviteUrl = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.token)}`;
-      const ageOpts = ['', ...(sp === 'volleyball' ? AGE_GROUPS_VB : KADER_AGES_DEFAULT)].map(a => `<option value="${esc(a)}"${(s.age_group || '') === a ? ' selected' : ''}>${a ? esc(a) : 'Jahrgang'}</option>`).join('');
+      const ageOpts = ['', ...kaderAgeList(sp)].map(a => `<option value="${esc(a)}"${(s.age_group || '') === a ? ' selected' : ''}>${a ? esc(a) : 'Jahrgang'}</option>`).join('');
       const isAdv = s.tier === 'advanced';
-      const email2 = s.second_user_id ? (s.second?.email || 'zweite:r Trainer:in') : null;
+      const email2 = s.second_user_id ? (nameMap[s.second_user_id] || 'zweite:r Trainer:in') : null;
       const invite2 = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(s.second_token || '')}`;
       const second = isAdv ? `<div class="club-slot-row" style="margin-left:18px;">
           <span class="slot-idx">2. Zugang</span>
@@ -452,14 +505,13 @@ async function _renderAdminView(wrap) {
 
   const requestRows = requests.length ? requests.map(r => `
     <div class="club-slot-row">
-      <span class="slot-email" style="flex:1;">${esc(r.profiles?.email || '–')}</span>
+      <span class="slot-email" style="flex:1;">${esc(r.name || 'Neue Anfrage')}</span>
       <button class="slot-btn slot-btn-copy" onclick="approveJoinRequest('${escJs(r.id)}','${escJs(r.user_id)}')">Annehmen</button>
       <button class="slot-btn slot-btn-remove" onclick="rejectJoinRequest('${escJs(r.id)}')">Ablehnen</button>
-    </div>`).join('') : '<div class="slot-free">Keine offenen Anfragen.</div>';
+    </div>`).join('') : (reqRes.error ? '<div class="slot-free" style="color:#e53935;">Anfragen konnten nicht geladen werden (' + esc(reqRes.error.message || reqRes.error.code || 'Fehler') + '). SQL docs/sql/club-beitrittsanfragen.sql ausführen.</div>' : '<div class="slot-free">Keine offenen Anfragen.</div>');
 
   const consentChecked = currentClub?.logo_public_consent ? 'checked' : '';
-  const { data: members } = await _supabase.from('profiles').select('id, email').eq('club_id', currentClub.id).eq('club_role', 'club_trainer');
-  const memberOpts = (members || []).map(m => `<option value="${esc(m.id)}">${esc(m.email)}</option>`).join('');
+  const memberOpts = (members || []).map((m, i) => `<option value="${esc(m.id)}">${esc(nameMap[m.id] || ('Trainer:in ' + (i + 1)))}</option>`).join('');
 
   // Sportarten die noch nicht aktiv sind (zum Hinzufügen)
   const addableSports = availSports.filter(s => !clubSports.includes(s.id));
@@ -477,7 +529,7 @@ async function _renderAdminView(wrap) {
       <div class="club-logo-section">
         <label class="club-section-label">Vereinslogo</label>
         ${clubLogoUrl ? `<img src="${esc(clubLogoUrl)}" class="club-logo-preview" alt="Logo">` : '<span class="slot-free">Kein Logo</span>'}
-        <input type="file" id="clubLogoInput" accept="image/*" style="display:none" onchange="uploadClubLogo(this)">
+        <input type="file" id="clubLogoInput" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadClubLogo(this)">
         <button class="slot-btn" onclick="document.getElementById('clubLogoInput').click()">Logo hochladen</button>
       </div>
       <div style="font-size:11px;color:var(--gd2);margin-top:4px;">PNG mit transparentem Hintergrund, min. 300×300 px empfohlen.</div>
@@ -698,12 +750,14 @@ async function _doApproveJoinRequest(requestId, userId, sport) {
   currentClub.slot_count = nextIndex;
   showToast('Mitglied aufgenommen.');
   renderClubTab();
+  refreshClubJoinBadge();
 }
 
 async function rejectJoinRequest(requestId) {
   await _supabase.from('club_join_requests').update({ status: 'rejected' }).eq('id', requestId);
   showToast('Anfrage abgelehnt.');
   renderClubTab();
+  refreshClubJoinBadge();
 }
 
 async function removeTrainerFromSlot(slotId) {
@@ -804,8 +858,8 @@ async function leaveClub() {
 async function uploadClubLogo(input) {
   if (!input.files?.[0] || !_supabase || !currentClub) return;
   const file = input.files[0];
-  if (file.size > 2 * 1024 * 1024) { showToast('Logo zu groß (max. 2 MB)', 'err'); return; }
-  const ext = file.name.split('.').pop();
+  if (!_logoOk(file)) { showToast('Nur PNG, JPG oder WebP bis 2 MB erlaubt', 'err'); return; }
+  const ext = _LOGO_TYPES[file.type];
   const path = `club-logos/${currentClub.id}.${ext}`;
   const { error } = await _supabase.storage.from('exercise-images').upload(path, file, { upsert: true, contentType: file.type });
   if (error) { showToast('Upload fehlgeschlagen', 'err'); return; }
@@ -948,3 +1002,7 @@ async function saveClubFocus() {
   showToast(tt('club_focus_saved'));
   renderClubTab();
 }
+
+// Logo-Upload: nur PNG, JPG, WebP bis 2 MB (SVG und andere Typen können Code enthalten)
+const _LOGO_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+function _logoOk(file) { return !!(file && _LOGO_TYPES[file.type] && file.size <= 2 * 1024 * 1024); }

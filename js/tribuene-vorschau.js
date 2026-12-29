@@ -85,7 +85,9 @@
     });
     /* Hinter den Karten verblasst die Schüssel */
     var gx = cam.cx, gy = H * 0.5, gr = c.createRadialGradient(gx, gy, 40, gx, gy, Math.min(W * 0.34, 560));
-    gr.addColorStop(0, 'rgba(' + bgc + ',.82)'); gr.addColorStop(0.65, 'rgba(' + bgc + ',.5)'); gr.addColorStop(1, 'rgba(' + bgc + ',0)');
+    /* Auf der Sportart-Auswahl (freie Bälle ohne Kachel) bleiben die Linien hinter den Bällen sichtbar, das Abdunkeln ist dort nur ganz leicht */
+    var soft = !window.currentSport && document.documentElement.hasAttribute('data-mix');
+    gr.addColorStop(0, 'rgba(' + bgc + ',' + (soft ? '.12' : '.82') + ')'); gr.addColorStop(0.65, 'rgba(' + bgc + ',' + (soft ? '.06' : '.5') + ')'); gr.addColorStop(1, 'rgba(' + bgc + ',0)');
     c.save(); c.translate(gx, gy); c.scale(1.25, 1); c.translate(-gx, -gy); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.restore();
     wrap.appendChild(cv);
 

@@ -471,13 +471,14 @@ body.on-home { overflow: hidden; }
 /* Sport-Auswahl Grid */
 .home-sport-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr); /* jede Karte belegt 2 Spalten, damit die letzte Reihe mittig sitzt */
   gap: 20px;
-  max-width: 600px;
+  max-width: 780px;
   margin: 0 auto 40px;
   padding: 0 24px;
 }
 .home-sport-card {
+  grid-column: span 2;
   position: relative;
   z-index: 1;
   background: linear-gradient(160deg, #162b18 0%, #0e1e10 100%);
@@ -513,6 +514,9 @@ body.on-home { overflow: hidden; }
   text-transform: uppercase;
   color: #7ec89a;
 }
+/* letzte Reihe mittig: 1 übrige Karte in die Mitte, 2 übrige Karten mittig nebeneinander */
+.home-sport-card:last-child:nth-child(3n+1) { grid-column: 3 / span 2; }
+.home-sport-card:nth-last-child(2):nth-child(3n+1) { grid-column: 2 / span 2; }
 @media (max-width: 500px) {
   .home-sport-grid { gap: 12px; padding: 0 16px; }
   .home-sport-emoji { font-size: 36px; }
@@ -1627,6 +1631,13 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
   .gs-wrap .gs-in { min-width: 0; width: 100%; padding-right: 6px; }
   .gs-wrap .gs-in::placeholder { color: transparent; }
   header #authBtn { padding: 7px 10px !important; }
+  /* Suchfeld aufgeklappt: füllt die ganze Kopfzeile, Tippen und Trefferliste gut lesbar */
+  .gs-wrap.gs-open { position: fixed; top: 0; left: 0; right: 0; max-width: none; margin: 0; height: 56px; display: flex; align-items: center; background: var(--surface); border-bottom: 1px solid var(--border); z-index: 600; box-sizing: border-box; }
+  .gs-wrap.gs-open .gs-in { width: calc(100% - 20px); margin: 0 10px; padding-left: 34px; padding-right: 30px; height: 40px; }
+  .gs-wrap.gs-open .gs-in::placeholder { color: var(--text-3); }
+  .gs-wrap.gs-open .gs-ico { left: 22px; }
+  .gs-wrap.gs-open .gs-x { right: 22px; }
+  .gs-wrap.gs-open .gs-res { top: 100%; left: 0; right: 0; border-radius: 0 0 12px 12px; max-height: calc(100vh - 140px); }
 }
 
 /* ── Handy im Querformat (niedrige Bildschirme): weniger Kopf- und Navigationshöhe, mehr Platz für den Inhalt ── */
@@ -1676,3 +1687,16 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
 .cal-day.cal-sem { --cb-top: linear-gradient(#8e63d9, #8e63d9); }
 .cal-day.cal-semfrei { --cb-top: linear-gradient(rgba(142,99,217,.45), rgba(142,99,217,.45)); }
 .cal-day.cal-fer { --cb-bot: linear-gradient(#4f8fe0, #4f8fe0); }
+
+/* Bedienung am Handy: größere Tippflächen, nichts abgeschnitten, Titel nicht von den Knöpfen verdeckt */
+footer button { padding: 10px 6px !important; min-height: 36px; }
+#page-angebote .offer-btn { white-space: normal; text-align: center; line-height: 1.3; }
+@media (max-width: 600px) {
+  header #langBtn, header #themeBtn, header .cfg-btn, header #cfgBtn, header #authBtn,
+  .home-topbar button, .home-topbar .lang-btn { min-height: 40px; min-width: 40px; }
+  .plan-hdr .plan-in { flex: 1 1 100%; min-width: 0; font-size: 20px; }
+}
+/* Hinweis auf neue Beitrittsanfragen */
+.req-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 6px; border-radius: 99px; background: #e53935; color: #fff; font: 800 11px 'Barlow', sans-serif; line-height: 1; vertical-align: middle; }
+.bnav-item { position: relative; }
+.req-dot { position: absolute; top: 6px; left: calc(50% + 6px); width: 10px; height: 10px; border-radius: 50%; background: #e53935; border: 2px solid var(--surface, #111); }

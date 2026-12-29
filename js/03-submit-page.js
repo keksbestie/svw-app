@@ -682,7 +682,7 @@ function openReviewMod(id){
   openMod('reviewMod');
 }
 
-const _ALL_SPORTS=[{id:'fussball',label:'Fußball'},{id:'volleyball',label:'Volleyball'},{id:'tennis',label:'Tennis'}];
+const _ALL_SPORTS=[{id:'fussball',label:'Fußball'},{id:'volleyball',label:'Volleyball'},{id:'tennis',label:'Tennis'},{id:'basketball',label:'Basketball'},{id:'handball',label:'Handball'}];
 
 function _roleLabel(u){
   if(u.role==='admin') return 'Admin';
@@ -743,10 +743,11 @@ function setUserFilter(id){ _userFilter=id; renderUserListView(); }
 
 async function renderUserList(){
   const el=document.getElementById('userList');if(!el)return;
-  const {data:users}=await _supabase.from('profiles').select('id,email,role,reviewer_sports,club_id,club_role');
+  const {data:users}=await _supabase.from('profiles').select('id,role,reviewer_sports,club_id,club_role');
   const {data:clubs}=await _supabase.from('clubs').select('id,name');
   _clubNames={}; (clubs||[]).forEach(c=>{_clubNames[c.id]=c.name;});
-  _adminUsers=(users||[]).slice().sort((a,b)=>(a.email||'').localeCompare(b.email||''));
+  const nm=await _loadNames((users||[]).map(u=>u.id));
+  _adminUsers=(users||[]).map(u=>({...u,name:nm[u.id]||('Nutzer:in '+String(u.id).slice(0,6))})).sort((a,b)=>a.name.localeCompare(b.name));
   renderUserListView();
 }
 
@@ -754,7 +755,7 @@ function renderUserListView(){
   const el=document.getElementById('userList');if(!el)return;
   const q=_userQuery.trim().toLowerCase();
   const filt=_USER_FILTERS.find(f=>f.id===_userFilter)||_USER_FILTERS[0];
-  const list=_adminUsers.filter(u=>filt.test(u)&&(!q||(u.email||'').toLowerCase().includes(q)));
+  const list=_adminUsers.filter(u=>filt.test(u)&&(!q||(u.name||'').toLowerCase().includes(q)));
   const chips=document.getElementById('userFilterChips');
   if(chips) chips.innerHTML=_USER_FILTERS.map(f=>{
     const n=_adminUsers.filter(f.test).length, on=f.id===_userFilter;
@@ -766,7 +767,7 @@ function renderUserListView(){
   el.innerHTML=list.map(u=>`
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--surface-2);border-radius:9px;border:1px solid var(--border);">
       <div style="min-width:0;">
-        <div style="font-size:13px;font-weight:700;color:var(--text-1);word-break:break-all;">${_escUser(u.email||u.id)}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-1);word-break:break-all;">${_escUser(u.name||u.id)}</div>
         <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${esc(_roleLabel(u))}${_clubLabel(u)}</div>
       </div>
       <div>${_userActions(u)}</div>

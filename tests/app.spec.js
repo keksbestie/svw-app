@@ -12,6 +12,7 @@ const IGNORED_ERRORS = [/emailjs/i, /reading 'from'/]; // 2. Eintrag: Supabase f
 
 async function openApp(page, { onboarded = true, seed = true, guest = false } = {}) {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
   const errors = [];
   page.on('pageerror', e => { if (!IGNORED_ERRORS.some(re => re.test(e.message))) errors.push(e.message); });
   await page.addInitScript(({ onboarded, seed, ex }) => {
@@ -403,6 +404,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
       if (u.includes('/auth/v1/user')) return r(opts.token === 'good' ? 200 : 401, { id: 'u1' });
       if (u.includes('/rest/v1/profiles')) return r(200, [{ role: opts.role || 'admin' }]);
       if (u.includes('/rest/v1/content_translations') && (init.method || 'GET') === 'GET') return r(200, opts.existing || []);
+      if (u.includes('deepl.com/v2/usage')) return r(200, { character_count: 1234, character_limit: 500000 });
       if (u.includes('deepl.com')) {
         if (opts.quota) return r(456, {});
         const body = JSON.parse(init.body);
@@ -423,6 +425,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     const { res, calls } = await run({ token: 'good', body });
     expect(res.statusCode).toBe(200);
     expect(res.body.translated).toBe(4); // 2 Texte x 2 gültige Sprachen
+    expect(res.body.chars).toBe(2 * ('ENGE RÄUME'.length + 'Passen im Dreieck'.length)); // gesendete Zeichen werden gezählt
     const deepl = calls.filter(c => c.url.includes('deepl.com'));
     expect(deepl.every(c => c.url.startsWith('https://api-free.deepl.com/'))).toBe(true);
     expect(deepl.map(c => JSON.parse(c.init.body).target_lang).sort()).toEqual(['EN-GB', 'FR']);
@@ -432,12 +435,19 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     expect(rows.find(r => r.src === 'Passen im Dreieck' && r.lang === 'en').tr).toBe('T(EN-GB):passen im dreieck');
     expect(calls.every(c => !JSON.stringify(c.init.headers || {}).includes('abc:fx') || c.url.includes('deepl.com'))).toBe(true);
   });
+  test('GET liefert den Zeichenverbrauch, nur für Admins', async () => {
+    const ok = await run({ token: 'good', method: 'GET' });
+    expect(ok.res.statusCode).toBe(200);
+    expect(ok.res.body).toEqual({ used: 1234, limit: 500000 });
+    expect((await run({ token: 'good', role: 'user', method: 'GET' })).res.statusCode).toBe(403);
+    expect((await run({ method: 'GET' })).res.statusCode).toBe(401);
+  });
   test('lehnt Nicht-Admins, Anfragen ohne Anmeldung und fehlenden Schlüssel ab', async () => {
     expect((await run({ token: 'good', role: 'user', body })).res.statusCode).toBe(403);
     expect((await run({ body })).res.statusCode).toBe(401);
     expect((await run({ token: 'bad', body })).res.statusCode).toBe(403);
     expect((await run({ token: 'good', key: null, body })).res.statusCode).toBe(503);
-    expect((await run({ token: 'good', method: 'GET', body })).res.statusCode).toBe(405);
+    expect((await run({ token: 'good', method: 'PUT', body })).res.statusCode).toBe(405);
   });
   test('schickt schon übersetzte Texte nicht noch einmal an DeepL und meldet ein erschöpftes Kontingent', async () => {
     const crypto = require('crypto');
@@ -674,7 +684,7 @@ test('Feldraster: gleichmäßige Abstände, Rand und Mitte genau auf den Linien,
   const r = await page.evaluate(() => {
     const out = {};
     const even = a => { const d = a.slice(1).map((v, i) => v - a[i]); return Math.max(...d) - Math.min(...d) < 0.01; };
-    ['full', 'half', 'small', 'neutral', 'penalty', 'sprint', 'vb-full', 'vb-half', 'vb-beach', 'vb-beach-half', 'tn-full', 'tn-half', 'tn-service'].forEach(ft => {
+    ['full', 'half', 'small', 'neutral', 'penalty', 'sprint', 'vb-full', 'vb-half', 'vb-beach', 'vb-beach-half', 'tn-full', 'tn-half', 'tn-service', 'hb-full', 'hb-half', 'hb-neutral'].forEach(ft => {
       const sel = document.getElementById('fieldType');
       if (!sel.querySelector('option[value="' + ft + '"]')) { const o = document.createElement('option'); o.value = ft; sel.appendChild(o); }
       sel.value = ft;
@@ -1112,6 +1122,155 @@ test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten 
   expect(errors).toEqual([]);
 });
 
+test('Handy: Suchfeld klappt breit auf, Startseiten-Titel liegt unter den Knöpfen, Fußzeilen-Links gut tippbar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); await new Promise(x => setTimeout(x, 300));
+    const inp = document.getElementById('gsIn');
+    const w0 = inp.getBoundingClientRect().width;
+    inp.focus(); await new Promise(x => setTimeout(x, 300));
+    const w1 = inp.getBoundingClientRect().width;
+    const open = document.querySelector('.gs-wrap').classList.contains('gs-open');
+    inp.blur(); await new Promise(x => setTimeout(x, 500));
+    const closed = !document.querySelector('.gs-wrap').classList.contains('gs-open');
+    goPage('home'); await new Promise(x => setTimeout(x, 500));
+    const bar = Math.max(...Array.from(document.querySelectorAll('#homeTopbar button')).map(b => b.getBoundingClientRect().bottom));
+    const title = document.querySelector('.home-hero-title').getBoundingClientRect().top;
+    const fb = Array.from(document.querySelectorAll('footer button')).filter(b => b.getBoundingClientRect().height > 0).map(b => b.getBoundingClientRect().height);
+    return { w0, w1, open, closed, bar, title, minFb: Math.min(...fb) };
+  });
+  expect(r.w0).toBeLessThan(80); expect(r.w1).toBeGreaterThan(250);
+  expect(r.open).toBe(true); expect(r.closed).toBe(true);
+  expect(r.title).toBeGreaterThanOrEqual(r.bar);
+  expect(r.minFb).toBeGreaterThanOrEqual(34);
+  expect(errors).toEqual([]);
+});
+
+test('Training-Seite ist übersetzt, Offline-Hinweis schrumpft, Flaggen-Emojis werden bei Buchstaben-Darstellung ausgeblendet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    setLang('en'); await new Promise(x => setTimeout(x, 600));
+    goPage('training'); await new Promise(x => setTimeout(x, 700));
+    const txt = document.getElementById('page-training').innerText;
+    apiOnline = false; updateApiBar();
+    const bar = document.getElementById('apibar');
+    const before = bar.classList.contains('mini');
+    await new Promise(x => setTimeout(x, 6300));
+    const after = bar.classList.contains('mini');
+    const msgHidden = getComputedStyle(document.getElementById('apibarMsg')).display === 'none';
+    return { txt, before, after, msgHidden, flagClass: typeof document.documentElement.classList.contains('no-flag-emoji') };
+  });
+  expect(r.txt).toContain('To the training plan');
+  expect(r.before).toBe(false); expect(r.after).toBe(true); expect(r.msgHidden).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Vereins-Admin sieht neue Beitrittsanfragen als Zahl und Hinweis, normale Trainer:innen nicht', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = n => ({ from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: Array.from({ length: n }, (_, i) => ({ id: 'r' + i, user_id: 'u' + i })), error: null }) }), in: () => Promise.resolve({ data: [] }) }) }) });
+    currentClub = { id: 'c1', name: 'V', logo_url: null }; clubLogoUrl = null;
+    currentClubRole = 'club_trainer'; _supabase = mk(3); await refreshClubJoinBadge(true);
+    const trainer = { count: _clubPendingCount, dot: !!document.querySelector('#bnavMore .req-dot') };
+    currentClubRole = 'club_admin'; _supabase = mk(2); await refreshClubJoinBadge(true);
+    const admin = { count: _clubPendingCount, dot: !!document.querySelector('#bnavMore .req-dot'), btn: (document.getElementById('navClubBtn').textContent || '').includes('2'), toast: (document.getElementById('toast') || document.body).innerText.includes('Beitrittsanfragen') };
+    openMoreSheet(); const more = !!document.querySelector('#moreClubItem .req-badge'); closeMoreSheet();
+    _supabase = mk(0); await refreshClubJoinBadge();
+    return { trainer, admin, more, after: _clubPendingCount, dotGone: !document.querySelector('#bnavMore .req-dot') };
+  });
+  expect(r.trainer).toEqual({ count: 0, dot: false });
+  expect(r.admin.count).toBe(2); expect(r.admin.dot).toBe(true); expect(r.admin.btn).toBe(true); expect(r.admin.toast).toBe(true);
+  expect(r.more).toBe(true); expect(r.after).toBe(0); expect(r.dotGone).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, ohne E-Mail, Fehler sind sichtbar', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const q = (rows, err) => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: rows, error: err }) }), in: () => Promise.resolve({ data: [{ id: 'u1', email: 'a@b.de' }] }) }) });
+    _supabase = { from: t => t === 'club_join_requests' ? q([{ id: 'r1', user_id: 'u1' }], null) : q([], null) };
+    const ok = await _loadJoinRequests('c1');
+    _supabase = { from: () => q(null, { message: 'permission denied' }) };
+    const bad = await _loadJoinRequests('c1');
+    return { n: ok.list.length, mail: ok.list[0].email === undefined, err: !!bad.error, badN: bad.list.length };
+  });
+  expect(r).toEqual({ n: 1, mail: true, err: true, badN: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('Beitrittsanfragen: Datenbank-Funktion wird bevorzugt, ohne sie greift die direkte Abfrage', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', name: 'Max Muster', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
+    const a = await _loadJoinRequests('c1');
+    _supabase = { rpc: () => Promise.resolve({ data: null, error: { message: 'function does not exist' } }), from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: [{ id: 'r2', user_id: 'u2' }], error: null }) }), in: () => Promise.resolve({ data: [] }) }) }) };
+    const b = await _loadJoinRequests('c1');
+    return { a: a.list, b: b.list.map(x => x.id) };
+  });
+  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', name: 'Max Muster' }]); // keine E-Mail in der Liste
+  expect(r.b).toEqual(['r2']);
+  expect(errors).toEqual([]);
+});
+
+test('Datenschutz: Nutzerliste und Namenssuche zeigen nur Namen, nie E-Mail-Adressen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const users = [{ id: 'aaaaaa-1', role: 'coach', club_id: null, club_role: null }, { id: 'bbbbbb-2', role: 'coach', club_id: null, club_role: null }];
+    let asked = '';
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'aaaaaa-1', name: 'Zora' }], error: null }),
+      from: t => ({ select: cols => { asked += t + ':' + cols + ';'; return Object.assign(Promise.resolve({ data: t === 'profiles' ? users : [] }), { eq: () => Promise.resolve({ data: [] }) }); } }) };
+    currentUser = { id: 'me' };
+    let el = document.getElementById('userList'); if (!el) { el = document.createElement('div'); el.id = 'userList'; document.body.appendChild(el); }
+    await renderUserList();
+    return { txt: el.textContent, asked };
+  });
+  expect(r.txt).toContain('Zora');
+  expect(r.txt).toContain('Nutzer:in bbbbbb');
+  expect(r.txt).not.toContain('@');
+  expect(r.asked).not.toContain('email');
+  expect(errors).toEqual([]);
+});
+
+test('PC: QR-Kasten verdeckt bei keiner Fenstergröße die Sportart-Bälle (wird sonst zum Symbol)', async ({ page }) => {
+  const errors = await openApp(page);
+  for (const [w, h] of [[1870, 969], [1366, 768], [1280, 720], [1024, 700]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => { currentUser = { id: 't' }; goPage('home'); });
+    await page.waitForTimeout(2800);
+    const r = await page.evaluate(() => {
+      const box = document.getElementById('homeQr'); if (!box) return { skip: true };
+      const bb = box.getBoundingClientRect(), vis = getComputedStyle(box).display !== 'none';
+      let over = false;
+      document.querySelectorAll('#page-home .home-sport-card').forEach(c => { const r = c.getBoundingClientRect(); if (vis && !(r.right < bb.left || r.left > bb.right || r.bottom + 4 < bb.top || r.top > bb.bottom)) over = true; });
+      return { vis, over, btn: getComputedStyle(document.getElementById('homeQrBtn')).display };
+    });
+    if (r.skip) break; // QR-Bibliothek offline nicht geladen
+    expect(r.over, w + 'x' + h).toBe(false);
+    if (!r.vis) expect(r.btn, w + 'x' + h).not.toBe('none');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Handy: Startseiten-Titel rutscht nach unten, wenn die Knöpfe oben größer werden (große Schrift)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = await openApp(page);
+  await page.addStyleTag({ content: '#homeTopbar button,#homeTopbar select{font-size:17px!important;min-height:64px!important}' });
+  await page.evaluate(() => { goPage('home'); });
+  await page.waitForTimeout(2200);
+  const r = await page.evaluate(() => {
+    const tr = document.querySelector('#page-home .home-hero-title').getBoundingClientRect(); let bot = 0;
+    document.querySelectorAll('#homeTopbar button,#homeTopbar select').forEach(e => { const q = e.getBoundingClientRect(); if (q.width) bot = Math.max(bot, q.bottom); });
+    return { top: tr.top, bot };
+  });
+  expect(r.top).toBeGreaterThanOrEqual(r.bot);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
@@ -1127,7 +1286,6 @@ test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({
   await ctx.close();
 });
 
-
 test('Handy/Tablet: Unschärfe hinter Übungskarten aus, Tour gleitet nicht mehr über den Bildschirm', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
@@ -1142,6 +1300,84 @@ test('Handy/Tablet: Unschärfe hinter Übungskarten aus, Tour gleitet nicht mehr
   expect(errors).toEqual([]);
 });
 
+test('Hochformat-Grafik wird in Karte und Übungsansicht komplett eingepasst statt beschnitten, Querformat bleibt wie bisher', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 900 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#2e7d32'; x.fillRect(0, 0, w, h); return c.toDataURL('image/png'); };
+    const imgs = { p: mk(523, 900), l: mk(900, 540) };
+    exercises = [
+      { id: 'q1', name: 'Hoch', section: 1, status: 'approved', sport: 'fussball', tags: [], image: imgs.p, desc: 'x', players: '4', duration: '10', difficulty: 'Hoch' },
+      { id: 'q2', name: 'Quer', section: 1, status: 'approved', sport: 'fussball', tags: [], image: imgs.l, desc: 'x', players: '4', duration: '10', difficulty: 'Hoch' }
+    ];
+    const out = {};
+    for (const [k, id] of [['p', 'q1'], ['l', 'q2']]) {
+      openExDetail(id);
+      await new Promise(x => setTimeout(x, 400));
+      const im = document.querySelector('#exDetailBody img');
+      out[k] = { fit: getComputedStyle(im).objectFit, h: Math.round(im.getBoundingClientRect().height), src: im.src === imgs[k] };
+      closeMod('exDetailMod');
+    }
+    return out;
+  });
+  expect(r.p.fit).toBe('contain');
+  expect(r.p.h).toBeGreaterThan(320);
+  expect(r.l.fit).toBe('cover');
+  expect(r.l.h).toBeLessThanOrEqual(320);
+  expect(errors).toEqual([]);
+});
+
+test('Schutz: Bearbeiten ändert nur das Geänderte (Belastungszeit, Intensität, Feldart, Bild bleiben unberührt)', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    IS_ADMIN = true; apiOnline = true;
+    const sent = [];
+    _supabase = { from: () => ({ update: p => { sent.push(JSON.parse(JSON.stringify(p))); return { eq: () => ({ then: cb => cb({ error: null }) }) }; } }) };
+    const objs = [{ type: 'player', x: 40, y: 40, label: '1', color: '#fff' }, { type: 'player', x: 860, y: 560, label: '2', color: '#fff' }];
+    const rows = [
+      { id: 'a1', name: 'A', section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/img0.png', duration: 18, difficulty: 'Hoch', description: 'x', players: '6', canvas_objects: _cvJoin(objs, { w: 900, h: 600 }), field_type: 'full' },
+      { id: 'a2', name: 'B', section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/img1.png', duration: 7, difficulty: 'Mittel', description: 'x', players: '6', canvas_objects: [], field_type: null }
+    ];
+    exercises = rows.map(mapExercise);
+    const out = {};
+    for (const id of ['a1', 'a2']) {
+      sent.length = 0;
+      editEx(id);
+      document.getElementById('mName').value = 'Neu ' + id; // nur der Name wird geändert
+      await saveEx();
+      await new Promise(x => setTimeout(x, 200));
+      out[id] = { sent: JSON.parse(JSON.stringify(sent)), dur: exercises.find(e => e.id === id).duration, ft: exercises.find(e => e.id === id).fieldType, img: exercises.find(e => e.id === id).image };
+    }
+    return out;
+  });
+  expect(r.a1.sent).toEqual([{ name: 'Neu a1' }]);
+  expect(r.a1.dur).toBe(18); expect(r.a1.ft).toBe('full'); expect(r.a1.img).toBe('icons/img0.png');
+  expect(r.a2.sent).toEqual([{ name: 'Neu a2' }]);
+  expect(r.a2.dur).toBe(7); expect(r.a2.ft).toBe('');
+  expect(errors).toEqual([]);
+});
+
+test('Katalog-Vorschau: normale Hochformat-Felder füllen die Karte, nur sehr hohe Bilder werden eingepasst', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').fillRect(0, 0, w, h); return c.toDataURL('image/png'); };
+    const box = document.createElement('div'); box.className = 'cimg'; document.body.appendChild(box);
+    const out = {};
+    for (const [k, w, h] of [['feld', 400, 500], ['hoch', 360, 800]]) {
+      const im = document.createElement('img'); box.appendChild(im);
+      await new Promise(res => { im.onload = res; im.src = mk(w, h); });
+      await new Promise(x => setTimeout(x, 50));
+      out[k] = getComputedStyle(im).objectFit;
+      im.remove();
+    }
+    box.remove();
+    return out;
+  });
+  expect(r.feld).toBe('cover');
+  expect(r.hoch).toBe('contain');
+  expect(errors).toEqual([]);
+});
 
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1558,7 +1794,8 @@ test('Termine: Kalender zeigt Termin-Knöpfe und Tagesliste ohne Fehler', async 
 
 test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=testtoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   await page.evaluate(() => {
@@ -1580,7 +1817,8 @@ test('Spieler-Link: Ansicht zeigt Termine, Antwort geht an die Datenbankfunktion
 
 test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=falsch');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   await page.evaluate(() => { _supabase = { rpc: async () => ({ data: null, error: null }) }; });
@@ -1589,7 +1827,8 @@ test('Spieler-Link: ungültiger Link zeigt freundliche Meldung', async ({ page }
 
 test('Kalender-Abo: Spieler kann einschalten und abschalten', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=testtoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   await page.evaluate(() => {
@@ -1630,7 +1869,8 @@ test('Kalender-Abo: ICS-Feed enthält Termine, ohne fremde Namen', async () => {
 
 test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link direkt die Termine', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
   await page.goto('/?z=merktoken');
   await page.waitForFunction(() => document.getElementById('spielerView'));
   expect(await page.evaluate(() => localStorage.getItem('ac_player_token'))).toBe('merktoken');
@@ -1641,7 +1881,8 @@ test('Spieler-Zugang: Gerät merkt sich den Link, App öffnet danach ohne Link d
 
 test('Spieler-Zugang: mit angemeldetem Trainer-Konto öffnet die normale App', async ({ page }) => {
   await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
-  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); localStorage.setItem('ac_player_token', 'x'); localStorage.setItem('sb-abc-auth-token', '{}'); });
   await page.goto('/');
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => !!document.getElementById('spielerView'))).toBe(false);
@@ -1661,5 +1902,283 @@ test('Tag-Kategorien: Filter "ohne feste Zuordnung" blendet zugeordnete Tags aus
   expect(r.open).toContain('DRIBBLING');
   expect(r.open).not.toContain('RONDO');
   expect(r.all).toContain('RONDO');
+  expect(errors).toEqual([]);
+});
+
+test('Spieler-Ansicht: Einverständnis (16+ oder Erziehungsberechtigte) vor dem ersten Zugriff', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => localStorage.setItem('ac_onboarded', '1'));
+  await page.goto('/?z=t1');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => { _supabase = { rpc: async (fn) => fn === 'player_view' ? { data: { player_name: 'Anna', events: [] }, error: null } : { data: null, error: null } }; });
+  const view = page.locator('#spielerView');
+  await expect(view).toContainText('Erziehungsberechtigte');
+  await expect(view.getByRole('button', { name: 'Weiter' })).toBeDisabled();
+  await view.locator('#pOk').check();
+  await view.getByRole('button', { name: 'Weiter' }).click();
+  await expect(view).toContainText('Deine nächsten Termine');
+});
+
+test('Spieler-Ansicht: Absagegrund per Vorschlag oder Freitext', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
+  await page.goto('/?z=t2');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => {
+    window.__sent = null;
+    _supabase = { rpc: async (fn, a) => {
+      if (fn === 'player_respond') { window.__sent = a; return { data: true, error: null }; }
+      if (fn === 'player_view') return { data: { player_name: 'Anna', events: [{ id: 'e1', kind: 'training', title: 'Training', day: '2099-01-05', start_time: null, end_time: null, meet_time: null, location: null, note: null, respond_by: null, closed: false, my_status: null, my_reason: null, yes: 0, no: 0, maybe: 0, yes_names: null }] }, error: null };
+      return { data: null, error: null };
+    } };
+  });
+  const view = page.locator('#spielerView');
+  await view.getByRole('button', { name: 'Absage' }).click();
+  await page.getByRole('button', { name: 'Urlaub' }).click();
+  await page.getByRole('button', { name: 'Absagen', exact: true }).click();
+  const sent = await page.evaluate(() => window.__sent);
+  expect(sent.p_status).toBe('no');
+  expect(sent.p_reason).toBe('Urlaub');
+});
+
+test('Spieler-Ansicht: Datenschutz und Impressum erreichbar, Zurück-Knopf', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost).*/, r => r.abort());
+  await page.route('**/js/vendor/supabase-js-*.js', r => r.abort()); // Bibliothek liegt jetzt lokal; Tests setzen _supabase selbst
+  await page.addInitScript(() => { localStorage.setItem('ac_onboarded', '1'); localStorage.setItem('ac_player_ok', '1'); });
+  await page.goto('/?z=t3');
+  await page.waitForFunction(() => document.getElementById('spielerView'));
+  await page.evaluate(() => { _supabase = { rpc: async (fn) => fn === 'player_view' ? { data: { player_name: 'Anna', events: [] }, error: null } : { data: null, error: null } }; });
+  const view = page.locator('#spielerView');
+  await view.getByText('Datenschutz', { exact: true }).click();
+  await expect(view).toBeHidden();
+  await page.getByRole('button', { name: /Zurück zu meinen Terminen/ }).click();
+  await expect(view).toBeVisible();
+});
+
+test('Kalender-Abo Trainer:in: Feed zeigt Zähler statt eigener Antwort', async () => {
+  const { buildIcs } = require('../api/kalender.js');
+  const ics = buildIcs({ trainer: true, events: [{ id: 'e9', kind: 'training', title: 'Training U12', day: '2026-12-22', start_time: '18:00:00', end_time: '19:30:00', meet_time: null, location: null, note: null, yes: 9, no: 2, maybe: 1 }] });
+  expect(ics).toContain('Zusagen: 9\\, Absagen: 2\\, Vielleicht: 1');
+  expect(ics).not.toContain('Deine Antwort');
+});
+
+test('Kalender-Abo Trainer:in: Knopf im Kalender öffnet den Dialog', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('calendar'));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => {
+    termineReady = true; calSelDay = _calISO(new Date());
+    _supabase = { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }) };
+    paintCalendar();
+  });
+  await page.locator('.cal-daypanel').getByText('In meinen privaten Kalender übernehmen').click();
+  await expect(page.locator('#termAbo')).toContainText('Freiwillig');
+  expect(errors).toEqual([]);
+});
+
+test('Basketball: eigene Feldarten (Halle ganz/halb, 3x3 ein Feld), kein Open Field, Aufstellung, Ball, Tennis/Fußball unberührt', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 2400 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    IS_ADMIN = true;
+    saveSport(SPORTS.find(x => x.id === 'basketball'));
+    const out = {};
+    out.sports = SPORTS.map(s => s.id);
+    out.noOpen = _secHidden(0) && !sectionVisible(0);
+    out.ball = _ballIcon();
+    out.ages = _ageList().join(',');
+    out.pos = SPORT_POSITIONS.basketball.length;
+    openFieldOverlay('submit');
+    await new Promise(r => setTimeout(r, 400));
+    const vis = () => Array.from(document.getElementById('fieldType').options).filter(o => !o.hidden).map(o => o.value);
+    out.bbOpts = vis();
+    out.cur = document.getElementById('fieldType').value;
+    out.formHalle = Object.keys(_getFormations());
+    document.getElementById('fieldType').value = 'bb3-full'; onFieldTypeChange();
+    out.form3 = Object.keys(_getFormations());
+    updateFormationSelect(); document.getElementById('formationSelect').value = 'bb3-spread'; applyFormation('home');
+    out.n3 = canvasObjects.filter(o => o.type === 'player').length;
+    document.getElementById('fieldType').value = 'bb-full'; onFieldTypeChange();
+    updateFormationSelect(); document.getElementById('formationSelect').value = 'bb-5out'; applyFormation('both');
+    out.n5 = canvasObjects.filter(o => o.type === 'player').length;
+    out.gridOk = !!_getFieldGrid();
+    const sizes = {};
+    for (const ft of ['bb-full', 'bb-half', 'bb3-full']) { document.getElementById('fieldType').value = ft; redraw(); const g = _getFieldGrid(); sizes[ft] = [Math.round(g.xs[g.xs.length - 1] - g.xs[0]), Math.round(g.ys[g.ys.length - 1] - g.ys[0])]; }
+    out.sizes = sizes;
+    closeFieldOverlay();
+    saveSport(SPORTS.find(x => x.id === 'tennis'));
+    openFieldOverlay('submit'); await new Promise(r => setTimeout(r, 300));
+    out.tnOpts = vis();
+    closeFieldOverlay();
+    return out;
+  });
+  expect(r.sports).toContain('basketball');
+  expect(r.noOpen).toBe(true);
+  expect(r.ball).toBe('🏀');
+  expect(r.ages).toBe('U8,U10,U12,U14,U16,U18,Erwachsene');
+  expect(r.pos).toBe(5);
+  expect(r.bbOpts).toEqual(['bb-full', 'bb-half', 'bb3-full', 'bb-neutral']);
+  expect(r.cur).toBe('bb-full');
+  expect(r.formHalle).toContain('bb-5out');
+  expect(r.form3).toEqual(['bb3-spread', 'bb3-post', 'bb3-zone']);
+  expect(r.n3).toBe(3);
+  expect(r.n5).toBe(10);
+  expect(r.gridOk).toBe(true);
+  // Seitenverhältnis stimmt mit den echten Maßen überein (28:15, 14:15, 11:15, 3x3 hat nur eine Variante, ist 15 m breit und 11 m tief)
+  const ratio = k => r.sizes[k][0] / r.sizes[k][1];
+  expect(ratio('bb-full')).toBeCloseTo(28 / 15, 1);
+  expect(ratio('bb-half')).toBeCloseTo(15 / 14, 1);
+  expect(ratio('bb3-full')).toBeCloseTo(15 / 11, 1);
+  // 15 m sind bei Halbfeld und 3x3 gleich breit dargestellt (gleicher Maßstab), 3x3 ist nur flacher
+  expect(Math.abs(r.sizes['bb-half'][0] - r.sizes['bb3-full'][0])).toBeLessThanOrEqual(2);
+  expect(r.sizes['bb3-full'][1]).toBeLessThan(r.sizes['bb-half'][1]);
+  expect(r.tnOpts).toEqual(['tn-full', 'tn-half', 'tn-service']);
+  expect(errors).toEqual([]);
+});
+
+test('Handball: eigene Sportart ohne Open Field, nur Handball-Feldarten, richtiger Ball, Aufstellungen und Katalog-Trennung', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const out = {};
+    saveSport(SPORTS.find(x => x.id === 'handball'));
+    out.sport = currentSport.id;
+    out.hiddenOpenField = _secHidden(0) && !sectionVisible(0);
+    out.ball = _ballIcon();
+    out.ages = _ageList().join(',');
+    goPage('submit'); openFieldOverlay('submit');
+    await new Promise(r => setTimeout(r, 500));
+    const sel = document.getElementById('fieldType');
+    out.visibleFt = Array.from(sel.options).filter(o => !o.hidden).map(o => o.value);
+    out.ftValue = sel.value;
+    // Zwei Handball-Feldarten, Maße 40 × 20 m und 20 × 20 m, Linien innerhalb der Fläche
+    const W = canvasEl.offsetWidth, H = canvasEl.offsetHeight, p = Math.round(Math.min(W, H) * 0.04);
+    const f = _hbFieldRect('hb-full', W, H, p), h = _hbFieldRect('hb-half', W, H, p);
+    out.ratioFull = Math.round(f.fw / f.fh * 100) / 100; out.ratioHalf = Math.round(h.fw / h.fh * 100) / 100;
+    out.formations = Object.keys(_getFormations());
+    // Aufstellung 6:0: Torwart + 6 Feldspieler:innen
+    sel.value = 'hb-full'; canvasObjects = []; updateFormationSelect(); document.getElementById('formationSelect').value = 'hb-60'; applyFormation('home');
+    out.players = canvasObjects.filter(o => o.type === 'player').length; out.keeper = canvasObjects.filter(o => o.label === 'TW').length;
+    // Sportarten getrennt: Handball-Übung erscheint nicht bei Fußball
+    exercises = [{ id: 'h1', name: 'Wurf', section: 1, status: 'approved', sport: 'handball', tags: [], ageGroups: [] }, { id: 'f1', name: 'Pass', section: 1, status: 'approved', sport: 'fussball', tags: [], ageGroups: [] }];
+    out.hbList = sportExercises().map(e => e.id);
+    saveSport(SPORTS.find(x => x.id === 'fussball'));
+    out.fbList = sportExercises().map(e => e.id);
+    return out;
+  });
+  expect(r.sport).toBe('handball');
+  expect(r.hiddenOpenField).toBe(true);
+  expect(r.ball).toBe('🤾');
+  expect(r.ages).toBe('U8,U10,U12,U14,U16,U18,Erwachsene');
+  expect(r.visibleFt).toEqual(['hb-full', 'hb-half', 'hb-neutral']);
+  expect(['hb-full', 'hb-half', 'hb-neutral']).toContain(r.ftValue);
+  expect(r.ratioFull).toBe(2); expect(r.ratioHalf).toBe(1);
+  expect(r.formations).toContain('hb-60');
+  expect(r.players).toBe(7); expect(r.keeper).toBe(1);
+  expect(r.hbList).toEqual(['h1']);
+  expect(r.fbList).toEqual(['f1']);
+  expect(errors).toEqual([]);
+});
+
+test('Basketball: 3D-Ball der Animation hat dieselben Nähte wie das Symbol (kein Designwechsel)', async ({ page }) => {
+  const errors = await openApp(page);
+  const diff = await page.evaluate(async () => {
+    const tex = _ballTexture('basketball');
+    await new Promise(r => { const t = setInterval(() => { if ((tex.ready && tex.icon) || tex.failed) { clearInterval(t); r(); } }, 100); });
+    const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+    _drawBallSphere(c.getContext('2d'), tex, _BALL_FIT.basketball, 0, 255, N, 0, 0);
+    const a = c.getContext('2d').getImageData(0, 0, N, N).data;
+    let bad = 0, tot = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const dx = x - N / 2, dy = y - N / 2; if (Math.hypot(dx, dy) > N * .4) continue;
+      const sx = Math.round((x / N) * 256), sy = Math.round((y / N) * 256);
+      const sph = a[(y * N + x) * 4 + 3] > 128, ico = tex.icon[Math.min(255, sy) * 256 + Math.min(255, sx)] > 128;
+      tot++; if (sph !== ico) bad++;
+    }
+    return bad / tot;
+  });
+  expect(diff).toBeLessThan(0.08);
+  expect(errors).toEqual([]);
+});
+
+test('Startseite: Sportart-Bälle ohne Kachel in zwei Reihen, alle sichtbar und ohne Überlappung', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    currentUser = { id: 'test-user' }; IS_ADMIN = true; saveSport(null); window.currentSport = null; renderHomeSportState(); window.layoutSportBalls();
+    const g = document.getElementById('homeSportGrid'), cs = [...g.querySelectorAll('.home-sport-card')].map(c => { const i = c.querySelector('.home-sport-img').getBoundingClientRect(), l = c.querySelector('.home-sport-label').getBoundingClientRect(); return { left: Math.min(i.left, l.left), right: Math.max(i.right, l.right), top: i.top, bottom: l.bottom }; });
+    const bg = getComputedStyle(g.querySelector('.home-sport-card')).backgroundColor, bd = getComputedStyle(g.querySelector('.home-sport-card')).borderTopWidth;
+    let overlap = false; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const a = cs[i], b = cs[j]; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true; }
+    return { on: g.classList.contains('sb-on'), n: cs.length, rows: new Set(cs.map(c => Math.round(c.bottom / 20))).size, inView: cs.every(c => c.left >= 0 && c.right <= innerWidth), overlap, bg, bd, gridBottom: g.getBoundingClientRect().bottom };
+  });
+  expect(r.on).toBe(true);
+  expect(r.n).toBeGreaterThanOrEqual(5);
+  expect(r.rows).toBeGreaterThanOrEqual(2);
+  expect(r.inView).toBe(true);
+  expect(r.overlap).toBe(false);
+  expect(r.bd).toBe('0px');
+  expect(errors).toEqual([]);
+});
+
+test('Startseite: Tribüne zeigt alle Vereinslogos (auch den eigenen), auf der Sportart-Seite schwebt das eigene unter dem Ball', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const logos = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+    currentClub = { id: 'b' };
+    window.currentSport = null; const start = _tribuneLogos(logos).map(c => c.id);
+    window.currentSport = { id: 'fussball' }; const sport = _tribuneLogos(logos).map(c => c.id);
+    window.currentSport = null; currentClub = null;
+    return { start, sport };
+  });
+  expect(r.start).toEqual(['a', 'b', 'c']);
+  expect(r.sport).toEqual(['a', 'c']);
+  expect(errors).toEqual([]);
+});
+
+
+test('Kalender und Termine sind in allen Sprachen übersetzt (Monat, Wochentage, Zu-/Absage, Einheiten)', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('calendar'); });
+  await page.waitForTimeout(800);
+  const html = await page.evaluate(async () => {
+    const iso = _calISO(new Date());
+    squadAll = [{ id: 'p1', name: 'Max', sport: 'fussball' }, { id: 'p2', name: 'Lea', sport: 'fussball' }];
+    teamEvents = [{ id: 'e1', day: iso, kind: 'training', title: 'Training', start_time: '18:00:00', end_time: '19:30:00', sport: 'fussball', meet_time: '17:45:00', min_players: 8 }];
+    teamResp = { e1: { p1: { status: 'yes' }, p2: { status: 'no' } } };
+    calEntries = [{ id: 'c1', entry_date: iso, name: 'Dienstag', sport: 'fussball', plan: { name: 'Dienstag', lanes: [[{ id: 'a' }], [{ id: 'b' }, { id: 'c' }]] } }];
+    calSelDay = iso; calMonth = new Date(); paintCalendar();
+    await new Promise(r => setTimeout(r, 300));
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = document.getElementById('calendarRoot').innerText;
+    }
+    return out;
+  });
+  for (const l of Object.keys(html)) {
+    for (const de of ['Zusagen', 'Absagen', ' offen', 'zu wenige', '+ Termin', 'Januar', 'Dezember', 'Treffen', 'Übungen']) expect(html[l], l + ' enthält noch "' + de + '"').not.toContain(de);
+  }
+  expect(html.en).toContain('accepted');
+  expect(html.fr).toContain('oui');
+  expect(errors).toEqual([]);
+});
+
+test('Feldbild-Beschriftungen werden mit der Sprache übersetzt', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr', 'de']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = [fieldLbl('HALBFELD  9m × 9m'), fieldLbl('TENNIS  23,77m × 10,97m'), fieldLbl('NEUTRALES FELD  40m × 20m')];
+    }
+    return out;
+  });
+  expect(r.en[0]).toBe('HALF COURT  9m × 9m');
+  expect(r.en[1]).toBe('TENNIS  23.77m × 10.97m');
+  expect(r.es[0]).toBe('MEDIO CAMPO  9m × 9m');
+  expect(r.fr[2]).toBe('TERRAIN NEUTRE  40m × 20m');
+  expect(r.tr[0]).toBe('YARIM SAHA  9m × 9m');
+  expect(r.de[0]).toBe('HALBFELD  9m × 9m');
+  expect(r.de[1]).toBe('TENNIS  23,77m × 10,97m');
   expect(errors).toEqual([]);
 });

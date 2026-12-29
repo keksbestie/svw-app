@@ -23,7 +23,8 @@ function buildIcs(feed) {
     const desc = [];
     if (e.meet_time) desc.push('Treffen: ' + String(e.meet_time).slice(0, 5) + ' Uhr');
     if (e.note) desc.push(e.note);
-    desc.push('Deine Antwort: ' + (ANSWER[e.my_status] || 'noch offen'));
+    if (feed.trainer) desc.push('Zusagen: ' + (e.yes || 0) + ', Absagen: ' + (e.no || 0) + ', Vielleicht: ' + (e.maybe || 0));
+    else desc.push('Deine Antwort: ' + (ANSWER[e.my_status] || 'noch offen'));
     lines.push('BEGIN:VEVENT', 'UID:' + e.id + '@assistcoach', 'DTSTAMP:' + now);
     if (e.start_time) {
       lines.push('DTSTART:' + ymd(e.day) + 'T' + hms(e.start_time));
@@ -35,7 +36,7 @@ function buildIcs(feed) {
     lines.push('SUMMARY:' + icsEsc((KIND[e.kind] && e.title.indexOf(KIND[e.kind]) !== 0 ? KIND[e.kind] + ': ' : '') + e.title));
     if (e.location) lines.push('LOCATION:' + icsEsc(e.location));
     lines.push('DESCRIPTION:' + icsEsc(desc.join('\n')));
-    if (e.my_status === 'no') lines.push('TRANSP:TRANSPARENT');
+    if (!feed.trainer && e.my_status === 'no') lines.push('TRANSP:TRANSPARENT');
     lines.push('END:VEVENT');
   });
   lines.push('END:VCALENDAR');
@@ -45,9 +46,9 @@ function buildIcs(feed) {
 module.exports = async (req, res) => {
   const tok = String((req.query && req.query.tok) || '').replace(/\.ics$/i, '');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-  if (!/^[a-f0-9]{32,64}$/i.test(tok)) { L.send(res, 404, 'text/plain; charset=utf-8', 'Nicht gefunden', 'no-store'); return; }
+  if (!/^t?[a-f0-9]{32,64}$/i.test(tok)) { L.send(res, 404, 'text/plain; charset=utf-8', 'Nicht gefunden', 'no-store'); return; }
   try {
-    const r = await fetch(L.SUPABASE_URL + '/rest/v1/rpc/player_ics_feed', {
+    const r = await fetch(L.SUPABASE_URL + '/rest/v1/rpc/' + (tok[0] === 't' ? 'trainer_ics_feed' : 'player_ics_feed'), {
       method: 'POST',
       headers: { apikey: L.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + L.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_ics: tok })

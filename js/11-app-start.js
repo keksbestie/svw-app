@@ -45,8 +45,48 @@ const _isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
     if (b) b.style.display = 'inline-flex';
     return;
   }
-  _loadQr(svg => { const target = document.getElementById('homeQrCode'); target.innerHTML = svg; const el = target.querySelector('svg'); if (el) { el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block'; } box.style.display = 'flex'; }, () => box.remove());
+  _loadQr(svg => { const target = document.getElementById('homeQrCode'); target.innerHTML = svg; const el = target.querySelector('svg'); if (el) { el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block'; } box.style.display = 'flex'; fitHomeQr(); }, () => box.remove());
+  // Passt der Kasten nicht unter die Sport-Bälle (kleines Fenster), wird er durch das QR-Symbol oben ersetzt – nie verdeckt er etwas
+  let _qrT = null;
+  const again = () => { clearTimeout(_qrT); _qrT = setTimeout(fitHomeQr, 120); };
+  window.addEventListener('resize', again);
+  [400, 1200, 2500].forEach(ms => setTimeout(fitHomeQr, ms));
+  let _wasHome = false;
+  new MutationObserver(() => { const h = document.body.classList.contains('on-home'); if (h && !_wasHome) { [100, 900, 2200].forEach(ms => setTimeout(fitHomeQr, ms)); } _wasHome = h; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
+// Startseite rutscht bei Bedarf nach unten, damit die Knöpfe oben (Sprache, Design, QR, Anmelden) die Überschrift nie überdecken
+// (große Schrift am Handy, Statusleiste, Knöpfe in zwei Zeilen)
+function fitHomeTop() {
+  const bar = document.getElementById('homeTopbar'), hero = document.querySelector('#page-home .home-hero');
+  if (!bar || !hero || !document.body.classList.contains('on-home')) return;
+  const title = hero.querySelector('.home-hero-title'); if (!title) return;
+  hero.style.removeProperty('margin-top');
+  let bottom = 0;
+  bar.querySelectorAll('button, select, a').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height) bottom = Math.max(bottom, r.bottom); });
+  const need = bottom + 12 - title.getBoundingClientRect().top;
+  if (need > 0) hero.style.setProperty('margin-top', Math.ceil(need) + 'px', 'important');
+}
+(function () {
+  let tm = null;
+  const again = () => { clearTimeout(tm); tm = setTimeout(fitHomeTop, 100); };
+  window.addEventListener('resize', again); window.addEventListener('orientationchange', again);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  new MutationObserver(() => { if (document.body.classList.contains('on-home')) { [60, 500, 1500].forEach(ms => setTimeout(fitHomeTop, ms)); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  [300, 1200].forEach(ms => setTimeout(fitHomeTop, ms));
+})();
+function fitHomeQr() {
+  const box = document.getElementById('homeQr'), btn = document.getElementById('homeQrBtn');
+  if (!box || !document.body.classList.contains('on-home')) return;
+  box.style.visibility = 'hidden'; box.style.display = 'flex'; // zum Messen kurz anzeigen
+  const top = box.getBoundingClientRect().top;
+  let lowest = 0;
+  document.querySelectorAll('#page-home .home-sport-card, #page-home .home-sport-grid, #page-home .home-hero').forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 0) lowest = Math.max(lowest, e.classList.contains('home-sport-card') ? r.bottom : 0); });
+  const vh = window.innerHeight, h = box.getBoundingClientRect().height;
+  const fits = top >= lowest + 16 && top + h <= vh + 400; // unter den Bällen und nicht unsinnig weit unten
+  box.style.display = fits ? 'flex' : 'none';
+  box.style.visibility = '';
+  if (btn) btn.style.display = fits ? 'none' : 'inline-flex';
+}
 
 // QR-Code-Bibliothek erst bei Bedarf laden und SVG für die App-Adresse liefern
 function _loadQr(ok, fail) {
