@@ -1112,6 +1112,37 @@ test('Reiterleiste Volleyball: aktiver Reiter und Farbe gehören zum gewählten 
   expect(errors).toEqual([]);
 });
 
+test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('home'));
+  const btn = page.locator('#homeQrBtn');
+  await expect(btn).toBeVisible();
+  await btn.tap();
+  await expect(page.locator('#homeQrSheet svg')).toBeVisible();
+  await page.locator('#homeQrSheet button').tap();
+  await expect(page.locator('#homeQrSheet')).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+
+test('Handy/Tablet: Unschärfe hinter Übungskarten aus, Tour gleitet nicht mehr über den Bildschirm', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    goPage('handbook'); await new Promise(x => setTimeout(x, 400));
+    const card = document.querySelector('.card');
+    const hl = document.getElementById('tourHighlight');
+    return { blur: card ? getComputedStyle(card).backdropFilter : 'keine Karte', hlTr: getComputedStyle(hl).transitionProperty, hlAnim: getComputedStyle(hl).animationName };
+  });
+  expect(r.blur === 'none' || r.blur === 'keine Karte').toBe(true);
+  expect(r.hlTr).toBe('opacity'); expect(r.hlAnim).toBe('none');
+  expect(errors).toEqual([]);
+});
+
+
 test('Bildschirm drehen: Felddiagramm passt sich an und die Zeichnung bleibt an derselben Stelle (relativ)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
