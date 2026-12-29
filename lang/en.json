@@ -2308,5 +2308,7 @@
  "dyn.1361": "Planned sessions",
  "dyn.1362": "No special equipment specified.",
  "dyn.1363": "Note:",
- "dyn.1364": "Exercise {} of {}"
+ "dyn.1364": "Exercise {} of {}",
+ "dyn.1365": "{} new join request",
+ "dyn.1366": "{} new join requests"
 }

@@ -79,7 +79,7 @@ function openMoreSheet(){
   if(loggedIn){
     items.push(['👤','Mein Account',"goPage('account')"]);
     items.push(['👥','Mein Kader',"goPage('kader')"]);
-    if(typeof currentClub!=='undefined'&&currentClub) items.push(['🏟️','Mein Verein',"goPage('account');setTimeout(()=>switchAccTab('club'),50)"]);
+    if(typeof currentClub!=='undefined'&&currentClub) items.push(['🏟️','Mein Verein',"goPage('account');setTimeout(()=>switchAccTab('club'),50)",'moreClubItem']);
   } else items.push(['🔑','Anmelden',"openLoginMod()"]);
   items.push(['📅','Kalender',"goPage('calendar')"]);
   items.push(['🗓️','Blöcke',"goPage('longterm')"]);
@@ -91,7 +91,7 @@ function openMoreSheet(){
   sheet.id='moreSheet';
   sheet.className='more-sheet';
   sheet.innerHTML='<div class="more-panel">'
-    +items.map(i=>'<button class="more-item" onclick="closeMoreSheet();'+i[2]+'"><span class="more-ico">'+i[0]+'</span>'+i[1]+'</button>').join('')
+    +items.map(i=>'<button class="more-item"'+(i[3]?' id="'+i[3]+'"':'')+' onclick="closeMoreSheet();'+i[2]+'"><span class="more-ico">'+i[0]+'</span>'+i[1]+(i[3]&&_clubPendingCount>0?'<span class="req-badge">'+_clubPendingCount+'</span>':'')+'</button>').join('')
     +'<div class="more-links"><a onclick="closeMoreSheet();goPage(\'impressum\')">Impressum</a><a onclick="closeMoreSheet();goPage(\'datenschutz\')">Datenschutz</a><a onclick="closeMoreSheet();goPage(\'agb\')">AGB</a></div>'
     +'</div>';
   sheet.addEventListener('click',e=>{if(e.target===sheet)closeMoreSheet();});
