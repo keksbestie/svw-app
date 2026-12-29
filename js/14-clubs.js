@@ -154,9 +154,9 @@ function _setJoinBadge(n) {
 async function refreshClubJoinBadge(announce) {
   if (!_supabase || !currentClub || currentClubRole !== 'club_admin') { if (_clubPendingCount) _setJoinBadge(0); return; }
   try {
-    const { count, error } = await _supabase.from('club_join_requests').select('id', { count: 'exact', head: true }).eq('club_id', currentClub.id).eq('status', 'pending');
-    if (error) return;
-    const n = count || 0, prev = _clubPendingCount;
+    const lr = await _loadJoinRequests(currentClub.id);
+    if (lr.error) return;
+    const n = lr.list.length, prev = _clubPendingCount;
     _setJoinBadge(n);
     if (n > 0 && (announce === true && !window._joinAnnounced || n > prev && window._joinAnnounced)) {
       window._joinAnnounced = true;
@@ -424,6 +424,11 @@ async function requestJoinClub(clubId, clubName) {
 // ── Admin-Ansicht ─────────────────────────────────────────────────
 // Offene Beitrittsanfragen laden: ohne verknüpfte Abfrage (ein Fehler dort ließ die Liste still leer erscheinen), E-Mail-Adressen separat
 async function _loadJoinRequests(clubId) {
+  // Bevorzugt die Datenbank-Funktion (prüft Admin-Recht selbst, liefert E-Mail mit); sonst direkte Abfrage
+  try {
+    const rp = await _supabase.rpc('club_join_requests_for_admin', { cid: String(clubId) });
+    if (!rp.error && Array.isArray(rp.data)) return { list: rp.data.map(x => ({ id: x.id, user_id: x.user_id, email: x.email || '' })), error: null };
+  } catch (e) { /* Funktion fehlt: direkte Abfrage */ }
   const res = await _supabase.from('club_join_requests').select('id, user_id').eq('club_id', clubId).eq('status', 'pending');
   if (res.error) { console.warn('Beitrittsanfragen:', res.error); return { list: [], error: res.error }; }
   const list = res.data || [];

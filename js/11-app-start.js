@@ -45,8 +45,26 @@ const _isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
     if (b) b.style.display = 'inline-flex';
     return;
   }
-  _loadQr(svg => { const target = document.getElementById('homeQrCode'); target.innerHTML = svg; const el = target.querySelector('svg'); if (el) { el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block'; } box.style.display = 'flex'; }, () => box.remove());
+  _loadQr(svg => { const target = document.getElementById('homeQrCode'); target.innerHTML = svg; const el = target.querySelector('svg'); if (el) { el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block'; } box.style.display = 'flex'; fitHomeQr(); }, () => box.remove());
+  // Passt der Kasten nicht unter die Sport-Bälle (kleines Fenster), wird er durch das QR-Symbol oben ersetzt – nie verdeckt er etwas
+  let _qrT = null;
+  const again = () => { clearTimeout(_qrT); _qrT = setTimeout(fitHomeQr, 120); };
+  window.addEventListener('resize', again);
+  [400, 1200, 2500].forEach(ms => setTimeout(fitHomeQr, ms));
 })();
+function fitHomeQr() {
+  const box = document.getElementById('homeQr'), btn = document.getElementById('homeQrBtn');
+  if (!box || !document.getElementById('page-home')?.classList.contains('active')) return;
+  box.style.visibility = 'hidden'; box.style.display = 'flex'; // zum Messen kurz anzeigen
+  const top = box.getBoundingClientRect().top;
+  let lowest = 0;
+  document.querySelectorAll('#page-home .home-sport-card, #page-home .home-sport-grid, #page-home .home-hero').forEach(e => { const r = e.getBoundingClientRect(); if (r.height > 0) lowest = Math.max(lowest, e.classList.contains('home-sport-card') ? r.bottom : 0); });
+  const vh = window.innerHeight, h = box.getBoundingClientRect().height;
+  const fits = top >= lowest + 16 && top + h <= vh + 400; // unter den Bällen und nicht unsinnig weit unten
+  box.style.display = fits ? 'flex' : 'none';
+  box.style.visibility = '';
+  if (btn) btn.style.display = fits ? 'none' : 'inline-flex';
+}
 
 // QR-Code-Bibliothek erst bei Bedarf laden und SVG für die App-Adresse liefern
 function _loadQr(ok, fail) {

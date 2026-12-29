@@ -1,5 +1,6 @@
 -- Beitrittsanfragen an einen Verein: Rechte so setzen, dass die Vereins-Admin:in die Anfragen sehen,
 -- annehmen und ablehnen kann und die anfragende Person ihre eigene Anfrage stellen und sehen kann.
+-- ACHTUNG: Wer eine frühere Fassung dieser Datei ausgeführt hat, muss zusätzlich club-beitrittsanfragen-reparatur.sql ausführen.
 -- Mehrfach ausführbar (löscht nur die hier benannten Regeln und legt sie neu an).
 -- Im Supabase-Dashboard unter „SQL Editor“ einfügen und ausführen.
 
@@ -39,13 +40,8 @@ drop policy if exists "jr_delete" on public.club_join_requests;
 create policy "jr_delete" on public.club_join_requests for delete to authenticated
   using (public.is_club_admin_of(club_id::text));
 
--- 3) Die Vereins-Admin:in darf die E-Mail-Adresse von Personen sehen, die bei ihrem Verein angefragt haben
-drop policy if exists "profiles_select_requester_for_club_admin" on public.profiles;
-create policy "profiles_select_requester_for_club_admin" on public.profiles for select to authenticated
-  using (exists (
-    select 1 from public.club_join_requests r
-    where r.user_id = profiles.id and r.status = 'pending' and public.is_club_admin_of(r.club_id::text)
-  ));
+-- 3) (entfernt) Eine Regel auf profiles für die E-Mail der Anfragenden hat eine Endlosschleife ausgelöst.
+--    Die E-Mails liefert stattdessen die Funktion aus club-beitrittsanfragen-reparatur.sql.
 
 -- 4) Kontrolle (Ergebnis ansehen): offene Anfragen je Verein
 -- select club_id, count(*) from public.club_join_requests where status = 'pending' group by club_id;
