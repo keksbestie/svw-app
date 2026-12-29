@@ -2106,3 +2106,23 @@ test('Kalender und Termine sind in allen Sprachen übersetzt (Monat, Wochentage,
   expect(html.fr).toContain('oui');
   expect(errors).toEqual([]);
 });
+
+test('Feldbild-Beschriftungen werden mit der Sprache übersetzt', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr', 'de']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = [fieldLbl('HALBFELD  9m × 9m'), fieldLbl('TENNIS  23,77m × 10,97m'), fieldLbl('NEUTRALES FELD  40m × 20m')];
+    }
+    return out;
+  });
+  expect(r.en[0]).toBe('HALF COURT  9m × 9m');
+  expect(r.en[1]).toBe('TENNIS  23.77m × 10.97m');
+  expect(r.es[0]).toBe('MEDIO CAMPO  9m × 9m');
+  expect(r.fr[2]).toBe('TERRAIN NEUTRE  40m × 20m');
+  expect(r.tr[0]).toBe('YARIM SAHA  9m × 9m');
+  expect(r.de[0]).toBe('HALBFELD  9m × 9m');
+  expect(r.de[1]).toBe('TENNIS  23,77m × 10,97m');
+  expect(errors).toEqual([]);
+});

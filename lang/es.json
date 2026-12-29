@@ -2624,5 +2624,16 @@
  "helpOverlay.wurf": "⇒ Lanzamiento",
  "settings.automatische_ubersetzung_dee": "Traducción automática (DeepL)",
  "settings.fehlende_ubersetzungen_jetzt": "Generar ahora las traducciones que faltan",
- "settings.verbrauch_anzeigen": "Mostrar consumo"
+ "settings.verbrauch_anzeigen": "Mostrar consumo",
+ "dyn.1659": "PISTA DE VELOCIDAD",
+ "dyn.1660": "MEDIO CAMPO",
+ "dyn.1661": "MEDIA PISTA DE PLAYA",
+ "dyn.1662": "NEUTRAL",
+ "dyn.1663": "CAMPO NEUTRAL",
+ "dyn.1664": "ZONA EN T",
+ "dyn.1665": "VOLEIBOL",
+ "dyn.1666": "PLAYA",
+ "dyn.1667": "BALONCESTO",
+ "dyn.1668": "TENIS",
+ "dyn.1669": "BALONMANO"
 }

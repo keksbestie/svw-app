@@ -2624,5 +2624,16 @@
  "helpOverlay.wurf": "⇒ Tir",
  "settings.automatische_ubersetzung_dee": "Traduction automatique (DeepL)",
  "settings.fehlende_ubersetzungen_jetzt": "Générer maintenant les traductions manquantes",
- "settings.verbrauch_anzeigen": "Afficher la consommation"
+ "settings.verbrauch_anzeigen": "Afficher la consommation",
+ "dyn.1659": "COULOIR DE SPRINT",
+ "dyn.1660": "DEMI-TERRAIN",
+ "dyn.1661": "DEMI-TERRAIN DE BEACH",
+ "dyn.1662": "NEUTRE",
+ "dyn.1663": "TERRAIN NEUTRE",
+ "dyn.1664": "ZONE EN T",
+ "dyn.1665": "VOLLEY-BALL",
+ "dyn.1666": "BEACH",
+ "dyn.1667": "BASKET-BALL",
+ "dyn.1668": "TENNIS",
+ "dyn.1669": "HANDBALL"
 }

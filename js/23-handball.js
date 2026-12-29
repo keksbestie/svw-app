@@ -108,7 +108,7 @@ function _hbDrawCourt(ft, W, H, p) {
   }
   ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.font = 'bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  ctx.fillText(ft === 'hb-neutral' ? 'NEUTRALES FELD  40m × 20m' : full ? 'HANDBALL  40m × 20m' : 'HALBFELD  20m × 20m', ox + fw / 2, oy - 4);
+  ctx.fillText(fieldLbl(ft === 'hb-neutral' ? 'NEUTRALES FELD  40m × 20m' : full ? 'HANDBALL  40m × 20m' : 'HALBFELD  20m × 20m'), ox + fw / 2, oy - 4);
 }
 function drawHbFull(W, H, p) { _hbDrawCourt('hb-full', W, H, p); }
 function drawHbHalf(W, H, p) { _hbDrawCourt('hb-half', W, H, p); }
