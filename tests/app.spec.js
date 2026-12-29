@@ -2002,3 +2002,30 @@ test('Startseite: Tribüne zeigt alle Vereinslogos (auch den eigenen), auf der S
   expect(errors).toEqual([]);
 });
 
+
+test('Kalender und Termine sind in allen Sprachen übersetzt (Monat, Wochentage, Zu-/Absage, Einheiten)', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('calendar'); });
+  await page.waitForTimeout(800);
+  const html = await page.evaluate(async () => {
+    const iso = _calISO(new Date());
+    squadAll = [{ id: 'p1', name: 'Max', sport: 'fussball' }, { id: 'p2', name: 'Lea', sport: 'fussball' }];
+    teamEvents = [{ id: 'e1', day: iso, kind: 'training', title: 'Training', start_time: '18:00:00', end_time: '19:30:00', sport: 'fussball', meet_time: '17:45:00', min_players: 8 }];
+    teamResp = { e1: { p1: { status: 'yes' }, p2: { status: 'no' } } };
+    calEntries = [{ id: 'c1', entry_date: iso, name: 'Dienstag', sport: 'fussball', plan: { name: 'Dienstag', lanes: [[{ id: 'a' }], [{ id: 'b' }, { id: 'c' }]] } }];
+    calSelDay = iso; calMonth = new Date(); paintCalendar();
+    await new Promise(r => setTimeout(r, 300));
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = document.getElementById('calendarRoot').innerText;
+    }
+    return out;
+  });
+  for (const l of Object.keys(html)) {
+    for (const de of ['Zusagen', 'Absagen', ' offen', 'zu wenige', '+ Termin', 'Januar', 'Dezember', 'Treffen', 'Übungen']) expect(html[l], l + ' enthält noch "' + de + '"').not.toContain(de);
+  }
+  expect(html.en).toContain('accepted');
+  expect(html.fr).toContain('oui');
+  expect(errors).toEqual([]);
+});
