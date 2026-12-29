@@ -54,6 +54,26 @@ const _isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
   let _wasHome = false;
   new MutationObserver(() => { const h = document.body.classList.contains('on-home'); if (h && !_wasHome) { [100, 900, 2200].forEach(ms => setTimeout(fitHomeQr, ms)); } _wasHome = h; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
+// Startseite rutscht bei Bedarf nach unten, damit die Knöpfe oben (Sprache, Design, QR, Anmelden) die Überschrift nie überdecken
+// (große Schrift am Handy, Statusleiste, Knöpfe in zwei Zeilen)
+function fitHomeTop() {
+  const bar = document.getElementById('homeTopbar'), hero = document.querySelector('#page-home .home-hero');
+  if (!bar || !hero || !document.body.classList.contains('on-home')) return;
+  const title = hero.querySelector('.home-hero-title'); if (!title) return;
+  hero.style.removeProperty('margin-top');
+  let bottom = 0;
+  bar.querySelectorAll('button, select, a').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height) bottom = Math.max(bottom, r.bottom); });
+  const need = bottom + 12 - title.getBoundingClientRect().top;
+  if (need > 0) hero.style.setProperty('margin-top', Math.ceil(need) + 'px', 'important');
+}
+(function () {
+  let tm = null;
+  const again = () => { clearTimeout(tm); tm = setTimeout(fitHomeTop, 100); };
+  window.addEventListener('resize', again); window.addEventListener('orientationchange', again);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  new MutationObserver(() => { if (document.body.classList.contains('on-home')) { [60, 500, 1500].forEach(ms => setTimeout(fitHomeTop, ms)); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  [300, 1200].forEach(ms => setTimeout(fitHomeTop, ms));
+})();
 function fitHomeQr() {
   const box = document.getElementById('homeQr'), btn = document.getElementById('homeQrBtn');
   if (!box || !document.body.classList.contains('on-home')) return;

@@ -1254,6 +1254,23 @@ test('PC: QR-Kasten verdeckt bei keiner Fenstergröße die Sportart-Bälle (wird
   expect(errors).toEqual([]);
 });
 
+test('Handy: Startseiten-Titel rutscht nach unten, wenn die Knöpfe oben größer werden (große Schrift)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = await openApp(page);
+  await page.addStyleTag({ content: '#homeTopbar button,#homeTopbar select{font-size:17px!important;min-height:64px!important}' });
+  await page.evaluate(() => { goPage('home'); });
+  await page.waitForTimeout(2200);
+  const r = await page.evaluate(() => {
+    const tr = document.querySelector('#page-home .home-hero-title').getBoundingClientRect(); let bot = 0;
+    document.querySelectorAll('#homeTopbar button,#homeTopbar select').forEach(e => { const q = e.getBoundingClientRect(); if (q.width) bot = Math.max(bot, q.bottom); });
+    return { top: tr.top, bot };
+  });
+  expect(r.top).toBeGreaterThanOrEqual(r.bot);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
