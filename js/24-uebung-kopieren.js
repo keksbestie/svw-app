@@ -89,7 +89,7 @@ async function copyExToSports(id) {
     const ftSel = document.querySelector('#copySportBody .xc-ft[data-sport="' + target + '"]');
     const fieldType = (ftSel && ftSel.value) || null;
     // Doppelung: gleicher Name im gleichen Abschnitt der Zielsportart
-    const section = (target === 'volleyball' && e.section === 0) ? 1 : e.section; // Volleyball hat kein Open Field
+    const section = (e.section === 0 && typeof _secHidden === 'function' && _secHidden(0, target)) ? 1 : e.section; // Zielsport ohne Open Field
     const dup = exercises.find(x => (x.sport || 'fussball') === target && x.section === section && ctNorm(x.name).toLowerCase() === ctNorm(e.name).toLowerCase() && x.status !== 'deleted');
     if (dup) { report.push(label + ': gibt es schon, nicht noch einmal kopiert'); continue; }
     // Tags nur aus der Liste der Zielsportart
