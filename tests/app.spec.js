@@ -1225,6 +1225,26 @@ test('Datenschutz: Nutzerliste und Namenssuche zeigen nur Namen, nie E-Mail-Adre
   expect(errors).toEqual([]);
 });
 
+test('PC: QR-Kasten verdeckt bei keiner Fenstergröße die Sportart-Bälle (wird sonst zum Symbol)', async ({ page }) => {
+  const errors = await openApp(page);
+  for (const [w, h] of [[1870, 969], [1366, 768], [1280, 720], [1024, 700]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => { currentUser = { id: 't' }; goPage('home'); });
+    await page.waitForTimeout(2800);
+    const r = await page.evaluate(() => {
+      const box = document.getElementById('homeQr'); if (!box) return { skip: true };
+      const bb = box.getBoundingClientRect(), vis = getComputedStyle(box).display !== 'none';
+      let over = false;
+      document.querySelectorAll('#page-home .home-sport-card').forEach(c => { const r = c.getBoundingClientRect(); if (vis && !(r.right < bb.left || r.left > bb.right || r.bottom + 4 < bb.top || r.top > bb.bottom)) over = true; });
+      return { vis, over, btn: getComputedStyle(document.getElementById('homeQrBtn')).display };
+    });
+    if (r.skip) break; // QR-Bibliothek offline nicht geladen
+    expect(r.over, w + 'x' + h).toBe(false);
+    if (!r.vis) expect(r.btn, w + 'x' + h).not.toBe('none');
+  }
+  expect(errors).toEqual([]);
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();

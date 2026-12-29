@@ -51,10 +51,12 @@ const _isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
   const again = () => { clearTimeout(_qrT); _qrT = setTimeout(fitHomeQr, 120); };
   window.addEventListener('resize', again);
   [400, 1200, 2500].forEach(ms => setTimeout(fitHomeQr, ms));
+  let _wasHome = false;
+  new MutationObserver(() => { const h = document.body.classList.contains('on-home'); if (h && !_wasHome) { [100, 900, 2200].forEach(ms => setTimeout(fitHomeQr, ms)); } _wasHome = h; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 function fitHomeQr() {
   const box = document.getElementById('homeQr'), btn = document.getElementById('homeQrBtn');
-  if (!box || !document.getElementById('page-home')?.classList.contains('active')) return;
+  if (!box || !document.body.classList.contains('on-home')) return;
   box.style.visibility = 'hidden'; box.style.display = 'flex'; // zum Messen kurz anzeigen
   const top = box.getBoundingClientRect().top;
   let lowest = 0;
