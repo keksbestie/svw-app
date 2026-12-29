@@ -404,6 +404,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
       if (u.includes('/auth/v1/user')) return r(opts.token === 'good' ? 200 : 401, { id: 'u1' });
       if (u.includes('/rest/v1/profiles')) return r(200, [{ role: opts.role || 'admin' }]);
       if (u.includes('/rest/v1/content_translations') && (init.method || 'GET') === 'GET') return r(200, opts.existing || []);
+      if (u.includes('deepl.com/v2/usage')) return r(200, { character_count: 1234, character_limit: 500000 });
       if (u.includes('deepl.com')) {
         if (opts.quota) return r(456, {});
         const body = JSON.parse(init.body);
@@ -424,6 +425,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     const { res, calls } = await run({ token: 'good', body });
     expect(res.statusCode).toBe(200);
     expect(res.body.translated).toBe(4); // 2 Texte x 2 gültige Sprachen
+    expect(res.body.chars).toBe(2 * ('ENGE RÄUME'.length + 'Passen im Dreieck'.length)); // gesendete Zeichen werden gezählt
     const deepl = calls.filter(c => c.url.includes('deepl.com'));
     expect(deepl.every(c => c.url.startsWith('https://api-free.deepl.com/'))).toBe(true);
     expect(deepl.map(c => JSON.parse(c.init.body).target_lang).sort()).toEqual(['EN-GB', 'FR']);
@@ -433,12 +435,19 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     expect(rows.find(r => r.src === 'Passen im Dreieck' && r.lang === 'en').tr).toBe('T(EN-GB):passen im dreieck');
     expect(calls.every(c => !JSON.stringify(c.init.headers || {}).includes('abc:fx') || c.url.includes('deepl.com'))).toBe(true);
   });
+  test('GET liefert den Zeichenverbrauch, nur für Admins', async () => {
+    const ok = await run({ token: 'good', method: 'GET' });
+    expect(ok.res.statusCode).toBe(200);
+    expect(ok.res.body).toEqual({ used: 1234, limit: 500000 });
+    expect((await run({ token: 'good', role: 'user', method: 'GET' })).res.statusCode).toBe(403);
+    expect((await run({ method: 'GET' })).res.statusCode).toBe(401);
+  });
   test('lehnt Nicht-Admins, Anfragen ohne Anmeldung und fehlenden Schlüssel ab', async () => {
     expect((await run({ token: 'good', role: 'user', body })).res.statusCode).toBe(403);
     expect((await run({ body })).res.statusCode).toBe(401);
     expect((await run({ token: 'bad', body })).res.statusCode).toBe(403);
     expect((await run({ token: 'good', key: null, body })).res.statusCode).toBe(503);
-    expect((await run({ token: 'good', method: 'GET', body })).res.statusCode).toBe(405);
+    expect((await run({ token: 'good', method: 'PUT', body })).res.statusCode).toBe(405);
   });
   test('schickt schon übersetzte Texte nicht noch einmal an DeepL und meldet ein erschöpftes Kontingent', async () => {
     const crypto = require('crypto');
@@ -2109,3 +2118,50 @@ test('Startseite: Tribüne zeigt alle Vereinslogos (auch den eigenen), auf der S
   expect(errors).toEqual([]);
 });
 
+
+test('Kalender und Termine sind in allen Sprachen übersetzt (Monat, Wochentage, Zu-/Absage, Einheiten)', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('calendar'); });
+  await page.waitForTimeout(800);
+  const html = await page.evaluate(async () => {
+    const iso = _calISO(new Date());
+    squadAll = [{ id: 'p1', name: 'Max', sport: 'fussball' }, { id: 'p2', name: 'Lea', sport: 'fussball' }];
+    teamEvents = [{ id: 'e1', day: iso, kind: 'training', title: 'Training', start_time: '18:00:00', end_time: '19:30:00', sport: 'fussball', meet_time: '17:45:00', min_players: 8 }];
+    teamResp = { e1: { p1: { status: 'yes' }, p2: { status: 'no' } } };
+    calEntries = [{ id: 'c1', entry_date: iso, name: 'Dienstag', sport: 'fussball', plan: { name: 'Dienstag', lanes: [[{ id: 'a' }], [{ id: 'b' }, { id: 'c' }]] } }];
+    calSelDay = iso; calMonth = new Date(); paintCalendar();
+    await new Promise(r => setTimeout(r, 300));
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = document.getElementById('calendarRoot').innerText;
+    }
+    return out;
+  });
+  for (const l of Object.keys(html)) {
+    for (const de of ['Zusagen', 'Absagen', ' offen', 'zu wenige', '+ Termin', 'Januar', 'Dezember', 'Treffen', 'Übungen']) expect(html[l], l + ' enthält noch "' + de + '"').not.toContain(de);
+  }
+  expect(html.en).toContain('accepted');
+  expect(html.fr).toContain('oui');
+  expect(errors).toEqual([]);
+});
+
+test('Feldbild-Beschriftungen werden mit der Sprache übersetzt', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr', 'de']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = [fieldLbl('HALBFELD  9m × 9m'), fieldLbl('TENNIS  23,77m × 10,97m'), fieldLbl('NEUTRALES FELD  40m × 20m')];
+    }
+    return out;
+  });
+  expect(r.en[0]).toBe('HALF COURT  9m × 9m');
+  expect(r.en[1]).toBe('TENNIS  23.77m × 10.97m');
+  expect(r.es[0]).toBe('MEDIO CAMPO  9m × 9m');
+  expect(r.fr[2]).toBe('TERRAIN NEUTRE  40m × 20m');
+  expect(r.tr[0]).toBe('YARIM SAHA  9m × 9m');
+  expect(r.de[0]).toBe('HALBFELD  9m × 9m');
+  expect(r.de[1]).toBe('TENNIS  23,77m × 10,97m');
+  expect(errors).toEqual([]);
+});

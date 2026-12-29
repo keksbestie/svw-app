@@ -972,6 +972,15 @@ function rotateSel(deltaDeg){
   redraw();
 }
 
+// Feldbeschriftung im Bild (Canvas): Name uebersetzen, Masse unveraendert (Dezimalpunkt im Englischen)
+function fieldLbl(s){
+  const m=s.match(/^(.*?)\s{2,}(.+)$/), name=m?m[1]:s;
+  let dim=m?m[2]:'';
+  const n=typeof dyn==='function'?dyn(name):name;
+  if(typeof currentLang!=='undefined'&&currentLang==='en') dim=dim.replace(/(\d),(\d)/g,'$1.$2');
+  return dim?n+'  '+dim:n;
+}
+document.addEventListener('langchange',()=>{ try { if(canvasEl&&typeof redraw==='function'&&document.getElementById('fieldCanvas')) redraw(); } catch(e){} });
 function redraw(){
   if(!ctx||!canvasEl) return;
   drawField();
@@ -1251,7 +1260,7 @@ function drawSprintLane(W,H,p){
   ctx.textAlign='right';ctx.textBaseline='middle';
   ctx.fillText('5m', W-p-4, H/2);
   ctx.textAlign='left';
-  ctx.fillText('SPRINTBAHN  30m × 5m', p+4, H/2);
+  ctx.fillText(fieldLbl('SPRINTBAHN  30m × 5m'), p+4, H/2);
 }
 
 // ── VOLLEYBALL FIELDS ─────────────────────────────────
@@ -1303,7 +1312,7 @@ function drawVbFull(W,H,p){
   _drawVbNetVertical(ox+fw/2, oy, oy+fh);
   ctx.fillStyle='rgba(255,255,255,.4)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.fillText('VOLLEYBALL  18m × 9m', W/2, oy-4);
+  ctx.fillText(fieldLbl('VOLLEYBALL  18m × 9m'), W/2, oy-4);
   ctx.textBaseline='top';
   ctx.fillText('3m', ox+fw/2-atk/2, oy+4);
   ctx.fillText('3m', ox+fw/2+atk/2, oy+4);
@@ -1323,7 +1332,7 @@ function drawVbHalf(W,H,p){
   ctx.fillText('3m', ox+atk/2-8, oy+4);
   ctx.fillText('6m', ox+atk+(fw-atk)/2-8, oy+4);
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.fillText('HALBFELD  9m × 9m', W/2, oy-4);
+  ctx.fillText(fieldLbl('HALBFELD  9m × 9m'), W/2, oy-4);
 }
 
 function drawVbBeach(W,H,p){
@@ -1333,7 +1342,7 @@ function drawVbBeach(W,H,p){
   _drawVbNetVertical(ox+fw/2, oy, oy+fh, false, true);
   ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.fillText('BEACH  16m × 8m', W/2, oy-4);
+  ctx.fillText(fieldLbl('BEACH  16m × 8m'), W/2, oy-4);
 }
 
 function drawVbBeachHalf(W,H,p){
@@ -1348,7 +1357,7 @@ function drawVbBeachHalf(W,H,p){
   _drawVbNetVertical(ox, oy, oy+fh, false, true);
   ctx.fillStyle='rgba(255,255,255,.5)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.fillText('HALBFELD BEACH  8m × 8m', W/2, oy-4);
+  ctx.fillText(fieldLbl('HALBFELD BEACH  8m × 8m'), W/2, oy-4);
 }
 
 // ── BASKETBALL FIELDS ─────────────────────────────────
@@ -1428,7 +1437,7 @@ function drawBasketball(ft,W,H,p){
   ctx.fillStyle=_bbFloor==='dark'?'rgba(255,255,255,.5)':'rgba(30,42,50,.6)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
   const lbl={'bb-full':'BASKETBALL  28m × 15m','bb-half':'HALBFELD  15m × 14m','bb-neutral':'NEUTRAL  28m × 15m','bb3-full':'3x3  15m × 11m'}[ft];
-  ctx.fillText(lbl,W/2,oy-4);
+  ctx.fillText(fieldLbl(lbl),W/2,oy-4);
 }
 
 // ── DRAW OBJECTS ──
@@ -1719,7 +1728,7 @@ function drawTennisFull(W,H,p){
   sl(ox+fw-cm,midY,ox+fw,midY);
   ctx.fillStyle='rgba(255,255,255,.4)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.fillText('TENNIS  23,77m × 10,97m', W/2, oy-4);
+  ctx.fillText(fieldLbl('TENNIS  23,77m × 10,97m'), W/2, oy-4);
 }
 
 function drawTennisHalf(W,H,p){
@@ -1745,7 +1754,7 @@ function drawTennisHalf(W,H,p){
   sl(ox,midY,ox+cm,midY);
   ctx.fillStyle='rgba(255,255,255,.4)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.fillText('HALBFELD  11,89m × 10,97m', W/2, oy-4);
+  ctx.fillText(fieldLbl('HALBFELD  11,89m × 10,97m'), W/2, oy-4);
 }
 
 function drawTennisService(W,H,p){
@@ -1763,7 +1772,7 @@ function drawTennisService(W,H,p){
   sl(netX,midY,ox+fw,midY);
   ctx.fillStyle='rgba(255,255,255,.4)'; ctx.font='bold 10px "Barlow Condensed",sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.fillText('T-FELD  12,80m × 8,23m', W/2, oy-4);
+  ctx.fillText(fieldLbl('T-FELD  12,80m × 8,23m'), W/2, oy-4);
 }
 
 // ── Ball ──
