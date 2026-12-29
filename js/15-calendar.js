@@ -108,7 +108,15 @@ function paintCalendar() {
 
 function calShift(delta) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + delta, 1); paintCalendar(); calEnsureHol(calMonth.getFullYear()).then(ch => { if (ch) paintCalendar(); }); }
 function calToday() { calMonth = new Date(); calSelDay = _calISO(new Date()); paintCalendar(); }
-function calSelect(iso) { calSelDay = iso; paintCalendar(); }
+function calSelect(iso) {
+  calSelDay = iso; paintCalendar();
+  // Tag ohne Einheit, Termin und Spiel: gleich das Fenster für einen neuen Termin öffnen
+  if (currentUser && typeof termineOpenEditor === 'function' && typeof termineReady !== 'undefined' && termineReady) {
+    const nPlans = _calSportEntries().filter(e => e.entry_date === iso).length;
+    const nGames = typeof belCalendarGamesOn === 'function' ? belCalendarGamesOn(iso, _curSportId()).filter(g => !calTeam || (g.b.team || '') === calTeam).length : 0;
+    if (!nPlans && !nGames && !termineCountOn(iso)) termineOpenEditor(iso);
+  }
+}
 
 function _calTotalMin(p) {
   let t = 0;
