@@ -616,11 +616,14 @@ async function renderMySubmissions(){
 }
 
 // ── Admin Queue ──────────────────────────────────────
+// Einreichung im ausgeblendeten Abschnitt (Open Field in Sportarten ohne ihn) zählt zum ersten sichtbaren (Warm Up)
+function _subSecIs(sub,i){const sec=(sub.section===0&&typeof _secHidden==='function'&&_secHidden(0))?1:sub.section;return sec===i;}
 function _renderAdminQueueFromCache(){
   const el = document.getElementById('queueCards'); if(!el) return;
   const pending = submissions.filter(s=>_inCurSport(s)&&(s.status==='pending'||s.status==='review')); // nur die gewählte Sportart
   el.innerHTML = SECS.map((s,i)=>{
-    const count = pending.filter(sub=>sub.section===i).length;
+    if(typeof sectionVisible==='function'&&!sectionVisible(i)) return ''; // Sportart ohne diesen Abschnitt (z. B. kein Open Field)
+    const count = pending.filter(sub=>_subSecIs(sub,i)).length;
     return `<div class="queue-card" onclick="openQueueSection(${i})" style="--sc:${s.color}">
       <div class="queue-card-top">
         <div class="queue-card-dot" style="background:${s.color}"></div>
@@ -638,7 +641,7 @@ async function renderAdminQueue(){
 
 async function openQueueSection(secIdx){
   await loadSubmissions();
-  const subs = submissions.filter(s=>_inCurSport(s) && (s.status==='pending'||s.status==='review') && s.section===secIdx)
+  const subs = submissions.filter(s=>_inCurSport(s) && (s.status==='pending'||s.status==='review') && _subSecIs(s,secIdx))
                           .sort((a,b)=>a.submittedTs-b.submittedTs); // älteste zuerst
   const el = document.getElementById('subListContent'); if(!el) return;
   document.getElementById('subListModTit').textContent = SECS[secIdx].name + ' – Einreichungen';
