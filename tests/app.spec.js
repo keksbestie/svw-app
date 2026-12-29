@@ -1178,7 +1178,7 @@ test('Vereins-Admin sieht neue Beitrittsanfragen als Zahl und Hinweis, normale T
   expect(errors).toEqual([]);
 });
 
-test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat, Fehler sind sichtbar', async ({ page }) => {
+test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, ohne E-Mail, Fehler sind sichtbar', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
     const q = (rows, err) => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: rows, error: err }) }), in: () => Promise.resolve({ data: [{ id: 'u1', email: 'a@b.de' }] }) }) });
@@ -1186,23 +1186,42 @@ test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat,
     const ok = await _loadJoinRequests('c1');
     _supabase = { from: () => q(null, { message: 'permission denied' }) };
     const bad = await _loadJoinRequests('c1');
-    return { n: ok.list.length, mail: ok.list[0].email, err: !!bad.error, badN: bad.list.length };
+    return { n: ok.list.length, mail: ok.list[0].email === undefined, err: !!bad.error, badN: bad.list.length };
   });
-  expect(r).toEqual({ n: 1, mail: 'a@b.de', err: true, badN: 0 });
+  expect(r).toEqual({ n: 1, mail: true, err: true, badN: 0 });
   expect(errors).toEqual([]);
 });
 
 test('Beitrittsanfragen: Datenbank-Funktion wird bevorzugt, ohne sie greift die direkte Abfrage', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
-    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', name: 'Max Muster', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
     const a = await _loadJoinRequests('c1');
     _supabase = { rpc: () => Promise.resolve({ data: null, error: { message: 'function does not exist' } }), from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: [{ id: 'r2', user_id: 'u2' }], error: null }) }), in: () => Promise.resolve({ data: [] }) }) }) };
     const b = await _loadJoinRequests('c1');
     return { a: a.list, b: b.list.map(x => x.id) };
   });
-  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', email: 'x@y.de' }]);
+  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', name: 'Max Muster' }]); // keine E-Mail in der Liste
   expect(r.b).toEqual(['r2']);
+  expect(errors).toEqual([]);
+});
+
+test('Datenschutz: Nutzerliste und Namenssuche zeigen nur Namen, nie E-Mail-Adressen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const users = [{ id: 'aaaaaa-1', role: 'coach', club_id: null, club_role: null }, { id: 'bbbbbb-2', role: 'coach', club_id: null, club_role: null }];
+    let asked = '';
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'aaaaaa-1', name: 'Zora' }], error: null }),
+      from: t => ({ select: cols => { asked += t + ':' + cols + ';'; return Object.assign(Promise.resolve({ data: t === 'profiles' ? users : [] }), { eq: () => Promise.resolve({ data: [] }) }); } }) };
+    currentUser = { id: 'me' };
+    let el = document.getElementById('userList'); if (!el) { el = document.createElement('div'); el.id = 'userList'; document.body.appendChild(el); }
+    await renderUserList();
+    return { txt: el.textContent, asked };
+  });
+  expect(r.txt).toContain('Zora');
+  expect(r.txt).toContain('Nutzer:in bbbbbb');
+  expect(r.txt).not.toContain('@');
+  expect(r.asked).not.toContain('email');
   expect(errors).toEqual([]);
 });
 
