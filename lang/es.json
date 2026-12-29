@@ -2638,12 +2638,13 @@
  "dyn.1669": "BALONMANO",
  "submit.fb_bilder": "Capturas / imágenes (opcional)",
  "submit.fb_bild_waehlen": "📎 Elegir imagen",
- "submit.fb_bild_hinweis": "Hasta 3 imágenes (PNG, JPG o WebP). En el ordenador también puedes pegar una captura con Ctrl+V. Asegúrate de que no se vean datos de otras personas.",
+ "submit.fb_bild_hinweis": "Solo con sesión iniciada. Hasta 3 imágenes (PNG, JPG o WebP). En el ordenador también puedes pegar una captura con Ctrl+V. Asegúrate de que no se vean datos de otras personas. Las imágenes se eliminan automáticamente a los 7 días.",
  "dyn.1670": "Máximo 3 imágenes",
  "dyn.1671": "Solo se permiten imágenes PNG, JPG o WebP",
  "dyn.1672": "La imagen es demasiado grande (máx. 15 MB)",
  "dyn.1673": "No se pudo leer la imagen",
  "dyn.1674": "Quitar imagen",
  "dyn.1675": "Subiendo imágenes…",
- "dyn.1676": "Error al subir la imagen: inténtalo de nuevo o envía sin imagen"
+ "dyn.1676": "Error al subir la imagen: inténtalo de nuevo o envía sin imagen",
+ "dyn.1677": "Adjuntar imágenes requiere iniciar sesión"
 }

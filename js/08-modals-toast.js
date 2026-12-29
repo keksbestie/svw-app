@@ -60,7 +60,9 @@ function fbShrink(file){
     img.src=u;
   });
 }
+function fbPick(){if(!currentUser){showToast('Bilder anhängen geht nur mit Anmeldung','err');return;}document.getElementById('fbFiles').click();}
 async function fbAddFiles(files){
+  if(!currentUser){showToast('Bilder anhängen geht nur mit Anmeldung','err');return;}
   for(const f of Array.from(files||[])){
     if(_fbImages.length>=FB_MAX_IMAGES){showToast('Maximal 3 Bilder möglich','err');break;}
     if(!/^image\/(png|jpeg|webp)$/.test(f.type)){showToast('Nur PNG-, JPG- oder WebP-Bilder möglich','err');continue;}
@@ -80,14 +82,15 @@ document.addEventListener('paste',e=>{
 async function fbUpload(){
   if(!_fbImages.length)return [];
   if(!(await ensureSupabase()))throw new Error('Supabase');
-  const day=new Date().toISOString().slice(0,7);
   const urls=[];
   for(const im of _fbImages){
     const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));
-    const path=day+'/'+id+'.jpg';
+    const path=currentUser.id+'/'+id+'.jpg';
     const {error}=await _supabase.storage.from('feedback-images').upload(path,im.blob,{contentType:'image/jpeg'});
     if(error)throw error;
-    urls.push(_supabase.storage.from('feedback-images').getPublicUrl(path).data.publicUrl);
+    const {data,error:e2}=await _supabase.storage.from('feedback-images').createSignedUrl(path,7*24*3600);
+    if(e2)throw e2;
+    urls.push(data.signedUrl);
   }
   return urls;
 }
@@ -106,7 +109,7 @@ async function sendFeedback(){
       let urls;
       try{urls=await fbUpload();}
       catch(e){showToast('Bild-Upload fehlgeschlagen – bitte nochmal versuchen oder ohne Bild senden','err');return;}
-      message+='\n\nAnhänge ('+urls.length+'):\n'+urls.join('\n');
+      message+='\n\nAnhänge ('+urls.length+', Links 7 Tage gültig, danach automatisch gelöscht):\n'+urls.join('\n');
       btn.textContent='Wird gesendet…';
     }
     await loadEmailJS();
