@@ -205,13 +205,17 @@
     const _tall=target.getBoundingClientRect().height>window.innerHeight*0.4;
     target.scrollIntoView({behavior:'auto',block:_tall?'start':'center'});
     if(_tall) window.scrollBy(0,-(_mobile()?72:110));
+    const _touch=window.matchMedia('(max-width:1024px),(hover:none) and (pointer:coarse)').matches;
     setTimeout(function(){
       const r=target.getBoundingClientRect();
       const vw=window.innerWidth, vh=window.innerHeight;
       const pad=8;
+      // Handy/Tablet: Rahmen springt unsichtbar an die neue Stelle und blendet weich ein (flüssiger als Gleiten über den ganzen Bildschirm)
+      if(_touch){hl.style.opacity='0';}
       hl.style.display='block';
       hl.style.left=(r.left-pad)+'px'; hl.style.top=(r.top-pad)+'px';
       hl.style.width=(r.width+pad*2)+'px'; hl.style.height=(r.height+pad*2)+'px';
+      if(_touch){void hl.offsetWidth; requestAnimationFrame(function(){hl.style.opacity='1';});}
       bubble.style.transform='none';
       const bw=Math.min(bubble.offsetWidth||300,vw-24);
       const spaceBelow=vh-r.bottom, spaceAbove=r.top;
@@ -234,7 +238,7 @@
         if(arrow)arrow.style.display='none';
       }
       if(onDone)onDone();
-    },300);
+    },_touch?160:300);
   }
 
   function _updateContent(){

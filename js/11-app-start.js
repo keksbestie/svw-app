@@ -38,24 +38,43 @@ const _isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
   const box = document.getElementById('homeQr');
   if (!box) return;
   const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-  if (_isMobile || _isStandalone || isTouch) { box.remove(); return; }
+  // Handy/Tablet: kleines QR-Symbol oben (auch in der installierten App), Tippen zeigt den QR-Code zum Scannen
+  if (_isMobile || _isStandalone || isTouch) {
+    box.remove();
+    const b = document.getElementById('homeQrBtn');
+    if (b) b.style.display = 'inline-flex';
+    return;
+  }
+  _loadQr(svg => { const target = document.getElementById('homeQrCode'); target.innerHTML = svg; const el = target.querySelector('svg'); if (el) { el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block'; } box.style.display = 'flex'; }, () => box.remove());
+})();
+
+// QR-Code-Bibliothek erst bei Bedarf laden und SVG für die App-Adresse liefern
+function _loadQr(ok, fail) {
+  const make = () => { try { const qr = qrcode(0, 'M'); qr.addData(location.origin + '/'); qr.make(); ok(qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true })); } catch (e) { fail && fail(); } };
+  if (typeof qrcode === 'function') { make(); return; }
   const s = document.createElement('script');
   s.src = 'js/vendor/qrcode-generator.js';
-  s.onload = () => {
-    try {
-      const qr = qrcode(0, 'M');
-      qr.addData(location.origin + '/');
-      qr.make();
-      const target = document.getElementById('homeQrCode');
-      target.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
-      const svg = target.querySelector('svg');
-      if (svg) { svg.style.width = '100%'; svg.style.height = '100%'; svg.style.display = 'block'; }
-      box.style.display = 'flex';
-    } catch (e) { box.remove(); }
-  };
-  s.onerror = () => box.remove();
+  s.onload = make;
+  s.onerror = () => fail && fail();
   document.head.appendChild(s);
-})();
+}
+function openHomeQr() {
+  if (document.getElementById('homeQrSheet')) return;
+  const m = document.createElement('div');
+  m.id = 'homeQrSheet';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div style="background:#fff;color:#0d1613;border-radius:18px;max-width:320px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
+    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900;margin-bottom:10px;" data-i18n="home.auch_auf_dem_handy">📲 Auch auf dem Handy</div>'
+    + '<div id="homeQrSheetCode" role="img" data-i18n-aria-label="home.qr_code_zur_seite" aria-label="QR-Code zur Seite" style="width:240px;height:240px;margin:0 auto 12px;"></div>'
+    + '<div style="font-size:13px;line-height:1.5;color:#3a4a43;" data-i18n="home.qr_code_mit_der_handykamera">QR-Code mit der Handykamera scannen und AssistCoach als App speichern.</div>'
+    + '<div style="font-size:12px;line-height:1.5;color:#6b7a73;margin-top:6px;"><span data-i18n="home.ios_hint">iPhone: Teilen ↗ → Zum Home-Bildschirm</span><br><span data-i18n="home.android_hint">Android: Menü ⋮ → App installieren</span></div>'
+    + '<button type="button" style="margin-top:14px;min-height:44px;padding:0 22px;border:none;border-radius:12px;background:#0d1613;color:#fff;font-weight:700;font-size:14px;" onclick="document.getElementById(\'homeQrSheet\').remove()">✕</button>'
+    + '</div>';
+  document.body.appendChild(m);
+  if (typeof applyI18n === 'function') applyI18n();
+  _loadQr(svg => { const t = document.getElementById('homeQrSheetCode'); if (t) { t.innerHTML = svg; const el = t.querySelector('svg'); if (el) { el.style.width = '100%'; el.style.height = '100%'; el.style.display = 'block'; } } }, () => m.remove());
+}
 
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();

@@ -555,3 +555,14 @@ html[data-mix]:not([data-theme="light"]) .card:hover,html[data-mix]:not([data-th
 /* 5b  Alle weiteren Suchfelder: Lichtring um das Feld, sobald man hineintippt */
 html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{border:1.5px solid transparent!important;outline:none;background:linear-gradient(var(--surface-2),var(--surface-2)) padding-box,conic-gradient(from var(--ga),rgba(61,214,198,.12) 0 52%,#3dd6c6,#2fd08f,rgba(61,214,198,.12) 95%) border-box!important;animation:ideeRing 3.2s linear infinite}
 @media (prefers-reduced-motion:reduce){html[data-mix] :is(#ltpPlanSearch,#userSearch,#helpSearch,#lanePickerSearch,#clubSearchIn,input[id^="ss"].fin):focus{animation:none!important}}
+
+/* Handy/Tablet: Unschärfe hinter Karten und Fenstern ist sehr rechenintensiv (jede Übungskarte einzeln) und kaum sichtbar – dort aus.
+   Die Tour blendet nur noch weich ein statt Rahmen und Blase über den ganzen Bildschirm zu animieren. */
+@media (max-width:1024px),(hover:none) and (pointer:coarse){
+  html[data-mix] .card,html[data-mix]:not([data-theme="light"]) .card,
+  html[data-mix]:not([data-theme="light"]) .cal-day,html[data-mix]:not([data-theme="light"]) .cal-entry,html[data-mix]:not([data-theme="light"]) .cal-nav,
+  .club-chip,.rev-card,.focus-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .mbg{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(0,0,0,.66)!important}
+  html[data-mix] #tourHighlight{transition:opacity .22s ease!important;animation:none!important;will-change:opacity}
+  html[data-mix] #tourBubble{transition:opacity .22s ease!important;will-change:opacity}
+}
