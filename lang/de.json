@@ -2635,5 +2635,15 @@
  "tour.termine_text": "Im Kalender legst du Termine an. Jede:r Spieler:in bekommt einen eigenen Link und sagt ohne Konto zu oder ab. Du siehst sofort, wer dabei ist.",
  "tour.termine_titel": "Termine und Zu-/Absage",
  "tour.training_text": "Am Handy führt dich der Trainingsmodus auf dem Platz durch die Übungen: eine Übung pro Seite, mit Material, Stoppuhr und Teamzähler, auch ohne Internet.",
- "tour.training_titel": "Trainingsmodus"
+ "tour.training_titel": "Trainingsmodus",
+ "submit.fb_bilder": "Screenshots / Bilder (optional)",
+ "submit.fb_bild_waehlen": "📎 Bild auswählen",
+ "submit.fb_bild_hinweis": "Bis zu 3 Bilder (PNG, JPG oder WebP). Am PC kannst du einen Screenshot auch mit Strg+V einfügen. Bitte achte darauf, dass keine Daten anderer Personen zu sehen sind.",
+ "dyn.1670": "Maximal 3 Bilder möglich",
+ "dyn.1671": "Nur PNG-, JPG- oder WebP-Bilder möglich",
+ "dyn.1672": "Bild ist zu groß (max. 15 MB)",
+ "dyn.1673": "Bild konnte nicht gelesen werden",
+ "dyn.1674": "Bild entfernen",
+ "dyn.1675": "Bilder werden hochgeladen…",
+ "dyn.1676": "Bild-Upload fehlgeschlagen – bitte nochmal versuchen oder ohne Bild senden"
 }

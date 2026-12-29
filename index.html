@@ -633,6 +633,11 @@
       <input class="fc" id="fbEmail" type="email" placeholder="deine@email.de" data-i18n-placeholder="submit.deine_email_de" style="margin-bottom:14px;">
       <label class="flbl" data-i18n="submit.nachricht">Nachricht</label>
       <textarea class="fc" id="fbMessage" rows="7" placeholder="Dein Feedback…" data-i18n-placeholder="submit.dein_feedback" style="resize:vertical;min-height:130px;"></textarea>
+      <label class="flbl" style="margin-top:14px;" data-i18n="submit.fb_bilder">Screenshots / Bilder (optional)</label>
+      <input type="file" id="fbFiles" accept="image/png,image/jpeg,image/webp" multiple hidden onchange="fbAddFiles(this.files);this.value='';">
+      <button type="button" class="bsc" id="fbAddBtn" onclick="document.getElementById('fbFiles').click()" style="padding:9px 14px;font-size:13px;" data-i18n="submit.fb_bild_waehlen">📎 Bild auswählen</button>
+      <div id="fbPrev" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"></div>
+      <p style="font-size:12px;line-height:1.5;color:var(--text-3);margin:8px 0 0;" data-i18n="submit.fb_bild_hinweis">Bis zu 3 Bilder (PNG, JPG oder WebP). Am PC kannst du einen Screenshot auch mit Strg+V einfügen. Bitte achte darauf, dass keine Daten anderer Personen zu sehen sind.</p>
       <p style="font-size:12px;line-height:1.5;color:var(--text-3);margin:8px 0 12px;">Deine Angaben nutzen wir nur, um dein Anliegen zu bearbeiten. Mehr in der <button type="button" onclick="closeMod('feedbackMod');goPage('datenschutz')" style="background:none;border:none;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;" data-i18n="submit.datenschutzerklarung">Datenschutzerkl&auml;rung</button> (Abschnitt Feedback-Formular).</p>
       <button class="bpr" onclick="sendFeedback()" style="width:100%;margin-top:18px;padding:14px;font-size:14px;" data-i18n="submit.feedback_absenden">Feedback absenden</button>
     </div>
@@ -1225,7 +1230,7 @@
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="fsec" style="margin-top:0;">11. Feedback-Formular und E-Mail</div>
-      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wenn Sie das Feedback-Formular nutzen, werden Name, optional Ihre E-Mail-Adresse und Ihre Nachricht &uuml;ber den Dienst EmailJS (EmailJS Pte. Ltd., Singapur; Server bei Amazon Web Services in den USA) an unser Postfach gesendet. Unser Postfach liegt bei Gmail (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Das gilt auch, wenn Sie uns direkt per E-Mail schreiben. Mit EmailJS besteht ein Vertrag zur Auftragsverarbeitung, der Bestandteil der EmailJS-Nutzungsbedingungen ist.</p>
+      <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wenn Sie das Feedback-Formular nutzen, werden Name, optional Ihre E-Mail-Adresse und Ihre Nachricht &uuml;ber den Dienst EmailJS (EmailJS Pte. Ltd., Singapur; Server bei Amazon Web Services in den USA) an unser Postfach gesendet. H&auml;ngen Sie Bilder an, werden diese in unserem Supabase-Speicher (EU) abgelegt und als Link in der Nachricht mitgeschickt; wir l&ouml;schen sie, sobald das Anliegen erledigt ist. Unser Postfach liegt bei Gmail (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Das gilt auch, wenn Sie uns direkt per E-Mail schreiben. Mit EmailJS besteht ein Vertrag zur Auftragsverarbeitung, der Bestandteil der EmailJS-Nutzungsbedingungen ist.</p>
       <p style="font-size:13px;color:var(--gd2);line-height:1.6;margin:0 0 10px;">Wir nutzen die Angaben nur, um Ihr Anliegen zu bearbeiten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn es um Ihr Konto geht, sonst unser berechtigtes Interesse an der Beantwortung (lit. f). Wir l&ouml;schen Nachrichten, wenn das Anliegen erledigt ist, sp&auml;testens nach 12 Monaten.</p>
     </div>
     <div style="background:var(--surface);border-radius:12px;padding:22px 24px;box-shadow:var(--sh);margin-bottom:14px;">
