@@ -2624,5 +2624,16 @@
  "helpOverlay.wurf": "⇒ Shot",
  "settings.automatische_ubersetzung_dee": "Automatic translation (DeepL)",
  "settings.fehlende_ubersetzungen_jetzt": "Generate missing translations now",
- "settings.verbrauch_anzeigen": "Show usage"
+ "settings.verbrauch_anzeigen": "Show usage",
+ "dyn.1659": "SPRINT LANE",
+ "dyn.1660": "HALF COURT",
+ "dyn.1661": "HALF BEACH COURT",
+ "dyn.1662": "NEUTRAL",
+ "dyn.1663": "NEUTRAL FIELD",
+ "dyn.1664": "T AREA",
+ "dyn.1665": "VOLLEYBALL",
+ "dyn.1666": "BEACH",
+ "dyn.1667": "BASKETBALL",
+ "dyn.1668": "TENNIS",
+ "dyn.1669": "HANDBALL"
 }

@@ -2624,5 +2624,16 @@
  "helpOverlay.wurf": "⇒ Şut",
  "settings.automatische_ubersetzung_dee": "Otomatik çeviri (DeepL)",
  "settings.fehlende_ubersetzungen_jetzt": "Eksik çevirileri şimdi oluştur",
- "settings.verbrauch_anzeigen": "Kullanımı göster"
+ "settings.verbrauch_anzeigen": "Kullanımı göster",
+ "dyn.1659": "SPRİNT PİSTİ",
+ "dyn.1660": "YARIM SAHA",
+ "dyn.1661": "YARIM PLAJ SAHASI",
+ "dyn.1662": "NÖTR",
+ "dyn.1663": "NÖTR SAHA",
+ "dyn.1664": "T ALANI",
+ "dyn.1665": "VOLEYBOL",
+ "dyn.1666": "PLAJ",
+ "dyn.1667": "BASKETBOL",
+ "dyn.1668": "TENİS",
+ "dyn.1669": "HENTBOL"
 }
