@@ -2182,3 +2182,23 @@ test('Feldbild-Beschriftungen werden mit der Sprache übersetzt', async ({ page 
   expect(r.de[1]).toBe('TENNIS  23,77m × 10,97m');
   expect(errors).toEqual([]);
 });
+
+test('Kalender: Klick auf Tag ohne Termine öffnet das Fenster für neue Termine, Tag mit Termin nicht', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('calendar'));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => {
+    const iso = _calISO(new Date());
+    termineReady = true; calEntries = []; calSelDay = _calISO(new Date());
+    teamEvents = [{ id: 'e1', sport: 'fussball', kind: 'training', title: 'Training', day: iso, player_ids: null }];
+    squadAll = []; paintCalendar();
+  });
+  const cells = page.locator('.cal-day');
+  const today = page.locator('.cal-day.cal-today');
+  await today.click();
+  await expect(page.locator('#termModal')).toHaveCount(0);
+  await page.locator('.cal-day:not(.cal-today)').first().click();
+  await expect(page.locator('#termModal')).toBeVisible();
+  await expect(page.locator('#tDay')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  expect(errors).toEqual([]);
+});
