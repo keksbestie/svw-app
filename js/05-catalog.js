@@ -797,7 +797,7 @@ function _fitPortraitImg(im){
   const portrait=im.naturalHeight>im.naturalWidth*(inDetail?1.08:1.45);
   if(portrait){
     im.style.objectFit='contain'; im.style.background='#0d140e';
-    if(inDetail) im.style.maxHeight='min(70vh,560px)';
+    if(inDetail) im.style.maxHeight='min(calc(70*var(--vh,1vh)),560px)';
   } else if(im.style.objectFit==='contain'){ // Bild wurde ersetzt (z. B. durch die frisch gezeichnete Fassung)
     im.style.objectFit=''; im.style.background=''; if(inDetail) im.style.maxHeight='320px';
   }

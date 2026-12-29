@@ -15,7 +15,7 @@ function _bsOverlay(id) {
   document.body.appendChild(m);
   return m;
 }
-const _BS_CARD = 'background:var(--surface);border-radius:16px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);';
+const _BS_CARD = 'background:var(--surface);border-radius:16px;width:100%;max-height:calc(90*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);';
 
 // ── Anonymisieren ────────────────────────────────────────────────
 // Entfernt alles Individuelle: Notizen, Namen, Gegner:innen, Trainer:innen-Zuordnungen, Daten. Übrig bleiben Aufbau, Zeitfenster und Pläne.
@@ -85,7 +85,7 @@ function openBlockSubmit(blockId) {
     + '<input id="bsTitle" class="fc" type="text" maxlength="80" style="width:100%;box-sizing:border-box;margin:4px 0 10px;">'
     + '<div id="bsChecks" style="display:grid;gap:4px;margin-bottom:12px;font-size:13px;"></div>'
     + '<div style="font-size:11px;font-weight:800;color:var(--text-3);margin-bottom:4px;">VORSCHAU – SO SEHEN ANDERE DEN BLOCK</div>'
-    + '<div id="bsPreview" style="max-height:38vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:14px;"></div>'
+    + '<div id="bsPreview" style="max-height:calc(38*var(--vh,1vh));overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:14px;"></div>'
     + '<div style="display:flex;gap:8px;"><button type="button" class="bsc" data-act="cancel" style="flex:1;">Abbrechen</button><button type="button" class="bpr" data-act="send" style="flex:2;" disabled>Einreichen</button></div></div>';
   const inp = m.querySelector('#bsTitle'), send = m.querySelector('[data-act=send]');
   inp.value = blk.name || '';

@@ -72,7 +72,7 @@ function _tModal(id, html) {
   const m = document.createElement('div'); m.id = id;
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick = ev => { if (ev.target === m) m.remove(); };
-  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">' + html + '</div>';
+  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">' + html + '</div>';
   document.body.appendChild(m); return m;
 }
 function _tLabel(t) { return '<div style="font-size:12px;color:var(--text-2);margin:10px 0 4px;">' + t + '</div>'; }

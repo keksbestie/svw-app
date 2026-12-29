@@ -226,7 +226,7 @@ async function previewSubmittedPlan(id){
     document.body.appendChild(modal);
   }
   modal.innerHTML=`
-    <div style="background:var(--bg);border-radius:16px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);">
+    <div style="background:var(--bg);border-radius:16px;max-width:560px;width:100%;max-height:calc(85*var(--vh,1vh));overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;">${esc(plan.name)}</div>
         <button onclick="document.getElementById('adminPlanPreviewModal').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button>

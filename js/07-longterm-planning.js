@@ -217,7 +217,7 @@ async function openLtpPlanPreview(idx){
   let modal=document.getElementById('ltpPlanPreviewModal');
   if(!modal){modal=document.createElement('div');modal.id='ltpPlanPreviewModal';modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';modal.onclick=e=>{if(e.target===modal)modal.remove();};document.body.appendChild(modal);}
   modal.innerHTML=`
-    <div style="background:var(--bg);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);">
+    <div style="background:var(--bg);border-radius:16px;max-width:560px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;">${esc(p.name)}</div>
         <button onclick="document.getElementById('ltpPlanPreviewModal').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button>
@@ -526,7 +526,7 @@ function openFixedEntries(blockId){
   m.id='fixedModal';
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=ev=>{if(ev.target===m)m.remove();};
-  m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
+  m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:520px;width:100%;max-height:calc(90*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
     +'<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;margin-bottom:2px;">⏰ Feste Termine</div>'
     +'<div id="fxSub" style="font-size:12px;color:var(--text-3);margin-bottom:6px;"></div>'
     +'<div style="font-size:12px;color:var(--text-2);line-height:1.5;margin-bottom:14px;">Termine, die jeden Tag gelten (z. B. Frühstück, Bettruhe). Nach dem Übernehmen kannst du jeden Eintrag an einzelnen Tagen ändern oder löschen.</div>'
@@ -645,7 +645,7 @@ function _openDayTemplateChooser(dayName,sources,opt){
   m.id='dayTplModal';
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=ev=>{if(ev.target===m)m.remove();};
-  m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:460px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
+  m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:460px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
     +'<div id="dtStep" style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:2px;"></div>'
     +'<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;margin-bottom:2px;" id="dtTitle"></div>'
     +'<div style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.5;">Wie soll der Tag angelegt werden? Leer oder aus einem Tag einer früheren Woche übernehmen.</div>'

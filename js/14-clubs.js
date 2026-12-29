@@ -656,7 +656,7 @@ function openAddSlotDialog(sportId) {
   const old = document.getElementById('addSlotDlg'); if (old) old.remove();
   const dlg = document.createElement('div'); dlg.id = 'addSlotDlg';
   dlg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
-  dlg.innerHTML = `<div style="background:var(--surface);border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:90vh;overflow:auto;">
+  dlg.innerHTML = `<div style="background:var(--surface);border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:calc(90*var(--vh,1vh));overflow:auto;">
     <div class="club-section-label">Neue Mannschaft für ${esc(_sportLabel(sportId))}</div>
     <div style="font-size:12px;color:var(--gd2);margin-bottom:8px;">Basic + hat 1 Trainerzugang, Advanced 2.</div>
     <label style="font-size:12px;color:var(--gd2);">Stufe</label>

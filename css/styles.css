@@ -45,7 +45,7 @@
 
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text-1); min-height: 100vh; transition: background .25s, color .25s; }
+body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text-1); min-height: calc(100*var(--vh,1vh)); transition: background .25s, color .25s; }
 
 /* ══════════════════════════════════════════════════
    LOADING SCREEN
@@ -243,7 +243,16 @@ body.reviewer .logo-flag { display: block; }
 /* Pages stack — only active one visible, scroll always starts at 0 */
 .page { display: none; }
 .page.active { display: block; }
-.inner { max-width: 1260px; margin: 0 auto; padding: 24px; }
+/* Inhaltsbreite wächst mit dem Bildschirm (mehr Übungskarten nebeneinander), bleibt aber begrenzt */
+:root { --page-max: 1260px; }
+@media (min-width: 1600px) { :root { --page-max: 1500px; } }
+@media (min-width: 1900px) { :root { --page-max: 1760px; } }
+@media (min-width: 2300px) { :root { --page-max: 2100px; } }
+:root { --page-mid: 900px; --page-narrow: 720px; }
+@media (min-width: 1600px) { :root { --page-mid: 1100px; --page-narrow: 860px; } }
+@media (min-width: 1900px) { :root { --page-mid: 1300px; --page-narrow: 1000px; } }
+@media (min-width: 2300px) { :root { --page-mid: 1500px; --page-narrow: 1200px; } }
+.inner { max-width: var(--page-max, 1260px); margin: 0 auto; padding: 24px; }
 
 /* ══════════════════════════════════════════════════
    STARTSEITE
@@ -256,7 +265,7 @@ body.reviewer .logo-flag { display: block; }
   position: fixed !important;
   inset: 0;
   z-index: 1000;
-  min-height: 100vh;
+  min-height: calc(100*var(--vh,1vh));
   display: flex !important;
   flex-direction: column;
   background:
@@ -991,7 +1000,7 @@ body.admin .hero-edit-btn { display: flex; }
    ══════════════════════════════════════════════════ */
 .mbg { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1500; display: flex; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
 .mbg.h { display: none; }
-.md { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
+.md { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 640px; max-height: calc(90*var(--vh,1vh)); overflow-y: auto; box-shadow: var(--shadow-lg); border: 1px solid var(--border); }
 .md.sm { max-width: 440px; }
 .mhdr { padding: 28px 28px 0; display: flex; align-items: center; gap: 10px; }
 .mhdr-t { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 900; letter-spacing: .4px; color: var(--text-1); }
@@ -1109,14 +1118,14 @@ body:not(.on-home) .home-topbar { display: none; }
 .ltp-add-week-btn:hover { border-color:var(--accent);color:var(--accent); }
 .color-dot.sel { box-shadow:0 0 0 3px var(--accent); }
 
-#page-submit { min-height: calc(100vh - var(--header-h) - var(--nav-h)); }
-.page-section { padding: 0 24px 24px; max-width: 1260px; margin: 0 auto; box-sizing: border-box; }
+#page-submit { min-height: calc(calc(100*var(--vh,1vh)) - var(--header-h) - var(--nav-h)); }
+.page-section { padding: 0 24px 24px; max-width: var(--page-max, 1260px); margin: 0 auto; box-sizing: border-box; }
 .page-section-divider { border-top: 2px solid var(--border); margin-bottom: 24px; }
 
 /* Login Screen */
 .submit-login {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: 60vh; padding: 40px 24px; text-align: center;
+  min-height: calc(60*var(--vh,1vh)); padding: 40px 24px; text-align: center;
 }
 .submit-login-box {
   background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
@@ -1148,7 +1157,7 @@ body:not(.on-home) .home-topbar { display: none; }
 .submit-logout-btn:hover { background: rgba(255,255,255,.15); }
 
 /* Submit Content Layout */
-.submit-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; max-width: 1260px; margin: 0 auto; padding: 24px; }
+.submit-layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; max-width: var(--page-max, 1260px); margin: 0 auto; padding: 24px; }
 @media (max-width: 900px) { .submit-layout { grid-template-columns: 1fr; } }
 
 /* Submit Form */
@@ -1203,7 +1212,7 @@ body:not(.on-home) .home-topbar { display: none; }
 .sub-date { font-size: 10px; color: var(--text-3); }
 
 /* Admin Queue Page */
-.admin-queue { padding: 24px; max-width: 1260px; margin: 0 auto; }
+.admin-queue { padding: 24px; max-width: var(--page-max, 1260px); margin: 0 auto; }
 .queue-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 900; color: var(--text-1); letter-spacing: .5px; margin-bottom: 6px; }
 .queue-sub { font-size: 13px; color: var(--text-2); margin-bottom: 24px; }
 .queue-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
@@ -1218,7 +1227,7 @@ body:not(.on-home) .home-topbar { display: none; }
 .queue-card-desc { font-size: 11px; color: var(--text-3); }
 
 /* Submission list in modal */
-.sub-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; }
+.sub-list { display: flex; flex-direction: column; gap: 8px; max-height: calc(60*var(--vh,1vh)); overflow-y: auto; }
 .sub-list-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--surface-2); border-radius: 10px; cursor: pointer; transition: background .12s; border: 1px solid var(--border); }
 .sub-list-item:hover { background: var(--accent-l); border-color: var(--accent); }
 .sub-list-thumb { width: 52px; height: 40px; border-radius: 6px; background: var(--border); flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 18px; }
@@ -1449,7 +1458,7 @@ body:not(.on-home) .home-topbar { display: none; }
 
   /* ── Modals ── */
   .mbg { padding: 12px; align-items: flex-end; }
-  .md { border-radius: 16px 16px 0 0; max-height: 92vh; }
+  .md { border-radius: 16px 16px 0 0; max-height: calc(92*var(--vh,1vh)); }
   .mhdr { padding: 20px 20px 0; }
   .mbd { padding: 16px 20px 24px; }
 
@@ -1637,7 +1646,7 @@ html[data-club-color][data-theme="dark"] .ls-spin { border-color: rgba(0,0,0,.2)
   .gs-wrap.gs-open .gs-in::placeholder { color: var(--text-3); }
   .gs-wrap.gs-open .gs-ico { left: 22px; }
   .gs-wrap.gs-open .gs-x { right: 22px; }
-  .gs-wrap.gs-open .gs-res { top: 100%; left: 0; right: 0; border-radius: 0 0 12px 12px; max-height: calc(100vh - 140px); }
+  .gs-wrap.gs-open .gs-res { top: 100%; left: 0; right: 0; border-radius: 0 0 12px 12px; max-height: calc(calc(100*var(--vh,1vh)) - 140px); }
 }
 
 /* ── Handy im Querformat (niedrige Bildschirme): weniger Kopf- und Navigationshöhe, mehr Platz für den Inhalt ── */

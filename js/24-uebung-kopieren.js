@@ -55,7 +55,7 @@ function openCopyToSport(id) {
   if (!host) {
     host = document.createElement('div');
     host.className = 'mbg h'; host.id = 'copySportMod';
-    host.innerHTML = '<div class="md" style="max-width:520px;max-height:90vh;overflow-y:auto;"><div class="mhdr"><div class="mtit">In andere Sportart kopieren</div><button class="mcl" onclick="closeMod(\'copySportMod\')">✕</button></div><div class="mbody" id="copySportBody"></div></div>';
+    host.innerHTML = '<div class="md" style="max-width:520px;max-height:calc(90*var(--vh,1vh));overflow-y:auto;"><div class="mhdr"><div class="mtit">In andere Sportart kopieren</div><button class="mcl" onclick="closeMod(\'copySportMod\')">✕</button></div><div class="mbody" id="copySportBody"></div></div>';
     document.body.appendChild(host);
   }
   const body = document.getElementById('copySportBody');
