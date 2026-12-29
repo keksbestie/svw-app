@@ -153,9 +153,9 @@ function dynLookup(text, depth) {
     return tr.replace(/\{\}/g, () => { const x = parts[gi++]; if (x === undefined) return ''; return x.r || x.g; });
   }
   // Zusammengesetzte Zeilen ("Training · Di, 29.12. · 18:00 Uhr"): die Teile zwischen den Trennpunkten einzeln uebersetzen
-  if ((depth || 0) < 2 && n.indexOf('·') >= 0) {
+  if ((depth || 0) < 2 && (n.indexOf('·') >= 0 || n.indexOf(' – ') >= 0)) {
     let hit = false;
-    const out = n.split(/(\s*·\s*)/).map((seg, i) => {
+    const out = n.split(/(\s*·\s*|\s+–\s+)/).map((seg, i) => {
       if (i % 2 || !seg.trim()) return seg;
       const r = dynLookup(seg, (depth || 0) + 1);
       if (r === null) return seg;

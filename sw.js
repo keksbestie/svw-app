@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v423';
+const CACHE = 'assistcoach-v424';
 const ASSETS = [
   '/js/vendor/supabase-js-2.118.0.js',
   '/js/vendor/emailjs-4.4.1.min.js',

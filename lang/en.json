@@ -1976,7 +1976,6 @@
  "dyn.1114": "Who trains or plays when, on which pitch or in which hall.",
  "dyn.1115": "📅 Open booking plan",
  "dyn.1116": "Select for the timeline",
- "dyn.1117": "Occupancy on {}{}",
  "dyn.1118": "One half",
  "dyn.1119": "Find free pitches",
  "dyn.1120": "Shows where there is still room in the chosen period. One-off and recurring slots are taken into account.",
@@ -2646,5 +2645,7 @@
  "dyn.1674": "Remove image",
  "dyn.1675": "Uploading images…",
  "dyn.1676": "Image upload failed – please try again or send without an image",
- "dyn.1677": "Attaching images requires signing in"
+ "dyn.1677": "Attaching images requires signing in",
+ "dyn.1678": "Show semester / lecture periods",
+ "dyn.1679": "Booking on {}"
 }
