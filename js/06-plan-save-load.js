@@ -86,9 +86,14 @@ async function submitPlanForReview(id){
   const plan=savedPlans.find(p=>p.id===id);
   if(!plan){showToast('Plan nicht gefunden','err');return;}
   if(plan.status==='pending'){showToast('Plan befindet sich bereits in der Prüfung');return;}
-  if(!confirm(`Plan "${plan.name}" zur Veröffentlichung einreichen?`)) return;
+  let fach='';
+  if(typeof pickFach==='function'){
+    fach=await pickFach({sport:_planSport(plan),preselect:plan.fach||window._newPlanFach||'',title:i18nText('regal.einreichen_titel','Plan einreichen'),text:i18nText('regal.einreichen_text','In welches Fach soll der Plan?'),okLabel:i18nText('regal.einreichen_btn','Einreichen')});
+    if(fach===null) return;
+    plan.fach=fach; window._newPlanFach=null;
+  } else if(!confirm(`Plan "${plan.name}" zur Veröffentlichung einreichen?`)) return;
   // Write to submitted_plans table
-  const {error}=await _supabase.from('submitted_plans').upsert({
+  const row={
     id:plan.id,
     owner_id:currentUser.id,
     author_name:_publicAuthorName('Trainer:in'),
@@ -99,7 +104,9 @@ async function submitPlanForReview(id){
     sport:_planSport(plan),
     status:'pending',
     submitted_at:new Date().toISOString()
-  },{onConflict:'id'});
+  };
+  let {error}=await _supabase.from('submitted_plans').upsert(Object.assign({},row,fach?{fach}:{}),{onConflict:'id'});
+  if(error&&/fach/i.test(error.message||'')) ({error}=await _supabase.from('submitted_plans').upsert(row,{onConflict:'id'})); // Spalte „fach“ fehlt noch
   if(error){showToast('Fehler beim Einreichen: '+error.message,'err');console.error(error);return;}
   plan.status='pending';
   save();
