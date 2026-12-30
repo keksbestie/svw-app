@@ -159,6 +159,7 @@ function renderAdminPlanQueue(plans){
     <div class="sub-item">
       <div class="sub-item-name">📋 ${esc(p.name)} <span style="font-size:10px;color:var(--text-3);font-weight:400;">von ${esc(_safeAuthor(p.author_name,'Unbekannt'))} · ${esc(p.date||'')}</span></div>
       <div class="sub-item-meta" style="gap:6px;">
+        ${typeof fachOptionsHtml==='function'?`<select data-fach-for="${esc(p.id)}" title="${esc(i18nText('regal.fach','Fach'))}" style="padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--surface-2,#2a2a2a);color:var(--text-1);font-size:11px;">${fachOptionsHtml(_planSport(p),p.fach||'')}</select>`:''}
         <button onclick="previewSubmittedPlan('${escJs(p.id)}')" style="padding:4px 10px;background:var(--surface-2,#2a2a2a);color:var(--text-1);border:1px solid var(--border);border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">👁 Anzeigen</button>
         <button onclick="approvePlan('${escJs(p.id)}')" style="padding:4px 10px;background:#1a7f4b;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">✓ Freigeben</button>
         <button onclick="rejectPlan('${escJs(p.id)}')" style="padding:4px 10px;background:#c62828;color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">✕ Ablehnen</button>
@@ -248,7 +249,9 @@ async function previewSubmittedPlan(id){
 }
 
 async function approvePlan(id){
-  await _supabase.from('submitted_plans').update({status:'approved'}).eq('id',id);
+  const _sel=document.querySelector('[data-fach-for="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]');
+  let _r=await _supabase.from('submitted_plans').update(_sel?{status:'approved',fach:_sel.value}:{status:'approved'}).eq('id',id);
+  if(_r.error&&_sel&&/fach/i.test(_r.error.message||'')) await _supabase.from('submitted_plans').update({status:'approved'}).eq('id',id); // Spalte „fach“ fehlt noch
   _adminPlanCache=[];
   showToast('Plan freigegeben');
   loadAdminPlanQueue();

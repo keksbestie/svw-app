@@ -145,6 +145,11 @@ async function renderLtpPlanLibrary(){
       const r=await _supabase.rpc('public_plan_list',{p_sport:sport});
       if(r.error) console.warn('public_plan_list nicht verfügbar:',r.error.message);
       data=r.data;
+      // Fächer für Gäste: eigene kleine Funktion (optional, wenn nicht vorhanden bleibt alles in „Sonstiges“)
+      try{
+        const fr=await _supabase.rpc('public_plan_fach',{p_sport:sport});
+        if(!fr.error&&Array.isArray(fr.data)){const fm={};fr.data.forEach(x=>{fm[String(x.id)]=x.fach;});(data||[]).forEach(x=>{if(fm[String(x.id)])x.fach=fm[String(x.id)];});}
+      }catch(e){}
     }
     _ltpPublicPlans=data||[];
   }
