@@ -2678,5 +2678,7 @@
  "regal.einreichen_text": "Sur quelle étagère placer le plan ?",
  "regal.einreichen_btn": "Soumettre",
  "regal.wochen": "semaines",
- "regal.gespeichert": "Enregistré"
+ "regal.gespeichert": "Enregistré",
+ "regal.hint_plan_ohne": "Composez un plan, enregistrez-le et soumettez-le.",
+ "regal.hint_block_ohne": "Créez un bloc et enregistrez-le avec « Bibliothèque »."
 }

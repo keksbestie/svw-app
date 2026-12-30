@@ -21,12 +21,12 @@
     }).join('');
   }
   function layout(el, secs, o) {
-    var cols = o.style === 's6' ? Math.max(1, Math.floor((el.clientWidth - 12) / 448)) : 1;
+    var cols = o.style === 's6' && secs.length > 1 ? Math.max(1, Math.floor((el.clientWidth - 12) / 448)) : 1;
     el.style.setProperty('--cols', cols);
     var inner = (el.clientWidth - 48 - (cols - 1) * 28) / cols, html = '';
     secs.forEach(function (s) {
       var list = s.books.concat([{ __new: 1, sec: s.key || s.name, secName: s.name }]);
-      html += '<section class="rg-sec' + (s.books.length ? '' : ' rg-sec-empty') + '"><h4 class="rg-lab">' + esc(s.name) + '<small>' + s.books.length + '</small></h4>' + shelves(list, o, inner) + '</section>';
+      html += '<section class="rg-sec' + (s.books.length ? '' : ' rg-sec-empty') + '">' + (s.name ? '<h4 class="rg-lab">' + esc(s.name) + '<small>' + s.books.length + '</small></h4>' : '') + shelves(list, o, inner) + '</section>';
     });
     el.innerHTML = html;
   }

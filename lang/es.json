@@ -2678,5 +2678,7 @@
  "regal.einreichen_text": "¿En qué estante va el plan?",
  "regal.einreichen_btn": "Enviar",
  "regal.wochen": "semanas",
- "regal.gespeichert": "Guardado"
+ "regal.gespeichert": "Guardado",
+ "regal.hint_plan_ohne": "Crea un plan, guárdalo y envíalo.",
+ "regal.hint_block_ohne": "Crea un bloque y guárdalo con «Biblioteca»."
 }

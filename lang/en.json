@@ -2678,5 +2678,7 @@
  "regal.einreichen_text": "Which shelf should the plan go on?",
  "regal.einreichen_btn": "Submit",
  "regal.wochen": "weeks",
- "regal.gespeichert": "Saved"
+ "regal.gespeichert": "Saved",
+ "regal.hint_plan_ohne": "Put together a plan, save it and submit it.",
+ "regal.hint_block_ohne": "Create a block and save it with “Library”."
 }
