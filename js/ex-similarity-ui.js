@@ -13,7 +13,7 @@ function _simOverlay(inner,opts){
   const ov=document.createElement('div');
   ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;';
   const box=document.createElement('div');
-  box.style.cssText='background:var(--card,#1b1f27);color:var(--text-1,#fff);border:1px solid var(--border,#2a2f3a);border-radius:16px;padding:18px;width:100%;max-width:'+((opts&&opts.w)||460)+'px;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5);';
+  box.style.cssText='background:var(--card,#1b1f27);color:var(--text-1,#fff);border:1px solid var(--border,#2a2f3a);border-radius:16px;padding:18px;width:100%;max-width:'+((opts&&opts.w)||460)+'px;max-height:calc(92*var(--vh,1vh));overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5);';
   box.innerHTML=inner;ov.appendChild(box);document.body.appendChild(ov);
   return {ov:ov,box:box,close:()=>ov.remove()};
 }

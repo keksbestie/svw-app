@@ -153,7 +153,7 @@ function openPlanPlayers(id,si){
   m.id='planPlayersModal';
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=e=>{if(e.target===m)m.remove();};
-  m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:'+(ex.image?'860':'460')+'px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
+  m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:'+(ex.image?'860':'460')+'px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
     +'<div style="font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900;margin-bottom:2px;">👤 Spieler:in benennen</div>'
     +'<div id="ppSub" style="font-size:12px;color:var(--text-3);margin-bottom:12px;"></div>'
     +'<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;">'

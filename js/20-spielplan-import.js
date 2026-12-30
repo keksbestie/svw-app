@@ -162,7 +162,7 @@ async function openSpielplanImport() {
   m.id = 'spModal';
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick = ev => { if (ev.target === m) m.remove(); };
-  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
+  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:720px;width:100%;max-height:calc(90*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
     + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div style="font-family:Barlow Condensed,sans-serif;font-size:24px;font-weight:900;">Spiele und Turniere eintragen</div>'
     + '<button type="button" onclick="document.getElementById(\'spModal\').remove()" aria-label="Schließen" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
     + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 12px;line-height:1.5;">Du bringst die Ansetzungen deiner Mannschaft selbst in die App. Die Spiele erscheinen bei den Terminen: Spieler können zu- oder absagen. Beim nächsten Import erkennt die App Verschiebungen und aktualisiert die Termine.</div>'

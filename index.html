@@ -14,7 +14,7 @@
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css?v=20261125">
-<link rel="stylesheet" href="css/styles.css?v=20262901">
+<link rel="stylesheet" href="css/styles.css?v=20263003">
 <script>document.documentElement.setAttribute("data-stil","nacht");document.documentElement.setAttribute("data-mix","1")</script>
 <link rel="stylesheet" href="css/training.css">
 <link rel="stylesheet" href="css/stil-vorschau.css">
@@ -25,6 +25,9 @@
 <link rel="stylesheet" href="css/regal.css">
 <link rel="stylesheet" href="css/spielerkarten.css">
 <!-- Vercel Web Analytics und Speed Insights: ohne Cookies, keine IP-Speicherung (siehe Datenschutzerklaerung, Weitere Dienste) -->
+<script>/* echte sichtbare Höhe (Adressleiste, Drehen von Handy/Tablet): --vh = 1 % der aktuellen Fensterhöhe, wird bei jeder Größenänderung neu gesetzt */
+(function(){var r=document.documentElement,tm;function s(){var v=window.innerHeight;r.style.setProperty('--vh',(v/100)+'px');}
+s();function a(){s();clearTimeout(tm);tm=setTimeout(s,250);}window.addEventListener('resize',a);window.addEventListener('orientationchange',a);})();</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script defer src="/_vercel/speed-insights/script.js"></script>
@@ -976,7 +979,7 @@
 
 <!-- KALENDER PAGE -->
 <div id="page-calendar" class="page">
-  <div class="inner" style="max-width:900px;padding-bottom:80px;">
+  <div class="inner" style="max-width:var(--page-mid,900px);padding-bottom:80px;">
     <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:900;margin:0 0 6px;" data-i18n="calendar.kalender">Kalender</h1>
     <p style="font-size:14px;color:var(--gd2);margin:0 0 20px;max-width:640px;line-height:1.6;" data-i18n="calendar.hier_siehst_du_an_welchem_ta">Hier siehst du, an welchem Tag du welche Trainingseinheit durchgeführt hast. Beim Speichern eines Trainingsplans kannst du ihn im Kalender ablegen.</p>
     <div id="calendarRoot"></div>
@@ -1464,7 +1467,7 @@
 
 <!-- GUIDED TOUR -->
 <div id="tourHighlight" style="display:none;position:fixed;z-index:9100;pointer-events:none;border-radius:10px;box-shadow:0 0 0 4000px rgba(0,0,0,.6);transition:all .35s ease;"></div>
-<div id="tourBubble" style="display:none;position:fixed;z-index:9200;max-width:300px;width:calc(100vw - 24px);max-height:calc(100vh - 24px);opacity:0;transition:opacity .25s ease;">
+<div id="tourBubble" style="display:none;position:fixed;z-index:9200;max-width:300px;width:calc(100vw - 24px);max-height:calc(calc(100*var(--vh,1vh)) - 24px);opacity:0;transition:opacity .25s ease;">
   <div style="background:var(--surface);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.35);padding:18px 20px 14px;position:relative;">
     <div id="tourArrow" style="position:absolute;width:12px;height:12px;background:var(--surface);transform:rotate(45deg);"></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
@@ -2642,7 +2645,7 @@
 
 <!-- MODAL: Lane Exercise Picker -->
 <div class="mbg h" id="lanePickerMod">
-  <div class="md" style="max-width:620px;height:85vh;display:flex;flex-direction:column;">
+  <div class="md" style="max-width:620px;height:calc(85*var(--vh,1vh));display:flex;flex-direction:column;">
     <div class="mhdr">
       <div class="mico sport-ico" style="font-size:16px;">⚽</div>
       <div class="mtit" id="lanePickerTitle">Übung wählen</div>
@@ -2657,7 +2660,7 @@
 
 <!-- MODAL: Exercise Detail View -->
 <div class="mbg h" id="exDetailMod">
-  <div class="md" style="max-width:620px;max-height:90vh;overflow-y:auto;">
+  <div class="md" style="max-width:620px;max-height:calc(90*var(--vh,1vh));overflow-y:auto;">
     <div class="mhdr">
       <div class="mico sport-ico" style="font-size:16px;">⚽</div>
       <div class="mtit" data-i18n="helpOverlay.ubungsdetails">Übungsdetails</div>
@@ -2730,7 +2733,7 @@
 
 <!-- MODAL: Tag-Editor (Kalenderansicht) -->
 <div class="mbg h" id="dayEditorMod">
-  <div class="md" style="max-width:740px;height:90vh;display:flex;flex-direction:column;">
+  <div class="md" style="max-width:740px;height:calc(90*var(--vh,1vh));display:flex;flex-direction:column;">
     <div class="mhdr">
       <div class="mico" style="font-size:16px;">🗓</div>
       <div class="mtit" id="dayEditorTitle">Tag planen</div>
@@ -2904,12 +2907,12 @@
 <script src="js/02-core-state.js?v=20263002"></script>
 <script src="js/21-content-translate.js?v=20261204"></script>
 <script src="js/ex-similarity.js?v=20261207"></script>
-<script src="js/ex-similarity-ui.js?v=20261305"></script>
+<script src="js/ex-similarity-ui.js?v=20263004"></script>
 <script src="js/03-submit-page.js?v=20263001"></script>
-<script src="js/04-planner.js?v=20261232"></script>
-<script src="js/05-catalog.js?v=20262302"></script>
-<script src="js/06-plan-save-load.js?v=20261305"></script>
-<script src="js/07-longterm-planning.js?v=20261008"></script>
+<script src="js/04-planner.js?v=20263004"></script>
+<script src="js/05-catalog.js?v=20263004"></script>
+<script src="js/06-plan-save-load.js?v=20263004"></script>
+<script src="js/07-longterm-planning.js?v=20263004"></script>
 <script src="js/08-modals-toast.js?v=20262901"></script>
 <script src="js/09-default-descs.js?v=20261008"></script>
 <script src="js/10-field-editor.js?v=20262302"></script>
@@ -2918,11 +2921,11 @@
 <script src="js/11-app-start.js?v=20262909"></script>
 <script src="js/12-kader.js?v=20261127"></script>
 <script src="js/13-sport.js?v=20263001"></script>
-<script src="js/14-clubs.js?v=20262906"></script>
-<script src="js/15-calendar.js?v=20261229"></script>
-<script src="js/20-spielplan-import.js?v=20261214"></script>
-<script src="js/16-block-share.js?v=20261305"></script>
-<script src="js/22-termine.js?v=20261218"></script>
+<script src="js/14-clubs.js?v=20263004"></script>
+<script src="js/15-calendar.js?v=20263004"></script>
+<script src="js/20-spielplan-import.js?v=20263004"></script>
+<script src="js/16-block-share.js?v=20263004"></script>
+<script src="js/22-termine.js?v=20263004"></script>
 <!-- Hinweis, wenn während der Nutzung eine neue Version aktiv wird -->
 <div id="updateBanner" role="status" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9100;max-width:calc(100% - 24px);align-items:center;gap:10px;padding:9px 12px;background:#1a2b1c;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px;">
   <span data-i18n="helpOverlay.neue_version_verfugbar">Neue Version verfügbar</span>
@@ -2948,7 +2951,7 @@ if('serviceWorker' in navigator){
 
 <!-- CROP DIALOG -->
 <div id="cropMod" class="mbg h" style="z-index:10001;">
-  <div style="background:var(--card);border-radius:16px;padding:20px;width:min(95vw,820px);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px;">
+  <div style="background:var(--card);border-radius:16px;padding:20px;width:min(95vw,820px);max-height:calc(90*var(--vh,1vh));overflow:auto;display:flex;flex-direction:column;gap:14px;">
     <div style="font-size:17px;font-weight:700;color:var(--text);" data-i18n="helpOverlay.ausschnitt_anpassen">Ausschnitt anpassen</div>
     <div style="font-size:13px;color:var(--text-3);" data-i18n="helpOverlay.ziehe_die_ecken_um_den_zusch">Ziehe die Ecken, um den Zuschnitt zu vergrößern oder zu verkleinern. Den ganzen Bereich verschieben indem du mittig ziehst.</div>
     <div style="position:relative;">
@@ -2963,7 +2966,7 @@ if('serviceWorker' in navigator){
 
 <!-- IMAGE LIGHTBOX -->
 <div id="imgLightbox" onclick="closeImgLightbox()" style="display:none;position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,.92);align-items:center;justify-content:center;cursor:zoom-out;">
-  <img id="imgLightboxImg" style="max-width:95vw;max-height:95vh;border-radius:10px;object-fit:contain;box-shadow:0 8px 40px rgba(0,0,0,.6);">
+  <img id="imgLightboxImg" style="max-width:95vw;max-height:calc(95*var(--vh,1vh));border-radius:10px;object-fit:contain;box-shadow:0 8px 40px rgba(0,0,0,.6);">
 </div>
 
 <!-- FELDDIAGRAMM OVERLAY – direkt in <body>, außerhalb aller Modals -->
@@ -3194,7 +3197,7 @@ if('serviceWorker' in navigator){
 
 <!-- KADER PAGE -->
 <div id="page-kader" class="page">
-  <div class="inner" style="max-width:720px;padding-bottom:80px;">
+  <div class="inner" style="max-width:var(--page-narrow,720px);padding-bottom:80px;">
     <button onclick="goPage('home')" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gd2);font-size:13px;cursor:pointer;margin-bottom:18px;padding:0;font-family:'Barlow',sans-serif;" data-i18n="account.zuruck">&#8592; Zur&uuml;ck</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
       <h1 style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:900;margin:0;" data-i18n="onboardingOver.mein_kader">Mein Kader</h1>
@@ -3336,7 +3339,7 @@ if('serviceWorker' in navigator){
 </footer>
 
 <script src="js/22-training.js?v=20261402"></script>
-<script src="js/24-uebung-kopieren.js?v=20263001"></script>
+<script src="js/24-uebung-kopieren.js?v=20263004"></script>
 <script src="js/stil-vorschau.js"></script>
 <script src="js/tribuene-vorschau.js"></script>
 <script src="js/sport-baelle.js"></script>

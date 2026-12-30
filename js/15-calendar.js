@@ -159,7 +159,7 @@ function openCalEntry(id) {
   m.id = 'calEntryModal';
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick = ev => { if (ev.target === m) m.remove(); };
-  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
+  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
     + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div>'
     + '<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;">' + esc(e.name || p.name || 'Trainingseinheit') + '</div>'
     + '<div style="font-size:12px;color:var(--text-3);margin:2px 0 12px;">' + _calDe(e.entry_date) + (mins ? ' · ca. ' + mins + ' min' : '') + '</div></div>'
@@ -190,7 +190,7 @@ function openCalDayEntry(e) {
   m.id = 'calEntryModal';
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick = ev => { if (ev.target === m) m.remove(); };
-  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
+  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
     + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div>'
     + '<div id="cdTitle" style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;"></div>'
     + '<div id="cdMeta" style="font-size:12px;color:var(--text-3);margin:2px 0 12px;"></div></div>'

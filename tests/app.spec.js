@@ -1314,6 +1314,27 @@ test('Open Field gibt es nur im Fußball: Reiter, Planer, Auswahlfelder und Wart
   expect(errors).toEqual([]);
 });
 
+test('Bildschirmanpassung: Inhaltsbreite wächst auf großen Bildschirmen, Höhe passt sich beim Drehen sofort an, nichts läuft seitlich über', async ({ page }) => {
+  const errors = await openApp(page);
+  const widths = {};
+  for (const w of [360, 1280, 1920, 2560]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    widths[w] = await page.evaluate(async () => { goPage('handbook'); await new Promise(r => setTimeout(r, 300)); const c = document.querySelector('#page-handbook .inner'); return { w: Math.round(c.getBoundingClientRect().width), hs: document.documentElement.scrollWidth - innerWidth }; });
+  }
+  expect(widths[360].hs).toBeLessThanOrEqual(1);
+  expect(widths[1280].w).toBeLessThanOrEqual(1260);
+  expect(widths[1920].w).toBeGreaterThan(widths[1280].w);
+  expect(widths[2560].w).toBeGreaterThan(widths[1920].w);
+  expect(widths[2560].w).toBeLessThanOrEqual(2100); // Ultra-Wide begrenzt
+  // Drehen: --vh folgt der Fensterhöhe ohne Neuladen
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(500);
+  const a = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')));
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
+  const b = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')));
+  expect(a).toBeCloseTo(3.9, 1); expect(b).toBeCloseTo(8.44, 1);
+  expect(errors).toEqual([]);
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
