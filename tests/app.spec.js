@@ -1335,6 +1335,25 @@ test('Bildschirmanpassung: Inhaltsbreite wächst auf großen Bildschirmen, Höhe
   expect(errors).toEqual([]);
 });
 
+test('Schriftgröße: A+/A− skaliert den Text in der ganzen App (auch am Handy), Zurücksetzen und Speichern gehen, „Design anpassen“ ist weg', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const fs0 = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.logo-t')).fontSize));
+  const base = await fs0();
+  await page.evaluate(() => adjustFontSize(1)); await page.evaluate(() => adjustFontSize(1));
+  const big = await fs0();
+  expect(big / base).toBeGreaterThan(1.15);
+  expect(await page.evaluate(() => localStorage.getItem('tb_fs_idx'))).toBe('4');
+  expect(await page.evaluate(() => document.getElementById('cfgFsVal').textContent)).toBe('120%');
+  await page.evaluate(() => adjustFontSize(-1)); await page.evaluate(() => adjustFontSize(-1)); await page.evaluate(() => adjustFontSize(-1));
+  expect(await fs0()).toBeLessThan(base);
+  await page.evaluate(() => adjustFontSize(0));
+  expect(Math.abs((await fs0()) - base)).toBeLessThan(0.1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.body.innerHTML.includes('Design anpassen'))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();

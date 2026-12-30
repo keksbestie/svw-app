@@ -185,7 +185,7 @@ function _paintAgePicker(id){
   el.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;">'
     +first
     +st.list.map(a=>_ageChip(a,st.sel.includes(a),"toggleAgeChip('"+id+"','"+a+"')")).join('')
-    +'</div><div style="font-size:11px;color:var(--text-3);margin-top:6px;">'+hint+'</div>';
+    +'</div><div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:6px;">'+hint+'</div>';
 }
 function _ageChanged(id){const st=_agePickState[id];_paintAgePicker(id);if(st&&st.onChange)st.onChange();}
 function clearAgePicker(id){const st=_agePickState[id];if(!st)return;st.sel=[];st.anchor=null;_ageChanged(id);}

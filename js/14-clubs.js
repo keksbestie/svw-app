@@ -316,7 +316,7 @@ function _sportCheckboxes(selectedIds = []) {
       <input type="checkbox" value="${s.id}" class="club-sport-check" ${selectedIds.includes(s.id)?'checked':''}
         onchange="document.getElementById('sportLabel_${s.id}').style.borderColor=this.checked?'var(--accent)':'var(--border)'"
         style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;">
-      <span style="font-size:13px;font-weight:700;">${s.label}</span>
+      <span style="font-size:calc(13px*var(--fs,1));font-weight:700;">${s.label}</span>
     </label>`).join('');
 }
 function _getCheckedSports() {
@@ -335,7 +335,7 @@ function showCreateClub() {
       <label class="club-section-label">Sportarten (mind. 1 auswählen)</label>
       <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">${_sportCheckboxes()}</div>
       <label class="club-section-label">Logo (optional)</label>
-      <input type="file" id="createClubLogo" accept="image/png,image/jpeg,image/webp" style="margin-bottom:16px;font-size:13px;">
+      <input type="file" id="createClubLogo" accept="image/png,image/jpeg,image/webp" style="margin-bottom:16px;font-size:calc(13px*var(--fs,1));">
       <button class="bpr" style="width:100%;" onclick="submitCreateClub()">Verein anlegen</button>
     </div>`;
 }
@@ -401,7 +401,7 @@ async function searchClubs() {
   res.innerHTML = clubs.map(c => `
     <div class="club-slot-row" style="margin-bottom:6px;">
       ${c.logo_url ? `<img src="${esc(c.logo_url)}" style="height:24px;max-width:40px;object-fit:contain;border-radius:3px;">` : '<span style="width:40px;display:inline-block;"></span>'}
-      <span style="flex:1;font-size:13px;font-weight:600;">${esc(c.name)}</span>
+      <span style="flex:1;font-size:calc(13px*var(--fs,1));font-weight:600;">${esc(c.name)}</span>
       <button class="slot-btn slot-btn-copy" onclick="requestJoinClub('${escJs(c.id)}','${escJs(c.name)}')">Anfragen</button>
     </div>`).join('');
 }
@@ -418,7 +418,7 @@ async function requestJoinClub(clubId, clubName) {
     return;
   }
   showToast(`Anfrage an „${clubName}" gesendet!`);
-  document.getElementById('clubFormArea').innerHTML = `<div style="padding:12px 0;font-size:13px;color:var(--gd2);">✓ Deine Anfrage wurde gesendet. Der:die Vereins-Admin:in muss sie bestätigen.</div>`;
+  document.getElementById('clubFormArea').innerHTML = `<div style="padding:12px 0;font-size:calc(13px*var(--fs,1));color:var(--gd2);">✓ Deine Anfrage wurde gesendet. Der:die Vereins-Admin:in muss sie bestätigen.</div>`;
 }
 
 // ── Admin-Ansicht ─────────────────────────────────────────────────
@@ -484,9 +484,9 @@ async function _renderAdminView(wrap) {
             : (s.second_token ? `<span class="slot-free">frei</span><button class="slot-btn slot-btn-copy" onclick="copyInviteLink('${escJs(invite2)}')">Link kopieren</button>` : '<span class="slot-free">frei (SQL mannschaften.sql fehlt)</span>')}
         </div>` : '';
       return `<div class="club-slot-row" style="flex-wrap:wrap;">
-        <input class="fc" style="margin:0;width:130px;padding:2px 6px;font-size:12px;" value="${esc(s.name || '')}" placeholder="Mannschaft ${esc(s.slot_index)}" maxlength="40" onchange="setSlotMeta('${escJs(s.id)}','name',this.value)" title="Name der Mannschaft">
-        <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:11px;" onchange="setSlotMeta('${escJs(s.id)}','age_group',this.value)" title="Jahrgang – ändern verschiebt die ganze Mannschaft">${ageOpts}</select>
-        <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:11px;" onchange="setSlotTier('${escJs(s.id)}',this.value)" title="Stufe dieser Mannschaft (gilt für alle Trainer)">
+        <input class="fc" style="margin:0;width:130px;padding:2px 6px;font-size:calc(12px*var(--fs,1));" value="${esc(s.name || '')}" placeholder="Mannschaft ${esc(s.slot_index)}" maxlength="40" onchange="setSlotMeta('${escJs(s.id)}','name',this.value)" title="Name der Mannschaft">
+        <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:calc(11px*var(--fs,1));" onchange="setSlotMeta('${escJs(s.id)}','age_group',this.value)" title="Jahrgang – ändern verschiebt die ganze Mannschaft">${ageOpts}</select>
+        <select class="fc" style="margin:0;width:auto;padding:2px 6px;font-size:calc(11px*var(--fs,1));" onchange="setSlotTier('${escJs(s.id)}',this.value)" title="Stufe dieser Mannschaft (gilt für alle Trainer)">
           <option value="basic_plus"${isAdv ? '' : ' selected'}>Basic + (1 Trainer:in)</option><option value="advanced"${isAdv ? ' selected' : ''}>Advanced (2 Trainer:innen)</option></select>
         ${email
           ? `<span class="slot-email">${esc(email)}</span>
@@ -496,7 +496,7 @@ async function _renderAdminView(wrap) {
     }).join('');
     return `<div style="margin-bottom:14px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <div style="font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;">${esc(sportObj.label)} (${spSlots.filter(s=>s.user_id).length}/${spSlots.length} belegt)</div>
+        <div style="font-size:calc(12px*var(--fs,1));font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;">${esc(sportObj.label)} (${spSlots.filter(s=>s.user_id).length}/${spSlots.length} belegt)</div>
         <button class="slot-btn slot-btn-copy" onclick="openAddSlotDialog('${escJs(sp)}')">+ Mannschaft</button>
       </div>
       <div class="club-slots-list">${rows || '<div class="slot-free">Noch keine Mannschaften – klicke auf "+ Mannschaft".</div>'}</div>
@@ -524,7 +524,7 @@ async function _renderAdminView(wrap) {
     <div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="club-admin-header">
         <span class="club-admin-title">${esc(currentClub.name)}</span>
-        <span style="font-size:11px;color:var(--gd2);font-weight:600;">Club-Admin</span>
+        <span style="font-size:calc(11px*var(--fs,1));color:var(--gd2);font-weight:600;">Club-Admin</span>
       </div>
       <div class="club-logo-section">
         <label class="club-section-label">Vereinslogo</label>
@@ -532,7 +532,7 @@ async function _renderAdminView(wrap) {
         <input type="file" id="clubLogoInput" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="uploadClubLogo(this)">
         <button class="slot-btn" onclick="document.getElementById('clubLogoInput').click()">Logo hochladen</button>
       </div>
-      <div style="font-size:11px;color:var(--gd2);margin-top:4px;">PNG mit transparentem Hintergrund, min. 300×300 px empfohlen.</div>
+      <div style="font-size:calc(11px*var(--fs,1));color:var(--gd2);margin-top:4px;">PNG mit transparentem Hintergrund, min. 300×300 px empfohlen.</div>
       <label class="club-consent-label">
         <input type="checkbox" id="clubLogoConsent" ${consentChecked} onchange="saveLogoConsent(this.checked)">
         <span>Als autorisierte:r Vertreter:in meines Vereins erkläre ich mich damit einverstanden, dass AssistCoach das Vereinslogo unentgeltlich und nicht-kommerziell auf der Webseite assistcoach.app zur Darstellung teilnehmender Vereine verwenden darf. Diese Einwilligung kann jederzeit durch Entfernen des Hakens widerrufen werden.</span>
@@ -545,10 +545,10 @@ async function _renderAdminView(wrap) {
     <div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="club-section-label">Aktive Sportarten</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
-        ${clubSports.map(sp=>`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:var(--accent);color:#fff;border-radius:20px;font-size:11px;font-weight:800;">
+        ${clubSports.map(sp=>`<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:var(--accent);color:#fff;border-radius:20px;font-size:calc(11px*var(--fs,1));font-weight:800;">
           ${esc(_sportLabel(sp))}
-          <button onclick="removeSportFromClub('${escJs(sp)}')" style="background:none;border:none;color:#fff;cursor:pointer;font-size:13px;line-height:1;padding:0;opacity:.8;" title="${esc(_sportLabel(sp))} entfernen">×</button>
-        </span>`).join('') || '<span style="font-size:12px;color:var(--gd2);">Noch keine Sportart aktiv.</span>'}
+          <button onclick="removeSportFromClub('${escJs(sp)}')" style="background:none;border:none;color:#fff;cursor:pointer;font-size:calc(13px*var(--fs,1));line-height:1;padding:0;opacity:.8;" title="${esc(_sportLabel(sp))} entfernen">×</button>
+        </span>`).join('') || '<span style="font-size:calc(12px*var(--fs,1));color:var(--gd2);">Noch keine Sportart aktiv.</span>'}
       </div>
       ${addSportHtml}
     </div>
@@ -578,7 +578,7 @@ async function _renderAdminView(wrap) {
 
     <div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);border:1px solid rgba(229,57,53,.25);">
       <div class="club-section-label" style="color:#e53935;">Verein löschen</div>
-      <div style="font-size:12px;color:var(--gd2);margin-bottom:12px;">Löscht den Verein dauerhaft. Alle Mitglieder werden automatisch ausgetragen.</div>
+      <div style="font-size:calc(12px*var(--fs,1));color:var(--gd2);margin-bottom:12px;">Löscht den Verein dauerhaft. Alle Mitglieder werden automatisch ausgetragen.</div>
       <button class="slot-btn slot-btn-remove" style="width:100%;" onclick="deleteClub()">🗑 Verein dauerhaft löschen</button>
     </div>`;
 }
@@ -637,7 +637,7 @@ function _clubCostCardHtml(slots) {
   const c = _slotCounts(slots), q = window.AC_PRICING.quote(c.bp, c.adv);
   return `<div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
     <div class="club-section-label">Tarif und Kosten <span style="font-weight:600;color:var(--gd2);">(voraussichtlich)</span></div>
-    <div style="font-size:12px;color:var(--gd2);margin-bottom:10px;">Dein Verein hat ${slots.length} Mannschaft${slots.length === 1 ? '' : 'en'} (${c.bp} Basic +, ${c.adv} Advanced). Bis 30.06.2027 ist alles kostenlos, danach gelten diese Preise. Weitere Slots werden automatisch nach der Staffel berechnet. Ein Verein braucht mindestens ${window.AC_PRICING.minTeams} Teams, vorher wird keine Grundgebühr erhoben.</div>
+    <div style="font-size:calc(12px*var(--fs,1));color:var(--gd2);margin-bottom:10px;">Dein Verein hat ${slots.length} Mannschaft${slots.length === 1 ? '' : 'en'} (${c.bp} Basic +, ${c.adv} Advanced). Bis 30.06.2027 ist alles kostenlos, danach gelten diese Preise. Weitere Slots werden automatisch nach der Staffel berechnet. Ein Verein braucht mindestens ${window.AC_PRICING.minTeams} Teams, vorher wird keine Grundgebühr erhoben.</div>
     <div class="pr-lines">${_quoteTableHtml(q)}</div>
   </div>`;
 }
@@ -658,8 +658,8 @@ function openAddSlotDialog(sportId) {
   dlg.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
   dlg.innerHTML = `<div style="background:var(--surface);border-radius:14px;padding:22px;max-width:460px;width:100%;max-height:calc(90*var(--vh,1vh));overflow:auto;">
     <div class="club-section-label">Neue Mannschaft für ${esc(_sportLabel(sportId))}</div>
-    <div style="font-size:12px;color:var(--gd2);margin-bottom:8px;">Basic + hat 1 Trainerzugang, Advanced 2.</div>
-    <label style="font-size:12px;color:var(--gd2);">Stufe</label>
+    <div style="font-size:calc(12px*var(--fs,1));color:var(--gd2);margin-bottom:8px;">Basic + hat 1 Trainerzugang, Advanced 2.</div>
+    <label style="font-size:calc(12px*var(--fs,1));color:var(--gd2);">Stufe</label>
     <select id="addSlotTier" class="fc" style="margin:4px 0 14px;"><option value="basic_plus">Basic +</option><option value="advanced">Advanced</option></select>
     <div id="addSlotCmp"></div>
     <div style="display:flex;gap:8px;margin-top:16px;">
@@ -673,9 +673,9 @@ function openAddSlotDialog(sportId) {
     const before = P.quote(c.bp, c.adv), after = P.quote(c.bp + (sel.value === 'basic_plus' ? 1 : 0), c.adv + (sel.value === 'advanced' ? 1 : 0));
     const diff = Math.round((after.monthly - before.monthly) * 100) / 100;
     dlg.querySelector('#addSlotCmp').innerHTML = `
-      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--gd2);margin-bottom:4px;">Jetzt (${before.n} Mannschaften)</div>
+      <div style="font-size:calc(11px*var(--fs,1));font-weight:800;text-transform:uppercase;color:var(--gd2);margin-bottom:4px;">Jetzt (${before.n} Mannschaften)</div>
       <div class="pr-lines">${_quoteTableHtml(before)}</div>
-      <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--accent);margin:14px 0 4px;">Danach (${after.n} Mannschaften)</div>
+      <div style="font-size:calc(11px*var(--fs,1));font-weight:800;text-transform:uppercase;color:var(--accent);margin:14px 0 4px;">Danach (${after.n} Mannschaften)</div>
       <div class="pr-lines">${_quoteTableHtml(after)}</div>
       <div class="pr-line pr-total" style="margin-top:8px;"><span>${diff >= 0 ? 'Mehrkosten' : 'Ersparnis'} pro Monat</span><span>${diff >= 0 ? '+ ' : '− '}${P.eur(Math.abs(diff))}</span></div>`;
   };
@@ -708,9 +708,9 @@ async function _renderTrainerView(wrap) {
         ${clubLogoUrl ? `<img src="${esc(clubLogoUrl)}" style="height:36px;max-width:80px;object-fit:contain;border-radius:4px;">` : ''}
         <span class="club-admin-title">${esc(currentClub.name)}</span>
       </div>
-      <div style="font-size:13px;color:var(--gd2);margin-bottom:8px;">Du bist Trainer:in in diesem Verein.</div>
-      ${CLUB_TEAM ? `<div style="font-size:13px;margin-bottom:8px;"><b>Deine Mannschaft:</b> ${esc(teamLabel({ ...CLUB_TEAM, slot_index: '' }).trim())} · Stufe ${esc(TIER_NAMES[CLUB_TEAM.tier] || '')}</div>` : ''}
-      ${mySport ? `<div style="display:inline-block;padding:4px 12px;background:var(--accent);color:#fff;border-radius:20px;font-size:12px;font-weight:800;margin-bottom:14px;">Sportart: ${esc(_sportLabel(mySport))}</div>` : ''}
+      <div style="font-size:calc(13px*var(--fs,1));color:var(--gd2);margin-bottom:8px;">Du bist Trainer:in in diesem Verein.</div>
+      ${CLUB_TEAM ? `<div style="font-size:calc(13px*var(--fs,1));margin-bottom:8px;"><b>Deine Mannschaft:</b> ${esc(teamLabel({ ...CLUB_TEAM, slot_index: '' }).trim())} · Stufe ${esc(TIER_NAMES[CLUB_TEAM.tier] || '')}</div>` : ''}
+      ${mySport ? `<div style="display:inline-block;padding:4px 12px;background:var(--accent);color:#fff;border-radius:20px;font-size:calc(12px*var(--fs,1));font-weight:800;margin-bottom:14px;">Sportart: ${esc(_sportLabel(mySport))}</div>` : ''}
       <button class="slot-btn slot-btn-remove" style="margin-top:8px;" onclick="leaveClub()">Verein verlassen</button>
     </div>
     <div style="margin-top:14px;">${belegungCardHtml()}</div>
@@ -730,7 +730,7 @@ function approveJoinRequest(requestId, userId) {
   const modal = document.createElement('div');
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   modal.innerHTML = `<div style="background:var(--bg);border-radius:14px;padding:24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);">
-    <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;margin-bottom:14px;">Für welche Sportart?</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(18px*var(--fs,1));font-weight:900;margin-bottom:14px;">Für welche Sportart?</div>
     <select id="_approveSpSel" class="fc" style="margin-bottom:16px;">${opts}</select>
     <div style="display:flex;gap:8px;">
       <button onclick="this.closest('div[style]').remove()" class="slot-btn" style="flex:1;">Abbrechen</button>
@@ -809,18 +809,18 @@ function _showDeleteClubModal(clubId, clubName, isAdmin) {
   modal.innerHTML = `
     <div style="margin:auto;background:var(--bg);border-radius:16px;max-width:500px;width:100%;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.6);border:1px solid rgba(229,57,53,.4);">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-        <span style="font-size:26px;">⚠️</span>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#e53935;">Verein löschen – bitte lies das sorgfältig</div>
+        <span style="font-size:calc(26px*var(--fs,1));">⚠️</span>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(20px*var(--fs,1));font-weight:900;color:#e53935;">Verein löschen – bitte lies das sorgfältig</div>
       </div>
-      <div style="background:rgba(229,57,53,.08);border:1px solid rgba(229,57,53,.3);border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.7;color:var(--text-1);">
+      <div style="background:rgba(229,57,53,.08);border:1px solid rgba(229,57,53,.3);border-radius:10px;padding:16px;margin-bottom:20px;font-size:calc(13px*var(--fs,1));line-height:1.7;color:var(--text-1);">
         <div>Du bist dabei, <strong>${esc(clubName)}</strong> dauerhaft zu löschen. Diese Aktion <strong>kann nicht rückgängig gemacht werden</strong> – auch nicht durch den Support.</div>
-        <div style="margin-top:12px;font-weight:700;font-size:12px;color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Folgendes wird unwiderruflich gelöscht:</div>
+        <div style="margin-top:12px;font-weight:700;font-size:calc(12px*var(--fs,1));color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Folgendes wird unwiderruflich gelöscht:</div>
         <ul style="margin:6px 0 0 16px;padding:0;">
           <li>Alle Vereinsinformationen (Name, Logo, Einstellungen)</li>
           <li>Alle Vereinsdaten und Mitgliederlisten</li>
           <li>Alle offenen Beitrittsanfragen</li>
         </ul>
-        <div style="margin-top:12px;font-weight:700;font-size:12px;color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Für alle Vereinsmitglieder gilt:</div>
+        <div style="margin-top:12px;font-weight:700;font-size:calc(12px*var(--fs,1));color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Für alle Vereinsmitglieder gilt:</div>
         <ul style="margin:6px 0 0 16px;padding:0;">
           <li>Trainer:innen ohne eigenen Account verlieren ihren Zugang vollständig</li>
           <li>Trainer:innen mit eigenem Account werden automatisch auf ihren persönlich gebuchten Plan zurückgestuft</li>
@@ -833,11 +833,11 @@ function _showDeleteClubModal(clubId, clubName, isAdmin) {
           btn.style.color='#fff';
           btn.style.webkitTextFillColor='#fff';
         " style="width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:#e53935;cursor:pointer;">
-        <span style="font-size:13px;font-weight:700;line-height:1.5;">Ich verstehe, dass der Verein und alle zugehörigen Daten <span style="color:#e53935;">dauerhaft und unwiderruflich gelöscht</span> werden und diese Daten auch durch den Support nicht wiederhergestellt werden können.</span>
+        <span style="font-size:calc(13px*var(--fs,1));font-weight:700;line-height:1.5;">Ich verstehe, dass der Verein und alle zugehörigen Daten <span style="color:#e53935;">dauerhaft und unwiderruflich gelöscht</span> werden und diese Daten auch durch den Support nicht wiederhergestellt werden können.</span>
       </label>
       <div style="display:flex;gap:10px;margin-top:18px;align-items:center;">
-        <button onclick="document.getElementById('deleteClubModal').remove()" style="flex:1;padding:11px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;">Abbrechen</button>
-        <button id="deleteClubConfirmBtn" onclick="_executeDeleteClub('${escJs(clubId)}','${escJs(clubName)}')" style="display:none;flex:1;padding:11px;background:#c62828;color:#fff;-webkit-text-fill-color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;cursor:pointer;letter-spacing:.3px;text-shadow:none;filter:none;">🗑 Verein final löschen</button>
+        <button onclick="document.getElementById('deleteClubModal').remove()" style="flex:1;padding:11px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:calc(14px*var(--fs,1));font-weight:800;cursor:pointer;">Abbrechen</button>
+        <button id="deleteClubConfirmBtn" onclick="_executeDeleteClub('${escJs(clubId)}','${escJs(clubName)}')" style="display:none;flex:1;padding:11px;background:#c62828;color:#fff;-webkit-text-fill-color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:calc(14px*var(--fs,1));font-weight:900;cursor:pointer;letter-spacing:.3px;text-shadow:none;filter:none;">🗑 Verein final löschen</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -907,7 +907,7 @@ async function renderClubAdminPanel() {
       ${(clubs||[]).map(c => `
         <div class="club-slot-row">
           ${c.logo_url ? `<img src="${esc(c.logo_url)}" style="height:24px;max-width:40px;object-fit:contain;border-radius:3px;">` : '<span style="width:40px;display:inline-block;"></span>'}
-          <span style="flex:1;font-size:13px;font-weight:600;">${esc(c.name)}</span>
+          <span style="flex:1;font-size:calc(13px*var(--fs,1));font-weight:600;">${esc(c.name)}</span>
           <span class="slot-idx">${esc(c.slot_count)} Slots</span>
           <button class="slot-btn slot-btn-remove" onclick="adminDeleteClub('${escJs(c.id)}','${escJs(c.name)}')">Löschen</button>
         </div>`).join('') || '<div class="slot-free">Noch keine Vereine.</div>'}
@@ -952,7 +952,7 @@ function _clubColorCardHtml() {
   const sw = CLUB_COLORS.map(c => `<button type="button" class="cc-opt${c.id === cur ? ' sel' : ''}" aria-pressed="${c.id === cur}" onclick="saveClubColor('${c.id}')" style="--sw-l:${c.light};--sw-d:${c.dark}"><span class="cc-sw"></span><span class="cc-name">${esc(tt(c.key))}</span></button>`).join('');
   return `<div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="club-section-label">${esc(tt('club_color_title'))}</div>
-      <div style="font-size:12px;color:var(--gd2);margin-bottom:10px;">${esc(tt('club_color_hint'))}</div>
+      <div style="font-size:calc(12px*var(--fs,1));color:var(--gd2);margin-bottom:10px;">${esc(tt('club_color_hint'))}</div>
       <div class="cc-grid">${sw}</div>
     </div>`;
 }
@@ -974,7 +974,7 @@ function _focusAdminCardHtml() {
   _focusDraft = _clubFocusItems();
   return `<div style="background:var(--surface);border-radius:12px;padding:20px;box-shadow:var(--sh);margin-bottom:14px;">
       <div class="club-section-label">${esc(tt('club_focus_title'))}</div>
-      <div style="font-size:12px;color:var(--gd2);margin-bottom:10px;">${esc(tt('club_focus_intro_admin'))}</div>
+      <div style="font-size:calc(12px*var(--fs,1));color:var(--gd2);margin-bottom:10px;">${esc(tt('club_focus_intro_admin'))}</div>
       <div id="clubFocusEdit">${_focusEditRowsHtml()}</div>
     </div>`;
 }

@@ -62,7 +62,7 @@ function openCopyToSport(id) {
   const esc2 = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   if (!targets.length) { body.innerHTML = '<p>Es gibt keine andere Sportart.</p>'; openMod('copySportMod'); return; }
   body.innerHTML = `
-    <p style="margin:0 0 12px;color:var(--text-2);font-size:14px;">„${esc2(e.name)}“ als eigene Übung in andere Sportarten kopieren. Wähle dort nur den Untergrund; alles andere bleibt, du kannst es danach wie gewohnt bearbeiten.</p>
+    <p style="margin:0 0 12px;color:var(--text-2);font-size:calc(14px*var(--fs,1));">„${esc2(e.name)}“ als eigene Übung in andere Sportarten kopieren. Wähle dort nur den Untergrund; alles andere bleibt, du kannst es danach wie gewohnt bearbeiten.</p>
     ${targets.map(s => {
       const fts = _xcFieldTypes(s.id);
       return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0;">
@@ -70,7 +70,7 @@ function openCopyToSport(id) {
         <select class="xc-ft" data-sport="${esc2(s.id)}" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);">${fts.length ? fts.map(f => `<option value="${esc2(f.value)}">${esc2(f.label)}</option>`).join('') : '<option value="">Untergrund später wählen</option>'}</select>
       </div>`;
     }).join('')}
-    <div id="xcMsg" style="margin:10px 0;font-size:13px;color:var(--text-2);"></div>
+    <div id="xcMsg" style="margin:10px 0;font-size:calc(13px*var(--fs,1));color:var(--text-2);"></div>
     <button class="gbtn" id="xcGo" onclick="copyExToSports('${escJs(e.id)}')" style="width:100%;padding:12px;">Kopieren</button>`;
   openMod('copySportMod');
 }

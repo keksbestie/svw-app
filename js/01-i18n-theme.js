@@ -362,13 +362,10 @@ let currentFsIdx = parseInt(localStorage.getItem('tb_fs_idx') ?? localStorage.ge
 function applyFontSize(idx) {
   currentFsIdx = Math.max(0, Math.min(FS_STEPS.length - 1, idx));
   const pct = FS_STEPS[currentFsIdx];
-  // zoom breaks mobile viewport — only apply on desktop
-  if (window.innerWidth > 767) {
-    document.documentElement.style.fontSize = pct + '%';
-  } else {
-    document.documentElement.style.fontSize = '';
-    document.body.style.zoom = '';
-  }
+  // Alle Schriftgrößen der App hängen an --fs (font-size: calc(Npx*var(--fs))): skaliert Text überall, auch am Handy, ohne das Layout zu verschieben
+  document.documentElement.style.setProperty('--fs', String(pct / 100));
+  document.documentElement.style.fontSize = '';
+  document.body && (document.body.style.zoom = '');
   localStorage.setItem('tb_fs_idx', currentFsIdx);
   const el = document.getElementById('cfgFsVal');
   if (el) el.textContent = pct + '%';
