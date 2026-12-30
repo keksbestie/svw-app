@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de" data-stil="nacht" data-mix="1" data-theme="dark" data-anim="on">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibliothek als Bücherregal – Vorschau</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/schrift.css">
+<link rel="stylesheet" href="../css/stil-vorschau.css">
+<link rel="stylesheet" href="../css/leerzustand.css">
+<link rel="stylesheet" href="../css/regal.css">
+<style>
+body{padding:22px 18px 80px;max-width:980px;margin:0 auto;font-family:'Bricolage Grotesque','Barlow',sans-serif;color:var(--text-1)}
+h1{font-size:26px;font-weight:600;margin:0 0 6px}.sub{color:var(--text-2);font-size:14px;margin:0 0 16px}
+.bar{position:sticky;top:0;z-index:10;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:var(--bg);margin-bottom:10px}
+.bar button{font:600 11px 'Barlow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:8px 14px;cursor:pointer}
+.bar button[aria-pressed="true"]{color:var(--text-1);border-color:var(--accent)}
+.bar i{width:1px;background:var(--border);margin:0 4px}
+.narrow #wrap{max-width:380px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;background:var(--text-1);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+</style>
+</head>
+<body>
+<h1>Bibliothek als Bücherregal</h1>
+<p class="sub">Jedes Buch ist ein Plan oder Block. Klick auf einen Buchrücken: das Buch schiebt sich heraus und zeigt den Inhalt.</p>
+<div class="bar" id="bar">
+  <button data-g="tab" data-v="plan" aria-pressed="true">Trainingsplan-Bibliothek</button>
+  <button data-g="tab" data-v="block" aria-pressed="false">Block-Bibliothek</button><i></i>
+  <button data-g="n" data-v="0" aria-pressed="false">Leer</button>
+  <button data-g="n" data-v="6" aria-pressed="false">Wenig</button>
+  <button data-g="n" data-v="40" aria-pressed="true">Viele</button><i></i>
+  <button data-a="theme" aria-pressed="false">Hell</button>
+  <button data-a="anim" aria-pressed="true">Bewegung an</button>
+  <button data-a="narrow" aria-pressed="false">Handy-Breite</button>
+</div>
+<div id="wrap"><div id="shelf"></div></div>
+<div id="toast"></div>
+<script src="../js/leerzustand.js"></script>
+<script src="../js/regal.js"></script>
+<script>
+var PLAN = ['Passspiel in Überzahl', 'Torschuss Grundlagen', 'Pressing und Gegenpressing im Mittelfeld', 'Aufwärmen Kinder U9', 'Spielform 4 gegen 4', 'Athletik Winterpause', 'Standardsituationen Ecken', 'Dribbling 1 gegen 1', 'Konditionstest', 'Abschlussspiel Variation', 'Technik Parcours', 'Torhüter Basis'];
+var BLOCK = ['Vorbereitung Sommer', 'Saisonstart', 'Winterpause intensiv', 'Turnierwoche', 'Technik-Block', 'Regeneration', 'Taktik Grundlagen', 'Spielnahe Phase', 'Kraft und Schnelligkeit', 'Rückrunde Aufbau'];
+var S = { tab: 'plan', n: 40 };
+function make(kind, n) {
+  var src = kind === 'plan' ? PLAN : BLOCK, out = [];
+  for (var i = 0; i < n; i++) {
+    var t = src[i % src.length] + (i >= src.length ? ' ' + (Math.floor(i / src.length) + 1) : '');
+    out.push({ id: kind + i, title: t, meta: kind === 'plan' ? '5 Übungen · 75 Min · gespeichert 12.12.2026' : (4 + i % 4) + ' Wochen · gespeichert 03.12.2026',
+      text: kind === 'plan' ? 'Aufwärmen, Hinführung, Hauptteil und Abschlussspiel zum Thema.' : 'Mehrwöchiger Block mit Schwerpunkten und Wochenplänen.',
+      rows: kind === 'plan' ? [['Warm Up', '2 Übungen'], ['Hauptteil', '2 Übungen'], ['Abschlussspiel', '1 Übung']] : [['Woche 1', 'Grundlagen'], ['Woche 2', 'Aufbau'], ['Woche 3', 'Intensiv']] });
+  }
+  return out;
+}
+function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.style.opacity = 1; setTimeout(function () { t.style.opacity = 0; }, 1600); }
+function draw() {
+  var k = S.tab, el = document.getElementById('shelf'), word = k === 'plan' ? 'Plan' : 'Block';
+  var act = [{ label: 'Laden', cls: 'pri', fn: function () { toast('Vorschau: ' + word + ' würde geladen') } },
+    { label: 'Bearbeiten', fn: function () { toast('Vorschau: bearbeiten') } },
+    { label: 'Teilen', fn: function () { toast('Vorschau: teilen') } },
+    { label: 'Löschen', cls: 'del', fn: function () { toast('Vorschau: löschen (nachgefragt)') } }];
+  Regal.render(el, make(k, S.n), { kind: word, actions: act,
+    empty: k === 'plan' ? { art: 'block', variant: 2, title: 'Noch keine Pläne', text: 'Speichere einen Trainingsplan, dann steht er hier als Buch im Regal.' }
+                        : { art: 'kal', variant: 1, title: 'Noch keine Blöcke', text: 'Speichere einen Block mit „Bibliothek“, dann steht er hier im Regal.' } });
+}
+var R = document.documentElement;
+document.getElementById('bar').onclick = function (e) {
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) { var g = b.dataset.g; S[g === 'tab' ? 'tab' : 'n'] = g === 'tab' ? b.dataset.v : +b.dataset.v; [].forEach.call(document.querySelectorAll('[data-g="' + g + '"]'), function (x) { x.setAttribute('aria-pressed', x === b); }); return draw(); }
+  var a = b.dataset.a, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
+  if (a === 'theme') { R.setAttribute('data-theme', on ? 'light' : 'dark'); b.textContent = on ? 'Dunkel' : 'Hell'; }
+  if (a === 'anim') { R.setAttribute('data-anim', on ? 'on' : 'off'); b.textContent = on ? 'Bewegung an' : 'Bewegung aus'; }
+  if (a === 'narrow') { document.body.classList.toggle('narrow', on); setTimeout(draw, 50); }
+};
+draw();
+</script>
+</body>
+</html>
