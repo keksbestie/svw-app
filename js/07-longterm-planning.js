@@ -136,12 +136,20 @@ async function renderLtpPlanLibrary(){
     _ltpListIsGuest=!currentUser;
     let data=null;
     if(currentUser){
-      ({data}=await _supabase.from('submitted_plans').select('id,name,date,author_name,lanes,totals,sport').eq('status','approved').eq('sport',sport).order('submitted_at',{ascending:false}));
+      const q=cols=>_supabase.from('submitted_plans').select(cols).eq('status','approved').eq('sport',sport).order('submitted_at',{ascending:false});
+      let r0=await q('id,name,date,author_name,lanes,totals,sport,fach');
+      if(r0.error) r0=await q('id,name,date,author_name,lanes,totals,sport'); // Spalte „fach“ noch nicht angelegt: alles landet im Fach „Sonstiges“
+      data=r0.data;
     } else {
       // Gäste: nur Name, Autor:in, Datum, Zusammenfassung (Datenbankfunktion ohne Übungsdaten)
       const r=await _supabase.rpc('public_plan_list',{p_sport:sport});
       if(r.error) console.warn('public_plan_list nicht verfügbar:',r.error.message);
       data=r.data;
+      // Fächer für Gäste: eigene kleine Funktion (optional, wenn nicht vorhanden bleibt alles in „Sonstiges“)
+      try{
+        const fr=await _supabase.rpc('public_plan_fach',{p_sport:sport});
+        if(!fr.error&&Array.isArray(fr.data)){const fm={};fr.data.forEach(x=>{fm[String(x.id)]=x.fach;});(data||[]).forEach(x=>{if(fm[String(x.id)])x.fach=fm[String(x.id)];});}
+      }catch(e){}
     }
     _ltpPublicPlans=data||[];
   }
@@ -156,18 +164,9 @@ function filterLtpPlans(q){
 
 function _renderLtpPlanRows(plans){
   const el=document.getElementById('ltpPlanList');if(!el)return;
+  if(typeof renderPlanShelf==='function'&&window.Regal){renderPlanShelf(plans,el);return;}
   if(!plans.length){el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:20px 0;text-align:center;">Keine Pläne gefunden.</div>';return;}
-  el.innerHTML=plans.map((p,i)=>{
-    const total=(p.totals||[]).filter(t=>t.count>0).map(t=>t.count+' '+t.name).join(', ');
-    return`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="openLtpPlanPreview(${i})">
-      <div style="flex:1;min-width:0;">
-        <div style="font-weight:700;font-size:15px;">${esc(p.name||'Plan')}</div>
-        <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${esc(_safeAuthor(p.author_name,''))} · ${esc(p.date||'')} ${total?'· '+esc(total):''}</div>
-        ${_planRatingHTML(p.id)}
-      </div>
-      <button onclick="event.stopPropagation();openLtpPlanPreview(${i})" style="padding:7px 14px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">${currentUser?'👁 Vorschau':'🔒 Anmelden'}</button>
-    </div>`;
-  }).join('');
+  el.innerHTML=plans.map((p,i)=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:10px;cursor:pointer;" onclick="openLtpPlanPreview(${i})"><div style="font-weight:700;font-size:15px;">${esc(p.name||'Plan')}</div></div>`).join('');
 }
 
 async function openLtpPlanPreview(idx){
@@ -176,7 +175,7 @@ async function openLtpPlanPreview(idx){
   const plans=document.getElementById('ltpPlanSearch')?.value
     ?_ltpPublicPlans.filter(p=>(p.name||'').toLowerCase().includes(document.getElementById('ltpPlanSearch').value.toLowerCase()))
     :_ltpPublicPlans;
-  const p=plans[idx];if(!p)return;
+  const p=typeof idx==='string'?_ltpPublicPlans.find(x=>String(x.id)===idx):plans[idx];if(!p)return;
 
   // Fetch exercise data for all IDs in lanes
   const allIds=[];
@@ -901,6 +900,8 @@ function openSaveBlockLib(blockId){
   editingBlockLibId=blockId;
   document.getElementById('sbl-name').value=blk.name;
   document.getElementById('sbl-desc').value=blk.notes||'';
+  const _fs=document.getElementById('sbl-fach');
+  if(_fs&&typeof fachOptionsHtml==='function'){_fs.innerHTML=fachOptionsHtml(_blockSport(blk),window._newBlockFach||blk.fach||'');}
   openMod('saveBlockLibMod');
 }
 
@@ -914,6 +915,8 @@ function commitSaveBlockLib(){
   delete libEntry._dbId; // nie die Datenbank-Kennung eines anderen Eintrags mitnehmen
   libEntry.name=name;
   libEntry.notes=document.getElementById('sbl-desc').value||'';
+  const _fs2=document.getElementById('sbl-fach'); if(_fs2&&_fs2.value) libEntry.fach=_fs2.value;
+  window._newBlockFach=null;
   libEntry.savedAt=new Date().toLocaleDateString('de-DE');
   if(!blockLibrary) blockLibrary=[];
   blockLibrary.unshift(libEntry);
@@ -933,24 +936,8 @@ function renderLibrary(){
     </div>`; return;
   }
   const _shownLib=(blockLibrary||[]).map((b,i)=>[b,i]).filter(([b])=>_blockSport(b)===_curSportId());
-  if(!_shownLib.length){
-    el.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--text-3);">
-      <div style="font-size:36px;margin-bottom:8px;">📚</div>
-      <div style="font-size:13px;">Noch keine Blöcke in der Bibliothek.<br>Speichere einen aktiven Block mit "💾 Bibliothek".</div>
-    </div>`; return;
-  }
-  el.innerHTML=_shownLib.map(([blk,i])=>`
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;">
-      <div style="flex:1;min-width:0;">
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:900;color:var(--text-1);">${esc(blk.name)}</div>
-        ${blk.notes?`<div style="font-size:11px;color:var(--text-2);margin-top:2px;">${esc(blk.notes)}</div>`:''}
-        <div style="font-size:10px;color:var(--text-3);margin-top:4px;">${blk.weeks?.length||0} Wochen · Gespeichert ${esc(blk.savedAt||blk.createdAt||'')}</div>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button onclick="loadBlockFromLib(${i})" style="padding:7px 12px;background:var(--accent);color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;">Laden</button>
-        <button onclick="deleteBlockLib(${i})" style="padding:7px 8px;border:1px solid var(--border);background:none;border-radius:7px;font-size:11px;cursor:pointer;color:var(--text-3);">✕</button>
-      </div>
-    </div>`).join('');
+  if(typeof renderBlockShelf==='function'&&window.Regal){renderBlockShelf(el);return;}
+  el.innerHTML=_shownLib.map(([blk,i])=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:10px;display:flex;gap:12px;"><div style="flex:1;font-weight:900;">${esc(blk.name)}</div><button onclick="loadBlockFromLib(${i})">Laden</button><button onclick="deleteBlockLib(${i})">✕</button></div>`).join('');
 }
 
 function loadBlockFromLib(idx){
