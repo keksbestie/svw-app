@@ -16,7 +16,7 @@
       return '<div class="rg-shelf">' + r.map(function (b) {
         if (b.__new) return '<button type="button" class="rg-book rg-new" data-new="' + esc(b.sec) + '" aria-label="Neuen ' + esc(o.kind) + ' im Fach ' + esc(b.sec) + ' erstellen" title="Neu erstellen"><span class="p">+</span></button>';
         var d = dims(b);
-        return '<button type="button" class="rg-book" data-id="' + esc(b.id) + '" data-k="' + d.k + '" style="--w:' + d.w + 'px;--h:' + d.h + 'px;--tilt:' + d.tilt + 'deg' + (d.tilt ? ';margin:0 ' + Math.abs(d.tilt) * 2 + 'px' : '') + '" title="' + esc(b.title) + '" aria-label="' + esc(o.kind + ': ' + b.title) + '"><i class="x1"></i><i class="x2"></i><span class="t">' + esc(b.title) + '</span></button>';
+        return '<button type="button" class="rg-book" data-id="' + esc(b.id) + '" data-k="' + d.k + '" style="--w:' + d.w + 'px;--h:' + d.h + 'px;--tilt:' + d.tilt + 'deg' + (d.tilt ? ';margin-left:' + Math.abs(d.tilt) * 2 + 'px;margin-right:' + Math.abs(d.tilt) * 2 + 'px;transform-origin:' + (d.tilt > 0 ? '100%' : '0') + ' 100%' : '') + '" title="' + esc(b.title) + '" aria-label="' + esc(o.kind + ': ' + b.title) + '"><i class="x1"></i><i class="x2"></i><span class="t">' + esc(b.title) + '</span></button>';
       }).join('') + '</div>';
     }).join('');
   }
