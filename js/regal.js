@@ -21,7 +21,9 @@
     }).join('');
   }
   function layout(el, secs, o) {
-    var inner = el.clientWidth - 48, html = '';
+    var cols = o.style === 's6' ? Math.max(1, Math.floor((el.clientWidth - 12) / 448)) : 1;
+    el.style.setProperty('--cols', cols);
+    var inner = (el.clientWidth - 48 - (cols - 1) * 28) / cols, html = '';
     secs.forEach(function (s) {
       var list = s.books.concat([{ __new: 1, sec: s.name }]);
       html += '<section class="rg-sec"><h4 class="rg-lab">' + esc(s.name) + '<small>' + s.books.length + '</small></h4>' + shelves(list, o, inner) + '</section>';

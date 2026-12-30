@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../css/leerzustand.css">
 <link rel="stylesheet" href="../css/regal.css">
 <style>
-body{padding:22px 18px 80px;max-width:980px;margin:0 auto;font-family:'Bricolage Grotesque','Barlow',sans-serif;color:var(--text-1)}
+body{margin:0;font-family:'Bricolage Grotesque','Barlow',sans-serif;color:var(--text-1)}
 h1{font-size:26px;font-weight:600;margin:0 0 6px}.sub{color:var(--text-2);font-size:14px;margin:0 0 16px}
 .bar{position:sticky;top:0;z-index:10;display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;background:var(--bg);margin-bottom:10px}
 .bar button{font:600 11px 'Barlow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:8px 14px;cursor:pointer}
@@ -18,14 +18,30 @@ h1{font-size:26px;font-weight:600;margin:0 0 6px}.sub{color:var(--text-2);font-s
 .bar i{width:1px;background:var(--border);margin:0 4px}
 .narrow #wrap{max-width:380px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:3000;background:var(--text-1);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+#frame{max-width:1260px}
+.vp{font:700 10px 'Barlow',sans-serif;letter-spacing:.2em;color:var(--accent);align-self:center;padding:0 6px}
+.bar{position:static!important;margin:0 0 12px!important;padding:8px 0!important}
+.narrow #frame{max-width:420px}
+body{max-width:none!important;padding:0!important}
 </style>
 </head>
 <body>
-<h1>Bibliothek als Bücherregal</h1>
-<p class="sub">Jedes Buch ist ein Plan oder Block. Klick auf einen Buchrücken: das Buch schiebt sich heraus und zeigt den Inhalt.</p>
-<div class="bar" id="bar">
-  <button data-g="tab" data-v="plan" aria-pressed="true">Trainingsplan-Bibliothek</button>
-  <button data-g="tab" data-v="block" aria-pressed="false">Block-Bibliothek</button><i></i>
+<header>
+  <div class="logo" style="cursor:default">
+    <img src="../icons/logo.svg" alt="" width="34" height="34" style="flex-shrink:0;display:block;">
+    <div>
+      <div style="display:flex;align-items:center;gap:6px;"><div class="logo-t">AssistCoach</div><span class="beta-badge">Beta</span></div>
+      <div style="font-size:10px;color:var(--text-3);letter-spacing:.3px;margin-top:1px;">Dein Trainingskatalog</div>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="hdr-r" style="display:flex;gap:8px;align-items:center"><button class="hbtn pri" type="button">Trainingsplan</button></div>
+</header>
+<div class="mnav" id="mnav">
+  <button class="mb" type="button">Katalog</button><button class="mb" type="button">Trainingsplan</button><button class="mb active" type="button">Langzeitplanung</button><button class="mb" type="button">Kalender</button><button class="mb" type="button">Platzbelegung</button>
+</div>
+<div class="inner" id="frame">
+<div class="bar" id="bar"><span class="vp">VORSCHAU</span>
   <button data-g="st" data-v="s1" aria-pressed="false">Edle Bibliothek</button>
   <button data-g="st" data-v="s3" aria-pressed="false">Glas und Schiefer</button>
   <button data-g="st" data-v="s4" aria-pressed="false">Archiv</button>
@@ -37,7 +53,16 @@ h1{font-size:26px;font-weight:600;margin:0 0 6px}.sub{color:var(--text-2);font-s
   <button data-a="anim" aria-pressed="true">Bewegung an</button>
   <button data-a="narrow" aria-pressed="false">Handy-Breite</button>
 </div>
+<div class="tab-scroll" style="display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:24px;">
+  <button class="mb" type="button">Aktive Planung</button>
+  <button class="mb" id="tabPlan" type="button" onclick="tabTo('plan')">Trainingsplan-Bibliothek</button>
+  <button class="mb" id="tabBlock" type="button" onclick="tabTo('block')">Block-Bibliothek</button>
+</div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+  <div style="flex:1;"><h3 id="hTitle" style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:var(--text-1);"></h3><p id="hSub" style="font-size:12px;color:var(--text-3);margin-top:2px;"></p></div>
+</div>
 <div id="wrap"><div id="shelf"></div></div>
+</div>
 <div id="toast"></div>
 <script src="../js/leerzustand.js"></script>
 <script src="../js/regal.js"></script>
@@ -60,7 +85,11 @@ function make(kind, n) {
   return out;
 }
 function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.style.opacity = 1; setTimeout(function () { t.style.opacity = 0; }, 1800); }
+function tabTo(t) { S.tab = t; draw(); }
 function draw() {
+  document.getElementById('tabPlan').classList.toggle('active', S.tab === 'plan'); document.getElementById('tabBlock').classList.toggle('active', S.tab === 'block');
+  document.getElementById('hTitle').textContent = S.tab === 'plan' ? 'Trainingsplan-Bibliothek' : 'Block-Bibliothek';
+  document.getElementById('hSub').textContent = S.tab === 'plan' ? 'Deine gespeicherten Pläne nach Schwerpunkt, öffentliche Pläne durchsuchen' : 'Gespeicherte Blöcke für spätere Verwendung';
   var k = S.tab, el = document.getElementById('shelf'), word = k === 'plan' ? 'Plan' : 'Block';
   var act = [{ label: 'Laden', cls: 'pri', fn: function () { toast('Vorschau: ' + word + ' würde geladen') } },
     { label: 'Bearbeiten', fn: function () { toast('Vorschau: bearbeiten') } },
