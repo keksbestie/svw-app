@@ -111,9 +111,9 @@ function _planRatingHTML(planId,inModal=false){
     onmouseenter="this.parentElement.querySelectorAll('.plan-star-btn').forEach((s,j)=>s.style.color=j<${i}?'#fbbf24':'var(--text-3)')"
     onmouseleave="_resetPlanStars('${escJs(planId)}',this.parentElement)">★</span>`).join('');
   const countLabel=avg!=null
-    ?`<span style="font-size:10px;color:var(--text-3);margin-left:4px;">${avg.toFixed(1)} (${r.count})</span>`
+    ?`<span style="font-size:calc(10px*var(--fs,1));color:var(--text-3);margin-left:4px;">${avg.toFixed(1)} (${r.count})</span>`
     :r.count>0
-      ?`<span style="font-size:10px;color:var(--text-3);margin-left:4px;">(${r.count}/3 Bewertungen)</span>`
+      ?`<span style="font-size:calc(10px*var(--fs,1));color:var(--text-3);margin-left:4px;">(${r.count}/3 Bewertungen)</span>`
       :'';
   return`<div id="plan-rating-${esc(planId)}" class="rating-row" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:2px;margin-top:3px;">${stars}${countLabel}</div>`;
 }
@@ -129,7 +129,7 @@ let _ltpPublicPlans=[];
 let _ltpListIsGuest=false; // Gäste bekommen nur die Liste ohne Übungsdaten
 async function renderLtpPlanLibrary(){
   const el=document.getElementById('ltpPlanList');if(!el)return;
-  el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:20px 0;text-align:center;">Lädt …</div>';
+  el.innerHTML='<div style="font-size:calc(13px*var(--fs,1));color:var(--text-3);padding:20px 0;text-align:center;">Lädt …</div>';
   const sport=window.currentSport?.id||'fussball';
   // Always reload when sport may have changed
   {
@@ -165,8 +165,8 @@ function filterLtpPlans(q){
 function _renderLtpPlanRows(plans){
   const el=document.getElementById('ltpPlanList');if(!el)return;
   if(typeof renderPlanShelf==='function'&&window.Regal){renderPlanShelf(plans,el);return;}
-  if(!plans.length){el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:20px 0;text-align:center;">Keine Pläne gefunden.</div>';return;}
-  el.innerHTML=plans.map((p,i)=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:10px;cursor:pointer;" onclick="openLtpPlanPreview(${i})"><div style="font-weight:700;font-size:15px;">${esc(p.name||'Plan')}</div></div>`).join('');
+  if(!plans.length){el.innerHTML='<div style="font-size:calc(13px*var(--fs,1));color:var(--text-3);padding:20px 0;text-align:center;">Keine Pläne gefunden.</div>';return;}
+  el.innerHTML=plans.map((p,i)=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:10px;cursor:pointer;" onclick="openLtpPlanPreview(${i})"><div style="font-weight:700;font-size:calc(15px*var(--fs,1));">${esc(p.name||'Plan')}</div></div>`).join('');
 }
 
 async function openLtpPlanPreview(idx){
@@ -198,8 +198,8 @@ async function openLtpPlanPreview(idx){
       return`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);">
         ${ex.image?`<img src="${esc(ex.image)}" style="width:52px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;">`:`<div style="width:52px;height:40px;background:var(--border);border-radius:6px;flex-shrink:0;"></div>`}
         <div style="flex:1;min-width:0;">
-          <div style="font-size:13px;font-weight:700;">${esc(ex.name)}</div>
-          <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${dur?'⏱ '+esc(dur)+' min ':''} ${pl?'· 👥 '+esc(pl):''}</div>
+          <div style="font-size:calc(13px*var(--fs,1));font-weight:700;">${esc(ex.name)}</div>
+          <div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:2px;">${dur?'⏱ '+esc(dur)+' min ':''} ${pl?'· 👥 '+esc(pl):''}</div>
         </div>
       </div>`;
     }).join('');
@@ -208,8 +208,8 @@ async function openLtpPlanPreview(idx){
     return`<div style="margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;background:${sec2.color}18;margin-bottom:4px;">
         <div style="width:9px;height:9px;border-radius:50%;background:${sec2.color};flex-shrink:0;"></div>
-        <div style="font-size:11px;font-weight:800;color:${sec2.color};text-transform:uppercase;letter-spacing:.5px;">${sec2.name}</div>
-        <div style="font-size:10px;color:var(--text-3);margin-left:auto;">${(sec||[]).length} Übung${(sec||[]).length!==1?'en':''}</div>
+        <div style="font-size:calc(11px*var(--fs,1));font-weight:800;color:${sec2.color};text-transform:uppercase;letter-spacing:.5px;">${sec2.name}</div>
+        <div style="font-size:calc(10px*var(--fs,1));color:var(--text-3);margin-left:auto;">${(sec||[]).length} Übung${(sec||[]).length!==1?'en':''}</div>
       </div>${items}</div>`;
   }).join('');
 
@@ -218,14 +218,14 @@ async function openLtpPlanPreview(idx){
   modal.innerHTML=`
     <div style="background:var(--bg);border-radius:16px;max-width:560px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;">${esc(p.name)}</div>
-        <button onclick="document.getElementById('ltpPlanPreviewModal').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(22px*var(--fs,1));font-weight:900;">${esc(p.name)}</div>
+        <button onclick="document.getElementById('ltpPlanPreviewModal').remove()" style="background:none;border:none;font-size:calc(20px*var(--fs,1));cursor:pointer;color:var(--text-3);">✕</button>
       </div>
-      <div style="font-size:11px;color:var(--text-3);margin-bottom:6px;">von ${esc(_safeAuthor(p.author_name,'Unbekannt'))} · ${esc(p.date||'')}</div>
+      <div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-bottom:6px;">von ${esc(_safeAuthor(p.author_name,'Unbekannt'))} · ${esc(p.date||'')}</div>
       ${_planRatingHTML(p.id,true)}
-      ${totalMin?`<div style="font-size:12px;font-weight:700;color:var(--accent);margin-top:8px;margin-bottom:16px;">⏱ ca. ${totalMin} min Gesamtbelastung</div>`:'<div style="margin-bottom:16px;"></div>'}
-      <div>${secHtml||'<div style="color:var(--text-3);font-size:13px;">Keine Übungen.</div>'}</div>
-      <button onclick="loadLtpPlanIntoPlanner(_ltpPublicPlans.find(x=>x.id==='${escJs(p.id)}'))" style="width:100%;margin-top:20px;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:800;cursor:pointer;">→ In Trainingsplan laden</button>
+      ${totalMin?`<div style="font-size:calc(12px*var(--fs,1));font-weight:700;color:var(--accent);margin-top:8px;margin-bottom:16px;">⏱ ca. ${totalMin} min Gesamtbelastung</div>`:'<div style="margin-bottom:16px;"></div>'}
+      <div>${secHtml||'<div style="color:var(--text-3);font-size:calc(13px*var(--fs,1));">Keine Übungen.</div>'}</div>
+      <button onclick="loadLtpPlanIntoPlanner(_ltpPublicPlans.find(x=>x.id==='${escJs(p.id)}'))" style="width:100%;margin-top:20px;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:calc(15px*var(--fs,1));font-weight:800;cursor:pointer;">→ In Trainingsplan laden</button>
     </div>`;
 }
 
@@ -258,9 +258,9 @@ function renderLtp(){
   if(!currentUser){
     // Ohne Anmeldung keine (zwischengespeicherten) Blöcke anzeigen – sie erscheinen nach der Anmeldung wieder
     el.innerHTML=`<div style="text-align:center;padding:60px 20px;color:var(--text-3);">
-      <div style="font-size:40px;margin-bottom:10px;">🔒</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;margin-bottom:8px;">Trainingsblöcke gibt es mit Konto</div>
-      <div style="font-size:13px;margin-bottom:16px;">Melde dich kostenlos an, um Blöcke anzulegen. Sie werden wie deine Trainingspläne in deinem Konto gespeichert.</div>
+      <div style="font-size:calc(40px*var(--fs,1));margin-bottom:10px;">🔒</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(18px*var(--fs,1));font-weight:900;margin-bottom:8px;">Trainingsblöcke gibt es mit Konto</div>
+      <div style="font-size:calc(13px*var(--fs,1));margin-bottom:16px;">Melde dich kostenlos an, um Blöcke anzulegen. Sie werden wie deine Trainingspläne in deinem Konto gespeichert.</div>
       <button class="bpr" onclick="openLoginMod()">Anmelden oder registrieren</button>
     </div>`;
     return;
@@ -275,9 +275,9 @@ function renderLtp(){
   const _shownBlocks=(ltpBlocks||[]).map((b,i)=>[b,i]).filter(([b])=>_blockSport(b)===_curSportId());
   if(!_shownBlocks.length){
     el.innerHTML=`<div style="text-align:center;padding:60px 20px;color:var(--text-3);">
-      <div style="font-size:48px;margin-bottom:12px;">📅</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:900;margin-bottom:8px;">Noch kein Block erstellt</div>
-      <div style="font-size:13px;margin-bottom:20px;">Klicke auf "+ Neuer Block" um zu starten.</div>
+      <div style="font-size:calc(48px*var(--fs,1));margin-bottom:12px;">📅</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(18px*var(--fs,1));font-weight:900;margin-bottom:8px;">Noch kein Block erstellt</div>
+      <div style="font-size:calc(13px*var(--fs,1));margin-bottom:20px;">Klicke auf "+ Neuer Block" um zu starten.</div>
     </div>`;
     return;
   }
@@ -319,15 +319,15 @@ function renderWeekRow(blockId, week, wi){
         ${week.focus?`<span class="ltp-week-row-focus">${esc(week.focus)}</span>`:''}
       </div>
       <div style="margin-left:auto;display:flex;gap:5px;">
-        <button onclick="openWeekEdit('${escJs(blockId)}',${wi})" style="padding:4px 8px;font-size:10px;font-weight:700;border:1px solid var(--border);background:var(--surface-2);border-radius:5px;cursor:pointer;color:var(--text-2);">✏️ Woche</button>
-        <button onclick="printLtpWeek('${escJs(blockId)}',${wi})" style="padding:4px 8px;font-size:10px;font-weight:700;border:none;background:#1565c0;color:#fff;border-radius:5px;cursor:pointer;">Woche drucken</button>
-        <button onclick="addDayToWeek('${escJs(blockId)}',${wi})" style="padding:4px 8px;font-size:10px;font-weight:800;border:none;background:var(--accent);color:#fff;border-radius:5px;cursor:pointer;">+ Tag</button>
-        <button onclick="deleteWeek('${escJs(blockId)}',${wi})" style="padding:4px 6px;font-size:10px;border:1px solid var(--border);background:none;border-radius:5px;cursor:pointer;color:var(--text-3);">✕</button>
+        <button onclick="openWeekEdit('${escJs(blockId)}',${wi})" style="padding:4px 8px;font-size:calc(10px*var(--fs,1));font-weight:700;border:1px solid var(--border);background:var(--surface-2);border-radius:5px;cursor:pointer;color:var(--text-2);">✏️ Woche</button>
+        <button onclick="printLtpWeek('${escJs(blockId)}',${wi})" style="padding:4px 8px;font-size:calc(10px*var(--fs,1));font-weight:700;border:none;background:#1565c0;color:#fff;border-radius:5px;cursor:pointer;">Woche drucken</button>
+        <button onclick="addDayToWeek('${escJs(blockId)}',${wi})" style="padding:4px 8px;font-size:calc(10px*var(--fs,1));font-weight:800;border:none;background:var(--accent);color:#fff;border-radius:5px;cursor:pointer;">+ Tag</button>
+        <button onclick="deleteWeek('${escJs(blockId)}',${wi})" style="padding:4px 6px;font-size:calc(10px*var(--fs,1));border:1px solid var(--border);background:none;border-radius:5px;cursor:pointer;color:var(--text-3);">✕</button>
       </div>
     </div>
     <div class="ltp-days-row">
       ${(week.days||[]).map((day,di)=>renderDayCard(blockId,wi,day,di)).join('')}
-      ${!week.days.length?`<div style="font-size:11px;color:var(--text-3);padding:12px;font-style:italic;">Noch keine Tage — klicke "+ Tag"</div>`:''}
+      ${!week.days.length?`<div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);padding:12px;font-style:italic;">Noch keine Tage — klicke "+ Tag"</div>`:''}
     </div>
   </div>`;
 }
@@ -340,19 +340,19 @@ function renderDayCard(blockId,wi,day,di){
     <div class="ltp-day-card-hdr">
       <span class="ltp-day-card-label">${esc(day.label||'Tag '+(di+1))}</span>
       <div style="display:flex;gap:3px;">
-        <button onclick="event.stopPropagation();printLtpDay('${escJs(blockId)}',${wi},${di})" style="background:#1565c0;border:none;cursor:pointer;color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:800;">Drucken</button>
-        <button onclick="event.stopPropagation();deleteDay('${escJs(blockId)}',${wi},${di})" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:11px;padding:0 2px;">✕</button>
+        <button onclick="event.stopPropagation();printLtpDay('${escJs(blockId)}',${wi},${di})" style="background:#1565c0;border:none;cursor:pointer;color:#fff;font-size:calc(9px*var(--fs,1));padding:2px 6px;border-radius:4px;font-weight:800;">Drucken</button>
+        <button onclick="event.stopPropagation();deleteDay('${escJs(blockId)}',${wi},${di})" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:calc(11px*var(--fs,1));padding:0 2px;">✕</button>
       </div>
     </div>
     ${entries.length
       ? entries.slice(0,3).map(e=>`<div class="ltp-entry-pill" style="background:${entryColors[e.type]||'#666'}20;border-left:3px solid ${entryColors[e.type]||'#666'};">
-          <span style="font-size:9px;">${entryIcos[e.type]||'•'}</span>
+          <span style="font-size:calc(9px*var(--fs,1));">${entryIcos[e.type]||'•'}</span>
           <span class="ltp-entry-pill-title">${esc(e.title||e.type)}</span>
           ${e.startTime?`<span class="ltp-entry-pill-time">${esc(e.startTime)}</span>`:''}
         </div>`).join('')
-      : `<div style="font-size:10px;color:var(--text-3);padding:6px 0;font-style:italic;">Tippen zum Füllen</div>`
+      : `<div style="font-size:calc(10px*var(--fs,1));color:var(--text-3);padding:6px 0;font-style:italic;">Tippen zum Füllen</div>`
     }
-    ${entries.length>3?`<div style="font-size:9px;color:var(--text-3);">+${entries.length-3} weitere</div>`:''}
+    ${entries.length>3?`<div style="font-size:calc(9px*var(--fs,1));color:var(--text-3);">+${entries.length-3} weitere</div>`:''}
   </div>`;
 }
 
@@ -423,8 +423,8 @@ function openWeekEdit(blockId, wi){
   const otherWeeks=blk.weeks.map((w,i)=>i!==wi?`<option value="${i}">Woche ${i+1}: ${esc(w.label||'')}</option>`:'').filter(Boolean).join('');
   document.getElementById('ltpWeekCopyWrap').innerHTML=otherWeeks?`
     <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
-      <select class="fc" id="copyWeekSrc" style="flex:1;font-size:12px;">${otherWeeks}</select>
-      <button onclick="copyWeek()" style="padding:7px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">Woche übernehmen</button>
+      <select class="fc" id="copyWeekSrc" style="flex:1;font-size:calc(12px*var(--fs,1));">${otherWeeks}</select>
+      <button onclick="copyWeek()" style="padding:7px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;font-size:calc(11px*var(--fs,1));font-weight:800;cursor:pointer;white-space:nowrap;">Woche übernehmen</button>
     </div>`:'';
   openMod('ltpWeekMod');
 }
@@ -475,8 +475,8 @@ function addDayToWeek(blockId,wi){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=ev=>{if(ev.target===m)m.remove();};
   m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:400px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;margin-bottom:2px;">Tage auswählen</div>'
-    +'<div style="font-size:12px;color:var(--text-3);margin-bottom:14px;">Du kannst mehrere Tage auf einmal wählen.</div>'
+    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(22px*var(--fs,1));font-weight:900;margin-bottom:2px;">Tage auswählen</div>'
+    +'<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);margin-bottom:14px;">Du kannst mehrere Tage auf einmal wählen.</div>'
     +'<div id="dpGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;"></div>'
     +'<button type="button" class="bpr" data-act="ok" style="width:100%;" disabled>Tage hinzufügen</button>'
     +'<button type="button" class="bsc" data-act="cancel" style="width:100%;margin-top:8px;">Abbrechen</button></div>';
@@ -487,7 +487,7 @@ function addDayToWeek(blockId,wi){
     const b=document.createElement('button'); b.type='button'; b.textContent=d;
     const taken=existing.includes(d);
     const paint=()=>{ const on=chosen.has(d);
-      b.style.cssText='padding:11px 8px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:700;cursor:'+(taken?'not-allowed':'pointer')+';border:1.5px solid '+(on?'var(--accent)':'var(--border)')+';background:'+(on?'var(--accent)':'var(--surface-2)')+';color:'+(on?'#fff':taken?'var(--text-3)':'var(--text-1)')+';opacity:'+(taken?'.45':'1')+';'; };
+      b.style.cssText='padding:11px 8px;border-radius:10px;font-family:inherit;font-size:calc(14px*var(--fs,1));font-weight:700;cursor:'+(taken?'not-allowed':'pointer')+';border:1.5px solid '+(on?'var(--accent)':'var(--border)')+';background:'+(on?'var(--accent)':'var(--surface-2)')+';color:'+(on?'#fff':taken?'var(--text-3)':'var(--text-1)')+';opacity:'+(taken?'.45':'1')+';'; };
     if(taken){ b.disabled=true; b.title='Dieser Tag ist schon vorhanden'; }
     else b.onclick=()=>{ chosen.has(d)?chosen.delete(d):chosen.add(d); paint(); refresh(); };
     paint(); grid.appendChild(b);
@@ -526,19 +526,19 @@ function openFixedEntries(blockId){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=ev=>{if(ev.target===m)m.remove();};
   m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:520px;width:100%;max-height:calc(90*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;margin-bottom:2px;">⏰ Feste Termine</div>'
-    +'<div id="fxSub" style="font-size:12px;color:var(--text-3);margin-bottom:6px;"></div>'
-    +'<div style="font-size:12px;color:var(--text-2);line-height:1.5;margin-bottom:14px;">Termine, die jeden Tag gelten (z. B. Frühstück, Bettruhe). Nach dem Übernehmen kannst du jeden Eintrag an einzelnen Tagen ändern oder löschen.</div>'
+    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(22px*var(--fs,1));font-weight:900;margin-bottom:2px;">⏰ Feste Termine</div>'
+    +'<div id="fxSub" style="font-size:calc(12px*var(--fs,1));color:var(--text-3);margin-bottom:6px;"></div>'
+    +'<div style="font-size:calc(12px*var(--fs,1));color:var(--text-2);line-height:1.5;margin-bottom:14px;">Termine, die jeden Tag gelten (z. B. Frühstück, Bettruhe). Nach dem Übernehmen kannst du jeden Eintrag an einzelnen Tagen ändern oder löschen.</div>'
     +'<div id="fxList" style="display:grid;gap:8px;margin-bottom:14px;"></div>'
     +'<div style="border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-2);">'
-    +'<div id="fxFormTitle" style="font-weight:800;font-size:13px;margin-bottom:10px;">Neuer fester Termin</div>'
+    +'<div id="fxFormTitle" style="font-weight:800;font-size:calc(13px*var(--fs,1));margin-bottom:10px;">Neuer fester Termin</div>'
     +'<input id="fxTitle" class="fc" type="text" maxlength="60" placeholder="Titel, z. B. Frühstück" style="width:100%;box-sizing:border-box;margin-bottom:8px;">'
-    +'<div style="display:flex;gap:8px;margin-bottom:8px;"><div style="flex:1;"><label style="font-size:11px;color:var(--text-3);">Von</label><input id="fxStart" class="fc" type="time" style="width:100%;box-sizing:border-box;"></div><div style="flex:1;"><label style="font-size:11px;color:var(--text-3);">Bis (optional)</label><input id="fxEnd" class="fc" type="time" style="width:100%;box-sizing:border-box;"></div></div>'
-    +'<div style="font-size:11px;color:var(--text-3);margin-bottom:4px;">Wochentage</div><div id="fxDays" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>'
+    +'<div style="display:flex;gap:8px;margin-bottom:8px;"><div style="flex:1;"><label style="font-size:calc(11px*var(--fs,1));color:var(--text-3);">Von</label><input id="fxStart" class="fc" type="time" style="width:100%;box-sizing:border-box;"></div><div style="flex:1;"><label style="font-size:calc(11px*var(--fs,1));color:var(--text-3);">Bis (optional)</label><input id="fxEnd" class="fc" type="time" style="width:100%;box-sizing:border-box;"></div></div>'
+    +'<div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-bottom:4px;">Wochentage</div><div id="fxDays" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>'
     +'<input id="fxNotes" class="fc" type="text" maxlength="200" placeholder="Notiz (optional)" style="width:100%;box-sizing:border-box;margin-bottom:10px;">'
     +'<div style="display:flex;gap:8px;"><button type="button" class="bsc" data-act="fxreset" style="flex:1;display:none;">Abbrechen</button><button type="button" class="bpr" data-act="fxsave" style="flex:2;">Termin hinzufügen</button></div></div>'
-    +'<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text-2);margin:14px 0 8px;line-height:1.4;cursor:pointer;"><input type="checkbox" id="fxRefresh" style="margin-top:2px;"> Bereits übernommene Einträge ebenfalls an die Zeiten oben anpassen (überschreibt Einzeländerungen)</label>'
-    +'<div id="fxStatus" role="status" style="display:none;font-size:13px;font-weight:700;margin:0 0 8px;"></div>'
+    +'<label style="display:flex;gap:8px;align-items:flex-start;font-size:calc(12px*var(--fs,1));color:var(--text-2);margin:14px 0 8px;line-height:1.4;cursor:pointer;"><input type="checkbox" id="fxRefresh" style="margin-top:2px;"> Bereits übernommene Einträge ebenfalls an die Zeiten oben anpassen (überschreibt Einzeländerungen)</label>'
+    +'<div id="fxStatus" role="status" style="display:none;font-size:calc(13px*var(--fs,1));font-weight:700;margin:0 0 8px;"></div>'
     +'<button type="button" class="bpr" data-act="apply" style="width:100%;">Auf alle Tage übernehmen</button>'
     +'<button type="button" class="bsc" data-act="close" style="width:100%;margin-top:8px;">Schließen</button></div>';
   document.body.appendChild(m);
@@ -546,19 +546,19 @@ function openFixedEntries(blockId){
   const daySel=new Set(_LTP_DAYS);
   const dayBox=m.querySelector('#fxDays');
   const paintDays=()=>{ dayBox.innerHTML=''; _LTP_DAYS.forEach(d=>{ const b=document.createElement('button'); b.type='button'; const on=daySel.has(d); b.textContent=d.slice(0,2);
-    b.style.cssText='padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid '+(on?'var(--accent)':'var(--border)')+';background:'+(on?'var(--accent)':'var(--surface)')+';color:'+(on?'#fff':'var(--text-2)')+';';
+    b.style.cssText='padding:6px 10px;border-radius:8px;font-size:calc(12px*var(--fs,1));font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid '+(on?'var(--accent)':'var(--border)')+';background:'+(on?'var(--accent)':'var(--surface)')+';color:'+(on?'#fff':'var(--text-2)')+';';
     b.title=d; b.onclick=()=>{ on?daySel.delete(d):daySel.add(d); paintDays(); }; dayBox.appendChild(b); }); };
   const daysText=f=>{ if(!f.days||!f.days.length||f.days.length===7) return 'Alle Tage'; return _LTP_DAYS.filter(d=>f.days.includes(d)).map(d=>d.slice(0,2)).join(', '); };
   const resetForm=()=>{ _fixedEditId=null; m.querySelector('#fxTitle').value=''; m.querySelector('#fxStart').value=''; m.querySelector('#fxEnd').value=''; m.querySelector('#fxNotes').value=''; daySel.clear(); _LTP_DAYS.forEach(d=>daySel.add(d)); paintDays();
     m.querySelector('#fxFormTitle').textContent='Neuer fester Termin'; m.querySelector('[data-act=fxsave]').textContent='Termin hinzufügen'; m.querySelector('[data-act=fxreset]').style.display='none'; };
   const paintList=()=>{
     const list=m.querySelector('#fxList'); list.innerHTML='';
-    if(!blk.fixedEntries.length){ list.innerHTML='<div style="font-size:12px;color:var(--text-3);">Noch keine festen Termine.</div>'; return; }
+    if(!blk.fixedEntries.length){ list.innerHTML='<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);">Noch keine festen Termine.</div>'; return; }
     blk.fixedEntries.forEach(f=>{
       const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);';
       const body=document.createElement('div'); body.style.cssText='flex:1;min-width:0;';
-      const h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:14px;'; h.textContent=f.title; body.appendChild(h);
-      const s=document.createElement('div'); s.style.cssText='font-size:12px;color:var(--text-3);margin-top:2px;'; s.textContent=(f.startTime||'?')+(f.endTime?' – '+f.endTime:'')+' · '+daysText(f); body.appendChild(s);
+      const h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:calc(14px*var(--fs,1));'; h.textContent=f.title; body.appendChild(h);
+      const s=document.createElement('div'); s.style.cssText='font-size:calc(12px*var(--fs,1));color:var(--text-3);margin-top:2px;'; s.textContent=(f.startTime||'?')+(f.endTime?' – '+f.endTime:'')+' · '+daysText(f); body.appendChild(s);
       const ed=document.createElement('button'); ed.type='button'; ed.textContent='✏️'; ed.title='Bearbeiten'; ed.style.cssText='border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:4px 8px;cursor:pointer;';
       ed.onclick=()=>{ _fixedEditId=f.id; m.querySelector('#fxTitle').value=f.title; m.querySelector('#fxStart').value=f.startTime||''; m.querySelector('#fxEnd').value=f.endTime||''; m.querySelector('#fxNotes').value=f.notes||''; daySel.clear(); (f.days&&f.days.length?f.days:_LTP_DAYS).forEach(d=>daySel.add(d)); paintDays();
         m.querySelector('#fxFormTitle').textContent='Termin bearbeiten'; m.querySelector('[data-act=fxsave]').textContent='Änderung speichern'; m.querySelector('[data-act=fxreset]').style.display=''; m.querySelector('#fxTitle').focus(); };
@@ -645,9 +645,9 @@ function _openDayTemplateChooser(dayName,sources,opt){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=ev=>{if(ev.target===m)m.remove();};
   m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:460px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-    +'<div id="dtStep" style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:2px;"></div>'
-    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;margin-bottom:2px;" id="dtTitle"></div>'
-    +'<div style="font-size:13px;color:var(--text-2);margin-bottom:14px;line-height:1.5;">Wie soll der Tag angelegt werden? Leer oder aus einem Tag einer früheren Woche übernehmen.</div>'
+    +'<div id="dtStep" style="font-size:calc(11px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:2px;"></div>'
+    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(22px*var(--fs,1));font-weight:900;margin-bottom:2px;" id="dtTitle"></div>'
+    +'<div style="font-size:calc(13px*var(--fs,1));color:var(--text-2);margin-bottom:14px;line-height:1.5;">Wie soll der Tag angelegt werden? Leer oder aus einem Tag einer früheren Woche übernehmen.</div>'
     +'<div id="dtList" style="display:grid;gap:8px;margin-bottom:14px;"></div>'
     +'<div style="display:flex;gap:8px;"><button type="button" class="bsc" data-act="back" style="flex:1;display:none;">‹ Zurück</button><button type="button" class="bpr" data-act="next" style="flex:2;" disabled>Weiter</button></div>'
     +'<button type="button" class="bsc" data-act="allempty" style="width:100%;margin-top:8px;display:none;">Alle übrigen Tage leer anlegen</button>'
@@ -674,9 +674,9 @@ function _openDayTemplateChooser(dayName,sources,opt){
     const b=document.createElement('button'); b.type='button';
     b.style.cssText='text-align:left;border-radius:10px;color:var(--text-1);cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:10px;';
     const body=document.createElement('div'); body.style.cssText='flex:1;min-width:0;';
-    const h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:14px;'; h.textContent=title; body.appendChild(h);
-    const sub=document.createElement('div'); sub.style.cssText='font-size:12px;color:var(--text-3);margin-top:2px;'; sub.textContent=subText; body.appendChild(sub);
-    const chk=document.createElement('div'); chk.textContent='✓'; chk.style.cssText='font-size:18px;font-weight:900;color:var(--accent);flex-shrink:0;';
+    const h=document.createElement('div'); h.style.cssText='font-weight:800;font-size:calc(14px*var(--fs,1));'; h.textContent=title; body.appendChild(h);
+    const sub=document.createElement('div'); sub.style.cssText='font-size:calc(12px*var(--fs,1));color:var(--text-3);margin-top:2px;'; sub.textContent=subText; body.appendChild(sub);
+    const chk=document.createElement('div'); chk.textContent='✓'; chk.style.cssText='font-size:calc(18px*var(--fs,1));font-weight:900;color:var(--accent);flex-shrink:0;';
     b.appendChild(body); b.appendChild(chk);
     b.onclick=()=>{ chosen=val; paint(); };
     m.querySelector('#dtList').appendChild(b); cards.push({b,val,chk});
@@ -717,8 +717,8 @@ function renderDayEditor(){
   const showTime=document.getElementById('dayShowTime')?.checked;
   if(!dayEditorEntries.length){
     el.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--text-3);">
-      <div style="font-size:36px;margin-bottom:8px;">🗓</div>
-      <div style="font-size:13px;">Noch keine Einträge. Oben hinzufügen.</div>
+      <div style="font-size:calc(36px*var(--fs,1));margin-bottom:8px;">🗓</div>
+      <div style="font-size:calc(13px*var(--fs,1));">Noch keine Einträge. Oben hinzufügen.</div>
     </div>`; return;
   }
   if(showTime){
@@ -738,18 +738,18 @@ function renderEntryList(el){
     const realIdx=dayEditorEntries.indexOf(e);
     const plan=savedPlans.find(p=>p.id===e.planId);
     return`<div style="display:flex;gap:10px;padding:10px 12px;border-radius:10px;border:1.5px solid ${typeColors[e.type]||'#666'}30;background:${typeColors[e.type]||'#666'}10;margin-bottom:8px;align-items:flex-start;">
-      <div style="font-size:20px;flex-shrink:0;">${typeIcos[e.type]||'•'}</div>
+      <div style="font-size:calc(20px*var(--fs,1));flex-shrink:0;">${typeIcos[e.type]||'•'}</div>
       <div style="flex:1;min-width:0;">
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;color:var(--text-1);">${esc(e.title||typeLabels[e.type])}</div>
-        ${e.startTime||e.endTime?`<div style="font-size:11px;color:var(--text-3);margin-top:2px;">⏱ ${esc(e.startTime||'?')}${e.endTime?' – '+esc(e.endTime):''}</div>`:''}
-        ${e.fixedId?`<div style="font-size:10px;color:var(--text-3);margin-top:2px;">📌 fester Termin</div>`:''}
-        ${plan?`<div style="font-size:11px;color:var(--accent);margin-top:2px;">📋 ${esc(plan.name)}</div>`:''}
-        ${e.notes?`<div style="font-size:11px;color:var(--text-2);margin-top:3px;font-style:italic;">${esc(e.notes)}</div>`:''}
-        ${(e.tags||[]).length?`<div style="margin-top:4px;">${e.tags.map(t=>`<span style="font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px;${tagStyle(t)};display:inline-block;margin:1px;">${esc(t)}</span>`).join('')}</div>`:''}
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(14px*var(--fs,1));font-weight:900;color:var(--text-1);">${esc(e.title||typeLabels[e.type])}</div>
+        ${e.startTime||e.endTime?`<div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:2px;">⏱ ${esc(e.startTime||'?')}${e.endTime?' – '+esc(e.endTime):''}</div>`:''}
+        ${e.fixedId?`<div style="font-size:calc(10px*var(--fs,1));color:var(--text-3);margin-top:2px;">📌 fester Termin</div>`:''}
+        ${plan?`<div style="font-size:calc(11px*var(--fs,1));color:var(--accent);margin-top:2px;">📋 ${esc(plan.name)}</div>`:''}
+        ${e.notes?`<div style="font-size:calc(11px*var(--fs,1));color:var(--text-2);margin-top:3px;font-style:italic;">${esc(e.notes)}</div>`:''}
+        ${(e.tags||[]).length?`<div style="margin-top:4px;">${e.tags.map(t=>`<span style="font-size:calc(9px*var(--fs,1));font-weight:800;padding:2px 6px;border-radius:5px;${tagStyle(t)};display:inline-block;margin:1px;">${esc(t)}</span>`).join('')}</div>`:''}
       </div>
       <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
-        <button onclick="editEntry(${realIdx})" style="padding:4px 8px;font-size:10px;border:1px solid var(--border);background:var(--surface);border-radius:5px;cursor:pointer;">✏️</button>
-        <button onclick="deleteEntry(${realIdx})" style="padding:4px 8px;font-size:10px;border:none;background:none;cursor:pointer;color:#880e4f;">✕</button>
+        <button onclick="editEntry(${realIdx})" style="padding:4px 8px;font-size:calc(10px*var(--fs,1));border:1px solid var(--border);background:var(--surface);border-radius:5px;cursor:pointer;">✏️</button>
+        <button onclick="deleteEntry(${realIdx})" style="padding:4px 8px;font-size:calc(10px*var(--fs,1));border:none;background:none;cursor:pointer;color:#880e4f;">✕</button>
       </div>
     </div>`;
   }).join('');
@@ -770,7 +770,7 @@ function renderTimeGrid(el){
   for(let h=minH;h<=maxH;h++){
     const top=(h-minH)*hourH;
     html+=`<div style="position:absolute;top:${top}px;left:0;right:0;border-top:1px solid var(--border);opacity:.5;"></div>
-      <div style="position:absolute;top:${top-8}px;left:-44px;font-size:10px;color:var(--text-3);font-weight:700;">${String(h).padStart(2,'0')}:00</div>`;
+      <div style="position:absolute;top:${top-8}px;left:-44px;font-size:calc(10px*var(--fs,1));color:var(--text-3);font-weight:700;">${String(h).padStart(2,'0')}:00</div>`;
   }
   // Entry blocks
   dayEditorEntries.filter(e=>e.startTime).forEach((e,i)=>{
@@ -782,8 +782,8 @@ function renderTimeGrid(el){
     const heightPx=dur*(hourH/60);
     const realIdx=dayEditorEntries.indexOf(e);
     html+=`<div onclick="editEntry(${realIdx})" style="position:absolute;top:${topPx}px;height:${heightPx}px;left:4px;right:4px;background:${typeColors[e.type]||'#666'};border-radius:6px;padding:4px 7px;cursor:pointer;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.2);">
-      <div style="font-size:10px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${typeIcos[e.type]||''} ${esc(e.title||e.type)}</div>
-      <div style="font-size:9px;color:rgba(255,255,255,.8);">${esc(e.startTime)}${e.endTime?' – '+esc(e.endTime):''}</div>
+      <div style="font-size:calc(10px*var(--fs,1));font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${typeIcos[e.type]||''} ${esc(e.title||e.type)}</div>
+      <div style="font-size:calc(9px*var(--fs,1));color:rgba(255,255,255,.8);">${esc(e.startTime)}${e.endTime?' – '+esc(e.endTime):''}</div>
     </div>`;
   });
   html+='</div>';
@@ -814,7 +814,7 @@ function openEntryEdit(type, editIdx){
       </div>
       <div class="fg"><label>Trainingsplan verknüpfen</label><select class="fc" id="ee-plan">${planOpts}</select></div>
       <div style="margin-bottom:12px;">
-        <button onclick="openNewPlanFromBlock()" style="padding:7px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;color:var(--text-2);">+ Neue Trainingseinheit erstellen</button>
+        <button onclick="openNewPlanFromBlock()" style="padding:7px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;font-size:calc(11px*var(--fs,1));font-weight:700;cursor:pointer;color:var(--text-2);">+ Neue Trainingseinheit erstellen</button>
       </div>
       <div class="fg"><label>Tags (kommagetrennt)</label><input class="fc" id="ee-tags" value="${esc((e.tags||[]).join(', '))}" placeholder="z.B. PRESSING, PASSSPIEL"></div>
       <div class="fg"><label>Notizen</label><textarea class="fc dta" id="ee-notes" rows="2" style="resize:vertical;">${esc(e.notes||'')}</textarea></div>`;
@@ -845,7 +845,7 @@ function openEntryEdit(type, editIdx){
   bodyHtml+=`<div class="macts">
     <button class="bpr" onclick="saveEntry('${escJs(t)}')">Speichern</button>
     <button class="bsc" onclick="closeMod('entryEditMod')">Abbrechen</button>
-    ${isEdit?`<button onclick="deleteEntry(${editIdx});closeMod('entryEditMod')" style="padding:9px 14px;border:1px solid #880e4f;color:#880e4f;background:none;border-radius:8px;font-weight:800;cursor:pointer;font-size:12px;">Löschen</button>`:''}
+    ${isEdit?`<button onclick="deleteEntry(${editIdx});closeMod('entryEditMod')" style="padding:9px 14px;border:1px solid #880e4f;color:#880e4f;background:none;border-radius:8px;font-weight:800;cursor:pointer;font-size:calc(12px*var(--fs,1));">Löschen</button>`:''}
   </div>`;
 
   document.getElementById('entryEditBody').innerHTML=bodyHtml;
@@ -931,8 +931,8 @@ function renderLibrary(){
   if(typeof renderPublicBlocks==='function') renderPublicBlocks();
   if(!currentUser){
     el.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--text-3);">
-      <div style="font-size:36px;margin-bottom:8px;">🔒</div>
-      <div style="font-size:13px;margin-bottom:14px;">Die Block-Bibliothek gibt es mit Konto.</div>
+      <div style="font-size:calc(36px*var(--fs,1));margin-bottom:8px;">🔒</div>
+      <div style="font-size:calc(13px*var(--fs,1));margin-bottom:14px;">Die Block-Bibliothek gibt es mit Konto.</div>
       <button class="bpr" onclick="openLoginMod()">Anmelden oder registrieren</button>
     </div>`; return;
   }

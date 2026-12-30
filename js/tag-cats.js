@@ -41,7 +41,7 @@ function renderTagCats(){
         ${TAG_CAT_NAMES.map(n=>`<option value="${esc(n)}"${n===cur?' selected':''}>${esc(n)}</option>`).join('')}
         ${fixed?'<option value="">↺ automatisch</option>':''}
       </select></div>`;
-  }).join(''):'<div style="font-size:12px;color:var(--gm);">'+(onlyOpen&&!q?'Alle Tags sind von Hand zugeordnet. 🎉':'Keine Tags gefunden.')+'</div>';
+  }).join(''):'<div style="font-size:calc(12px*var(--fs,1));color:var(--gm);">'+(onlyOpen&&!q?'Alle Tags sind von Hand zugeordnet. 🎉':'Keine Tags gefunden.')+'</div>';
   const info=document.getElementById('tagCatInfo');
   if(info) info.textContent=Object.keys(TAG_CAT_OVERRIDE).length+' Tags von Hand zugeordnet, der Rest folgt den Standardlisten.';
 }

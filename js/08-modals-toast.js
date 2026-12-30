@@ -40,7 +40,7 @@ function fbRenderPrev(){
     const img=document.createElement('img');img.src=im.url;img.alt='';
     img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid var(--border);';
     const x=document.createElement('button');x.type='button';x.textContent='✕';x.title='Bild entfernen';x.setAttribute('aria-label','Bild entfernen');
-    x.style.cssText='position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:none;background:#c0392b;color:#fff;cursor:pointer;font-size:13px;line-height:1;';
+    x.style.cssText='position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:none;background:#c0392b;color:#fff;cursor:pointer;font-size:calc(13px*var(--fs,1));line-height:1;';
     x.onclick=()=>{URL.revokeObjectURL(im.url);_fbImages.splice(i,1);fbRenderPrev();};
     w.append(img,x);box.appendChild(w);
   });
@@ -136,9 +136,9 @@ function showLoginRequired(what){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=e=>{if(e.target===m)m.remove();};
   m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:380px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center;">'
-    +'<div style="font-size:34px;margin-bottom:8px;">🔒</div>'
-    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:21px;font-weight:900;margin-bottom:8px;">Bitte zuerst anmelden</div>'
-    +'<div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:18px;">'+esc(what||'Diese Funktion')+' kannst du nach der kostenlosen Anmeldung nutzen. Was dich sonst noch erwartet, findest du bei den Angeboten.</div>'
+    +'<div style="font-size:calc(34px*var(--fs,1));margin-bottom:8px;">🔒</div>'
+    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(21px*var(--fs,1));font-weight:900;margin-bottom:8px;">Bitte zuerst anmelden</div>'
+    +'<div style="font-size:calc(13px*var(--fs,1));color:var(--text-2);line-height:1.6;margin-bottom:18px;">'+esc(what||'Diese Funktion')+' kannst du nach der kostenlosen Anmeldung nutzen. Was dich sonst noch erwartet, findest du bei den Angeboten.</div>'
     +'<div style="display:flex;flex-direction:column;gap:8px;">'
     +'<button class="bpr" data-act="login">Anmelden oder registrieren</button>'
     +'<button class="bsc" data-act="offers">Zu den Angeboten</button>'
@@ -206,7 +206,7 @@ function tagGate(raw){
     const done=r=>{ov.remove();resolve(r);};
     const box=document.createElement('div');
     box.style.cssText='background:var(--card,#1b1f27);color:var(--text,#fff);border-radius:14px;padding:18px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.5);';
-    box.innerHTML='<div style="font-weight:700;margin-bottom:6px;">Gibt es schon in ähnlicher Form</div><div style="font-size:13px;opacity:.8;margin-bottom:12px;">Du möchtest „'+esc(v)+'“ anlegen. Meinst du eins davon?</div>';
+    box.innerHTML='<div style="font-weight:700;margin-bottom:6px;">Gibt es schon in ähnlicher Form</div><div style="font-size:calc(13px*var(--fs,1));opacity:.8;margin-bottom:12px;">Du möchtest „'+esc(v)+'“ anlegen. Meinst du eins davon?</div>';
     sim.forEach(s=>{const b=document.createElement('button');b.className='btn';b.style.cssText='display:block;width:100%;margin-bottom:8px;';b.textContent='Vorhandenen nehmen: '+s;b.onclick=()=>done(s);box.appendChild(b);});
     const nb=document.createElement('button');nb.className='btn';nb.style.cssText='display:block;width:100%;margin-bottom:8px;opacity:.75;';nb.textContent='Neu anlegen: '+v;nb.onclick=()=>done(v);box.appendChild(nb);
     const cb=document.createElement('button');cb.style.cssText='background:none;border:none;color:inherit;opacity:.6;width:100%;cursor:pointer;';cb.textContent='Abbrechen';cb.onclick=()=>done('');box.appendChild(cb);

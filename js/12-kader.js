@@ -56,9 +56,9 @@ function renderSquadDrop() {
   const list = document.getElementById('squadPlayerList');
   if (!list) return;
   list.innerHTML = squad.map(p => `
-    <label style="display:flex;align-items:center;gap:10px;padding:6px 14px;cursor:pointer;font-size:13px;" onclick="toggleSquadPlayer(event,'${escJs(p.id)}')">
+    <label style="display:flex;align-items:center;gap:10px;padding:6px 14px;cursor:pointer;font-size:calc(13px*var(--fs,1));" onclick="toggleSquadPlayer(event,'${escJs(p.id)}')">
       <input type="checkbox" data-pid="${esc(p.id)}" ${planSquadAbsent.has(p.id)?'':'checked'} style="accent-color:var(--accent);width:15px;height:15px;">
-      <span>${escH(p.name)}${p.ageGroup?` <span style="font-size:10px;color:var(--gd2);">${esc(p.ageGroup)}</span>`:''}</span>
+      <span>${escH(p.name)}${p.ageGroup?` <span style="font-size:calc(10px*var(--fs,1));color:var(--gd2);">${esc(p.ageGroup)}</span>`:''}</span>
     </label>
   `).join('');
   updateSquadLabel();
@@ -147,9 +147,9 @@ function toggleExcludeDrop(exId, si, btn) {
   drop.style.top = (rect.bottom + 6) + 'px';
   drop.style.left = Math.max(8, rect.left - 120) + 'px';
 
-  drop.innerHTML = `<div style="padding:5px 12px 4px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gd2);">Nicht dabei bei dieser Übung</div>` +
+  drop.innerHTML = `<div style="padding:5px 12px 4px;font-size:calc(9px*var(--fs,1));font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gd2);">Nicht dabei bei dieser Übung</div>` +
     present.map(p => `
-      <label style="display:flex;align-items:center;gap:9px;padding:6px 12px;cursor:pointer;font-size:12px;" onclick="event.stopPropagation()">
+      <label style="display:flex;align-items:center;gap:9px;padding:6px 12px;cursor:pointer;font-size:calc(12px*var(--fs,1));" onclick="event.stopPropagation()">
         <input type="checkbox" data-pid="${esc(p.id)}" ${excluded.has(p.id)?'checked':''} style="accent-color:#e53935;width:14px;height:14px;"
           onchange="setExclude('${escJs(exId)}',${Number(si)||0},'${escJs(p.id)}',this.checked)">
         ${escH(p.name)}
@@ -257,7 +257,7 @@ function renderKaderPage() {
   if (navBtn2) navBtn2.style.display = currentUser ? '' : 'none';
 
   if (!currentUser) {
-    list.innerHTML = '<div style="text-align:center;padding:48px 24px;color:var(--gd2);"><div style="font-size:13px;">Bitte melde dich an, um deinen Kader zu verwalten.</div></div>';
+    list.innerHTML = '<div style="text-align:center;padding:48px 24px;color:var(--gd2);"><div style="font-size:calc(13px*var(--fs,1));">Bitte melde dich an, um deinen Kader zu verwalten.</div></div>';
     if (empty) empty.style.display = 'none';
     return;
   }
@@ -461,7 +461,7 @@ function renderOtherSportsHint() {
   const ids = Object.keys(counts);
   if (!ids.length || !currentUser) { box.style.display = 'none'; box.innerHTML = ''; return; }
   box.style.display = '';
-  box.innerHTML = '<div style="font-size:12px;color:var(--text-2);margin-bottom:8px;">Weitere Spieler:innen gehören zu anderen Sportarten:</div><div style="display:flex;flex-wrap:wrap;gap:8px;">'
+  box.innerHTML = '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-2);margin-bottom:8px;">Weitere Spieler:innen gehören zu anderen Sportarten:</div><div style="display:flex;flex-wrap:wrap;gap:8px;">'
     + ids.map(id => `<button type="button" class="bsc" onclick="kcSwitchSport('${escJs(id)}')" style="padding:7px 14px;">${esc(kcSportLabel(id))} <span style="opacity:.7;">${counts[id]}</span></button>`).join('') + '</div>';
 }
 function kcSwitchSport(id) {
@@ -474,15 +474,15 @@ function kcSwitchSport(id) {
 
 function renderCoachList() {
   const el = document.getElementById('coachList'); if (!el) return;
-  if (!coaches.length) { el.innerHTML = '<div style="font-size:13px;color:var(--gd2);padding:6px 0;">Noch keine Trainer:innen angelegt.</div>'; return; }
+  if (!coaches.length) { el.innerHTML = '<div style="font-size:calc(13px*var(--fs,1));color:var(--gd2);padding:6px 0;">Noch keine Trainer:innen angelegt.</div>'; return; }
   el.innerHTML = coaches.map(c => `
     <div style="background:var(--surface);border-radius:10px;padding:12px 16px;box-shadow:var(--sh);display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="openCoachModal('${escJs(c.id)}')">
-      <div style="width:36px;height:36px;border-radius:50%;background:#e8f0fe;color:#1a56c4;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🧑‍🏫</div>
+      <div style="width:36px;height:36px;border-radius:50%;background:#e8f0fe;color:#1a56c4;display:flex;align-items:center;justify-content:center;font-size:calc(16px*var(--fs,1));flex-shrink:0;">🧑‍🏫</div>
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</div>
-        ${c.role ? `<div style="font-size:11px;color:var(--gd2);">${esc(c.role)}</div>` : ''}
+        <div style="font-weight:700;font-size:calc(14px*var(--fs,1));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</div>
+        ${c.role ? `<div style="font-size:calc(11px*var(--fs,1));color:var(--gd2);">${esc(c.role)}</div>` : ''}
       </div>
-      <div style="font-size:11px;color:var(--gd2);flex-shrink:0;">&#9998;</div>
+      <div style="font-size:calc(11px*var(--fs,1));color:var(--gd2);flex-shrink:0;">&#9998;</div>
     </div>`).join('');
 }
 
@@ -564,12 +564,12 @@ function toggleCoachDrop(exId, si, btn) {
   const rect = btn.getBoundingClientRect();
   drop.style.top = (rect.bottom + 6) + 'px';
   drop.style.left = Math.max(8, Math.min(rect.left - 120, window.innerWidth - 226)) + 'px';
-  drop.innerHTML = '<div style="padding:5px 12px 4px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gd2);">Trainer:in bei dieser Übung</div>'
+  drop.innerHTML = '<div style="padding:5px 12px 4px;font-size:calc(9px*var(--fs,1));font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gd2);">Trainer:in bei dieser Übung</div>'
     + coaches.map(c => `
-      <label style="display:flex;align-items:center;gap:9px;padding:6px 12px;cursor:pointer;font-size:12px;" onclick="event.stopPropagation()">
+      <label style="display:flex;align-items:center;gap:9px;padding:6px 12px;cursor:pointer;font-size:calc(12px*var(--fs,1));" onclick="event.stopPropagation()">
         <input type="checkbox" ${chosen.has(c.id) ? 'checked' : ''} style="accent-color:#1a56c4;width:14px;height:14px;"
           onchange="setLaneCoach('${escJs(exId)}',${Number(si) || 0},'${escJs(c.id)}',this.checked)">
-        ${esc(c.name)}${c.role ? ` <span style="font-size:10px;color:var(--gd2);">${esc(c.role)}</span>` : ''}
+        ${esc(c.name)}${c.role ? ` <span style="font-size:calc(10px*var(--fs,1));color:var(--gd2);">${esc(c.role)}</span>` : ''}
       </label>`).join('');
   document.body.appendChild(drop);
 }
@@ -685,13 +685,13 @@ async function loadPlayerNotes(playerId) {
   wrap.style.display = '';
   document.getElementById('pnDate').value = _todayISO();
   document.getElementById('pnText').value = '';
-  document.getElementById('playerNotesList').innerHTML = '<div style="font-size:12px;color:var(--text-3);">Lädt …</div>';
+  document.getElementById('playerNotesList').innerHTML = '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);">Lädt …</div>';
   const { data, error } = await _supabase.from('player_notes').select('id,note_date,text,created_at')
     .eq('player_id', playerId).eq('owner_id', currentUser.id)
     .order('note_date', { ascending: false }).order('created_at', { ascending: false });
   if (editPlayerId !== playerId) return; // Fenster wurde inzwischen gewechselt/geschlossen
   if (error) {
-    document.getElementById('playerNotesList').innerHTML = '<div style="font-size:12px;color:var(--text-3);">Notizen sind noch nicht verfügbar.</div>';
+    document.getElementById('playerNotesList').innerHTML = '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);">Notizen sind noch nicht verfügbar.</div>';
     console.warn('Notizen laden fehlgeschlagen', error);
     return;
   }
@@ -701,16 +701,16 @@ async function loadPlayerNotes(playerId) {
 
 function renderPlayerNotes() {
   const el = document.getElementById('playerNotesList'); if (!el) return;
-  if (!playerNotes.length) { el.innerHTML = '<div style="font-size:12px;color:var(--text-3);">Noch keine Notizen.</div>'; return; }
+  if (!playerNotes.length) { el.innerHTML = '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);">Noch keine Notizen.</div>'; return; }
   el.innerHTML = playerNotes.map(n => {
     const open = _openNoteIds.has(n.id);
     return `<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
       <div style="display:flex;align-items:center;gap:8px;">
         <div style="flex:1;min-width:0;cursor:pointer;" onclick="togglePlayerNote('${escJs(n.id)}')">
-          <div style="font-size:11px;font-weight:800;color:var(--accent);">${esc(_noteDateLabel(n.note_date))}</div>
-          <div style="font-size:13px;color:var(--text-1);line-height:1.5;white-space:pre-wrap;word-break:break-word;${open ? '' : 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;'}">${esc(n.text)}</div>
+          <div style="font-size:calc(11px*var(--fs,1));font-weight:800;color:var(--accent);">${esc(_noteDateLabel(n.note_date))}</div>
+          <div style="font-size:calc(13px*var(--fs,1));color:var(--text-1);line-height:1.5;white-space:pre-wrap;word-break:break-word;${open ? '' : 'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;'}">${esc(n.text)}</div>
         </div>
-        <button type="button" onclick="deletePlayerNote('${escJs(n.id)}')" title="Notiz löschen" aria-label="Notiz löschen" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:15px;padding:4px 6px;flex-shrink:0;">🗑</button>
+        <button type="button" onclick="deletePlayerNote('${escJs(n.id)}')" title="Notiz löschen" aria-label="Notiz löschen" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:calc(15px*var(--fs,1));padding:4px 6px;flex-shrink:0;">🗑</button>
       </div>
     </div>`;
   }).join('');

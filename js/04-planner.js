@@ -85,12 +85,12 @@ function piHTML(item,ex,si,col){
     </div>
     <button class="pi-rm" onclick="removePlanLane('${escJs(ex.id)}',${si})">✕</button>
     ${(typeof coaches!=='undefined'&&coaches.length>0)?`<div class="pi-squad-wrap" style="position:relative;">
-      <button class="pi-coach-btn" onclick="toggleCoachDrop('${escJs(ex.id)}',${si},this);event.stopPropagation()" title="Trainer:in einplanen" style="background:none;border:none;cursor:pointer;padding:2px 5px;color:${(item.coachIds||[]).length>0?'#1a56c4':'var(--gd2)'};font-size:11px;font-weight:700;">
+      <button class="pi-coach-btn" onclick="toggleCoachDrop('${escJs(ex.id)}',${si},this);event.stopPropagation()" title="Trainer:in einplanen" style="background:none;border:none;cursor:pointer;padding:2px 5px;color:${(item.coachIds||[]).length>0?'#1a56c4':'var(--gd2)'};font-size:calc(11px*var(--fs,1));font-weight:700;">
         🧑‍🏫${(item.coachIds||[]).length>0?` ${coachNames(item.coachIds).map(n=>esc(n)).join(', ')}`:''}
       </button>
     </div>`:''}
     ${squadForPlan().length>0?`<div class="pi-squad-wrap" style="position:relative;">
-      <button class="pi-squad-btn" onclick="toggleExcludeDrop('${escJs(ex.id)}',${si},this);event.stopPropagation()" title="Spieler:in ausschließen" style="background:none;border:none;cursor:pointer;padding:2px 5px;color:${(item.excludedIds||[]).length>0?'#e53935':'var(--gd2)'};font-size:11px;font-weight:700;border-radius:5px;" onmouseenter="this.style.background='var(--off)'" onmouseleave="this.style.background='none'">
+      <button class="pi-squad-btn" onclick="toggleExcludeDrop('${escJs(ex.id)}',${si},this);event.stopPropagation()" title="Spieler:in ausschließen" style="background:none;border:none;cursor:pointer;padding:2px 5px;color:${(item.excludedIds||[]).length>0?'#e53935':'var(--gd2)'};font-size:calc(11px*var(--fs,1));font-weight:700;border-radius:5px;" onmouseenter="this.style.background='var(--off)'" onmouseleave="this.style.background='none'">
         👥${(item.excludedIds||[]).length>0?` −${item.excludedIds.length}`:''}
       </button>
     </div>`:''}
@@ -154,12 +154,12 @@ function openPlanPlayers(id,si){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=e=>{if(e.target===m)m.remove();};
   m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:'+(ex.image?'860':'460')+'px;width:100%;max-height:calc(88*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900;margin-bottom:2px;">👤 Spieler:in benennen</div>'
-    +'<div id="ppSub" style="font-size:12px;color:var(--text-3);margin-bottom:12px;"></div>'
+    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(20px*var(--fs,1));font-weight:900;margin-bottom:2px;">👤 Spieler:in benennen</div>'
+    +'<div id="ppSub" style="font-size:calc(12px*var(--fs,1));color:var(--text-3);margin-bottom:12px;"></div>'
     +'<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;">'
-    +'<div id="ppImgBox" style="flex:1 1 320px;min-width:0;display:none;"><div id="ppImgWrap" style="position:relative;line-height:0;"><img id="ppImg" alt="Felddiagramm der Übung" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#2d7a3a;display:block;"></div><div style="font-size:11px;color:var(--text-3);margin-top:6px;">Der:die gerade ausgewählte Spieler:in ist im Bild farbig hervorgehoben. Du kannst auch einen Punkt im Bild anklicken.</div></div>'
+    +'<div id="ppImgBox" style="flex:1 1 320px;min-width:0;display:none;"><div id="ppImgWrap" style="position:relative;line-height:0;"><img id="ppImg" alt="Felddiagramm der Übung" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#2d7a3a;display:block;"></div><div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:6px;">Der:die gerade ausgewählte Spieler:in ist im Bild farbig hervorgehoben. Du kannst auch einen Punkt im Bild anklicken.</div></div>'
     +'<div style="flex:1 1 280px;min-width:0;"><div id="ppRows" style="display:grid;gap:8px;"></div></div></div>'
-    +'<div style="font-size:11px;color:var(--text-3);margin:10px 0 14px;">Die Namen gelten nur für diese eine Einheit: Sie werden nicht gespeichert und stehen nur im Ausdruck. Nach dem Schließen der App oder dem Laden eines anderen Plans sind sie weg.</div>'
+    +'<div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin:10px 0 14px;">Die Namen gelten nur für diese eine Einheit: Sie werden nicht gespeichert und stehen nur im Ausdruck. Nach dem Schließen der App oder dem Laden eines anderen Plans sind sie weg.</div>'
     +'<div style="display:flex;gap:8px;"><button class="bsc" data-act="cancel" style="flex:1;">Abbrechen</button><button class="bpr" data-act="save" style="flex:2;">Speichern</button></div>'
     +'<button data-act="clear" style="width:100%;margin-top:10px;padding:8px;background:none;border:1.5px solid #e53935;color:#e53935;border-radius:8px;cursor:pointer;font-weight:700;">Alle Namen löschen</button></div>';
   document.body.appendChild(m);
@@ -196,7 +196,7 @@ function openPlanPlayers(id,si){
   const rows=m.querySelector('#ppRows');
   players.forEach(p=>{
     const row=document.createElement('div'); row.style.cssText='display:flex;align-items:center;gap:8px;padding:3px 4px;border-radius:8px;';
-    const dot=document.createElement('div'); dot.style.cssText='width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;border:2px solid rgba(0,0,0,.25);background:'+p.color+';color:'+(['#ffffff','#f9a825'].includes(p.color)?'#222':'#fff')+';';
+    const dot=document.createElement('div'); dot.style.cssText='width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:calc(12px*var(--fs,1));font-weight:800;border:2px solid rgba(0,0,0,.25);background:'+p.color+';color:'+(['#ffffff','#f9a825'].includes(p.color)?'#222':'#fff')+';';
     dot.textContent=p.label||'•'; row.appendChild(dot);
     const inp=document.createElement('input'); inp.type='text'; inp.maxLength=20; inp.className='fc'; inp.placeholder='Name'; inp.dataset.key=p.key; inp.value=names[p.key]||''; inp.style.cssText='flex:1;min-width:0;'; inp.onfocus=()=>setActive(p.key);
     row.appendChild(inp);
@@ -235,10 +235,10 @@ function openPlanNote(id,si){
   m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick=e=>{if(e.target===m)m.remove();};
   m.innerHTML='<div style="background:var(--surface);border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900;margin-bottom:2px;">📝 Notiz</div>'
-    +'<div id="planNoteSub" style="font-size:12px;color:var(--text-3);margin-bottom:12px;"></div>'
-    +'<textarea id="planNoteText" maxlength="2000" rows="6" placeholder="z. B. Hinweise für diese Einheit, Variationen, Coaching-Punkte …" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-1);font-family:inherit;font-size:16px;line-height:1.5;resize:vertical;"></textarea>'
-    +'<div style="font-size:11px;color:var(--text-3);margin:6px 0 14px;">Die Notiz steht im Ausdruck/PDF unter der Übung. Beim Veröffentlichen eines Plans wird sie nicht mit veröffentlicht.</div>'
+    +'<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(20px*var(--fs,1));font-weight:900;margin-bottom:2px;">📝 Notiz</div>'
+    +'<div id="planNoteSub" style="font-size:calc(12px*var(--fs,1));color:var(--text-3);margin-bottom:12px;"></div>'
+    +'<textarea id="planNoteText" maxlength="2000" rows="6" placeholder="z. B. Hinweise für diese Einheit, Variationen, Coaching-Punkte …" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text-1);font-family:inherit;font-size:calc(16px*var(--fs,1));line-height:1.5;resize:vertical;"></textarea>'
+    +'<div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin:6px 0 14px;">Die Notiz steht im Ausdruck/PDF unter der Übung. Beim Veröffentlichen eines Plans wird sie nicht mit veröffentlicht.</div>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'
     +'<button class="bsc" data-act="cancel" style="flex:1;">Abbrechen</button>'
     +'<button class="bpr" data-act="save" style="flex:2;">Speichern</button>'
@@ -337,7 +337,7 @@ function renderLanePickerList(q){
   const secEx=sportExercises().filter(e=>e.section===si);
   const filtered=q?secEx.filter(e=>e.name.toLowerCase().includes(q.toLowerCase())||
     (e.tags||[]).some(t=>t.toLowerCase().includes(q.toLowerCase()))):secEx;
-  if(!filtered.length){el.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-3);font-size:13px;">Keine Übungen gefunden</div>';return;}
+  if(!filtered.length){el.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-3);font-size:calc(13px*var(--fs,1));">Keine Übungen gefunden</div>';return;}
   el.innerHTML=filtered.map(e=>{
     const inPlan=(currentPlan.lanes[si]||[]).some(raw=>_laneItem(raw).id===e.id);
     return`<div class="lp-item ${inPlan?'lp-inplan':''}">
@@ -349,10 +349,10 @@ function renderLanePickerList(q){
           ${e.difficulty?`<span class="mbadge">${esc(e.difficulty)}</span>`:''}
           ${e.duration?`<span class="mbadge">⏱ ${esc(e.duration)} min</span>`:''}
         </div>
-        ${(e.tags||[]).slice(0,3).map(t=>`<span class="ctag" style="${tagStyle(t)};font-size:9px;">${esc(t)}</span>`).join('')}
+        ${(e.tags||[]).slice(0,3).map(t=>`<span class="ctag" style="${tagStyle(t)};font-size:calc(9px*var(--fs,1));">${esc(t)}</span>`).join('')}
       </div>
       <button onclick="${inPlan?`removePlanLane('${escJs(e.id)}',${si})`:`addToPlan('${escJs(e.id)}',${si})`};renderLanePickerList(document.getElementById('lanePickerSearch').value)"
-        style="flex-shrink:0;padding:7px 14px;border:none;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer;
+        style="flex-shrink:0;padding:7px 14px;border:none;border-radius:8px;font-weight:800;font-size:calc(11px*var(--fs,1));cursor:pointer;
         background:${inPlan?'#fce4ec':'var(--accent)'};color:${inPlan?'#880e4f':'#fff'};">
         ${inPlan?'✕ Entfernen':'+ Plan'}
       </button>
