@@ -1,32 +1,36 @@
 /* Bücherregal: Regal.render(el, bücher, optionen)
    bücher: [{id, title, meta, text, rows:[[label,wert]], kind}] – optionen: {kind:'Plan'|'Block', empty:{art,title,text}, actions:[{label,cls,fn(buch)}]} */
 (function () {
-  var COL = ['#2fd08f', '#4f8bff', '#a874ff', '#ff6a9a', '#e9a23b', '#27b5c9'];
+  var COL = ['#3d8f75', '#566f9e', '#7b66a3', '#a35d78', '#a8844a', '#3f8794'];
   function h(s) { var n = 0; s = String(s); for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function dims(b) { var n = Math.imul(h(b.id || b.title) ^ 0x9e3779b9, 2654435761) >>> 0; return { w: 34 + n % 20, h: 128 + (n >>> 4) % 62, c: COL[(n >>> 9) % COL.length] }; }
-  function layout(el, books, o, rowH) {
-    var inner = el.clientWidth - 48, perRow = 0, w = 0, rows = [[]];
+  function dims(b) { var n = Math.imul(h(b.id || b.title) ^ 0x9e3779b9, 2654435761) >>> 0; return { w: 34 + n % 20, h: 118 + (n >>> 4) % 34, c: COL[(n >>> 9) % COL.length] }; }
+  function shelves(books, o, inner) {
+    var rows = [[]], w = 0;
     books.forEach(function (b) {
-      var d = dims(b), need = d.w + 5;
+      var need = (b.__new ? 40 : dims(b).w) + 5;
       if (w + need > inner && rows[rows.length - 1].length) { rows.push([]); w = 0; }
       rows[rows.length - 1].push(b); w += need;
     });
-    var n = Math.max(3, rows.length + (books.length ? 1 : 0));
-    var html = '';
-    for (var r = 0; r < n; r++) {
-      html += '<div class="rg-shelf">';
-      (rows[r] || []).forEach(function (b) {
+    return rows.map(function (r) {
+      return '<div class="rg-shelf">' + r.map(function (b) {
+        if (b.__new) return '<button type="button" class="rg-book rg-new" data-new="' + esc(b.sec) + '" aria-label="Neuen ' + esc(o.kind) + ' im Fach ' + esc(b.sec) + ' erstellen" title="Neu erstellen"><span class="p">+</span></button>';
         var d = dims(b);
-        html += '<button type="button" class="rg-book" data-id="' + esc(b.id) + '" style="--w:' + d.w + 'px;--h:' + d.h + 'px;--c:' + d.c + '" title="' + esc(b.title) + '" aria-label="' + esc(o.kind + ': ' + b.title) + '"><span class="t">' + esc(b.title) + '</span></button>';
-      });
-      html += '</div>';
-    }
-    if (!books.length && o.empty) html += '<div class="rg-empty">' + (window.emptyArt ? window.emptyArt(o.empty.art, o.empty.variant) : '') + '<h3>' + esc(o.empty.title) + '</h3><p>' + esc(o.empty.text) + '</p></div>';
+        return '<button type="button" class="rg-book" data-id="' + esc(b.id) + '" style="--w:' + d.w + 'px;--h:' + d.h + 'px;--c:' + d.c + '" title="' + esc(b.title) + '" aria-label="' + esc(o.kind + ': ' + b.title) + '"><span class="t">' + esc(b.title) + '</span></button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function layout(el, secs, o) {
+    var inner = el.clientWidth - 48, html = '';
+    secs.forEach(function (s) {
+      var list = s.books.concat([{ __new: 1, sec: s.name }]);
+      html += '<section class="rg-sec"><h4 class="rg-lab">' + esc(s.name) + '<small>' + s.books.length + '</small></h4>' + shelves(list, o, inner) + '</section>';
+    });
     el.innerHTML = html;
   }
   function open(el, books, o, btn) {
     var b = books.filter(function (x) { return String(x.id) === btn.dataset.id; })[0]; if (!b) return;
+    btn.blur();
     var d = dims(b);
     btn.classList.add('out');
     var ov = document.createElement('div'); ov.className = 'rg-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', b.title);
@@ -45,12 +49,13 @@
     ov.querySelector('.rg-act button, .rg-x').focus();
   }
   window.Regal = {
-    render: function (el, books, o) {
+    render: function (el, secs, o) {
+      var books = []; secs.forEach(function (s) { books = books.concat(s.books); });
       o = o || {}; el.classList.add('rg');
       var ro = el._rgRO; if (ro) ro.disconnect();
-      function go() { layout(el, books, o); }
+      function go() { layout(el, secs, o); }
       go();
-      el.onclick = function (e) { var b = e.target.closest('.rg-book'); if (b) open(el, books, o, b); };
+      el.onclick = function (e) { var n = e.target.closest('.rg-new'); if (n) return o.onNew && o.onNew(n.dataset.new); var b = e.target.closest('.rg-book'); if (b) open(el, books, o, b); };
       if (window.ResizeObserver) { var last = el.clientWidth; el._rgRO = new ResizeObserver(function () { if (Math.abs(el.clientWidth - last) > 8) { last = el.clientWidth; go(); } }); el._rgRO.observe(el); }
     }
   };

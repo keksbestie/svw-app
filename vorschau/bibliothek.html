@@ -38,29 +38,32 @@ h1{font-size:26px;font-weight:600;margin:0 0 6px}.sub{color:var(--text-2);font-s
 <script src="../js/leerzustand.js"></script>
 <script src="../js/regal.js"></script>
 <script>
-var PLAN = ['Passspiel in Überzahl', 'Torschuss Grundlagen', 'Pressing und Gegenpressing im Mittelfeld', 'Aufwärmen Kinder U9', 'Spielform 4 gegen 4', 'Athletik Winterpause', 'Standardsituationen Ecken', 'Dribbling 1 gegen 1', 'Konditionstest', 'Abschlussspiel Variation', 'Technik Parcours', 'Torhüter Basis'];
-var BLOCK = ['Vorbereitung Sommer', 'Saisonstart', 'Winterpause intensiv', 'Turnierwoche', 'Technik-Block', 'Regeneration', 'Taktik Grundlagen', 'Spielnahe Phase', 'Kraft und Schnelligkeit', 'Rückrunde Aufbau'];
+var FP = { 'Vorbereitung': ['Saisonstart Aufwärmen', 'Vorbereitung Woche 1', 'Aufwärmen Kinder U9', 'Lauf-ABC'], 'Schnelligkeit': ['Antritt und Sprint', 'Schnelligkeit Spielform', 'Reaktion Parcours'], 'Kraft und Athletik': ['Athletik Winterpause', 'Rumpfkraft Basis', 'Sprungkraft', 'Kraft Zirkel', 'Ausdauer Intervalle'], 'Technik': ['Passspiel in Überzahl', 'Torschuss Grundlagen', 'Dribbling 1 gegen 1', 'Technik Parcours', 'Ballkontrolle', 'Torhüter Basis'], 'Taktik': ['Pressing und Gegenpressing im Mittelfeld', 'Spielform 4 gegen 4', 'Standardsituationen Ecken', 'Spielaufbau 3er-Kette'], 'Reha und Regeneration': ['Reha Leichtes Lauftraining', 'Regeneration nach Spiel', 'Mobilisation'] };
+var FB = { 'Vorbereitung': ['Vorbereitung Sommer', 'Saisonstart'], 'Schnelligkeit': ['Schnelligkeit 4 Wochen'], 'Kraft und Athletik': ['Kraft und Schnelligkeit', 'Winterpause intensiv'], 'Technik': ['Technik-Block', 'Spielnahe Phase'], 'Taktik': ['Taktik Grundlagen', 'Rückrunde Aufbau'], 'Reha und Regeneration': [] };
 var S = { tab: 'plan', n: 40 };
 function make(kind, n) {
-  var src = kind === 'plan' ? PLAN : BLOCK, out = [];
-  for (var i = 0; i < n; i++) {
-    var t = src[i % src.length] + (i >= src.length ? ' ' + (Math.floor(i / src.length) + 1) : '');
-    out.push({ id: kind + i, title: t, meta: kind === 'plan' ? '5 Übungen · 75 Min · gespeichert 12.12.2026' : (4 + i % 4) + ' Wochen · gespeichert 03.12.2026',
-      text: kind === 'plan' ? 'Aufwärmen, Hinführung, Hauptteil und Abschlussspiel zum Thema.' : 'Mehrwöchiger Block mit Schwerpunkten und Wochenplänen.',
-      rows: kind === 'plan' ? [['Warm Up', '2 Übungen'], ['Hauptteil', '2 Übungen'], ['Abschlussspiel', '1 Übung']] : [['Woche 1', 'Grundlagen'], ['Woche 2', 'Aufbau'], ['Woche 3', 'Intensiv']] });
-  }
+  var F = kind === 'plan' ? FP : FB, out = [], c = 0;
+  Object.keys(F).forEach(function (name) {
+    var books = [];
+    F[name].forEach(function (t, i) {
+      if (n === 0) return; if (n === 6 && c >= 6) return; c++;
+      books.push({ id: kind + name + i, title: t, meta: kind === 'plan' ? '5 Übungen · 75 Min · gespeichert 12.12.2026' : (4 + i % 4) + ' Wochen · gespeichert 03.12.2026',
+        text: kind === 'plan' ? 'Aufwärmen, Hinführung, Hauptteil und Abschlussspiel zum Thema.' : 'Mehrwöchiger Block mit Schwerpunkten und Wochenplänen.',
+        rows: kind === 'plan' ? [['Warm Up', '2 Übungen'], ['Hauptteil', '2 Übungen'], ['Abschlussspiel', '1 Übung']] : [['Woche 1', 'Grundlagen'], ['Woche 2', 'Aufbau'], ['Woche 3', 'Intensiv']] });
+    });
+    out.push({ name: name, books: books });
+  });
   return out;
 }
-function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.style.opacity = 1; setTimeout(function () { t.style.opacity = 0; }, 1600); }
+function toast(m) { var t = document.getElementById('toast'); t.textContent = m; t.style.opacity = 1; setTimeout(function () { t.style.opacity = 0; }, 1800); }
 function draw() {
   var k = S.tab, el = document.getElementById('shelf'), word = k === 'plan' ? 'Plan' : 'Block';
   var act = [{ label: 'Laden', cls: 'pri', fn: function () { toast('Vorschau: ' + word + ' würde geladen') } },
     { label: 'Bearbeiten', fn: function () { toast('Vorschau: bearbeiten') } },
     { label: 'Teilen', fn: function () { toast('Vorschau: teilen') } },
+    { label: 'Fach wechseln', fn: function () { toast('Vorschau: in anderes Fach verschieben') } },
     { label: 'Löschen', cls: 'del', fn: function () { toast('Vorschau: löschen (nachgefragt)') } }];
-  Regal.render(el, make(k, S.n), { kind: word, actions: act,
-    empty: k === 'plan' ? { art: 'block', variant: 2, title: 'Noch keine Pläne', text: 'Speichere einen Trainingsplan, dann steht er hier als Buch im Regal.' }
-                        : { art: 'kal', variant: 1, title: 'Noch keine Blöcke', text: 'Speichere einen Block mit „Bibliothek“, dann steht er hier im Regal.' } });
+  Regal.render(el, make(k, S.n), { kind: word, actions: act, onNew: function (sec) { toast('Vorschau: neuer ' + word + ' im Fach „' + sec + '“ wird erstellt') } });
 }
 var R = document.documentElement;
 document.getElementById('bar').onclick = function (e) {

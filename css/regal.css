@@ -1,15 +1,22 @@
 /* Bücherregal für Bibliotheken (Vorschau): Bücher mit Titel auf dem Rücken, Klick zieht das Buch heraus */
-.rg{--rg-h:176px;position:relative;padding:18px 14px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0) 40%),color-mix(in srgb,var(--bg,#05090d) 70%,var(--surface,#0e161c));border:1px solid var(--border,rgba(255,255,255,.14));box-shadow:inset 0 10px 30px -14px rgba(0,0,0,.6)}
-.rg-shelf{position:relative;height:calc(var(--rg-h) + 22px);display:flex;align-items:flex-end;gap:5px;padding:0 10px;margin-bottom:6px}
+.rg{--rg-h:152px;position:relative;padding:18px 14px 8px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0) 40%),color-mix(in srgb,var(--bg,#05090d) 70%,var(--surface,#0e161c));border:1px solid var(--border,rgba(255,255,255,.14));box-shadow:inset 0 10px 30px -14px rgba(0,0,0,.6)}
+.rg-shelf{position:relative;height:calc(var(--rg-h) + 16px);display:flex;align-items:flex-end;gap:5px;padding:0 10px;margin-bottom:6px}
 .rg-shelf::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-10px;height:14px;border-radius:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--text-1,#fff) 20%,var(--surface,#0e161c)),color-mix(in srgb,var(--surface,#0e161c) 85%,#000));box-shadow:0 12px 18px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18)}
-.rg-book{--c:#2fd08f;position:relative;flex:none;align-self:flex-end;width:var(--w,44px);height:var(--h,170px);padding:0;border:0;border-radius:3px 3px 1px 1px;cursor:pointer;color:#fff;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000) 0,var(--c) 20%,color-mix(in srgb,var(--c) 80%,#fff) 46%,var(--c) 72%,color-mix(in srgb,var(--c) 50%,#000) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 10px -6px rgba(0,0,0,.7);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;transform-origin:50% 100%}
-.rg-book::before,.rg-book::after{content:"";position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.35)}
-.rg-book::before{top:12px}.rg-book::after{bottom:12px}
-.rg-book .t{position:absolute;left:50%;top:22px;bottom:22px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;font:600 13px/1.1 'Bricolage Grotesque','Barlow',sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.55);max-height:calc(100% - 44px)}
+.rg-book{--c:#2fd08f;position:relative;flex:none;align-self:flex-end;width:var(--w,44px);height:var(--h,170px);padding:0;border:0;border-radius:3px 3px 1px 1px;cursor:pointer;color:#fff;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000) 0,var(--c) 20%,color-mix(in srgb,var(--c) 88%,#fff) 46%,var(--c) 72%,color-mix(in srgb,var(--c) 50%,#000) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 10px -6px rgba(0,0,0,.7);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s;transform-origin:50% 100%}
+.rg-book::before,.rg-book::after{content:"";position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.22)}
+.rg-book::before{top:9px}.rg-book::after{bottom:9px}
+.rg-book .t{position:absolute;left:50%;top:18px;bottom:18px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;font:600 12px/1.1 'Bricolage Grotesque','Barlow',sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.55);max-height:calc(100% - 36px)}
 .rg-book:hover{transform:translateY(-6px)}
 .rg-book:focus-visible{outline:2px solid var(--accent,#2fd08f);outline-offset:2px}
 .rg-book.out{transform:translateY(-22px) scale(1.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 26px 22px -14px rgba(0,0,0,.8)}
 .rg-book.gap{visibility:hidden}
+.rg-sec{margin-bottom:22px}.rg-sec:last-child{margin-bottom:0}
+.rg-lab{display:flex;align-items:baseline;gap:8px;margin:0 0 2px 10px;font:600 11px 'Barlow',sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--text-2)}
+.rg-lab small{font-size:10px;letter-spacing:.1em;color:var(--text-3)}
+.rg-new{--w:40px;--h:96px;width:40px;height:96px;background:transparent;border:1.5px dashed var(--border-s,rgba(255,255,255,.3));box-shadow:none;color:var(--text-3);display:flex;align-items:center;justify-content:center}
+.rg-new::before,.rg-new::after{display:none}
+.rg-new .p{font-size:24px;font-weight:300;line-height:1}
+.rg-new:hover{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .rg-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:2;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg,#05090d) 78%,transparent),transparent)}
 .rg-empty h3{margin:0 0 4px;font-size:18px;font-weight:600;color:var(--text-1)}
 .rg-empty p{margin:0;font-size:13px;color:var(--text-3);max-width:34ch}
