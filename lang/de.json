@@ -2678,5 +2678,7 @@
  "regal.einreichen_text": "In welches Fach soll der Plan?",
  "regal.einreichen_btn": "Einreichen",
  "regal.wochen": "Wochen",
- "regal.gespeichert": "Gespeichert"
+ "regal.gespeichert": "Gespeichert",
+ "regal.hint_plan_ohne": "Plan zusammenstellen, speichern und einreichen.",
+ "regal.hint_block_ohne": "Block anlegen und mit „Bibliothek“ speichern."
 }

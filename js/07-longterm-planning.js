@@ -902,6 +902,7 @@ function openSaveBlockLib(blockId){
   document.getElementById('sbl-desc').value=blk.notes||'';
   const _fs=document.getElementById('sbl-fach');
   if(_fs&&typeof fachOptionsHtml==='function'){_fs.innerHTML=fachOptionsHtml(_blockSport(blk),window._newBlockFach||blk.fach||'');}
+  if(_fs&&_fs.closest('.fg')) _fs.closest('.fg').style.display=(typeof fachAktiv==='function'&&fachAktiv('block'))?'':'none';
   openMod('saveBlockLibMod');
 }
 
@@ -915,7 +916,7 @@ function commitSaveBlockLib(){
   delete libEntry._dbId; // nie die Datenbank-Kennung eines anderen Eintrags mitnehmen
   libEntry.name=name;
   libEntry.notes=document.getElementById('sbl-desc').value||'';
-  const _fs2=document.getElementById('sbl-fach'); if(_fs2&&_fs2.value) libEntry.fach=_fs2.value;
+  const _fs2=document.getElementById('sbl-fach'); if(_fs2&&_fs2.value) libEntry.fach=_fs2.value==='sonstiges'?'':_fs2.value;
   window._newBlockFach=null;
   libEntry.savedAt=new Date().toLocaleDateString('de-DE');
   if(!blockLibrary) blockLibrary=[];

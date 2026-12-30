@@ -2678,5 +2678,7 @@
  "regal.einreichen_text": "Plan hangi rafa konsun?",
  "regal.einreichen_btn": "Gönder",
  "regal.wochen": "hafta",
- "regal.gespeichert": "Kaydedildi"
+ "regal.gespeichert": "Kaydedildi",
+ "regal.hint_plan_ohne": "Bir plan oluştur, kaydet ve gönder.",
+ "regal.hint_block_ohne": "Bir blok oluştur ve “Kütüphane” ile kaydet."
 }
