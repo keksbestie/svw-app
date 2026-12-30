@@ -21,6 +21,8 @@
 <link rel="stylesheet" href="css/schrift.css?v=20261129">
 <link rel="stylesheet" href="css/angebote-vorschau.css">
 <link rel="stylesheet" href="css/roadmap.css">
+<link rel="stylesheet" href="css/leerzustand.css">
+<link rel="stylesheet" href="css/regal.css">
 <link rel="stylesheet" href="css/spielerkarten.css">
 <!-- Vercel Web Analytics und Speed Insights: ohne Cookies, keine IP-Speicherung (siehe Datenschutzerklaerung, Weitere Dienste) -->
 <script>/* echte sichtbare Höhe (Adressleiste, Drehen von Handy/Tablet): --vh = 1 % der aktuellen Fensterhöhe, wird bei jeder Größenänderung neu gesetzt */
@@ -2776,6 +2778,7 @@ s();function a(){s();clearTimeout(tm);tm=setTimeout(s,250);}window.addEventListe
     <div class="mbody">
       <div class="fg"><label data-i18n="helpOverlay.name_2">Name</label><input class="fc" id="sbl-name" type="text" placeholder="Blockname…" data-i18n-placeholder="helpOverlay.blockname"></div>
       <div class="fg"><label data-i18n="helpOverlay.beschreibung">Beschreibung</label><input class="fc" id="sbl-desc" type="text" placeholder="Kurzbeschreibung…" data-i18n-placeholder="helpOverlay.kurzbeschreibung"></div>
+      <div class="fg"><label data-i18n="regal.fach">Fach</label><select class="fc" id="sbl-fach"></select></div>
       <div class="macts">
         <button class="bpr" onclick="commitSaveBlockLib()" data-i18n="planner.speichern">Speichern</button>
         <button class="bsc" onclick="closeMod('saveBlockLibMod')" data-i18n="helpOverlay.abbrechen">Abbrechen</button>
@@ -3343,5 +3346,8 @@ if('serviceWorker' in navigator){
 <script src="js/angebote-vorschau.js"></script>
 <script src="js/preise.js"></script>
 <script src="js/roadmap.js"></script>
+<script src="js/leerzustand.js"></script>
+<script src="js/regal.js"></script>
+<script src="js/regal-bibliotheken.js"></script>
 <script src="js/tag-cats.js?v=20261211"></script>
 </html>
