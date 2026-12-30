@@ -26,6 +26,11 @@ h1{font-size:26px;font-weight:600;margin:0 0 6px}.sub{color:var(--text-2);font-s
 <div class="bar" id="bar">
   <button data-g="tab" data-v="plan" aria-pressed="true">Trainingsplan-Bibliothek</button>
   <button data-g="tab" data-v="block" aria-pressed="false">Block-Bibliothek</button><i></i>
+  <button data-g="st" data-v="s1" aria-pressed="true">1 Edle Bibliothek</button>
+  <button data-g="st" data-v="s2" aria-pressed="false">2 Minimal</button>
+  <button data-g="st" data-v="s3" aria-pressed="false">3 Glas und Schiefer</button>
+  <button data-g="st" data-v="s4" aria-pressed="false">4 Archiv</button>
+  <button data-g="st" data-v="s5" aria-pressed="false">5 Galerie</button><i></i>
   <button data-g="n" data-v="0" aria-pressed="false">Leer</button>
   <button data-g="n" data-v="6" aria-pressed="false">Wenig</button>
   <button data-g="n" data-v="40" aria-pressed="true">Viele</button><i></i>
@@ -40,7 +45,7 @@ h1{font-size:26px;font-weight:600;margin:0 0 6px}.sub{color:var(--text-2);font-s
 <script>
 var FP = { 'Vorbereitung': ['Saisonstart Aufwärmen', 'Vorbereitung Woche 1', 'Aufwärmen Kinder U9', 'Lauf-ABC'], 'Schnelligkeit': ['Antritt und Sprint', 'Schnelligkeit Spielform', 'Reaktion Parcours'], 'Kraft und Athletik': ['Athletik Winterpause', 'Rumpfkraft Basis', 'Sprungkraft', 'Kraft Zirkel', 'Ausdauer Intervalle'], 'Technik': ['Passspiel in Überzahl', 'Torschuss Grundlagen', 'Dribbling 1 gegen 1', 'Technik Parcours', 'Ballkontrolle', 'Torhüter Basis'], 'Taktik': ['Pressing und Gegenpressing im Mittelfeld', 'Spielform 4 gegen 4', 'Standardsituationen Ecken', 'Spielaufbau 3er-Kette'], 'Reha und Regeneration': ['Reha Leichtes Lauftraining', 'Regeneration nach Spiel', 'Mobilisation'] };
 var FB = { 'Vorbereitung': ['Vorbereitung Sommer', 'Saisonstart'], 'Schnelligkeit': ['Schnelligkeit 4 Wochen'], 'Kraft und Athletik': ['Kraft und Schnelligkeit', 'Winterpause intensiv'], 'Technik': ['Technik-Block', 'Spielnahe Phase'], 'Taktik': ['Taktik Grundlagen', 'Rückrunde Aufbau'], 'Reha und Regeneration': [] };
-var S = { tab: 'plan', n: 40 };
+var S = { tab: 'plan', n: 40, st: 's1' };
 function make(kind, n) {
   var F = kind === 'plan' ? FP : FB, out = [], c = 0;
   Object.keys(F).forEach(function (name) {
@@ -63,12 +68,12 @@ function draw() {
     { label: 'Teilen', fn: function () { toast('Vorschau: teilen') } },
     { label: 'Fach wechseln', fn: function () { toast('Vorschau: in anderes Fach verschieben') } },
     { label: 'Löschen', cls: 'del', fn: function () { toast('Vorschau: löschen (nachgefragt)') } }];
-  Regal.render(el, make(k, S.n), { kind: word, actions: act, onNew: function (sec) { toast('Vorschau: neuer ' + word + ' im Fach „' + sec + '“ wird erstellt') } });
+  Regal.render(el, make(k, S.n), { style: S.st, kind: word, actions: act, onNew: function (sec) { toast('Vorschau: neuer ' + word + ' im Fach „' + sec + '“ wird erstellt') } });
 }
 var R = document.documentElement;
 document.getElementById('bar').onclick = function (e) {
   var b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.g) { var g = b.dataset.g; S[g === 'tab' ? 'tab' : 'n'] = g === 'tab' ? b.dataset.v : +b.dataset.v; [].forEach.call(document.querySelectorAll('[data-g="' + g + '"]'), function (x) { x.setAttribute('aria-pressed', x === b); }); return draw(); }
+  if (b.dataset.g) { var g = b.dataset.g; S[g === 'n' ? 'n' : g] = g === 'n' ? +b.dataset.v : b.dataset.v; [].forEach.call(document.querySelectorAll('[data-g="' + g + '"]'), function (x) { x.setAttribute('aria-pressed', x === b); }); return draw(); }
   var a = b.dataset.a, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
   if (a === 'theme') { R.setAttribute('data-theme', on ? 'light' : 'dark'); b.textContent = on ? 'Dunkel' : 'Hell'; }
   if (a === 'anim') { R.setAttribute('data-anim', on ? 'on' : 'off'); b.textContent = on ? 'Bewegung an' : 'Bewegung aus'; }
