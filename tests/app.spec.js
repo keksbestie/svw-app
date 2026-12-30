@@ -1292,6 +1292,68 @@ test('Einreichen: Admin-Warteschlange zeigt nur Abschnitte der Sportart (kein Op
   expect(errors).toEqual([]);
 });
 
+test('Open Field gibt es nur im Fußball: Reiter, Planer, Auswahlfelder und Warteschlange in allen anderen Sportarten ohne', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const out = {};
+    for (const sp of ['fussball', 'volleyball', 'tennis', 'basketball', 'handball', 'badminton']) {
+      const sport = SPORTS.find(s => s.id === sp) || { id: sp, label: sp };
+      saveSport(sport); goPage('catalog');
+      const sel = [...document.querySelectorAll('select option[value="0"]')].filter(o => /open_field/.test(o.getAttribute('data-i18n') || '')).every(o => o.hidden);
+      out[sp] = { hidden: _secHidden(0), tabs: document.getElementById('stbar') ? document.getElementById('stbar').textContent.includes('Open Field') : null, optsHidden: sel };
+      _renderAdminQueueFromCache();
+      out[sp].queue = [...document.querySelectorAll('#queueCards .queue-card-name')].some(e => e.textContent.includes('Open Field'));
+    }
+    return out;
+  });
+  expect(r.fussball.hidden).toBe(false);
+  expect(r.fussball.queue).toBe(true);
+  for (const sp of ['volleyball', 'tennis', 'basketball', 'handball', 'badminton']) {
+    expect(r[sp].hidden, sp).toBe(true); expect(r[sp].tabs, sp).not.toBe(true); expect(r[sp].optsHidden, sp).toBe(true); expect(r[sp].queue, sp).toBe(false);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Bildschirmanpassung: Inhaltsbreite wächst auf großen Bildschirmen, Höhe passt sich beim Drehen sofort an, nichts läuft seitlich über', async ({ page }) => {
+  const errors = await openApp(page);
+  const widths = {};
+  for (const w of [360, 1280, 1920, 2560]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    widths[w] = await page.evaluate(async () => { goPage('handbook'); await new Promise(r => setTimeout(r, 300)); const c = document.querySelector('#page-handbook .inner'); return { w: Math.round(c.getBoundingClientRect().width), hs: document.documentElement.scrollWidth - innerWidth }; });
+  }
+  expect(widths[360].hs).toBeLessThanOrEqual(1);
+  expect(widths[1280].w).toBeLessThanOrEqual(1260);
+  expect(widths[1920].w).toBeGreaterThan(widths[1280].w);
+  expect(widths[2560].w).toBeGreaterThan(widths[1920].w);
+  expect(widths[2560].w).toBeLessThanOrEqual(2100); // Ultra-Wide begrenzt
+  // Drehen: --vh folgt der Fensterhöhe ohne Neuladen
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(500);
+  const a = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')));
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
+  const b = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')));
+  expect(a).toBeCloseTo(3.9, 1); expect(b).toBeCloseTo(8.44, 1);
+  expect(errors).toEqual([]);
+});
+
+test('Schriftgröße: A+/A− skaliert den Text in der ganzen App (auch am Handy), Zurücksetzen und Speichern gehen, „Design anpassen“ ist weg', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const fs0 = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.logo-t')).fontSize));
+  const base = await fs0();
+  await page.evaluate(() => adjustFontSize(1)); await page.evaluate(() => adjustFontSize(1));
+  const big = await fs0();
+  expect(big / base).toBeGreaterThan(1.15);
+  expect(await page.evaluate(() => localStorage.getItem('tb_fs_idx'))).toBe('4');
+  expect(await page.evaluate(() => document.getElementById('cfgFsVal').textContent)).toBe('120%');
+  await page.evaluate(() => adjustFontSize(-1)); await page.evaluate(() => adjustFontSize(-1)); await page.evaluate(() => adjustFontSize(-1));
+  expect(await fs0()).toBeLessThan(base);
+  await page.evaluate(() => adjustFontSize(0));
+  expect(Math.abs((await fs0()) - base)).toBeLessThan(0.1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.body.innerHTML.includes('Design anpassen'))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
 test('Handy: QR-Symbol auf der Startseite zeigt QR-Code zum App-Laden', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();

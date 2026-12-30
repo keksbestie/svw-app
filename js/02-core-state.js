@@ -112,9 +112,10 @@ function exLimitPerSec(sec){
 }
 function _ownEx(e){return !!(currentUser&&e.createdBy&&e.createdBy===currentUser.id);}
 function hasAdvanced(){return !!(IS_ADMIN||USER_TIER==='advanced'||USER_TIER==='pro')&&!isGuest();}
-// Volleyball, Basketball und Handball haben keinen Abschnitt „Open Field“: dessen Übungen liegen im Warm Up, die Nummern der Reiter rücken auf
-const SPORTS_NO_OPENFIELD=['volleyball','tennis','basketball','handball'];
-function _secHidden(i,sport){return i===0&&SPORTS_NO_OPENFIELD.includes(sport||_curSportId());}
+// Sportarten ohne „Open Field“: dessen Übungen liegen im Warm Up, die Nummern der Reiter rücken auf
+// Open Field gibt es NUR im Fußball (Positivliste): jede andere und jede künftige Sportart hat ihn automatisch nicht
+const SPORTS_WITH_OPENFIELD=['fussball'];
+function _secHidden(i,sport){return i===0&&!SPORTS_WITH_OPENFIELD.includes(sport||_curSportId());}
 function sectionVisible(i){return !_secHidden(i);} // sonst alle Reiter sichtbar; Sperren laufen über exLimitPerSec
 function _firstVisibleSec(){for(let i=0;i<SECS.length;i++)if(sectionVisible(i))return i;return 0;}
 function _secNum(i){let n=0;for(let k=0;k<=i;k++)if(sectionVisible(k))n++;return n;}
@@ -184,7 +185,7 @@ function _paintAgePicker(id){
   el.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;">'
     +first
     +st.list.map(a=>_ageChip(a,st.sel.includes(a),"toggleAgeChip('"+id+"','"+a+"')")).join('')
-    +'</div><div style="font-size:11px;color:var(--text-3);margin-top:6px;">'+hint+'</div>';
+    +'</div><div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:6px;">'+hint+'</div>';
 }
 function _ageChanged(id){const st=_agePickState[id];_paintAgePicker(id);if(st&&st.onChange)st.onChange();}
 function clearAgePicker(id){const st=_agePickState[id];if(!st)return;st.sel=[];st.anchor=null;_ageChanged(id);}

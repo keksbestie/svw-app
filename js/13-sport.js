@@ -671,7 +671,7 @@ function renderHomeSportState() {
     cards.style.display = '';
     if (badge) {
       badge.style.display = 'flex';
-      badge.innerHTML = `<img src="${esc(sport.icon)}" style="width:20px;height:20px;object-fit:contain;opacity:.7;"><span>${esc(sport.label)}</span><button onclick="changeSport()" style="background:none;border:none;font-size:11px;cursor:pointer;padding:0;margin-left:4px;">ändern</button>`;
+      badge.innerHTML = `<img src="${esc(sport.icon)}" style="width:20px;height:20px;object-fit:contain;opacity:.7;"><span>${esc(sport.label)}</span><button onclick="changeSport()" style="background:none;border:none;font-size:calc(11px*var(--fs,1));cursor:pointer;padding:0;margin-left:4px;">ändern</button>`;
     }
     if (sub) sub.textContent = i18nText('home.what_do', 'Was möchtest du tun?');
     if (heroBtns) heroBtns.style.display = 'flex';

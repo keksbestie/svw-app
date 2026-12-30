@@ -153,9 +153,9 @@ function dynLookup(text, depth) {
     return tr.replace(/\{\}/g, () => { const x = parts[gi++]; if (x === undefined) return ''; return x.r || x.g; });
   }
   // Zusammengesetzte Zeilen ("Training · Di, 29.12. · 18:00 Uhr"): die Teile zwischen den Trennpunkten einzeln uebersetzen
-  if ((depth || 0) < 2 && n.indexOf('·') >= 0) {
+  if ((depth || 0) < 2 && (n.indexOf('·') >= 0 || n.indexOf(' – ') >= 0)) {
     let hit = false;
-    const out = n.split(/(\s*·\s*)/).map((seg, i) => {
+    const out = n.split(/(\s*·\s*|\s+–\s+)/).map((seg, i) => {
       if (i % 2 || !seg.trim()) return seg;
       const r = dynLookup(seg, (depth || 0) + 1);
       if (r === null) return seg;
@@ -362,13 +362,10 @@ let currentFsIdx = parseInt(localStorage.getItem('tb_fs_idx') ?? localStorage.ge
 function applyFontSize(idx) {
   currentFsIdx = Math.max(0, Math.min(FS_STEPS.length - 1, idx));
   const pct = FS_STEPS[currentFsIdx];
-  // zoom breaks mobile viewport — only apply on desktop
-  if (window.innerWidth > 767) {
-    document.documentElement.style.fontSize = pct + '%';
-  } else {
-    document.documentElement.style.fontSize = '';
-    document.body.style.zoom = '';
-  }
+  // Alle Schriftgrößen der App hängen an --fs (font-size: calc(Npx*var(--fs))): skaliert Text überall, auch am Handy, ohne das Layout zu verschieben
+  document.documentElement.style.setProperty('--fs', String(pct / 100));
+  document.documentElement.style.fontSize = '';
+  document.body && (document.body.style.zoom = '');
   localStorage.setItem('tb_fs_idx', currentFsIdx);
   const el = document.getElementById('cfgFsVal');
   if (el) el.textContent = pct + '%';

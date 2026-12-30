@@ -13,12 +13,12 @@ function _simOverlay(inner,opts){
   const ov=document.createElement('div');
   ov.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;';
   const box=document.createElement('div');
-  box.style.cssText='background:var(--card,#1b1f27);color:var(--text-1,#fff);border:1px solid var(--border,#2a2f3a);border-radius:16px;padding:18px;width:100%;max-width:'+((opts&&opts.w)||460)+'px;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5);';
+  box.style.cssText='background:var(--card,#1b1f27);color:var(--text-1,#fff);border:1px solid var(--border,#2a2f3a);border-radius:16px;padding:18px;width:100%;max-width:'+((opts&&opts.w)||460)+'px;max-height:calc(92*var(--vh,1vh));overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.5);';
   box.innerHTML=inner;ov.appendChild(box);document.body.appendChild(ov);
   return {ov:ov,box:box,close:()=>ov.remove()};
 }
 function _simBtn(label,primary){
-  return `<button type="button" style="display:block;width:100%;margin-top:8px;padding:11px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;border:1px solid var(--border,#2a2f3a);${primary?'background:var(--accent,#3ecf8e);color:#0b0f14;border-color:transparent;':'background:rgba(255,255,255,.04);color:inherit;'}">${label}</button>`;
+  return `<button type="button" style="display:block;width:100%;margin-top:8px;padding:11px 14px;border-radius:10px;font-weight:700;font-size:calc(13px*var(--fs,1));cursor:pointer;border:1px solid var(--border,#2a2f3a);${primary?'background:var(--accent,#3ecf8e);color:#0b0f14;border-color:transparent;':'background:rgba(255,255,255,.04);color:inherit;'}">${label}</button>`;
 }
 
 // Eingabe-Daten der Einreich-Maske als Übung
@@ -44,17 +44,17 @@ function simDupGate(cand,excludeIds){
     if(!hits.length){resolve({go:true});return;}
     const vis=_simVisibleIds();
     const rows=hits.map((h,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border,#2a2f3a);border-radius:10px;margin-top:8px;background:rgba(255,255,255,.03);">
-      <div style="min-width:54px;text-align:center;font-weight:800;font-size:15px;color:${_simColor(h.score)};">${_simPct(h.score)}</div>
-      <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.ex.name)}</div>
-      <div style="font-size:11px;opacity:.65;">${esc(h.ex.players||'')}${(h.ex.tags||[]).length?' · '+esc(h.ex.tags.slice(0,3).join(', ')):''}</div></div>
-      ${vis.has(String(h.ex.id))||IS_ADMIN?`<button type="button" data-view="${i}" style="background:none;border:1px solid var(--border,#2a2f3a);color:inherit;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;">Ansehen</button>`:''}
+      <div style="min-width:54px;text-align:center;font-weight:800;font-size:calc(15px*var(--fs,1));color:${_simColor(h.score)};">${_simPct(h.score)}</div>
+      <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:calc(13px*var(--fs,1));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.ex.name)}</div>
+      <div style="font-size:calc(11px*var(--fs,1));opacity:.65;">${esc(h.ex.players||'')}${(h.ex.tags||[]).length?' · '+esc(h.ex.tags.slice(0,3).join(', ')):''}</div></div>
+      ${vis.has(String(h.ex.id))||IS_ADMIN?`<button type="button" data-view="${i}" style="background:none;border:1px solid var(--border,#2a2f3a);color:inherit;border-radius:8px;padding:6px 10px;font-size:calc(12px*var(--fs,1));cursor:pointer;">Ansehen</button>`:''}
     </div>`).join('');
-    const m=_simOverlay(`<div style="font-weight:800;font-size:16px;margin-bottom:4px;">Gibt es schon ähnliche Übungen</div>
-      <div style="font-size:13px;opacity:.75;line-height:1.5;">Deine Übung ähnelt diesen Übungen im Katalog (Ablauf, Tags, Spielerzahl, Feld). Bitte prüfe kurz, ob du eine davon nutzen oder verbessern kannst.</div>
+    const m=_simOverlay(`<div style="font-weight:800;font-size:calc(16px*var(--fs,1));margin-bottom:4px;">Gibt es schon ähnliche Übungen</div>
+      <div style="font-size:calc(13px*var(--fs,1));opacity:.75;line-height:1.5;">Deine Übung ähnelt diesen Übungen im Katalog (Ablauf, Tags, Spielerzahl, Feld). Bitte prüfe kurz, ob du eine davon nutzen oder verbessern kannst.</div>
       ${rows}
-      <div id="simReasonWrap" style="display:none;margin-top:12px;"><label style="font-size:12px;font-weight:700;">Was ist anders? (Pflicht)</label>
+      <div id="simReasonWrap" style="display:none;margin-top:12px;"><label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Was ist anders? (Pflicht)</label>
         <textarea id="simReason" rows="3" placeholder="z. B. anderer Ablauf: zwei Bälle, Überzahl-Wechsel …" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--border,#2a2f3a);background:rgba(255,255,255,.04);color:inherit;font:inherit;resize:vertical;"></textarea>
-        <button type="button" id="simSend" style="display:block;width:100%;margin-top:8px;padding:11px 14px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer;border:none;background:var(--accent,#3ecf8e);color:#0b0f14;">Trotzdem einreichen</button></div>
+        <button type="button" id="simSend" style="display:block;width:100%;margin-top:8px;padding:11px 14px;border-radius:10px;font-weight:800;font-size:calc(13px*var(--fs,1));cursor:pointer;border:none;background:var(--accent,#3ecf8e);color:#0b0f14;">Trotzdem einreichen</button></div>
       <div id="simMain">${_simBtn('Meine Übung verbessern (zurück zur Maske)',true)}${_simBtn('Ist etwas anderes, weil …',false)}${_simBtn('Abbrechen',false)}</div>`);
     const q=s=>m.box.querySelector(s);
     m.box.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ const id=hits[+b.dataset.view].ex.id; m.close(); resolve({go:false}); openExDetail(id); });
@@ -81,15 +81,15 @@ function simRelatedHTML(e){
   let head='';
   if(e.similarTo){
     const o=exercises.find(x=>String(x.id)===String(e.similarTo));
-    if(o) head=`<div style="font-size:12px;margin-bottom:8px;opacity:.85;">Variante von <a href="#" onclick="openExDetail('${escJs(o.id)}');return false;" style="font-weight:800;color:inherit;">${esc(o.name)}</a></div>`;
+    if(o) head=`<div style="font-size:calc(12px*var(--fs,1));margin-bottom:8px;opacity:.85;">Variante von <a href="#" onclick="openExDetail('${escJs(o.id)}');return false;" style="font-weight:800;color:inherit;">${esc(o.name)}</a></div>`;
   }
   if(!hits.length&&!head)return '';
   const cards=hits.map(h=>`<div onclick="openExDetail('${escJs(h.ex.id)}')" style="cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--surface-2);">
-      <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.ex.name)}</div>
-      <div style="font-size:11px;color:var(--text-3);">${esc(h.ex.players||'')}${h.ex.players?' Spieler:innen':''}${(h.ex.tags||[]).length?' · '+esc(h.ex.tags.slice(0,2).join(', ')):''}</div></div>
-      <div style="font-size:11px;font-weight:800;color:var(--text-2);white-space:nowrap;">${h.score} % ähnlich</div></div>`).join('');
+      <div style="flex:1;min-width:0;"><div style="font-size:calc(13px*var(--fs,1));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(h.ex.name)}</div>
+      <div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);">${esc(h.ex.players||'')}${h.ex.players?' Spieler:innen':''}${(h.ex.tags||[]).length?' · '+esc(h.ex.tags.slice(0,2).join(', ')):''}</div></div>
+      <div style="font-size:calc(11px*var(--fs,1));font-weight:800;color:var(--text-2);white-space:nowrap;">${h.score} % ähnlich</div></div>`).join('');
   return `<div style="margin-bottom:16px;">
-    <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Ähnliche Übungen &amp; Varianten</div>${head}${cards}</div>`;
+    <div style="font-size:calc(10px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Ähnliche Übungen &amp; Varianten</div>${head}${cards}</div>`;
 }
 
 // ── Gegenüberstellung (Admin) ──
@@ -97,16 +97,16 @@ function simRelatedHTML(e){
 function simCompareView(a,b,score,actions,title){
   const col=(e,other)=>{
     const ot=new Set((other.tags||[]).map(t=>String(t).toUpperCase()));
-    const tags=(e.tags||[]).map(t=>`<span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:12px;display:inline-block;margin:2px;${ot.has(String(t).toUpperCase())?'background:rgba(255,255,255,.08);':'background:rgba(245,165,36,.25);'}">${esc(t)}</span>`).join('');
+    const tags=(e.tags||[]).map(t=>`<span style="font-size:calc(10px*var(--fs,1));font-weight:800;padding:2px 8px;border-radius:12px;display:inline-block;margin:2px;${ot.has(String(t).toUpperCase())?'background:rgba(255,255,255,.08);':'background:rgba(245,165,36,.25);'}">${esc(t)}</span>`).join('');
     const img=e.image||e.diagram;
-    return `<div style="flex:1;min-width:230px;"><div style="font-weight:800;font-size:14px;margin-bottom:4px;">${esc(e.name)}</div>
-      <div style="font-size:11px;opacity:.65;margin-bottom:6px;">${esc(e.players||'–')} Spieler:innen${e.duration?' · '+esc(e.duration)+' min':''}${e.author?' · '+esc(e.author):''}</div>
+    return `<div style="flex:1;min-width:230px;"><div style="font-weight:800;font-size:calc(14px*var(--fs,1));margin-bottom:4px;">${esc(e.name)}</div>
+      <div style="font-size:calc(11px*var(--fs,1));opacity:.65;margin-bottom:6px;">${esc(e.players||'–')} Spieler:innen${e.duration?' · '+esc(e.duration)+' min':''}${e.author?' · '+esc(e.author):''}</div>
       ${img?`<img src="${esc(img)}" style="width:100%;border-radius:8px;border:1px solid var(--border,#2a2f3a);margin-bottom:8px;">`:''}
-      <div style="margin-bottom:6px;">${tags||'<span style="opacity:.5;font-size:11px;">keine Tags</span>'}</div>
-      <div style="font-size:12px;line-height:1.55;white-space:pre-wrap;opacity:.9;">${esc(e.desc||'')}</div></div>`;
+      <div style="margin-bottom:6px;">${tags||'<span style="opacity:.5;font-size:calc(11px*var(--fs,1));">keine Tags</span>'}</div>
+      <div style="font-size:calc(12px*var(--fs,1));line-height:1.55;white-space:pre-wrap;opacity:.9;">${esc(e.desc||'')}</div></div>`;
   };
-  const m=_simOverlay(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;"><div style="font-weight:800;font-size:16px;flex:1;">${esc(title||'Gegenüberstellung')}</div>
-      <div style="font-weight:800;color:${_simColor(score)};">${_simPct(score)} ähnlich</div><button type="button" id="simX" style="background:none;border:none;color:inherit;font-size:18px;cursor:pointer;">✕</button></div>
+  const m=_simOverlay(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;"><div style="font-weight:800;font-size:calc(16px*var(--fs,1));flex:1;">${esc(title||'Gegenüberstellung')}</div>
+      <div style="font-weight:800;color:${_simColor(score)};">${_simPct(score)} ähnlich</div><button type="button" id="simX" style="background:none;border:none;color:inherit;font-size:calc(18px*var(--fs,1));cursor:pointer;">✕</button></div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;">${col(a,b)}${col(b,a)}</div>
     <div id="simActs" style="margin-top:12px;"></div>`,{w:860});
   m.box.querySelector('#simX').onclick=m.close;
@@ -124,14 +124,14 @@ function simReviewPanel(subId){
   el.innerHTML='';
   const s=submissions.find(x=>x.id===subId); if(!s)return;
   let h='';
-  if(s.variantReason) h+=`<div style="font-size:12px;padding:9px 11px;border-radius:10px;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.4);margin-bottom:8px;"><strong>Begründung der Person:</strong> ${esc(s.variantReason)}</div>`;
+  if(s.variantReason) h+=`<div style="font-size:calc(12px*var(--fs,1));padding:9px 11px;border-radius:10px;background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.4);margin-bottom:8px;"><strong>Begründung der Person:</strong> ${esc(s.variantReason)}</div>`;
   let hits=[];
   try{ hits=ExSim.findSimilar({...s,id:s.id,desc:s.desc},_simPool(s.sport),{min:ExSim.T_WARN,limit:3,excludeIds:[]}); }catch(err){console.error(err);}
   if(hits.length){
-    h+=`<div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:6px;">Ähnliche Übungen im Katalog</div>`+hits.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
+    h+=`<div style="font-size:calc(10px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:6px;">Ähnliche Übungen im Katalog</div>`+hits.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
       <div style="min-width:48px;font-weight:800;color:${_simColor(x.score)};">${_simPct(x.score)}</div>
-      <div style="flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.ex.name)}</div>
-      <button type="button" class="btn" data-sim="${i}" style="font-size:12px;padding:6px 10px;">Gegenüberstellen</button></div>`).join('');
+      <div style="flex:1;min-width:0;font-size:calc(13px*var(--fs,1));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.ex.name)}</div>
+      <button type="button" class="btn" data-sim="${i}" style="font-size:calc(12px*var(--fs,1));padding:6px 10px;">Gegenüberstellen</button></div>`).join('');
   }
   el.innerHTML=h;
   el.querySelectorAll('[data-sim]').forEach(b=>b.onclick=()=>{
@@ -165,7 +165,7 @@ async function simMerge(subId,origId){
 function simBadge(s){
   try{
     const h=ExSim.findSimilar(s,_simPool(s.sport),{min:ExSim.T_DUP,limit:1});
-    return h.length?`<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;background:rgba(229,72,77,.2);color:#ff8a8d;margin-left:6px;">≈ ${h[0].score} % wie „${esc(h[0].ex.name)}“</span>`:'';
+    return h.length?`<span style="font-size:calc(10px*var(--fs,1));font-weight:800;padding:2px 7px;border-radius:10px;background:rgba(229,72,77,.2);color:#ff8a8d;margin-left:6px;">≈ ${h[0].score} % wie „${esc(h[0].ex.name)}“</span>`:'';
   }catch(e){return '';}
 }
 
@@ -174,10 +174,10 @@ function openSimCleanup(){
   const pairs=ExSim.findPairs(_simPool(),ExSim.T_DUP);
   const rows=pairs.map((p,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--border,#2a2f3a);border-radius:10px;margin-bottom:6px;">
     <div style="min-width:48px;font-weight:800;color:${_simColor(p.score)};">${_simPct(p.score)}</div>
-    <div style="flex:1;min-width:0;font-size:13px;"><div style="font-weight:700;">${esc(p.a.name)}</div><div style="opacity:.8;">${esc(p.b.name)}</div></div>
-    <button type="button" data-p="${i}" style="background:none;border:1px solid var(--border,#2a2f3a);color:inherit;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;">Gegenüberstellen</button></div>`).join('');
-  const m=_simOverlay(`<div style="display:flex;align-items:center;margin-bottom:8px;"><div style="font-weight:800;font-size:16px;flex:1;">Ähnliche Übungen im Katalog</div><button type="button" id="simX" style="background:none;border:none;color:inherit;font-size:18px;cursor:pointer;">✕</button></div>
-    <div style="font-size:12px;opacity:.7;margin-bottom:10px;">Paare ab ${ExSim.T_DUP} % Ähnlichkeit (gleiche Sportart und Abschnitt).</div>${rows||'<div style="opacity:.7;font-size:13px;">Keine Doppelungen gefunden.</div>'}`,{w:560});
+    <div style="flex:1;min-width:0;font-size:calc(13px*var(--fs,1));"><div style="font-weight:700;">${esc(p.a.name)}</div><div style="opacity:.8;">${esc(p.b.name)}</div></div>
+    <button type="button" data-p="${i}" style="background:none;border:1px solid var(--border,#2a2f3a);color:inherit;border-radius:8px;padding:6px 10px;font-size:calc(12px*var(--fs,1));cursor:pointer;">Gegenüberstellen</button></div>`).join('');
+  const m=_simOverlay(`<div style="display:flex;align-items:center;margin-bottom:8px;"><div style="font-weight:800;font-size:calc(16px*var(--fs,1));flex:1;">Ähnliche Übungen im Katalog</div><button type="button" id="simX" style="background:none;border:none;color:inherit;font-size:calc(18px*var(--fs,1));cursor:pointer;">✕</button></div>
+    <div style="font-size:calc(12px*var(--fs,1));opacity:.7;margin-bottom:10px;">Paare ab ${ExSim.T_DUP} % Ähnlichkeit (gleiche Sportart und Abschnitt).</div>${rows||'<div style="opacity:.7;font-size:calc(13px*var(--fs,1));">Keine Doppelungen gefunden.</div>'}`,{w:560});
   m.box.querySelector('#simX').onclick=m.close;
   m.box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
     const p=pairs[+b.dataset.p];
