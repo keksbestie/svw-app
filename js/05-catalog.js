@@ -575,7 +575,9 @@ function _keepSelVal(id,val){
   if(!Array.from(s.options).some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=(id==='mDur')?v+' min':v;o.dataset.extra='1';s.appendChild(o);}
   s.value=v;
 }
-function editEx(id){if(!IS_ADMIN)return;const e=exercises.find(x=>x.id===id);if(!e)return;editingId=e.id;formTags=[...(e.tags||[]).map(t=>t.toUpperCase())];formImg=e.image||null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];document.getElementById('mName').value=e.name;document.getElementById('mPl').value=e.players||'';document.getElementById('mDesc').value=e.desc||'';document.getElementById('mDif').value=e.difficulty||'';if(document.getElementById('mDur'))document.getElementById('mDur').value=e.duration||'';_keepSelVal('mDur',e.duration);_keepSelVal('mDif',e.difficulty);loadMatIntoBuilder(e.material||'');document.getElementById('mSec').value=e.section||0;document.getElementById('mId').value=e.id;document.getElementById('mTit').textContent='Übung bearbeiten';renderIZ();renderMTags();renderAgePicker('mAgePick',e.ageGroups||[],{sport:e.sport});openMod('exMod');
+// Hat die Person den Abschnitt im Bearbeiten-Fenster selbst umgestellt? Nur dann wird er beim Speichern überhaupt geschrieben.
+document.addEventListener('change',ev=>{ if(ev.target&&(ev.target.id==='mSec'||ev.target.id==='rv-sec')) window[ev.target.id==='mSec'?'_mSecUser':'_rvSecUser']=true; });
+function editEx(id){if(!IS_ADMIN)return;const e=exercises.find(x=>x.id===id);if(!e)return;editingId=e.id;formTags=[...(e.tags||[]).map(t=>t.toUpperCase())];formImg=e.image||null;canvasObjects=[];playerCounters={};undoStack=[];selectedObjIdx=null;selectedIndices=[];document.getElementById('mName').value=e.name;document.getElementById('mPl').value=e.players||'';document.getElementById('mDesc').value=e.desc||'';document.getElementById('mDif').value=e.difficulty||'';if(document.getElementById('mDur'))document.getElementById('mDur').value=e.duration||'';_keepSelVal('mDur',e.duration);_keepSelVal('mDif',e.difficulty);loadMatIntoBuilder(e.material||'');document.getElementById('mSec').value=e.section||0;window._mSecUser=false;document.getElementById('mId').value=e.id;document.getElementById('mTit').textContent='Übung bearbeiten';renderIZ();renderMTags();renderAgePicker('mAgePick',e.ageGroups||[],{sport:e.sport});openMod('exMod');
   // Feldtyp der Übung einstellen (sonst bleibt das Editor-Dropdown auf dem Wert der letzten Übung)
   {const _ft=document.getElementById('fieldType');if(_ft){_ft.value=e.fieldType||'small';_editFtOrig=e.fieldType||'';window._ftKeep=e.fieldType||'';if(typeof _updateFieldTypeOptions==='function')_updateFieldTypeOptions();if(e.fieldType&&_ft.value!==e.fieldType)_ft.value=e.fieldType;_editFtSet=_ft.value;}}
   // Restore canvas objects if saved
@@ -656,7 +658,8 @@ async function saveEx(){
     if(!_same(ex.name,_prevEx.name)) _pl.name=ex.name;
     if(!_same(ex.players,_prevEx.players)) _pl.players=ex.players;
     if(!_same(ex.material,_prevEx.material)) _pl.material=ex.material;
-    if(!_same(ex.section,_prevEx.section)) _pl.section=ex.section;
+    // Abschnitt nur schreiben, wenn er im Fenster wirklich geändert wurde (nicht still durch ein Auswahlfeld, das sich selbst umgestellt hat)
+    if(!_same(ex.section,_prevEx.section)&&window._mSecUser) _pl.section=ex.section;
     if(!_same(ex.difficulty,_prevEx.difficulty)) _pl.difficulty=ex.difficulty;
     if(!_same(ex.duration,_prevEx.duration)) _pl.duration=ex.duration;
     if(!_same(ex.desc,_prevEx.desc)) _pl.description=ex.desc;
