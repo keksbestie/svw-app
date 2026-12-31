@@ -13,4 +13,4 @@ where id::text in (
   '8bfaf018-47f8-45bf-a20f-3f5bb30e1096', -- Achten dribbeln
   'f55eadcf-5cd9-490c-b945-818b424832c4'  -- Ballgeschicklichkeit mit Lauf-ABC
 )
-and coalesce(sport, 'fussball') = 'fussball' and section = 1;
+and coalesce(nullif(sport, ''), 'fussball') = 'fussball' and section = 1;

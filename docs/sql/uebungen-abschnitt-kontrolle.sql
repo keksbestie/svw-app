@@ -3,7 +3,7 @@
 -- Abschnitte: 0 = Open Field, 1 = Warm Up, 2 = Hinführung, 3 = Hauptteil, 4 = Abschlussspiel, 5 = Sondertraining
 
 -- 1) Wie viele Übungen liegen je Sportart und Abschnitt? (Fußball sollte Einträge in Abschnitt 0 haben)
-select coalesce(sport, '(leer = Fußball)') as sportart, section as abschnitt, count(*) as anzahl
+select coalesce(nullif(sport, ''), '(leer = Fußball)') as sportart, section as abschnitt, count(*) as anzahl
 from public.exercises
 where status in ('approved', 'review', 'pending')
 group by 1, 2
@@ -14,5 +14,5 @@ select e.id, e.name, e.section as abschnitt,
        to_jsonb(e) ->> 'updated_at' as zuletzt_geaendert,
        to_jsonb(e) ->> 'created_at' as erstellt
 from public.exercises e
-where coalesce(e.sport, 'fussball') = 'fussball' and e.status = 'approved' and e.section = 1
+where coalesce(nullif(e.sport, ''), 'fussball') = 'fussball' and e.status = 'approved' and e.section = 1
 order by 4 desc nulls last, 5 desc nulls last;
