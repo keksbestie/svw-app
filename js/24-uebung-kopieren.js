@@ -110,6 +110,7 @@ async function copyExToSports(id) {
     }
     const saved = await _persistNewExercise(copy);
     if (!saved) { report.push(label + ': Speichern fehlgeschlagen'); continue; }
+    if (saved.sport !== target) { report.push(label + ': Sportart wurde nicht gespeichert, bitte Kopie prüfen'); }
     copy.id = saved.id; copy.image = saved.image; copy.status = 'approved';
     exercises.push(copy);
     report.push(label + ': kopiert' + (dropped.length ? ' (Tags nicht in ' + label + ', weggelassen: ' + dropped.join(', ') + ')' : '') + (section !== e.section ? ' (als Warm Up, weil ' + label + ' kein Open Field hat)' : '') + (JSON.stringify(copy.ageGroups) !== JSON.stringify(e.ageGroups || []) ? ' (Altersstufen auf ' + label + ' angepasst: ' + copy.ageGroups.join(', ') + ')' : '') + note);

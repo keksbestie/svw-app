@@ -519,7 +519,7 @@ async function _submitExerciseInner(alsoPlan){
     canvas_objects:(submitCanvasObjs&&submitCanvasObjs.length)?_cvJoin(submitCanvasObjs,submitCanvasSize):null,
     created_by:currentUser.id,
     author_name:_publicAuthorName(null),
-    sport:window.currentSport?.id||'',
+    sport:_curSportId(), // nie leer: jede Übung gehört einer Sportart
     field_type:submitFieldType||'small',
     age_groups:getAgeSel('sAgePick'),
     status:'pending'
@@ -803,6 +803,7 @@ async function reviewAction(action){
     material:document.getElementById('rv-mat').value.trim(),
     section:parseInt(document.getElementById('rv-sec').value),
     difficulty:document.getElementById('rv-intensity').value,
+    sport:((submissions.find(x=>x.id===reviewingId)||{}).sport)||_curSportId(), // Einreichung ohne Sportart bekommt beim Prüfen die aktuelle
     duration:parseInt(document.getElementById('rv-duration').value)||null, // Belastungszeit wurde beim Freigeben bisher nie gespeichert
     tags:[]
   };

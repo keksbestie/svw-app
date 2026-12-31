@@ -597,7 +597,7 @@ async function _persistNewExercise(ex){
     tags:ex.tags||[],image:img,
     canvas_objects:(ex.canvasObjects&&ex.canvasObjects.length)?_cvJoin(ex.canvasObjects,ex.canvasSize):null,
     field_type:ex.fieldType||document.getElementById('fieldType')?.value||'small',
-    created_by:currentUser.id,author_name:null,sport:ex.sport||'fussball',status:'approved',
+    created_by:currentUser.id,author_name:null,sport:ex.sport||_curSportId(),status:'approved',
     ...((ex.ageGroups&&ex.ageGroups.length)?{age_groups:ex.ageGroups}:{})
   }).select().single();
   if(error){console.warn('Übung speichern fehlgeschlagen:',error);return null;}
@@ -607,7 +607,7 @@ async function _persistNewExercise(ex){
     await _supabase.from('exercises').delete().eq('id',data.id).eq('created_by',currentUser.id);
     console.warn('Zeichnung nicht gespeichert, Übung zurückgenommen');return null;
   }
-  return {id:data.id,image:img};
+  return {id:data.id,image:img,sport:data.sport};
 }
 let _savingEx=false;
 async function saveEx(){
