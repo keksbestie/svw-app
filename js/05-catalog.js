@@ -50,9 +50,9 @@ function _ratingHTML(exId, inModal=false){
       onmouseenter="this.parentElement.querySelectorAll('.star-btn').forEach((s,j)=>s.style.color=j<${i}?'#fbbf24':'var(--text-3)')"
       onmouseleave="_resetStars('${escJs(exId)}',this.parentElement)">★</span>`).join('');
   const countLabel = r.count>=5
-    ? `<span style="font-size:10px;color:var(--text-3);margin-left:4px;">${avg.toFixed(1)} (${r.count})</span>`
+    ? `<span style="font-size:calc(10px*var(--fs,1));color:var(--text-3);margin-left:4px;">${avg.toFixed(1)} (${r.count})</span>`
     : r.count>0
-      ? `<span style="font-size:10px;color:var(--text-3);margin-left:4px;">(${r.count}/5 Bewertungen)</span>`
+      ? `<span style="font-size:calc(10px*var(--fs,1));color:var(--text-3);margin-left:4px;">(${r.count}/5 Bewertungen)</span>`
       : '';
   return`<div class="rating-row" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:2px;margin-top:4px;">${stars}${countLabel}</div>`;
 }
@@ -124,7 +124,7 @@ function renderPlanCart(){
   if(!allItems.length){
     return`<div class="plan-cart">
       <div class="plan-cart-title">🛒 Trainingsplan</div>
-      <div style="font-size:11px;color:var(--text-3);padding:12px 0;text-align:center;font-style:italic;">Noch keine Übungen im Plan.<br>Klicke „+ Plan" auf einer Übung.</div>
+      <div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);padding:12px 0;text-align:center;font-style:italic;">Noch keine Übungen im Plan.<br>Klicke „+ Plan" auf einer Übung.</div>
     </div>`;
   }
 
@@ -156,8 +156,8 @@ function renderPlanCart(){
     const pct = totalMin>0 ? Math.round(min/totalMin*100) : 0;
     return`<div style="margin-bottom:6px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-        <span style="font-size:10px;font-weight:700;color:var(--text-2);">${esc(label)}</span>
-        <span style="font-size:10px;color:var(--text-3);">${min} min · ${pct}%</span>
+        <span style="font-size:calc(10px*var(--fs,1));font-weight:700;color:var(--text-2);">${esc(label)}</span>
+        <span style="font-size:calc(10px*var(--fs,1));color:var(--text-3);">${min} min · ${pct}%</span>
       </div>
       <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
         <div style="height:100%;width:${pct}%;background:${intensColors[label]};border-radius:3px;transition:width .3s;"></div>
@@ -169,31 +169,31 @@ function renderPlanCart(){
     <div style="margin-bottom:8px;">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
         <div style="width:8px;height:8px;border-radius:50%;background:${s.color};flex-shrink:0;"></div>
-        <span style="font-size:10px;font-weight:800;color:var(--text-1);text-transform:uppercase;letter-spacing:.5px;">${s.name}</span>
-        <span style="margin-left:auto;font-size:10px;color:var(--text-3);">${s.totalMin>0?s.totalMin+' min':s.exs.length+' Übg.'}</span>
+        <span style="font-size:calc(10px*var(--fs,1));font-weight:800;color:var(--text-1);text-transform:uppercase;letter-spacing:.5px;">${s.name}</span>
+        <span style="margin-left:auto;font-size:calc(10px*var(--fs,1));color:var(--text-3);">${s.totalMin>0?s.totalMin+' min':s.exs.length+' Übg.'}</span>
       </div>
       ${s.exs.map(e=>{
         const isPar=_cartParallel.has(e.id);
         return`<div style="display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:6px;background:var(--surface-2);margin-bottom:3px;${isPar?'border-left:3px solid #555;':'border-left:3px solid transparent;'}">
-          <span style="font-size:10px;color:${isPar?'var(--text-3)':'var(--text-1)'};flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.name)}</span>
-          ${e.duration?`<span style="font-size:9px;color:var(--text-3);white-space:nowrap;">${isPar?'(∥) ':'' }${esc(e.duration)}min</span>`:''}
-          <button onclick="toggleCartParallel('${escJs(e.id)}')" title="${isPar?'Parallel aufheben':'Als parallel markieren (zählt nicht zur Gesamtzeit)'}" style="background:${isPar?'rgba(100,100,100,.2)':'none'};border:none;cursor:pointer;color:${isPar?'#aaa':'var(--text-3)'};font-size:9px;padding:1px 3px;border-radius:3px;flex-shrink:0;font-weight:900;line-height:1;">∥</button>
-          <button onclick="removePlanItem('${escJs(e.id)}')" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:10px;padding:0;flex-shrink:0;">✕</button>
+          <span style="font-size:calc(10px*var(--fs,1));color:${isPar?'var(--text-3)':'var(--text-1)'};flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(e.name)}</span>
+          ${e.duration?`<span style="font-size:calc(9px*var(--fs,1));color:var(--text-3);white-space:nowrap;">${isPar?'(∥) ':'' }${esc(e.duration)}min</span>`:''}
+          <button onclick="toggleCartParallel('${escJs(e.id)}')" title="${isPar?'Parallel aufheben':'Als parallel markieren (zählt nicht zur Gesamtzeit)'}" style="background:${isPar?'rgba(100,100,100,.2)':'none'};border:none;cursor:pointer;color:${isPar?'#aaa':'var(--text-3)'};font-size:calc(9px*var(--fs,1));padding:1px 3px;border-radius:3px;flex-shrink:0;font-weight:900;line-height:1;">∥</button>
+          <button onclick="removePlanItem('${escJs(e.id)}')" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:calc(10px*var(--fs,1));padding:0;flex-shrink:0;">✕</button>
         </div>`;
       }).join('')}
     </div>`).join('');
 
   const targetRow=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:7px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);">
-    <span style="font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);white-space:nowrap;">⏳ Zieldauer</span>
+    <span style="font-size:calc(10px*var(--fs,1));font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text-2);white-space:nowrap;">⏳ Zieldauer</span>
     <input id="cartTargetInput" type="number" min="0" max="300" value="${_cartTargetMin||''}" placeholder="z. B. 90"
       onchange="setCartTarget(this.value)"
-      style="flex:1;min-width:0;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text-1);font-size:13px;font-weight:700;outline:none;text-align:center;-moz-appearance:textfield;">
-    <span style="font-size:10px;font-weight:700;color:var(--text-3);">min</span>
+      style="flex:1;min-width:0;padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text-1);font-size:calc(13px*var(--fs,1));font-weight:700;outline:none;text-align:center;-moz-appearance:textfield;">
+    <span style="font-size:calc(10px*var(--fs,1));font-weight:700;color:var(--text-3);">min</span>
   </div>`;
 
   const overWarn = over ? `<div style="display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:6px;background:#ffebee;border:1px solid #ef9a9a;margin-bottom:8px;">
-    <span style="font-size:13px;">⚠️</span>
-    <span style="font-size:10px;font-weight:700;color:#c62828;">+${overBy} min über Zieldauer</span>
+    <span style="font-size:calc(13px*var(--fs,1));">⚠️</span>
+    <span style="font-size:calc(10px*var(--fs,1));font-weight:700;color:#c62828;">+${overBy} min über Zieldauer</span>
   </div>` : '';
 
   const totalColor = over ? '#c62828' : 'var(--text-1)';
@@ -201,7 +201,7 @@ function renderPlanCart(){
 
   return`<div class="plan-cart" style="${over?'border-color:#ef9a9a;':''}">
     <div class="plan-cart-title" style="color:${totalColor};">🛒 Trainingsplan
-      <span style="font-size:11px;font-weight:600;color:${over?'#c62828':'var(--text-3)'};">
+      <span style="font-size:calc(11px*var(--fs,1));font-weight:600;color:${over?'#c62828':'var(--text-3)'};">
         (${allItems.length} Übungen${totalMin>0?' · '+totalMin+' min':''}${parallelMin>0?' +'+parallelMin+' min parallel':''})
       </span>
     </div>
@@ -209,10 +209,10 @@ function renderPlanCart(){
     ${overWarn}
     <div style="margin-bottom:12px;${over?'background:'+totalBg+';border-radius:6px;padding:4px;':''}">${sectionList}</div>
     <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
-      <div style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;">Belastungsverteilung</div>
-      ${totalMin>0?intensBars:`<div style="font-size:10px;color:var(--text-3);">Keine Zeitangaben vorhanden</div>`}
+      <div style="font-size:calc(9px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;">Belastungsverteilung</div>
+      ${totalMin>0?intensBars:`<div style="font-size:calc(10px*var(--fs,1));color:var(--text-3);">Keine Zeitangaben vorhanden</div>`}
     </div>
-    <button onclick="goPage('planner')" style="width:100%;margin-top:12px;padding:9px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;">Zum Trainingsplan →</button>
+    <button onclick="goPage('planner')" style="width:100%;margin-top:12px;padding:9px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:calc(12px*var(--fs,1));font-weight:900;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;">Zum Trainingsplan →</button>
   </div>`;
 }
 
@@ -234,40 +234,40 @@ function openExDetail(id){
   const s=SECS[e.section]||SECS[0];
   const dc=e.difficulty==='Leicht'?'#1a7f4b':e.difficulty==='Mittel'?'#e65100':'#880e4f';
   const diffLbl=e.difficulty==='Schwer'?'Hoch':e.difficulty;
-  const tags=(e.tags||[]).map(t=>`<span style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;${tagStyle(t)};display:inline-block;margin:2px;">${esc(t)}</span>`).join('');
-  const matPills=(e.material||'').split(',').filter(Boolean).map(m=>`<span style="font-size:11px;padding:3px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);display:inline-block;margin:2px;">${esc(m.trim())}</span>`).join('');
+  const tags=(e.tags||[]).map(t=>`<span style="font-size:calc(11px*var(--fs,1));font-weight:800;padding:3px 10px;border-radius:20px;${tagStyle(t)};display:inline-block;margin:2px;">${esc(t)}</span>`).join('');
+  const matPills=(e.material||'').split(',').filter(Boolean).map(m=>`<span style="font-size:calc(11px*var(--fs,1));padding:3px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);display:inline-block;margin:2px;">${esc(m.trim())}</span>`).join('');
 
   document.getElementById('exDetailBody').innerHTML=`
     <div style="background:linear-gradient(135deg,${s.color}e0,${s.color});padding:16px 20px;margin:-20px -20px 20px;border-radius:8px 8px 0 0;">
-      <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:4px;">${s.name}</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:900;color:#fff;letter-spacing:.5px;">${esc(e.name)}</div>
-      ${e.author?`<div style="font-size:10px;color:rgba(255,255,255,.6);margin-top:4px;font-style:italic;">erstellt von ${esc(e.author)}</div>`:''}
+      <div style="font-size:calc(10px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:4px;">${s.name}</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(24px*var(--fs,1));font-weight:900;color:#fff;letter-spacing:.5px;">${esc(e.name)}</div>
+      ${e.author?`<div style="font-size:calc(10px*var(--fs,1));color:rgba(255,255,255,.6);margin-top:4px;font-style:italic;">erstellt von ${esc(e.author)}</div>`:''}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
-      ${e.players?`<span style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:#e8f5e9;color:#1a7f4b;">👥 ${esc(e.players)} Spieler:innen</span>`:''}
-      ${e.duration?`<span style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:#e8f0fe;color:#1a56c4;">⏱ ${esc(e.duration)} min</span>`:''}
-      ${e.ageGroups&&e.ageGroups.length?`<span style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:#e6f4ea;color:#1b6b3a;">${esc(ageLabel(e.ageGroups,e.sport))}</span>`:''}
-      ${e.difficulty?`<span style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:${dc}20;color:${dc};">◉ ${esc(diffLbl)}</span>`:''}
+      ${e.players?`<span style="display:flex;align-items:center;gap:4px;font-size:calc(12px*var(--fs,1));font-weight:700;padding:5px 10px;border-radius:8px;background:#e8f5e9;color:#1a7f4b;">👥 ${esc(e.players)} Spieler:innen</span>`:''}
+      ${e.duration?`<span style="display:flex;align-items:center;gap:4px;font-size:calc(12px*var(--fs,1));font-weight:700;padding:5px 10px;border-radius:8px;background:#e8f0fe;color:#1a56c4;">⏱ ${esc(e.duration)} min</span>`:''}
+      ${e.ageGroups&&e.ageGroups.length?`<span style="display:flex;align-items:center;gap:4px;font-size:calc(12px*var(--fs,1));font-weight:700;padding:5px 10px;border-radius:8px;background:#e6f4ea;color:#1b6b3a;">${esc(ageLabel(e.ageGroups,e.sport))}</span>`:''}
+      ${e.difficulty?`<span style="display:flex;align-items:center;gap:4px;font-size:calc(12px*var(--fs,1));font-weight:700;padding:5px 10px;border-radius:8px;background:${dc}20;color:${dc};">◉ ${esc(diffLbl)}</span>`:''}
     </div>
     ${e.image?`<div style="margin-bottom:16px;border-radius:10px;overflow:hidden;border:1px solid var(--border);cursor:zoom-in;" onclick="openImgLightbox('${escJs(e.image)}')"><img src="${esc(e.image)}" style="width:100%;display:block;max-height:320px;object-fit:cover;"></div>`:''}
     ${e.desc?`<div style="margin-bottom:16px;">
-      <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Beschreibung</div>
-      <div style="font-size:13px;color:var(--text-1);line-height:1.7;white-space:pre-wrap;">${esc(e.desc)}</div>
+      <div style="font-size:calc(10px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Beschreibung</div>
+      <div style="font-size:calc(13px*var(--fs,1));color:var(--text-1);line-height:1.7;white-space:pre-wrap;">${esc(e.desc)}</div>
     </div>`:''}
     ${e.material?`<div style="margin-bottom:16px;">
-      <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Material</div>
+      <div style="font-size:calc(10px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Material</div>
       <div>${matPills}</div>
     </div>`:''}
     ${tags?`<div style="margin-bottom:16px;">
-      <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Tags</div>
+      <div style="font-size:calc(10px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:6px;">Tags</div>
       <div>${tags}</div>
     </div>`:''}
     ${typeof simRelatedHTML==='function'?simRelatedHTML(e):''}
     <div id="detail-rating-${esc(e.id)}" style="margin-bottom:16px;">${_ratingHTML(e.id,true)}</div>
     <div style="display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--border);">
-      <button onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},true)" style="flex:1;padding:12px;background:${s.color};color:#fff;border:none;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;">+ Zum Plan hinzufügen</button>
-      <button onclick="copyExToSubmit('${escJs(e.id)}')" title="Kopieren und erweitern" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;color:var(--text-2);">📋 Kopieren</button>
-      ${IS_ADMIN?`<button onclick="closeMod('exDetailMod');openCatalogFieldEdit('${escJs(e.id)}')" title="Felddiagramm bearbeiten" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:15px;cursor:pointer;color:var(--text-2);">🎨</button><button onclick="closeMod('exDetailMod');openCopyToSport('${escJs(e.id)}')" title="In andere Sportart kopieren" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:13px;cursor:pointer;color:var(--text-2);">🔀</button><button onclick="closeMod('exDetailMod');editEx('${escJs(e.id)}')" title="Übung bearbeiten" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:13px;cursor:pointer;color:var(--text-2);">✏️</button>`:''}
+      <button onclick="addToPlanOrPick('${escJs(e.id)}',${e.section},true)" style="flex:1;padding:12px;background:${s.color};color:#fff;border:none;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-size:calc(13px*var(--fs,1));font-weight:900;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;">+ Zum Plan hinzufügen</button>
+      <button onclick="copyExToSubmit('${escJs(e.id)}')" title="Kopieren und erweitern" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:calc(13px*var(--fs,1));font-weight:700;cursor:pointer;color:var(--text-2);">📋 Kopieren</button>
+      ${IS_ADMIN?`<button onclick="closeMod('exDetailMod');openCatalogFieldEdit('${escJs(e.id)}')" title="Felddiagramm bearbeiten" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:calc(15px*var(--fs,1));cursor:pointer;color:var(--text-2);">🎨</button><button onclick="closeMod('exDetailMod');openCopyToSport('${escJs(e.id)}')" title="In andere Sportart kopieren" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:calc(13px*var(--fs,1));cursor:pointer;color:var(--text-2);">🔀</button><button onclick="closeMod('exDetailMod');editEx('${escJs(e.id)}')" title="Übung bearbeiten" style="padding:12px 14px;border:1px solid var(--border);background:none;border-radius:9px;font-size:calc(13px*var(--fs,1));cursor:pointer;color:var(--text-2);">✏️</button>`:''}
     </div>`;
   openMod('exDetailMod');
 }
@@ -291,10 +291,10 @@ function _lockedCardsHTML(sec,noFilter){
 function _tierNoteHTML(sec){
   if(!_tierLockedCount(sec))return '';
   const lim=exLimitPerSec(sec),guest=isGuest(),name=TIER_NAMES[currentTier()];
-  if(sec===SEC_SONDER&&lim===0)return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">Sondertraining gibt es ab der Stufe Advanced.</strong> ${guest?'<a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':''}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
+  if(sec===SEC_SONDER&&lim===0)return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:calc(13px*var(--fs,1));line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">Sondertraining gibt es ab der Stufe Advanced.</strong> ${guest?'<a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':''}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
   const head=guest?`Du siehst ${lim} ${lim===1?'Übung':'Übungen'} pro Abschnitt.`:`Mit ${name} siehst du ${lim} Übungen pro Abschnitt, eigene Übungen immer zusätzlich.`;
   const tail=guest?'Melde dich kostenlos an, um mehr Übungen und alle Funktionen zu nutzen. <a href="#" onclick="openLoginMod();return false;" style="font-weight:800;color:inherit;">Anmelden</a> · ':'Mehr Übungen gibt es mit einer höheren Stufe. ';
-  return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:13px;line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
+  return `<div class="guest-note" style="margin-bottom:12px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:calc(13px*var(--fs,1));line-height:1.5;color:var(--text-2);"><strong style="color:var(--text-1);">${head}</strong> ${tail}<a href="#" onclick="goPage('angebote');return false;" style="font-weight:800;color:inherit;">Angebote</a></div>`;
 }
 function switchSec(idx){if(!sectionVisible(idx))idx=_firstVisibleSec();activeSec=idx;selectedTags=[];activeCluster=null;clusterFilterTags=[];TAG_CLUSTERS=SECTION_CLUSTERS[idx]||SECTION_CLUSTERS[0];document.querySelectorAll('.st[data-sec]').forEach(b=>b.classList.toggle('active',+b.dataset.sec===idx));renderSection();}
 
@@ -372,7 +372,7 @@ function renderSection(){
       ${clusterLegend?`<div class="cleg">
         <span class="cleg-t">Kategorien:</span>
         ${clusterLegend}
-        ${activeCluster?`<span onclick="toggleCluster(null)" style="font-size:10px;font-weight:700;color:var(--gm);cursor:pointer;margin-left:2px;">✕ Alle</span>`:''}
+        ${activeCluster?`<span onclick="toggleCluster(null)" style="font-size:calc(10px*var(--fs,1));font-weight:700;color:var(--gm);cursor:pointer;margin-left:2px;">✕ Alle</span>`:''}
       </div>`:''}
       <div id="catalogLayout" class="catalog-layout">
         <div>
@@ -396,10 +396,10 @@ function renderSection(){
             ${allTags.map(t=>{const sel=selectedTags.map(x=>x.toUpperCase()).includes(t.toUpperCase());
               return`<span class="tchip ${sel?'sel':''}" style="${tagStyle(t,sel)}" onclick="toggleTag('${escJs(t)}')">${esc(t)}</span>`;
             }).join('')}
-            ${!allTags.length?'<span style="font-size:10px;color:var(--gm);">Noch keine Tags</span>':''}
+            ${!allTags.length?'<span style="font-size:calc(10px*var(--fs,1));color:var(--gm);">Noch keine Tags</span>':''}
           </div>
           ${_tierNoteHTML(activeSec)}
-          <div style="font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gm);margin-bottom:11px;">${filtered.length} von ${sEx.length} Übungen</div>
+          <div style="font-size:calc(9px*var(--fs,1));font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gm);margin-bottom:11px;">${filtered.length} von ${sEx.length} Übungen</div>
           <div class="exgrid${_catalogView==='collapsed'?' collapsed':''}">
             ${filtered.length===0
               ?(sEx.length===0&&_curSportId()!=='fussball'
@@ -493,7 +493,7 @@ function cardHTML(e,col){
         ${_ratingHTML(e.id)}
       </div>
       <button class="card-collapsed-add" onclick="event.stopPropagation();addToPlanOrPick('${escJs(e.id)}',${e.section},false)">+ Plan</button>
-      ${IS_ADMIN?`<button onclick="event.stopPropagation();editEx('${escJs(e.id)}')" style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--text-3);">✏️</button>`:''}
+      ${IS_ADMIN?`<button onclick="event.stopPropagation();editEx('${escJs(e.id)}')" style="background:none;border:none;cursor:pointer;font-size:calc(13px*var(--fs,1));color:var(--text-3);">✏️</button>`:''}
     </div>`;
   }
 
@@ -709,7 +709,7 @@ async function openTrash(){
 }
 function renderTrash(){
   const el=document.getElementById('trashList');if(!el)return;
-  if(!trashItems.length){el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:16px 0;text-align:center;">Papierkorb ist leer.</div>';return;}
+  if(!trashItems.length){el.innerHTML='<div style="font-size:calc(13px*var(--fs,1));color:var(--text-3);padding:16px 0;text-align:center;">Papierkorb ist leer.</div>';return;}
   el.innerHTML=trashItems.map(e=>`
     <div class="trash-item">
       <div class="trash-thumb">${e.image?`<img src="${esc(e.image)}" style="width:100%;height:100%;object-fit:cover;">`:_ballIcon()}</div>
@@ -729,7 +729,7 @@ function renderMTags(){
   document.getElementById('mAtags').innerHTML=formTags.map(t=>`<span class="atag" style="${tagStyle(t)}">${esc(t)}<button onclick="removeMTag('${escJs(t)}')" style="color:inherit;">×</button></span>`).join('');
   const si=parseInt(document.getElementById('mSec').value||activeSec);
   const sug=getSecTags(si).filter(t=>!formTags.includes(t));
-  document.getElementById('mStags').innerHTML=sug.length?'<span style="font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gm);margin-right:3px;">Vorhandene:</span>'+sug.map(t=>`<span class="ctag" style="${tagStyle(t)};cursor:pointer" onclick="addSugTag('${escJs(t)}')">${esc(t)}</span>`).join(''):'';
+  document.getElementById('mStags').innerHTML=sug.length?'<span style="font-size:calc(9px*var(--fs,1));font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gm);margin-right:3px;">Vorhandene:</span>'+sug.map(t=>`<span class="ctag" style="${tagStyle(t)};cursor:pointer" onclick="addSugTag('${escJs(t)}')">${esc(t)}</span>`).join(''):'';
 }
 function addSugTag(t){if(!formTags.includes(t)){formTags.push(t);renderMTags();}}
 function handleImg(){} // removed
@@ -747,7 +747,7 @@ function addToPlanOrPick(id, fromSec, closeDetailFirst) {
     if (closeDetailFirst) closeMod('exDetailMod');
     // Render section buttons (only sections 0–4)
     document.getElementById('sectionPickBtns').innerHTML = SECS.slice(0,5).map((s,i) =>
-      `<button onclick="confirmSectionPick(${i})" style="display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--surface-2);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;color:var(--text-1);text-align:left;">
+      `<button onclick="confirmSectionPick(${i})" style="display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--surface-2);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:calc(15px*var(--fs,1));font-weight:700;color:var(--text-1);text-align:left;">
         <span style="width:10px;height:10px;border-radius:50%;background:${s.color};flex-shrink:0;display:inline-block;"></span>
         ${i+1}. ${s.name}
       </button>`
@@ -797,7 +797,7 @@ function _fitPortraitImg(im){
   const portrait=im.naturalHeight>im.naturalWidth*(inDetail?1.08:1.45);
   if(portrait){
     im.style.objectFit='contain'; im.style.background='#0d140e';
-    if(inDetail) im.style.maxHeight='min(70vh,560px)';
+    if(inDetail) im.style.maxHeight='min(calc(70*var(--vh,1vh)),560px)';
   } else if(im.style.objectFit==='contain'){ // Bild wurde ersetzt (z. B. durch die frisch gezeichnete Fassung)
     im.style.objectFit=''; im.style.background=''; if(inDetail) im.style.maxHeight='320px';
   }

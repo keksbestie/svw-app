@@ -1,0 +1,39 @@
+/* Leerzustände: Entwürfe für moderne, dezent animierte Illustrationen (Vorschau) */
+.la{--la:var(--accent,#2fd08f);position:relative;width:132px;height:132px;margin:0 auto 18px;display:grid;place-items:center;color:var(--text-2,#a9b7b0)}
+.la svg{display:block;overflow:visible}
+.la .gl{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.la .gl .a{stroke:var(--la)}
+.la .gl .f{fill:var(--la);stroke:none}
+/* 1 Orbit: Ringe, ein Punkt kreist, Glas-Kachel in der Mitte */
+.la-v1 .rg{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--text-1,#fff) 14%,transparent)}
+.la-v1 .r1{inset:0}.la-v1 .r2{inset:20px;border-style:dashed;opacity:.7}
+.la-v1 .orb{position:absolute;inset:0;animation:laSpin 18s linear infinite}
+.la-v1 .orb::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--la);box-shadow:0 0 10px color-mix(in srgb,var(--la) 55%,transparent)}
+.la-v1 .orb.o2{inset:20px;animation-duration:26s;animation-direction:reverse}
+.la-v1 .orb.o2::after{width:5px;height:5px;margin-left:-2.5px;top:-2.5px;opacity:.6}
+.la-v1 .tile{position:relative;width:70px;height:70px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(165deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),color-mix(in srgb,var(--surface,#0e161c) 70%,transparent);border:1px solid color-mix(in srgb,var(--text-1,#fff) 20%,transparent);box-shadow:0 14px 34px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+@keyframes laSpin{to{transform:rotate(360deg)}}
+/* 2 Feld: Spielfeld-Linien zeichnen sich, ein Ball rollt die Linie entlang */
+.la-v2{width:168px;height:112px}
+.la-v2 .pitch{position:absolute;inset:0;width:100%;height:100%}
+.la-v2 .pitch *{fill:none;stroke:color-mix(in srgb,var(--text-1,#fff) 16%,transparent);stroke-width:1.2}
+.la-v2 .pitch .dr{stroke:color-mix(in srgb,var(--la) 55%,transparent);stroke-dasharray:6 8;animation:laDash 7s linear infinite}
+.la-v2 .ball{position:absolute;left:0;top:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--la);box-shadow:0 0 10px color-mix(in srgb,var(--la) 50%,transparent);offset-path:path("M20 82 C 60 20, 110 20, 148 40");animation:laRoll 7s ease-in-out infinite}
+.la-v2 .tile{position:relative;z-index:1}
+@keyframes laDash{to{stroke-dashoffset:-56}}
+@keyframes laRoll{0%{offset-distance:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{offset-distance:100%;opacity:0}}
+/* 3 Glas: große Kachel schwebt, Lichtband gleitet darüber */
+.la-v3{width:112px;height:112px}
+.la-v3 .glow{position:absolute;left:14px;right:14px;bottom:-6px;height:22px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--la) 40%,transparent),transparent);filter:blur(6px);animation:laGlow 5s ease-in-out infinite}
+.la-v3 .tile{position:relative;width:96px;height:96px;border-radius:26px;display:grid;place-items:center;overflow:hidden;border:1px solid transparent;background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.02)) padding-box,linear-gradient(var(--surface,#0e161c),var(--surface,#0e161c)) padding-box,linear-gradient(145deg,color-mix(in srgb,var(--la) 70%,transparent),color-mix(in srgb,var(--text-1,#fff) 12%,transparent) 45%,transparent) border-box;box-shadow:0 20px 40px -18px rgba(0,0,0,.65);animation:laFloat 5s ease-in-out infinite}
+.la-v3 .tile::after{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-14deg);animation:laSweep 6s ease-in-out infinite}
+@keyframes laFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes laGlow{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:.35;transform:scale(.88)}}
+@keyframes laSweep{0%,55%{left:-60%}100%{left:130%}}
+html[data-theme="light"] .la-v1 .tile,html[data-theme="light"] .la-v3 .tile{box-shadow:0 14px 30px -16px rgba(15,35,28,.28)}
+html[data-theme="light"] .la-v3 .tile{background:linear-gradient(165deg,rgba(255,255,255,.9),rgba(255,255,255,.5)) padding-box,linear-gradient(#fff,#fff) padding-box,linear-gradient(145deg,color-mix(in srgb,var(--la) 70%,transparent),rgba(0,0,0,.08) 45%,transparent) border-box,#fff}
+html[data-theme="light"] .la-v1 .tile{background:linear-gradient(165deg,rgba(255,255,255,.95),rgba(255,255,255,.6)),#fff}
+html[data-theme="light"] .la-v2 .pitch *{stroke:rgba(0,0,0,.14)}
+html[data-anim="off"] .la *,html[data-anim="off"] .la::after{animation:none!important}
+html[data-anim="off"] .la-v2 .ball{offset-distance:40%;opacity:1}
+@media(prefers-reduced-motion:reduce){.la *{animation:none!important}.la-v2 .ball{offset-distance:40%;opacity:1}}

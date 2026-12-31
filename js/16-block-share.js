@@ -15,7 +15,7 @@ function _bsOverlay(id) {
   document.body.appendChild(m);
   return m;
 }
-const _BS_CARD = 'background:var(--surface);border-radius:16px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);';
+const _BS_CARD = 'background:var(--surface);border-radius:16px;width:100%;max-height:calc(90*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4);';
 
 // ── Anonymisieren ────────────────────────────────────────────────
 // Entfernt alles Individuelle: Notizen, Namen, Gegner:innen, Trainer:innen-Zuordnungen, Daten. Übrig bleiben Aufbau, Zeitfenster und Pläne.
@@ -63,13 +63,13 @@ function _blockPreviewHTML(data, plans) {
     const days = (w.days || []).map(d => {
       const items = [...(d.entries || [])].sort((a, b) => (a.startTime || '00:00').localeCompare(b.startTime || '00:00')).map(e => {
         const pl = e.planRef && plans[e.planRef];
-        return '<div style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:12px;">'
+        return '<div style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:calc(12px*var(--fs,1));">'
           + '<div style="width:92px;flex-shrink:0;color:var(--text-3);">' + esc((e.startTime || '–') + (e.endTime ? ' – ' + e.endTime : '')) + '</div>'
-          + '<div style="flex:1;min-width:0;">' + _bsIco(e.type) + ' ' + esc(e.title || '(ohne Titel)') + (pl ? '<div style="color:var(--accent);font-size:11px;margin-top:1px;">📋 ' + esc(pl.name) + '</div>' : '') + '</div></div>';
-      }).join('') || '<div style="font-size:12px;color:var(--text-3);">Keine Einträge</div>';
-      return '<div style="margin:6px 0 8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);"><div style="font-weight:800;font-size:12px;margin-bottom:2px;">' + esc(d.label) + '</div>' + items + '</div>';
-    }).join('') || '<div style="font-size:12px;color:var(--text-3);">Keine Tage</div>';
-    return '<div style="margin-bottom:10px;"><div style="font-family:Barlow Condensed,sans-serif;font-size:15px;font-weight:900;">' + esc(w.label) + (w.focus ? ' <span style="font-weight:600;font-size:12px;color:var(--text-3);">· ' + esc(w.focus) + '</span>' : '') + '</div>' + days + '</div>';
+          + '<div style="flex:1;min-width:0;">' + _bsIco(e.type) + ' ' + esc(e.title || '(ohne Titel)') + (pl ? '<div style="color:var(--accent);font-size:calc(11px*var(--fs,1));margin-top:1px;">📋 ' + esc(pl.name) + '</div>' : '') + '</div></div>';
+      }).join('') || '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);">Keine Einträge</div>';
+      return '<div style="margin:6px 0 8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);"><div style="font-weight:800;font-size:calc(12px*var(--fs,1));margin-bottom:2px;">' + esc(d.label) + '</div>' + items + '</div>';
+    }).join('') || '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);">Keine Tage</div>';
+    return '<div style="margin-bottom:10px;"><div style="font-family:Barlow Condensed,sans-serif;font-size:calc(15px*var(--fs,1));font-weight:900;">' + esc(w.label) + (w.focus ? ' <span style="font-weight:600;font-size:calc(12px*var(--fs,1));color:var(--text-3);">· ' + esc(w.focus) + '</span>' : '') + '</div>' + days + '</div>';
   }).join('');
 }
 
@@ -79,13 +79,13 @@ function openBlockSubmit(blockId) {
   const blk = ltpBlocks.find(b => b.id === blockId); if (!blk) return;
   const m = _bsOverlay('blockSubmitModal');
   m.innerHTML = '<div style="' + _BS_CARD + 'max-width:640px;">'
-    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;margin-bottom:2px;">Block einreichen</div>'
-    + '<div style="font-size:12px;color:var(--text-2);line-height:1.5;margin-bottom:12px;">Eingereicht wird nur der Aufbau: Wochen, Tage, Zeitfenster und Trainingspläne. <strong>Notizen, Namen, Gegner:innen, Trainer:innen und Daten werden entfernt.</strong> Die Vorschau zeigt genau, was andere sehen. Nach der Prüfung erscheint der Block in der Block-Bibliothek.</div>'
-    + '<label style="font-size:11px;font-weight:800;color:var(--text-3);">TITEL</label>'
+    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(22px*var(--fs,1));font-weight:900;margin-bottom:2px;">Block einreichen</div>'
+    + '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-2);line-height:1.5;margin-bottom:12px;">Eingereicht wird nur der Aufbau: Wochen, Tage, Zeitfenster und Trainingspläne. <strong>Notizen, Namen, Gegner:innen, Trainer:innen und Daten werden entfernt.</strong> Die Vorschau zeigt genau, was andere sehen. Nach der Prüfung erscheint der Block in der Block-Bibliothek.</div>'
+    + '<label style="font-size:calc(11px*var(--fs,1));font-weight:800;color:var(--text-3);">TITEL</label>'
     + '<input id="bsTitle" class="fc" type="text" maxlength="80" style="width:100%;box-sizing:border-box;margin:4px 0 10px;">'
-    + '<div id="bsChecks" style="display:grid;gap:4px;margin-bottom:12px;font-size:13px;"></div>'
-    + '<div style="font-size:11px;font-weight:800;color:var(--text-3);margin-bottom:4px;">VORSCHAU – SO SEHEN ANDERE DEN BLOCK</div>'
-    + '<div id="bsPreview" style="max-height:38vh;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:14px;"></div>'
+    + '<div id="bsChecks" style="display:grid;gap:4px;margin-bottom:12px;font-size:calc(13px*var(--fs,1));"></div>'
+    + '<div style="font-size:calc(11px*var(--fs,1));font-weight:800;color:var(--text-3);margin-bottom:4px;">VORSCHAU – SO SEHEN ANDERE DEN BLOCK</div>'
+    + '<div id="bsPreview" style="max-height:calc(38*var(--vh,1vh));overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:14px;"></div>'
     + '<div style="display:flex;gap:8px;"><button type="button" class="bsc" data-act="cancel" style="flex:1;">Abbrechen</button><button type="button" class="bpr" data-act="send" style="flex:2;" disabled>Einreichen</button></div></div>';
   const inp = m.querySelector('#bsTitle'), send = m.querySelector('[data-act=send]');
   inp.value = blk.name || '';
@@ -131,13 +131,13 @@ function openBlockCalendar(blockId) {
   const blk = ltpBlocks.find(b => b.id === blockId); if (!blk) return;
   const m = _bsOverlay('blockCalModal');
   m.innerHTML = '<div style="' + _BS_CARD + 'max-width:440px;">'
-    + '<div style="font-size:30px;text-align:center;margin-bottom:4px;">📅</div>'
-    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;text-align:center;margin-bottom:6px;">Block im Kalender speichern</div>'
-    + '<div style="font-size:13px;color:var(--text-2);line-height:1.5;margin-bottom:12px;text-align:center;">Wähle, wann der Block beginnt. Die Tage werden entsprechend ihrer Wochentage in den Kalender eingetragen.</div>'
-    + '<label style="font-size:11px;font-weight:800;color:var(--text-3);">STARTDATUM</label>'
+    + '<div style="font-size:calc(30px*var(--fs,1));text-align:center;margin-bottom:4px;">📅</div>'
+    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(22px*var(--fs,1));font-weight:900;text-align:center;margin-bottom:6px;">Block im Kalender speichern</div>'
+    + '<div style="font-size:calc(13px*var(--fs,1));color:var(--text-2);line-height:1.5;margin-bottom:12px;text-align:center;">Wähle, wann der Block beginnt. Die Tage werden entsprechend ihrer Wochentage in den Kalender eingetragen.</div>'
+    + '<label style="font-size:calc(11px*var(--fs,1));font-weight:800;color:var(--text-3);">STARTDATUM</label>'
     + '<input id="bcStart" class="fc" type="date" style="width:100%;box-sizing:border-box;margin:4px 0 10px;">'
-    + '<div id="bcInfo" style="font-size:13px;line-height:1.5;margin-bottom:6px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);"></div>'
-    + '<div style="font-size:11px;color:var(--text-3);margin-bottom:14px;">Vorhandene Kalendereinträge dieses Blocks werden ersetzt. Einträge, die du im Kalender einzeln geändert hast, gehen dabei verloren.</div>'
+    + '<div id="bcInfo" style="font-size:calc(13px*var(--fs,1));line-height:1.5;margin-bottom:6px;padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);"></div>'
+    + '<div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-bottom:14px;">Vorhandene Kalendereinträge dieses Blocks werden ersetzt. Einträge, die du im Kalender einzeln geändert hast, gehen dabei verloren.</div>'
     + '<div style="display:flex;gap:8px;"><button type="button" class="bsc" data-act="cancel" style="flex:1;">Abbrechen</button><button type="button" class="bpr" data-act="save" style="flex:2;">Im Kalender speichern</button></div></div>';
   const inp = m.querySelector('#bcStart'), info = m.querySelector('#bcInfo');
   inp.value = blk.calendarStart || (blk.startDate ? String(blk.startDate).slice(0, 10) : _bsISO(new Date()));
@@ -178,19 +178,19 @@ function openBlockCalendar(blockId) {
 async function loadAdminBlockQueue() {
   const el = document.getElementById('adminBlockQueue'); if (!el || !_supabase || (!IS_ADMIN && !IS_REVIEWER)) return;
   let { data, error } = await _supabase.from('submitted_blocks').select('*').eq('status', 'pending').order('submitted_at', { ascending: true });
-  if (error) { el.innerHTML = '<div style="font-size:12px;color:var(--text-3);">Block-Warteschlange nicht verfügbar.</div>'; return; }
+  if (error) { el.innerHTML = '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);">Block-Warteschlange nicht verfügbar.</div>'; return; }
   data = (data || []).filter(b => (b.sport || 'fussball') === _curSportId());
   window._adminBlockCache = data;
-  if (!data.length) { el.innerHTML = '<div style="font-size:12px;color:var(--text-3);padding:8px 0;">Keine Blöcke in der Warteschlange.</div>'; return; }
+  if (!data.length) { el.innerHTML = '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);padding:8px 0;">Keine Blöcke in der Warteschlange.</div>'; return; }
   el.innerHTML = '';
   data.forEach(b => {
     const row = document.createElement('div'); row.className = 'sub-item';
     const wk = (b.data.weeks || []).length, dy = (b.data.weeks || []).reduce((a, w) => a + (w.days || []).length, 0);
-    row.innerHTML = '<div class="sub-item-name">🗓 <span class="bs-name"></span> <span style="font-size:10px;color:var(--text-3);font-weight:400;" class="bs-meta"></span></div><div class="sub-item-meta" style="gap:6px;"></div>';
+    row.innerHTML = '<div class="sub-item-name">🗓 <span class="bs-name"></span> <span style="font-size:calc(10px*var(--fs,1));color:var(--text-3);font-weight:400;" class="bs-meta"></span></div><div class="sub-item-meta" style="gap:6px;"></div>';
     row.querySelector('.bs-name').textContent = b.name;
     row.querySelector('.bs-meta').textContent = 'von ' + _safeAuthor(b.author_name, 'Unbekannt') + ' · ' + wk + ' Wochen · ' + dy + ' Tage · ' + (b.sport || '');
     const bar = row.querySelector('.sub-item-meta');
-    const mk = (txt, bg, fn) => { const x = document.createElement('button'); x.textContent = txt; x.style.cssText = 'padding:4px 10px;background:' + bg + ';color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;'; x.onclick = fn; bar.appendChild(x); };
+    const mk = (txt, bg, fn) => { const x = document.createElement('button'); x.textContent = txt; x.style.cssText = 'padding:4px 10px;background:' + bg + ';color:#fff;border:none;border-radius:6px;font-size:calc(11px*var(--fs,1));font-weight:700;cursor:pointer;'; x.onclick = fn; bar.appendChild(x); };
     mk('Vorschau', '#455a64', () => previewBlock(b, true));
     mk('✓ Freigeben', '#1a7f4b', () => reviewBlock(b.id, 'approved'));
     mk('✕ Ablehnen', '#c62828', () => reviewBlock(b.id, 'rejected'));
@@ -207,8 +207,8 @@ async function reviewBlock(id, status) {
 function previewBlock(b, review) {
   const m = _bsOverlay('blockPreviewModal');
   m.innerHTML = '<div style="' + _BS_CARD + 'max-width:620px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div>'
-    + '<div id="bpTitle" style="font-family:Barlow Condensed,sans-serif;font-size:22px;font-weight:900;"></div><div id="bpMeta" style="font-size:12px;color:var(--text-3);margin:2px 0 12px;"></div></div>'
-    + '<button type="button" data-act="close" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
+    + '<div id="bpTitle" style="font-family:Barlow Condensed,sans-serif;font-size:calc(22px*var(--fs,1));font-weight:900;"></div><div id="bpMeta" style="font-size:calc(12px*var(--fs,1));color:var(--text-3);margin:2px 0 12px;"></div></div>'
+    + '<button type="button" data-act="close" style="background:none;border:none;font-size:calc(20px*var(--fs,1));cursor:pointer;color:var(--text-3);">✕</button></div>'
     + '<div id="bpBody"></div><div id="bpBtns" style="display:flex;gap:8px;margin-top:16px;"></div></div>';
   m.querySelector('#bpTitle').textContent = b.name;
   m.querySelector('#bpMeta').textContent = 'von ' + _safeAuthor(b.author_name, 'Unbekannt') + ' · ' + (b.data.weeks || []).length + ' Wochen';
@@ -225,17 +225,17 @@ let _pubBlocks = [];
 async function renderPublicBlocks() {
   const el = document.getElementById('ltpPublicBlocks'); if (!el) return;
   if (!currentUser || !_supabase) { el.innerHTML = ''; return; }
-  el.innerHTML = '<div style="font-size:12px;color:var(--text-3);padding:8px 0;">Lädt …</div>';
+  el.innerHTML = '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);padding:8px 0;">Lädt …</div>';
   const { data, error } = await _supabase.from('submitted_blocks').select('id,name,author_name,sport,data,plans,submitted_at').eq('status', 'approved').eq('sport', _curSportId()).order('submitted_at', { ascending: false });
   if (error) { el.innerHTML = ''; console.warn('Block-Bibliothek nicht verfügbar', error); return; }
   _pubBlocks = data || [];
-  el.innerHTML = '<div style="font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:900;margin:0 0 8px;">Von anderen Trainer:innen</div>';
-  if (!_pubBlocks.length) { el.innerHTML += '<div style="font-size:12px;color:var(--text-3);margin-bottom:18px;">Noch keine geprüften Blöcke für diese Sportart.</div>'; return; }
+  el.innerHTML = '<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(16px*var(--fs,1));font-weight:900;margin:0 0 8px;">Von anderen Trainer:innen</div>';
+  if (!_pubBlocks.length) { el.innerHTML += '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);margin-bottom:18px;">Noch keine geprüften Blöcke für diese Sportart.</div>'; return; }
   const wrap = document.createElement('div'); wrap.style.cssText = 'display:grid;gap:10px;margin-bottom:22px;';
   _pubBlocks.forEach(b => {
     const wk = (b.data.weeks || []).length, dy = (b.data.weeks || []).reduce((a, w) => a + (w.days || []).length, 0), np = Object.keys(b.plans || {}).length;
     const card = document.createElement('div'); card.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;';
-    card.innerHTML = '<div style="flex:1;min-width:180px;"><div class="pb-n" style="font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:900;"></div><div class="pb-m" style="font-size:11px;color:var(--text-3);margin-top:2px;"></div></div><div class="pb-b" style="display:flex;gap:6px;"></div>';
+    card.innerHTML = '<div style="flex:1;min-width:180px;"><div class="pb-n" style="font-family:Barlow Condensed,sans-serif;font-size:calc(16px*var(--fs,1));font-weight:900;"></div><div class="pb-m" style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:2px;"></div></div><div class="pb-b" style="display:flex;gap:6px;"></div>';
     card.querySelector('.pb-n').textContent = b.name;
     card.querySelector('.pb-m').textContent = 'von ' + _safeAuthor(b.author_name, 'Trainer:in') + ' · ' + wk + ' Wochen · ' + dy + ' Tage · ' + np + ' Trainingsplan' + (np !== 1 ? 'pläne' : '');
     const bar = card.querySelector('.pb-b');
@@ -245,7 +245,7 @@ async function renderPublicBlocks() {
     wrap.appendChild(card);
   });
   el.appendChild(wrap);
-  const h = document.createElement('div'); h.style.cssText = 'font-family:Barlow Condensed,sans-serif;font-size:16px;font-weight:900;margin:0 0 8px;'; h.textContent = 'Meine gespeicherten Blöcke'; el.appendChild(h);
+  const h = document.createElement('div'); h.style.cssText = 'font-family:Barlow Condensed,sans-serif;font-size:calc(16px*var(--fs,1));font-weight:900;margin:0 0 8px;'; h.textContent = 'Meine gespeicherten Blöcke'; el.appendChild(h);
 }
 
 // Kopie anlegen: eingebettete Pläne werden als eigene Pläne gespeichert, der Block verweist auf sie

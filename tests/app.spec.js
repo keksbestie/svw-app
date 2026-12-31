@@ -404,6 +404,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
       if (u.includes('/auth/v1/user')) return r(opts.token === 'good' ? 200 : 401, { id: 'u1' });
       if (u.includes('/rest/v1/profiles')) return r(200, [{ role: opts.role || 'admin' }]);
       if (u.includes('/rest/v1/content_translations') && (init.method || 'GET') === 'GET') return r(200, opts.existing || []);
+      if (u.includes('deepl.com/v2/usage')) return r(200, { character_count: 1234, character_limit: 500000 });
       if (u.includes('deepl.com')) {
         if (opts.quota) return r(456, {});
         const body = JSON.parse(init.body);
@@ -424,6 +425,7 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     const { res, calls } = await run({ token: 'good', body });
     expect(res.statusCode).toBe(200);
     expect(res.body.translated).toBe(4); // 2 Texte x 2 gültige Sprachen
+    expect(res.body.chars).toBe(2 * ('ENGE RÄUME'.length + 'Passen im Dreieck'.length)); // gesendete Zeichen werden gezählt
     const deepl = calls.filter(c => c.url.includes('deepl.com'));
     expect(deepl.every(c => c.url.startsWith('https://api-free.deepl.com/'))).toBe(true);
     expect(deepl.map(c => JSON.parse(c.init.body).target_lang).sort()).toEqual(['EN-GB', 'FR']);
@@ -433,12 +435,19 @@ test.describe('Übersetzungs-Funktion /api/translate', () => {
     expect(rows.find(r => r.src === 'Passen im Dreieck' && r.lang === 'en').tr).toBe('T(EN-GB):passen im dreieck');
     expect(calls.every(c => !JSON.stringify(c.init.headers || {}).includes('abc:fx') || c.url.includes('deepl.com'))).toBe(true);
   });
+  test('GET liefert den Zeichenverbrauch, nur für Admins', async () => {
+    const ok = await run({ token: 'good', method: 'GET' });
+    expect(ok.res.statusCode).toBe(200);
+    expect(ok.res.body).toEqual({ used: 1234, limit: 500000 });
+    expect((await run({ token: 'good', role: 'user', method: 'GET' })).res.statusCode).toBe(403);
+    expect((await run({ method: 'GET' })).res.statusCode).toBe(401);
+  });
   test('lehnt Nicht-Admins, Anfragen ohne Anmeldung und fehlenden Schlüssel ab', async () => {
     expect((await run({ token: 'good', role: 'user', body })).res.statusCode).toBe(403);
     expect((await run({ body })).res.statusCode).toBe(401);
     expect((await run({ token: 'bad', body })).res.statusCode).toBe(403);
     expect((await run({ token: 'good', key: null, body })).res.statusCode).toBe(503);
-    expect((await run({ token: 'good', method: 'GET', body })).res.statusCode).toBe(405);
+    expect((await run({ token: 'good', method: 'PUT', body })).res.statusCode).toBe(405);
   });
   test('schickt schon übersetzte Texte nicht noch einmal an DeepL und meldet ein erschöpftes Kontingent', async () => {
     const crypto = require('crypto');
@@ -1027,7 +1036,7 @@ test('Sportarten sauber getrennt: Einreichungen, eingereichte Pläne, Warteschla
   expect(r.volleyball.mySub).toContain('Volleyball-Einreichung');
   expect(r.volleyball.mySub).not.toContain('Fußball-Einreichung');
   expect(r.volleyball.mySub).not.toContain('Altbestand');
-  expect(r.volleyball.queue).toBe('0,0,0,1,0,0'); // Zähler der Admin-Warteschlange nur für Volleyball
+  expect(r.volleyball.queue).toBe('0,0,1,0,0'); // Zähler der Admin-Warteschlange nur für Volleyball (ohne Open-Field-Kachel)
   expect(r.fussball.queue).toBe('0,0,0,2,0,0');
   expect(r.volleyball.myPlans).toContain('Volleyballplan');
   expect(r.volleyball.myPlans).not.toContain('Fußballplan');
@@ -1178,7 +1187,7 @@ test('Vereins-Admin sieht neue Beitrittsanfragen als Zahl und Hinweis, normale T
   expect(errors).toEqual([]);
 });
 
-test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat, Fehler sind sichtbar', async ({ page }) => {
+test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, ohne E-Mail, Fehler sind sichtbar', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
     const q = (rows, err) => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: rows, error: err }) }), in: () => Promise.resolve({ data: [{ id: 'u1', email: 'a@b.de' }] }) }) });
@@ -1186,23 +1195,162 @@ test('Beitrittsanfragen werden ohne verknüpfte Abfrage geladen, E-Mail separat,
     const ok = await _loadJoinRequests('c1');
     _supabase = { from: () => q(null, { message: 'permission denied' }) };
     const bad = await _loadJoinRequests('c1');
-    return { n: ok.list.length, mail: ok.list[0].email, err: !!bad.error, badN: bad.list.length };
+    return { n: ok.list.length, mail: ok.list[0].email === undefined, err: !!bad.error, badN: bad.list.length };
   });
-  expect(r).toEqual({ n: 1, mail: 'a@b.de', err: true, badN: 0 });
+  expect(r).toEqual({ n: 1, mail: true, err: true, badN: 0 });
   expect(errors).toEqual([]);
 });
 
 test('Beitrittsanfragen: Datenbank-Funktion wird bevorzugt, ohne sie greift die direkte Abfrage', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {
-    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'r1', user_id: 'u1', name: 'Max Muster', email: 'x@y.de' }], error: null }), from: () => { throw new Error('darf nicht aufgerufen werden'); } };
     const a = await _loadJoinRequests('c1');
     _supabase = { rpc: () => Promise.resolve({ data: null, error: { message: 'function does not exist' } }), from: () => ({ select: () => ({ eq: () => ({ eq: () => Promise.resolve({ data: [{ id: 'r2', user_id: 'u2' }], error: null }) }), in: () => Promise.resolve({ data: [] }) }) }) };
     const b = await _loadJoinRequests('c1');
     return { a: a.list, b: b.list.map(x => x.id) };
   });
-  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', email: 'x@y.de' }]);
+  expect(r.a).toEqual([{ id: 'r1', user_id: 'u1', name: 'Max Muster' }]); // keine E-Mail in der Liste
   expect(r.b).toEqual(['r2']);
+  expect(errors).toEqual([]);
+});
+
+test('Datenschutz: Nutzerliste und Namenssuche zeigen nur Namen, nie E-Mail-Adressen', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const users = [{ id: 'aaaaaa-1', role: 'coach', club_id: null, club_role: null }, { id: 'bbbbbb-2', role: 'coach', club_id: null, club_role: null }];
+    let asked = '';
+    _supabase = { rpc: (n, a) => Promise.resolve({ data: [{ id: 'aaaaaa-1', name: 'Zora' }], error: null }),
+      from: t => ({ select: cols => { asked += t + ':' + cols + ';'; return Object.assign(Promise.resolve({ data: t === 'profiles' ? users : [] }), { eq: () => Promise.resolve({ data: [] }) }); } }) };
+    currentUser = { id: 'me' };
+    let el = document.getElementById('userList'); if (!el) { el = document.createElement('div'); el.id = 'userList'; document.body.appendChild(el); }
+    await renderUserList();
+    return { txt: el.textContent, asked };
+  });
+  expect(r.txt).toContain('Zora');
+  expect(r.txt).toContain('Nutzer:in bbbbbb');
+  expect(r.txt).not.toContain('@');
+  expect(r.asked).not.toContain('email');
+  expect(errors).toEqual([]);
+});
+
+test('PC: QR-Kasten verdeckt bei keiner Fenstergröße die Sportart-Bälle (wird sonst zum Symbol)', async ({ page }) => {
+  const errors = await openApp(page);
+  for (const [w, h] of [[1870, 969], [1366, 768], [1280, 720], [1024, 700]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate(() => { currentUser = { id: 't' }; goPage('home'); });
+    await page.waitForTimeout(2800);
+    const r = await page.evaluate(() => {
+      const box = document.getElementById('homeQr'); if (!box) return { skip: true };
+      const bb = box.getBoundingClientRect(), vis = getComputedStyle(box).display !== 'none';
+      let over = false;
+      document.querySelectorAll('#page-home .home-sport-card').forEach(c => { const r = c.getBoundingClientRect(); if (vis && !(r.right < bb.left || r.left > bb.right || r.bottom + 4 < bb.top || r.top > bb.bottom)) over = true; });
+      return { vis, over, btn: getComputedStyle(document.getElementById('homeQrBtn')).display };
+    });
+    if (r.skip) break; // QR-Bibliothek offline nicht geladen
+    expect(r.over, w + 'x' + h).toBe(false);
+    if (!r.vis) expect(r.btn, w + 'x' + h).not.toBe('none');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Handy: Startseiten-Titel rutscht nach unten, wenn die Knöpfe oben größer werden (große Schrift)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = await openApp(page);
+  await page.addStyleTag({ content: '#homeTopbar button,#homeTopbar select{font-size:17px!important;min-height:64px!important}' });
+  await page.evaluate(() => { goPage('home'); });
+  await page.waitForTimeout(2200);
+  const r = await page.evaluate(() => {
+    const tr = document.querySelector('#page-home .home-hero-title').getBoundingClientRect(); let bot = 0;
+    document.querySelectorAll('#homeTopbar button,#homeTopbar select').forEach(e => { const q = e.getBoundingClientRect(); if (q.width) bot = Math.max(bot, q.bottom); });
+    return { top: tr.top, bot };
+  });
+  expect(r.top).toBeGreaterThanOrEqual(r.bot);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test('Einreichen: Admin-Warteschlange zeigt nur Abschnitte der Sportart (kein Open Field bei Volleyball, Tennis, Basketball, Handball)', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const out = {};
+    submissions = [{ id: 's1', status: 'pending', section: 0, sport: 'volleyball', name: 'x', tags: [], author: 'a' }];
+    for (const sp of ['fussball', 'volleyball', 'tennis', 'basketball', 'handball']) {
+      saveSport(SPORTS.find(s => s.id === sp));
+      _renderAdminQueueFromCache();
+      const cards = [...document.querySelectorAll('#queueCards .queue-card-name')].map(e => e.textContent.trim());
+      out[sp] = { open: cards.includes('Open Field'), n: cards.length };
+    }
+    saveSport(SPORTS.find(s => s.id === 'volleyball'));
+    out.vbWarm = document.querySelector('#queueCards .queue-card:nth-child(1) .queue-badge')?.textContent;
+    return out;
+  });
+  expect(r.fussball.open).toBe(true);
+  for (const sp of ['volleyball', 'tennis', 'basketball', 'handball']) { expect(r[sp].open, sp).toBe(false); expect(r[sp].n, sp).toBe(5); }
+  expect(r.vbWarm).toBe('1'); // wartende Einreichung aus Open Field zählt im Warm Up
+  expect(errors).toEqual([]);
+});
+
+test('Open Field gibt es nur im Fußball: Reiter, Planer, Auswahlfelder und Warteschlange in allen anderen Sportarten ohne', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(() => {
+    const out = {};
+    for (const sp of ['fussball', 'volleyball', 'tennis', 'basketball', 'handball', 'badminton']) {
+      const sport = SPORTS.find(s => s.id === sp) || { id: sp, label: sp };
+      saveSport(sport); goPage('catalog');
+      const sel = [...document.querySelectorAll('select option[value="0"]')].filter(o => /open_field/.test(o.getAttribute('data-i18n') || '')).every(o => o.hidden);
+      out[sp] = { hidden: _secHidden(0), tabs: document.getElementById('stbar') ? document.getElementById('stbar').textContent.includes('Open Field') : null, optsHidden: sel };
+      _renderAdminQueueFromCache();
+      out[sp].queue = [...document.querySelectorAll('#queueCards .queue-card-name')].some(e => e.textContent.includes('Open Field'));
+    }
+    return out;
+  });
+  expect(r.fussball.hidden).toBe(false);
+  expect(r.fussball.queue).toBe(true);
+  for (const sp of ['volleyball', 'tennis', 'basketball', 'handball', 'badminton']) {
+    expect(r[sp].hidden, sp).toBe(true); expect(r[sp].tabs, sp).not.toBe(true); expect(r[sp].optsHidden, sp).toBe(true); expect(r[sp].queue, sp).toBe(false);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('Bildschirmanpassung: Inhaltsbreite wächst auf großen Bildschirmen, Höhe passt sich beim Drehen sofort an, nichts läuft seitlich über', async ({ page }) => {
+  const errors = await openApp(page);
+  const widths = {};
+  for (const w of [360, 1280, 1920, 2560]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    widths[w] = await page.evaluate(async () => { goPage('handbook'); await new Promise(r => setTimeout(r, 300)); const c = document.querySelector('#page-handbook .inner'); return { w: Math.round(c.getBoundingClientRect().width), hs: document.documentElement.scrollWidth - innerWidth }; });
+  }
+  expect(widths[360].hs).toBeLessThanOrEqual(1);
+  expect(widths[1280].w).toBeLessThanOrEqual(1260);
+  expect(widths[1920].w).toBeGreaterThan(widths[1280].w);
+  expect(widths[2560].w).toBeGreaterThan(widths[1920].w);
+  expect(widths[2560].w).toBeLessThanOrEqual(2100); // Ultra-Wide begrenzt
+  // Drehen: --vh folgt der Fensterhöhe ohne Neuladen
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(500);
+  const a = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')));
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
+  const b = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vh')));
+  expect(a).toBeCloseTo(3.9, 1); expect(b).toBeCloseTo(8.44, 1);
+  expect(errors).toEqual([]);
+});
+
+test('Schriftgröße: A+/A− skaliert den Text in der ganzen App (auch am Handy), Zurücksetzen und Speichern gehen, „Design anpassen“ ist weg', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  const fs0 = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.logo-t')).fontSize));
+  const base = await fs0();
+  await page.evaluate(() => adjustFontSize(1)); await page.evaluate(() => adjustFontSize(1));
+  const big = await fs0();
+  expect(big / base).toBeGreaterThan(1.15);
+  expect(await page.evaluate(() => localStorage.getItem('tb_fs_idx'))).toBe('4');
+  expect(await page.evaluate(() => document.getElementById('cfgFsVal').textContent)).toBe('120%');
+  await page.evaluate(() => adjustFontSize(-1)); await page.evaluate(() => adjustFontSize(-1)); await page.evaluate(() => adjustFontSize(-1));
+  expect(await fs0()).toBeLessThan(base);
+  await page.evaluate(() => adjustFontSize(0));
+  expect(Math.abs((await fs0()) - base)).toBeLessThan(0.1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.body.innerHTML.includes('Design anpassen'))).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -2070,3 +2218,70 @@ test('Startseite: Tribüne zeigt alle Vereinslogos (auch den eigenen), auf der S
   expect(errors).toEqual([]);
 });
 
+
+test('Kalender und Termine sind in allen Sprachen übersetzt (Monat, Wochentage, Zu-/Absage, Einheiten)', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { goPage('calendar'); });
+  await page.waitForTimeout(800);
+  const html = await page.evaluate(async () => {
+    const iso = _calISO(new Date());
+    squadAll = [{ id: 'p1', name: 'Max', sport: 'fussball' }, { id: 'p2', name: 'Lea', sport: 'fussball' }];
+    teamEvents = [{ id: 'e1', day: iso, kind: 'training', title: 'Training', start_time: '18:00:00', end_time: '19:30:00', sport: 'fussball', meet_time: '17:45:00', min_players: 8 }];
+    teamResp = { e1: { p1: { status: 'yes' }, p2: { status: 'no' } } };
+    calEntries = [{ id: 'c1', entry_date: iso, name: 'Dienstag', sport: 'fussball', plan: { name: 'Dienstag', lanes: [[{ id: 'a' }], [{ id: 'b' }, { id: 'c' }]] } }];
+    calSelDay = iso; calMonth = new Date(); paintCalendar();
+    await new Promise(r => setTimeout(r, 300));
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = document.getElementById('calendarRoot').innerText;
+    }
+    return out;
+  });
+  for (const l of Object.keys(html)) {
+    for (const de of ['Zusagen', 'Absagen', ' offen', 'zu wenige', '+ Termin', 'Januar', 'Dezember', 'Treffen', 'Übungen']) expect(html[l], l + ' enthält noch "' + de + '"').not.toContain(de);
+  }
+  expect(html.en).toContain('accepted');
+  expect(html.fr).toContain('oui');
+  expect(errors).toEqual([]);
+});
+
+test('Feldbild-Beschriftungen werden mit der Sprache übersetzt', async ({ page }) => {
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    const out = {};
+    for (const l of ['en', 'es', 'fr', 'tr', 'de']) {
+      setLang(l); await new Promise(r => setTimeout(r, 700));
+      out[l] = [fieldLbl('HALBFELD  9m × 9m'), fieldLbl('TENNIS  23,77m × 10,97m'), fieldLbl('NEUTRALES FELD  40m × 20m')];
+    }
+    return out;
+  });
+  expect(r.en[0]).toBe('HALF COURT  9m × 9m');
+  expect(r.en[1]).toBe('TENNIS  23.77m × 10.97m');
+  expect(r.es[0]).toBe('MEDIO CAMPO  9m × 9m');
+  expect(r.fr[2]).toBe('TERRAIN NEUTRE  40m × 20m');
+  expect(r.tr[0]).toBe('YARIM SAHA  9m × 9m');
+  expect(r.de[0]).toBe('HALBFELD  9m × 9m');
+  expect(r.de[1]).toBe('TENNIS  23,77m × 10,97m');
+  expect(errors).toEqual([]);
+});
+
+test('Kalender: Klick auf Tag ohne Termine öffnet das Fenster für neue Termine, Tag mit Termin nicht', async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => goPage('calendar'));
+  await page.waitForTimeout(600);
+  await page.evaluate(() => {
+    const iso = _calISO(new Date());
+    termineReady = true; calEntries = []; calSelDay = _calISO(new Date());
+    teamEvents = [{ id: 'e1', sport: 'fussball', kind: 'training', title: 'Training', day: iso, player_ids: null }];
+    squadAll = []; paintCalendar();
+  });
+  const cells = page.locator('.cal-day');
+  const today = page.locator('.cal-day.cal-today');
+  await today.click();
+  await expect(page.locator('#termModal')).toHaveCount(0);
+  await page.locator('.cal-day:not(.cal-today)').first().click();
+  await expect(page.locator('#termModal')).toBeVisible();
+  await expect(page.locator('#tDay')).toHaveValue(/^\d{4}-\d{2}-\d{2}$/);
+  expect(errors).toEqual([]);
+});

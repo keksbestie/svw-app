@@ -265,19 +265,19 @@ function _showDeleteAccountModal(){
   modal.innerHTML=`
     <div style="margin:auto;background:var(--bg);border-radius:16px;max-width:500px;width:100%;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.6);border:1px solid rgba(229,57,53,.4);">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
-        <span style="font-size:26px;">⚠️</span>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;color:#e53935;">Konto löschen – bitte lies das sorgfältig</div>
+        <span style="font-size:calc(26px*var(--fs,1));">⚠️</span>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:calc(20px*var(--fs,1));font-weight:900;color:#e53935;">Konto löschen – bitte lies das sorgfältig</div>
       </div>
-      <div style="background:rgba(229,57,53,.08);border:1px solid rgba(229,57,53,.3);border-radius:10px;padding:16px;margin-bottom:20px;font-size:13px;line-height:1.7;color:var(--text-1);">
+      <div style="background:rgba(229,57,53,.08);border:1px solid rgba(229,57,53,.3);border-radius:10px;padding:16px;margin-bottom:20px;font-size:calc(13px*var(--fs,1));line-height:1.7;color:var(--text-1);">
         <div>Du bist dabei, dein Konto <strong>${_escUser(currentUser.email||'')}</strong> dauerhaft zu löschen. Diese Aktion <strong>kann nicht rückgängig gemacht werden</strong> – auch nicht durch den Support.</div>
-        <div style="margin-top:12px;font-weight:700;font-size:12px;color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Folgendes wird unwiderruflich gelöscht:</div>
+        <div style="margin-top:12px;font-weight:700;font-size:calc(12px*var(--fs,1));color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Folgendes wird unwiderruflich gelöscht:</div>
         <ul style="margin:6px 0 0 16px;padding:0;">
           <li>Dein Login (E-Mail, Benutzername, Passwort)</li>
           <li>Dein Kader mit allen Spieler:innen</li>
           <li>Deine gespeicherten Trainingspläne und Langzeit-Blöcke</li>
           <li>Deine Bewertungen und offene Beitrittsanfragen</li>
         </ul>
-        <div style="margin-top:12px;font-weight:700;font-size:12px;color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Außerdem gilt:</div>
+        <div style="margin-top:12px;font-weight:700;font-size:calc(12px*var(--fs,1));color:#e53935;text-transform:uppercase;letter-spacing:.5px;">Außerdem gilt:</div>
         <ul style="margin:6px 0 0 16px;padding:0;">
           <li><strong>Von dir eingereichte Übungen und Trainingspläne bleiben bestehen</strong> (im Katalog, in der Bibliothek bzw. in der Prüfung), werden aber anonymisiert – ohne deinen Namen. Sie verschwinden nur, wenn sie manuell gelöscht werden</li>
           <li>Ein belegter Vereins-Slot wird freigegeben</li>
@@ -290,11 +290,11 @@ function _showDeleteAccountModal(){
           btn.style.color='#fff';
           btn.style.webkitTextFillColor='#fff';
         " style="width:18px;height:18px;margin-top:2px;flex-shrink:0;accent-color:#e53935;cursor:pointer;">
-        <span style="font-size:13px;font-weight:700;line-height:1.5;">Ich verstehe, dass mein Konto und alle zugehörigen Daten <span style="color:#e53935;">dauerhaft und unwiderruflich gelöscht</span> werden und nicht wiederhergestellt werden können.</span>
+        <span style="font-size:calc(13px*var(--fs,1));font-weight:700;line-height:1.5;">Ich verstehe, dass mein Konto und alle zugehörigen Daten <span style="color:#e53935;">dauerhaft und unwiderruflich gelöscht</span> werden und nicht wiederhergestellt werden können.</span>
       </label>
       <div style="display:flex;gap:10px;margin-top:18px;align-items:center;">
-        <button onclick="document.getElementById('deleteAccountModal').remove()" style="flex:1;padding:11px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:800;cursor:pointer;">Abbrechen</button>
-        <button id="deleteAccountConfirmBtn" onclick="_executeDeleteAccount()" style="display:none;flex:1;padding:11px;background:#c62828;color:#fff;-webkit-text-fill-color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:900;cursor:pointer;letter-spacing:.3px;text-shadow:none;filter:none;">🗑 Konto final löschen</button>
+        <button onclick="document.getElementById('deleteAccountModal').remove()" style="flex:1;padding:11px;background:var(--surface-2);color:var(--text-1);border:1px solid var(--border);border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:calc(14px*var(--fs,1));font-weight:800;cursor:pointer;">Abbrechen</button>
+        <button id="deleteAccountConfirmBtn" onclick="_executeDeleteAccount()" style="display:none;flex:1;padding:11px;background:#c62828;color:#fff;-webkit-text-fill-color:#fff;border:none;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:calc(14px*var(--fs,1));font-weight:900;cursor:pointer;letter-spacing:.3px;text-shadow:none;filter:none;">🗑 Konto final löschen</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -459,7 +459,7 @@ async function addSTag(val){
 function removeSTag(t){ submitTags = submitTags.filter(x=>x!==t); renderSTagDisplay(); updateSubmitChecklist(); renderSTagSuggestions(); }
 function renderSTagDisplay(){
   const el = document.getElementById('sAtags'); if(!el) return;
-  el.innerHTML = submitTags.map(t=>`<span class="atag" style="${tagStyle(t)}">${esc(t)}<button onclick="removeSTag('${escJs(t)}')" style="color:inherit;background:none;border:none;cursor:pointer;margin-left:3px;font-size:11px;">×</button></span>`).join('');
+  el.innerHTML = submitTags.map(t=>`<span class="atag" style="${tagStyle(t)}">${esc(t)}<button onclick="removeSTag('${escJs(t)}')" style="color:inherit;background:none;border:none;cursor:pointer;margin-left:3px;font-size:calc(11px*var(--fs,1));">×</button></span>`).join('');
 }
 
 function renderSTagSuggestions(){
@@ -483,7 +483,7 @@ function renderSTagSuggestions(){
 
   if(!suggestions.length){ el.innerHTML=''; return; }
 
-  el.innerHTML = `<div style="font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:5px;">Vorschläge</div>`
+  el.innerHTML = `<div style="font-size:calc(9px*var(--fs,1));font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text-3);margin-bottom:5px;">Vorschläge</div>`
     + suggestions.map(t=>`<button class="tag-suggest-chip" onclick="addSTag('${escJs(t)}')" style="${tagStyle(t)}">${esc(t)}</button>`).join('');
 }
 
@@ -565,7 +565,7 @@ function _renderMySubmissionsFromCache(){
   const el = document.getElementById('mySubList'); if(!el) return;
   const mine = submissions.filter(s => _inCurSport(s) && s.author === currentUser?.id && (s.status==='pending'||s.status==='review'))
                           .sort((a,b)=>b.submittedTs-a.submittedTs);
-  if(!mine.length){ el.innerHTML='<div style="font-size:12px;color:var(--text-3);padding:8px 0;">Noch keine Einreichungen.</div>'; return; }
+  if(!mine.length){ el.innerHTML='<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);padding:8px 0;">Noch keine Einreichungen.</div>'; return; }
   const statusLabel = {pending:'Ausstehend', review:'In Review', approved:'Freigegeben', rejected:'Abgelehnt'};
   el.innerHTML = mine.map(s=>`
     <div class="sub-item">
@@ -616,11 +616,14 @@ async function renderMySubmissions(){
 }
 
 // ── Admin Queue ──────────────────────────────────────
+// Einreichung im ausgeblendeten Abschnitt (Open Field in Sportarten ohne ihn) zählt zum ersten sichtbaren (Warm Up)
+function _subSecIs(sub,i){const sec=(sub.section===0&&typeof _secHidden==='function'&&_secHidden(0))?1:sub.section;return sec===i;}
 function _renderAdminQueueFromCache(){
   const el = document.getElementById('queueCards'); if(!el) return;
   const pending = submissions.filter(s=>_inCurSport(s)&&(s.status==='pending'||s.status==='review')); // nur die gewählte Sportart
   el.innerHTML = SECS.map((s,i)=>{
-    const count = pending.filter(sub=>sub.section===i).length;
+    if(typeof sectionVisible==='function'&&!sectionVisible(i)) return ''; // Sportart ohne diesen Abschnitt (z. B. kein Open Field)
+    const count = pending.filter(sub=>_subSecIs(sub,i)).length;
     return `<div class="queue-card" onclick="openQueueSection(${i})" style="--sc:${s.color}">
       <div class="queue-card-top">
         <div class="queue-card-dot" style="background:${s.color}"></div>
@@ -638,12 +641,12 @@ async function renderAdminQueue(){
 
 async function openQueueSection(secIdx){
   await loadSubmissions();
-  const subs = submissions.filter(s=>_inCurSport(s) && (s.status==='pending'||s.status==='review') && s.section===secIdx)
+  const subs = submissions.filter(s=>_inCurSport(s) && (s.status==='pending'||s.status==='review') && _subSecIs(s,secIdx))
                           .sort((a,b)=>a.submittedTs-b.submittedTs); // älteste zuerst
   const el = document.getElementById('subListContent'); if(!el) return;
   document.getElementById('subListModTit').textContent = SECS[secIdx].name + ' – Einreichungen';
   if(!subs.length){
-    el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:12px;">Keine offenen Einreichungen für diesen Abschnitt.</div>';
+    el.innerHTML='<div style="font-size:calc(13px*var(--fs,1));color:var(--text-3);padding:12px;">Keine offenen Einreichungen für diesen Abschnitt.</div>';
   } else {
     el.innerHTML = subs.map(s=>`
       <div class="sub-list-item" onclick="openReviewMod('${escJs(s.id)}')">
@@ -694,13 +697,13 @@ function _roleLabel(u){
 }
 
 function _userActions(u){
-  if(u.id===currentUser?.id) return '<span style="font-size:11px;color:var(--text-3);">Du</span>';
-  const btnStyle='padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;border:none;';
+  if(u.id===currentUser?.id) return '<span style="font-size:calc(11px*var(--fs,1));color:var(--text-3);">Du</span>';
+  const btnStyle='padding:5px 10px;border-radius:7px;font-size:calc(11px*var(--fs,1));font-weight:700;cursor:pointer;border:none;';
   if(u.role==='admin') return `<button onclick="setUserRole('${escJs(u.id)}','coach')" style="${btnStyle}background:var(--surface-2);border:1px solid var(--border);color:var(--text-1);">Admin entziehen</button>`;
 
   const sportChecks=_ALL_SPORTS.map(s=>{
     const checked=(u.reviewer_sports||[]).includes(s.id)?'checked':'';
-    return `<label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;"><input type="checkbox" data-uid="${esc(u.id)}" data-sport="${esc(s.id)}" ${checked} onchange="_toggleReviewerSport(this)" style="cursor:pointer;">${esc(s.label)}</label>`;
+    return `<label style="display:flex;align-items:center;gap:4px;font-size:calc(11px*var(--fs,1));cursor:pointer;"><input type="checkbox" data-uid="${esc(u.id)}" data-sport="${esc(s.id)}" ${checked} onchange="_toggleReviewerSport(this)" style="cursor:pointer;">${esc(s.label)}</label>`;
   }).join('');
 
   const reviewerActive=u.role==='reviewer';
@@ -743,10 +746,11 @@ function setUserFilter(id){ _userFilter=id; renderUserListView(); }
 
 async function renderUserList(){
   const el=document.getElementById('userList');if(!el)return;
-  const {data:users}=await _supabase.from('profiles').select('id,email,role,reviewer_sports,club_id,club_role');
+  const {data:users}=await _supabase.from('profiles').select('id,role,reviewer_sports,club_id,club_role');
   const {data:clubs}=await _supabase.from('clubs').select('id,name');
   _clubNames={}; (clubs||[]).forEach(c=>{_clubNames[c.id]=c.name;});
-  _adminUsers=(users||[]).slice().sort((a,b)=>(a.email||'').localeCompare(b.email||''));
+  const nm=await _loadNames((users||[]).map(u=>u.id));
+  _adminUsers=(users||[]).map(u=>({...u,name:nm[u.id]||('Nutzer:in '+String(u.id).slice(0,6))})).sort((a,b)=>a.name.localeCompare(b.name));
   renderUserListView();
 }
 
@@ -754,20 +758,20 @@ function renderUserListView(){
   const el=document.getElementById('userList');if(!el)return;
   const q=_userQuery.trim().toLowerCase();
   const filt=_USER_FILTERS.find(f=>f.id===_userFilter)||_USER_FILTERS[0];
-  const list=_adminUsers.filter(u=>filt.test(u)&&(!q||(u.email||'').toLowerCase().includes(q)));
+  const list=_adminUsers.filter(u=>filt.test(u)&&(!q||(u.name||'').toLowerCase().includes(q)));
   const chips=document.getElementById('userFilterChips');
   if(chips) chips.innerHTML=_USER_FILTERS.map(f=>{
     const n=_adminUsers.filter(f.test).length, on=f.id===_userFilter;
-    return `<button onclick="setUserFilter('${f.id}')" style="padding:5px 11px;border-radius:16px;border:1.5px solid ${on?'var(--accent)':'var(--border)'};background:${on?'var(--accent)':'none'};color:${on?'#fff':'var(--text-2)'};font-size:12px;font-weight:700;cursor:pointer;">${f.label} (${n})</button>`;
+    return `<button onclick="setUserFilter('${f.id}')" style="padding:5px 11px;border-radius:16px;border:1.5px solid ${on?'var(--accent)':'var(--border)'};background:${on?'var(--accent)':'none'};color:${on?'#fff':'var(--text-2)'};font-size:calc(12px*var(--fs,1));font-weight:700;cursor:pointer;">${f.label} (${n})</button>`;
   }).join('');
   const cnt=document.getElementById('userCount');
   if(cnt) cnt.textContent=(list.length===_adminUsers.length)?`${_adminUsers.length} Nutzer:innen`:`${list.length} von ${_adminUsers.length} Nutzer:innen`;
-  if(!list.length){el.innerHTML='<div style="font-size:13px;color:var(--text-3);padding:6px 0;">Keine Nutzer:innen gefunden.</div>';return;}
+  if(!list.length){el.innerHTML='<div style="font-size:calc(13px*var(--fs,1));color:var(--text-3);padding:6px 0;">Keine Nutzer:innen gefunden.</div>';return;}
   el.innerHTML=list.map(u=>`
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--surface-2);border-radius:9px;border:1px solid var(--border);">
       <div style="min-width:0;">
-        <div style="font-size:13px;font-weight:700;color:var(--text-1);word-break:break-all;">${_escUser(u.email||u.id)}</div>
-        <div style="font-size:11px;color:var(--text-3);margin-top:2px;">${esc(_roleLabel(u))}${_clubLabel(u)}</div>
+        <div style="font-size:calc(13px*var(--fs,1));font-weight:700;color:var(--text-1);word-break:break-all;">${_escUser(u.name||u.id)}</div>
+        <div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:2px;">${esc(_roleLabel(u))}${_clubLabel(u)}</div>
       </div>
       <div>${_userActions(u)}</div>
     </div>`).join('');
@@ -936,25 +940,25 @@ function renderMyAccPlans(){
   const list=document.getElementById('accPlansList');
   if(!list) return;
   if(!savedPlans||!savedPlans.filter(p=>!p._dup).length){
-    list.innerHTML='<div style="text-align:center;color:var(--gd2);font-size:14px;padding:40px 0;">Keine gespeicherten Pläne vorhanden.</div>';
+    list.innerHTML='<div style="text-align:center;color:var(--gd2);font-size:calc(14px*var(--fs,1));padding:40px 0;">Keine gespeicherten Pläne vorhanden.</div>';
     return;
   }
   const statusBadge=s=>{
-    if(s==='pending') return '<span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:#fff8e1;color:#f57f17;border:1px solid #ffe082;">In Prüfung</span>';
-    if(s==='approved') return '<span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:#e8f5e9;color:#1a7f4b;border:1px solid #a5d6a7;">Veröffentlicht</span>';
-    if(s==='rejected') return '<span style="font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:#ffebee;color:#c62828;border:1px solid #ef9a9a;">Abgelehnt</span>';
+    if(s==='pending') return '<span style="font-size:calc(10px*var(--fs,1));font-weight:800;padding:2px 8px;border-radius:10px;background:#fff8e1;color:#f57f17;border:1px solid #ffe082;">In Prüfung</span>';
+    if(s==='approved') return '<span style="font-size:calc(10px*var(--fs,1));font-weight:800;padding:2px 8px;border-radius:10px;background:#e8f5e9;color:#1a7f4b;border:1px solid #a5d6a7;">Veröffentlicht</span>';
+    if(s==='rejected') return '<span style="font-size:calc(10px*var(--fs,1));font-weight:800;padding:2px 8px;border-radius:10px;background:#ffebee;color:#c62828;border:1px solid #ef9a9a;">Abgelehnt</span>';
     return '';
   };
   list.innerHTML=savedPlans.map((p,i)=>p._dup?'':`
     <div style="background:var(--surface);border-radius:10px;padding:14px 18px;box-shadow:var(--sh);display:flex;align-items:center;gap:12px;">
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${esc(p.name||'Plan '+(i+1))} ${statusBadge(p.status)}</div>
-        <div style="font-size:11px;color:var(--gd2);margin-top:2px;">${esc(p.date||'')}</div>
+        <div style="font-weight:700;font-size:calc(15px*var(--fs,1));display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${esc(p.name||'Plan '+(i+1))} ${statusBadge(p.status)}</div>
+        <div style="font-size:calc(11px*var(--fs,1));color:var(--gd2);margin-top:2px;">${esc(p.date||'')}</div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;">
-        <button onclick="loadPlan(savedPlans[${i}]);goPage('planner')" style="padding:7px 12px;background:var(--accent);color:#fff;border:none;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:800;cursor:pointer;">Öffnen</button>
-        ${p.status==='pending'?`<button onclick="withdrawSubmittedPlan('${escJs(p.id)}').then(()=>renderMyAccPlans())" style="padding:7px 10px;background:none;border:1px solid #c62828;color:#c62828;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">Zurückziehen</button>`:''}
-        ${(!p.status||p.status==='private'||p.status==='rejected')?`<button onclick="if(confirm('Plan löschen?')){delPlan('${escJs(p.id)}');renderMyAccPlans()}" style="padding:7px 10px;background:none;border:1px solid var(--border);color:var(--gd2);border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;">Löschen</button>`:''}
+        <button onclick="loadPlan(savedPlans[${i}]);goPage('planner')" style="padding:7px 12px;background:var(--accent);color:#fff;border:none;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-size:calc(12px*var(--fs,1));font-weight:800;cursor:pointer;">Öffnen</button>
+        ${p.status==='pending'?`<button onclick="withdrawSubmittedPlan('${escJs(p.id)}').then(()=>renderMyAccPlans())" style="padding:7px 10px;background:none;border:1px solid #c62828;color:#c62828;border-radius:7px;font-size:calc(11px*var(--fs,1));font-weight:700;cursor:pointer;">Zurückziehen</button>`:''}
+        ${(!p.status||p.status==='private'||p.status==='rejected')?`<button onclick="if(confirm('Plan löschen?')){delPlan('${escJs(p.id)}');renderMyAccPlans()}" style="padding:7px 10px;background:none;border:1px solid var(--border);color:var(--gd2);border-radius:7px;font-size:calc(11px*var(--fs,1));font-weight:700;cursor:pointer;">Löschen</button>`:''}
       </div>
     </div>
   `).join('');

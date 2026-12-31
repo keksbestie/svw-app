@@ -96,6 +96,8 @@ function i18nText(key, fallback) {
 // Die deutschen Originale stehen in lang/de.json; passende Texte werden Wort fuer Wort ersetzt.
 // Platzhalter {} in Vorlagen stehen fuer wechselnde Teile (Zahlen, Namen).
 let DE_DICT = null;      // normalisierter deutscher Text -> Schluessel
+let DE_DICT_NE = null;   // dasselbe ohne fuehrendes Symbol/Emoji (icons.js macht daraus ein Bild und laesst den Rest als eigenen Text stehen)
+const LEAD_SYM = /^[^\p{L}\p{N}{(„“"'’‘]+/u;
 let DE_TEMPLATES = [];   // Vorlagen mit {}: { re, key }
 let DE_LOADING = false;
 function dynNorm(t) { return t.replace(/\s+/g, ' ').trim(); }
@@ -104,17 +106,23 @@ function loadDeDict() {
   DE_LOADING = true;
   const fail = () => { DE_LOADING = false; setTimeout(() => { if (!DE_DICT) loadDeDict(); }, 10000); };
   fetch('lang/de.json').then(r => r.ok ? r.json() : Promise.reject(new Error('de'))).then(j => {
-    const dict = Object.create(null), tpl = [];
+    const dict = Object.create(null), dictNe = Object.create(null), tpl = [];
     Object.keys(j).forEach(k => {
       const v = dynNorm(String(j[k]));
       if (!v) return;
       if (v.includes('{}')) {
         const parts = v.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
         tpl.push({ key: k, re: new RegExp('^' + parts.join('(.+?)') + '$'), lit: v.replace(/\{\}/g, '').length });
-      } else if (!(v in dict)) dict[v] = k;
+        const vn = v.replace(LEAD_SYM, '');
+        if (vn !== v && vn.length > 5) { const pn = vn.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); tpl.push({ key: k, ne: true, re: new RegExp('^' + pn.join('(.+?)') + '$'), lit: vn.replace(/\{\}/g, '').length }); }
+      } else if (!(v in dict)) {
+        dict[v] = k;
+        const ne = v.replace(LEAD_SYM, '');
+        if (ne && ne !== v && ne.length > 3 && !(ne in dictNe)) dictNe[ne] = k;
+      }
     });
     tpl.sort((a, b) => b.lit - a.lit);
-    DE_TEMPLATES = tpl; DE_DICT = dict; DE_LOADING = false;
+    DE_TEMPLATES = tpl; DE_DICT_NE = dictNe; DE_DICT = dict; DE_LOADING = false;
     if (currentLang !== 'de') { applyI18n(); rerenderDynamicTexts(); }
   }).catch(fail);
 }
@@ -126,20 +134,34 @@ function dynLookup(text, depth) {
   if (n.length < 2) return null;
   const k = DE_DICT[n];
   if (k !== undefined) return f[k] || null;
+  const kn = DE_DICT_NE && DE_DICT_NE[n];
+  if (kn !== undefined && f[kn]) return f[kn].replace(LEAD_SYM, '');
   // Inhalte aus der Datenbank (Uebungen, Tags, Abschnittsbeschreibungen): automatische Uebersetzungen
   if (typeof CT_MAP !== 'undefined' && CT_MAP[currentLang] && CT_MAP[currentLang][n]) return CT_MAP[currentLang][n];
   if ((depth || 0) > 2) return null;
   for (let i = 0; i < DE_TEMPLATES.length; i++) {
     const m = n.match(DE_TEMPLATES[i].re);
     if (!m) continue;
-    const tr = f[DE_TEMPLATES[i].key];
+    let tr = f[DE_TEMPLATES[i].key];
     if (!tr) return null;
+    if (DE_TEMPLATES[i].ne) tr = tr.replace(LEAD_SYM, '');
     // Ein Platzhalter darf nur wechselnde Teile (Zahlen, Namen, kurze Woerter) fassen. Greift er einen ganzen
     // unuebersetzten deutschen Satzteil, wuerde ein Mischtext entstehen: dann diese Vorlage nicht verwenden.
     const parts = m.slice(1).map(g => { const r = dynLookup(g, (depth || 0) + 1); return { g, r }; });
     if (parts.some(x => x.r === null && x.g.trim().split(/\s+/).filter(w => /[A-Za-zÄÖÜäöüß]{3,}/.test(w)).length >= 3)) continue;
     let gi = 0;
     return tr.replace(/\{\}/g, () => { const x = parts[gi++]; if (x === undefined) return ''; return x.r || x.g; });
+  }
+  // Zusammengesetzte Zeilen ("Training · Di, 29.12. · 18:00 Uhr"): die Teile zwischen den Trennpunkten einzeln uebersetzen
+  if ((depth || 0) < 2 && (n.indexOf('·') >= 0 || n.indexOf(' – ') >= 0)) {
+    let hit = false;
+    const out = n.split(/(\s*·\s*|\s+–\s+)/).map((seg, i) => {
+      if (i % 2 || !seg.trim()) return seg;
+      const r = dynLookup(seg, (depth || 0) + 1);
+      if (r === null) return seg;
+      hit = true; return r;
+    });
+    if (hit) return out.join('');
   }
   return null;
 }
@@ -340,13 +362,10 @@ let currentFsIdx = parseInt(localStorage.getItem('tb_fs_idx') ?? localStorage.ge
 function applyFontSize(idx) {
   currentFsIdx = Math.max(0, Math.min(FS_STEPS.length - 1, idx));
   const pct = FS_STEPS[currentFsIdx];
-  // zoom breaks mobile viewport — only apply on desktop
-  if (window.innerWidth > 767) {
-    document.documentElement.style.fontSize = pct + '%';
-  } else {
-    document.documentElement.style.fontSize = '';
-    document.body.style.zoom = '';
-  }
+  // Alle Schriftgrößen der App hängen an --fs (font-size: calc(Npx*var(--fs))): skaliert Text überall, auch am Handy, ohne das Layout zu verschieben
+  document.documentElement.style.setProperty('--fs', String(pct / 100));
+  document.documentElement.style.fontSize = '';
+  document.body && (document.body.style.zoom = '');
   localStorage.setItem('tb_fs_idx', currentFsIdx);
   const el = document.getElementById('cfgFsVal');
   if (el) el.textContent = pct + '%';

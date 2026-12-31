@@ -43,7 +43,8 @@ create policy "players team trainers delete" on public.players for delete using 
 
 -- Spieler in eine andere Mannschaft desselben Vereins verschieben. Danach sieht nur noch die Ziel-Mannschaft den Spieler.
 -- Läuft serverseitig, damit niemand fremde Spieler oder Mannschaften anderer Vereine erreicht.
-create or replace function public.move_player(p_player uuid, p_slot uuid) returns void language plpgsql security definer set search_path = public as $$
+drop function if exists public.move_player(uuid, uuid);  -- ältere Fassung (players.id ist Text, keine uuid)
+create or replace function public.move_player(p_player text, p_slot uuid) returns void language plpgsql security definer set search_path = public as $$
 declare src record; dst record; allowed boolean;
 begin
   select * into dst from public.club_slots where id = p_slot;
@@ -59,4 +60,4 @@ begin
   if not allowed then raise exception 'Keine Berechtigung.'; end if;
   update public.players set slot_id = dst.id, owner_id = dst.user_id where id = p_player;
 end $$;
-grant execute on function public.move_player(uuid, uuid) to authenticated;
+grant execute on function public.move_player(text, uuid) to authenticated;

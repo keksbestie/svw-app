@@ -51,10 +51,32 @@ const _isMobile = /iphone|ipad|ipod|android/i.test(navigator.userAgent);
   const again = () => { clearTimeout(_qrT); _qrT = setTimeout(fitHomeQr, 120); };
   window.addEventListener('resize', again);
   [400, 1200, 2500].forEach(ms => setTimeout(fitHomeQr, ms));
+  let _wasHome = false;
+  new MutationObserver(() => { const h = document.body.classList.contains('on-home'); if (h && !_wasHome) { [100, 900, 2200].forEach(ms => setTimeout(fitHomeQr, ms)); } _wasHome = h; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+})();
+// Startseite rutscht bei Bedarf nach unten, damit die Knöpfe oben (Sprache, Design, QR, Anmelden) die Überschrift nie überdecken
+// (große Schrift am Handy, Statusleiste, Knöpfe in zwei Zeilen)
+function fitHomeTop() {
+  const bar = document.getElementById('homeTopbar'), hero = document.querySelector('#page-home .home-hero');
+  if (!bar || !hero || !document.body.classList.contains('on-home')) return;
+  const title = hero.querySelector('.home-hero-title'); if (!title) return;
+  hero.style.removeProperty('margin-top');
+  let bottom = 0;
+  bar.querySelectorAll('button, select, a').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height) bottom = Math.max(bottom, r.bottom); });
+  const need = bottom + 12 - title.getBoundingClientRect().top;
+  if (need > 0) hero.style.setProperty('margin-top', Math.ceil(need) + 'px', 'important');
+}
+(function () {
+  let tm = null;
+  const again = () => { clearTimeout(tm); tm = setTimeout(fitHomeTop, 100); };
+  window.addEventListener('resize', again); window.addEventListener('orientationchange', again);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  new MutationObserver(() => { if (document.body.classList.contains('on-home')) { [60, 500, 1500].forEach(ms => setTimeout(fitHomeTop, ms)); } }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  [300, 1200].forEach(ms => setTimeout(fitHomeTop, ms));
 })();
 function fitHomeQr() {
   const box = document.getElementById('homeQr'), btn = document.getElementById('homeQrBtn');
-  if (!box || !document.getElementById('page-home')?.classList.contains('active')) return;
+  if (!box || !document.body.classList.contains('on-home')) return;
   box.style.visibility = 'hidden'; box.style.display = 'flex'; // zum Messen kurz anzeigen
   const top = box.getBoundingClientRect().top;
   let lowest = 0;
@@ -83,11 +105,11 @@ function openHomeQr() {
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick = e => { if (e.target === m) m.remove(); };
   m.innerHTML = '<div style="background:#fff;color:#0d1613;border-radius:18px;max-width:320px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);">'
-    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:20px;font-weight:900;margin-bottom:10px;" data-i18n="home.auch_auf_dem_handy">📲 Auch auf dem Handy</div>'
+    + '<div style="font-family:Barlow Condensed,sans-serif;font-size:calc(20px*var(--fs,1));font-weight:900;margin-bottom:10px;" data-i18n="home.auch_auf_dem_handy">📲 Auch auf dem Handy</div>'
     + '<div id="homeQrSheetCode" role="img" data-i18n-aria-label="home.qr_code_zur_seite" aria-label="QR-Code zur Seite" style="width:240px;height:240px;margin:0 auto 12px;"></div>'
-    + '<div style="font-size:13px;line-height:1.5;color:#3a4a43;" data-i18n="home.qr_code_mit_der_handykamera">QR-Code mit der Handykamera scannen und AssistCoach als App speichern.</div>'
-    + '<div style="font-size:12px;line-height:1.5;color:#6b7a73;margin-top:6px;"><span data-i18n="home.ios_hint">iPhone: Teilen ↗ → Zum Home-Bildschirm</span><br><span data-i18n="home.android_hint">Android: Menü ⋮ → App installieren</span></div>'
-    + '<button type="button" style="margin-top:14px;min-height:44px;padding:0 22px;border:none;border-radius:12px;background:#0d1613;color:#fff;font-weight:700;font-size:14px;" onclick="document.getElementById(\'homeQrSheet\').remove()">✕</button>'
+    + '<div style="font-size:calc(13px*var(--fs,1));line-height:1.5;color:#3a4a43;" data-i18n="home.qr_code_mit_der_handykamera">QR-Code mit der Handykamera scannen und AssistCoach als App speichern.</div>'
+    + '<div style="font-size:calc(12px*var(--fs,1));line-height:1.5;color:#6b7a73;margin-top:6px;"><span data-i18n="home.ios_hint">iPhone: Teilen ↗ → Zum Home-Bildschirm</span><br><span data-i18n="home.android_hint">Android: Menü ⋮ → App installieren</span></div>'
+    + '<button type="button" style="margin-top:14px;min-height:44px;padding:0 22px;border:none;border-radius:12px;background:#0d1613;color:#fff;font-weight:700;font-size:calc(14px*var(--fs,1));" onclick="document.getElementById(\'homeQrSheet\').remove()">✕</button>'
     + '</div>';
   document.body.appendChild(m);
   if (typeof applyI18n === 'function') applyI18n();

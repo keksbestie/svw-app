@@ -1,4 +1,4 @@
-const CACHE = 'assistcoach-v416';
+const CACHE = 'assistcoach-v429';
 const ASSETS = [
   '/js/vendor/supabase-js-2.118.0.js',
   '/js/vendor/emailjs-4.4.1.min.js',
@@ -26,6 +26,11 @@ const ASSETS = [
   '/js/roadmap.js',
   '/data/roadmap.json',
   '/css/roadmap.css',
+  '/css/leerzustand.css',
+  '/css/regal.css',
+  '/js/leerzustand.js',
+  '/js/regal.js',
+  '/js/regal-bibliotheken.js',
   '/icons/logo.svg',
   '/js/tag-canon.js',
   '/js/tag-cats.js',

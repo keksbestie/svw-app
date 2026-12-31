@@ -162,39 +162,39 @@ async function openSpielplanImport() {
   m.id = 'spModal';
   m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
   m.onclick = ev => { if (ev.target === m) m.remove(); };
-  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:720px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
-    + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div style="font-family:Barlow Condensed,sans-serif;font-size:24px;font-weight:900;">Spiele und Turniere eintragen</div>'
-    + '<button type="button" onclick="document.getElementById(\'spModal\').remove()" aria-label="Schließen" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-3);">✕</button></div>'
-    + '<div style="font-size:12px;color:var(--text-3);margin:4px 0 12px;line-height:1.5;">Du bringst die Ansetzungen deiner Mannschaft selbst in die App. Die Spiele erscheinen bei den Terminen: Spieler können zu- oder absagen. Beim nächsten Import erkennt die App Verschiebungen und aktualisiert die Termine.</div>'
-    + '<label style="font-size:12px;font-weight:700;">Mannschaft</label><input id="spTeam" class="fc" style="width:100%;margin:4px 0 12px;" placeholder="z. B. U12 oder 1. Herren" value="' + _spEsc(_spTeam() || (typeof calTeam !== 'undefined' ? calTeam : '')) + '" oninput="spRefresh()">'
+  m.innerHTML = '<div style="background:var(--surface);border-radius:16px;max-width:720px;width:100%;max-height:calc(90*var(--vh,1vh));overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);">'
+    + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div style="font-family:Barlow Condensed,sans-serif;font-size:calc(24px*var(--fs,1));font-weight:900;">Spiele und Turniere eintragen</div>'
+    + '<button type="button" onclick="document.getElementById(\'spModal\').remove()" aria-label="Schließen" style="background:none;border:none;font-size:calc(20px*var(--fs,1));cursor:pointer;color:var(--text-3);">✕</button></div>'
+    + '<div style="font-size:calc(12px*var(--fs,1));color:var(--text-3);margin:4px 0 12px;line-height:1.5;">Du bringst die Ansetzungen deiner Mannschaft selbst in die App. Die Spiele erscheinen bei den Terminen: Spieler können zu- oder absagen. Beim nächsten Import erkennt die App Verschiebungen und aktualisiert die Termine.</div>'
+    + '<label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Mannschaft</label><input id="spTeam" class="fc" style="width:100%;margin:4px 0 12px;" placeholder="z. B. U12 oder 1. Herren" value="' + _spEsc(_spTeam() || (typeof calTeam !== 'undefined' ? calTeam : '')) + '" oninput="spRefresh()">'
     + '<div id="spTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div><div id="spBody"></div><div id="spPrev"></div></div>';
   document.body.appendChild(m);
   spPaintTabs(); spPaintBody();
 }
 function spPaintTabs() {
   const tabs = [['csv', '📄 Datei (CSV)'], ['text', '📝 Text / Foto / PDF'], ['manuell', '✍️ Manuell']];
-  document.getElementById('spTabs').innerHTML = tabs.map(([k, l]) => '<button type="button" class="' + (spTab === k ? 'bpr' : 'bsc') + '" style="padding:7px 12px;font-size:13px;" onclick="spTab=\'' + k + '\';spRows=[];spPaintTabs();spPaintBody();document.getElementById(\'spPrev\').innerHTML=\'\'">' + l + '</button>').join('');
+  document.getElementById('spTabs').innerHTML = tabs.map(([k, l]) => '<button type="button" class="' + (spTab === k ? 'bpr' : 'bsc') + '" style="padding:7px 12px;font-size:calc(13px*var(--fs,1));" onclick="spTab=\'' + k + '\';spRows=[];spPaintTabs();spPaintBody();document.getElementById(\'spPrev\').innerHTML=\'\'">' + l + '</button>').join('');
 }
 function spPaintBody() {
   const b = document.getElementById('spBody'); if (!b) return;
   if (spTab === 'csv') {
-    b.innerHTML = '<div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:10px;">Lade auf fussball.de (bzw. im DFBnet) den Spielplan deiner Mannschaft als CSV-Datei herunter und wähle sie hier aus.</div>'
+    b.innerHTML = '<div style="font-size:calc(13px*var(--fs,1));color:var(--text-2);line-height:1.6;margin-bottom:10px;">Lade auf fussball.de (bzw. im DFBnet) den Spielplan deiner Mannschaft als CSV-Datei herunter und wähle sie hier aus.</div>'
       + '<input type="file" id="spFile" accept=".csv,.txt,text/csv,text/plain" class="fc" onchange="spReadFile(this.files[0])">';
   } else if (spTab === 'text') {
-    b.innerHTML = '<div style="font-size:13px;color:var(--text-2);line-height:1.6;margin-bottom:10px;">Kopiere den Spielplan-Text (z. B. von fussball.de oder aus einer Nachricht) hier hinein. Oder wähle ein Foto, einen Screenshot oder ein PDF: Die Schrift wird kostenlos direkt auf deinem Gerät erkannt. Du prüfst alles, bevor es gespeichert wird.</div>'
-      + '<textarea id="spText" class="fc" rows="6" style="width:100%;font-size:13px;" placeholder="Sa, 07.03.2026 - 11:00 Uhr&#10;FC Beispiel - SV Muster"></textarea>'
+    b.innerHTML = '<div style="font-size:calc(13px*var(--fs,1));color:var(--text-2);line-height:1.6;margin-bottom:10px;">Kopiere den Spielplan-Text (z. B. von fussball.de oder aus einer Nachricht) hier hinein. Oder wähle ein Foto, einen Screenshot oder ein PDF: Die Schrift wird kostenlos direkt auf deinem Gerät erkannt. Du prüfst alles, bevor es gespeichert wird.</div>'
+      + '<textarea id="spText" class="fc" rows="6" style="width:100%;font-size:calc(13px*var(--fs,1));" placeholder="Sa, 07.03.2026 - 11:00 Uhr&#10;FC Beispiel - SV Muster"></textarea>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center;"><button type="button" class="bpr" onclick="spReadText()">Text einlesen</button>'
       + '<label class="bsc" style="cursor:pointer;display:inline-block;padding:8px 12px;">Foto / Screenshot / PDF wählen<input type="file" id="spImg" accept="image/*,application/pdf" style="display:none;" onchange="spReadImage(this.files[0])"></label></div>'
-      + '<div style="font-size:11px;color:var(--text-3);margin-top:8px;">Foto und PDF verlassen dein Gerät nicht. Beim ersten Mal wird die Texterkennung einmalig geladen (einige MB). Screenshots mit klarer Schrift werden am besten erkannt.</div>';
+      + '<div style="font-size:calc(11px*var(--fs,1));color:var(--text-3);margin-top:8px;">Foto und PDF verlassen dein Gerät nicht. Beim ersten Mal wird die Texterkennung einmalig geladen (einige MB). Screenshots mit klarer Schrift werden am besten erkannt.</div>';
   } else {
     const t = _spEsc(new Date().toISOString().slice(0, 10));
     b.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">'
-      + '<div><label style="font-size:12px;font-weight:700;">Art</label><select id="mnKind" class="fc" style="width:100%;"><option>Spiel</option><option>Turnier</option><option>Freundschaftsspiel</option></select></div>'
-      + '<div><label style="font-size:12px;font-weight:700;">Datum</label><input type="date" id="mnDate" class="fc" style="width:100%;" value="' + t + '"></div>'
-      + '<div><label style="font-size:12px;font-weight:700;">Uhrzeit (Anstoß)</label><input type="time" id="mnTime" class="fc" style="width:100%;"></div>'
-      + '<div><label style="font-size:12px;font-weight:700;">Heim oder Auswärts</label><select id="mnHA" class="fc" style="width:100%;"><option value="h">Heim</option><option value="a">Auswärts</option></select></div>'
-      + '<div style="grid-column:1/-1;"><label style="font-size:12px;font-weight:700;">Gegner (bei Turnier: Name des Turniers)</label><input id="mnOpp" class="fc" style="width:100%;"></div>'
-      + '<div style="grid-column:1/-1;"><label style="font-size:12px;font-weight:700;">Ort (optional)</label><input id="mnVenue" class="fc" style="width:100%;"></div></div>'
+      + '<div><label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Art</label><select id="mnKind" class="fc" style="width:100%;"><option>Spiel</option><option>Turnier</option><option>Freundschaftsspiel</option></select></div>'
+      + '<div><label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Datum</label><input type="date" id="mnDate" class="fc" style="width:100%;" value="' + t + '"></div>'
+      + '<div><label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Uhrzeit (Anstoß)</label><input type="time" id="mnTime" class="fc" style="width:100%;"></div>'
+      + '<div><label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Heim oder Auswärts</label><select id="mnHA" class="fc" style="width:100%;"><option value="h">Heim</option><option value="a">Auswärts</option></select></div>'
+      + '<div style="grid-column:1/-1;"><label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Gegner (bei Turnier: Name des Turniers)</label><input id="mnOpp" class="fc" style="width:100%;"></div>'
+      + '<div style="grid-column:1/-1;"><label style="font-size:calc(12px*var(--fs,1));font-weight:700;">Ort (optional)</label><input id="mnVenue" class="fc" style="width:100%;"></div></div>'
       + '<button type="button" class="bpr" style="margin-top:12px;" onclick="spManual()">Zur Liste hinzufügen</button>';
   }
 }
@@ -205,12 +205,12 @@ async function spReadFile(f) {
   let txt = await f.text();
   if (/\uFFFD/.test(txt)) { try { txt = new TextDecoder('windows-1252').decode(await f.arrayBuffer()); } catch (e) { } }
   const rows = spParseCsv(txt);
-  if (!rows.length) { spRows = []; document.getElementById('spPrev').innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">Die Datei konnte nicht gelesen werden. Es fehlen Spalten für Datum und Heim/Gast. Probiere „Text / Foto / PDF“ oder trage die Spiele manuell ein.</div>'; return; }
+  if (!rows.length) { spRows = []; document.getElementById('spPrev').innerHTML = '<div style="color:#e53935;font-size:calc(13px*var(--fs,1));margin-top:12px;">Die Datei konnte nicht gelesen werden. Es fehlen Spalten für Datum und Heim/Gast. Probiere „Text / Foto / PDF“ oder trage die Spiele manuell ein.</div>'; return; }
   spRows = rows.map(r => ({ ...r, on: true })); spPaintPrev();
 }
 function spReadText() {
   const rows = spParseText(document.getElementById('spText').value);
-  if (!rows.length) { spRows = []; document.getElementById('spPrev').innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">Es wurde kein Datum gefunden. Trage die Spiele manuell ein.</div>'; return; }
+  if (!rows.length) { spRows = []; document.getElementById('spPrev').innerHTML = '<div style="color:#e53935;font-size:calc(13px*var(--fs,1));margin-top:12px;">Es wurde kein Datum gefunden. Trage die Spiele manuell ein.</div>'; return; }
   spRows = rows.map(r => ({ ...r, on: true })); spPaintPrev();
 }
 function spManual() {
@@ -245,14 +245,14 @@ async function _spImageText(file) {
 async function spReadImage(f) {
   if (!f) return;
   const prev = document.getElementById('spPrev');
-  prev.innerHTML = '<div style="font-size:13px;color:var(--text-3);margin-top:12px;">Text wird erkannt … das kann beim ersten Mal etwas dauern.</div>';
+  prev.innerHTML = '<div style="font-size:calc(13px*var(--fs,1));color:var(--text-3);margin-top:12px;">Text wird erkannt … das kann beim ersten Mal etwas dauern.</div>';
   try {
     const txt = f.type === 'application/pdf' ? await _spPdfText(f) : await _spImageText(f);
     document.getElementById('spText').value = txt;
     const rows = spParseText(txt);
     if (!rows.length) throw new Error('Es wurde kein Datum erkannt. Bei einem gescannten PDF oder unscharfem Foto hilft ein Screenshot oder die CSV-Datei.');
     spRows = rows.map(r => ({ ...r, on: true, check: true, src: 'ocr' })); spPaintPrev();
-  } catch (e) { prev.innerHTML = '<div style="color:#e53935;font-size:13px;margin-top:12px;">' + _spEsc(e.message || 'Die Erkennung hat nicht geklappt.') + ' Du kannst Text einfügen, eine CSV-Datei laden oder manuell eintragen.</div>'; }
+  } catch (e) { prev.innerHTML = '<div style="color:#e53935;font-size:calc(13px*var(--fs,1));margin-top:12px;">' + _spEsc(e.message || 'Die Erkennung hat nicht geklappt.') + ' Du kannst Text einfügen, eine CSV-Datei laden oder manuell eintragen.</div>'; }
 }
 
 // ── Vorschau mit Status ──────────────────────────────────────────
@@ -262,25 +262,25 @@ function spPaintPrev() {
   if (!spRows.length) { el.innerHTML = ''; return; }
   const missing = spCompare(spRows, team);
   const lab = { neu: ['Neu', '#2d9a5c'], geaendert: ['Geändert', '#e65100'], gleich: ['Unverändert', '#888'] };
-  const inp = (i, f, t, w) => '<input class="fc" type="' + t + '" value="' + _spEsc(spRows[i][f]) + '" style="padding:4px 6px;font-size:12px;width:' + w + ';" onchange="spRows[' + i + '].' + f + '=this.value;spPaintPrev()">';
+  const inp = (i, f, t, w) => '<input class="fc" type="' + t + '" value="' + _spEsc(spRows[i][f]) + '" style="padding:4px 6px;font-size:calc(12px*var(--fs,1));width:' + w + ';" onchange="spRows[' + i + '].' + f + '=this.value;spPaintPrev()">';
   const rows = spRows.map((r, i) => {
     const l = lab[r.status];
-    const note = r.status === 'geaendert' && r.match ? '<div style="font-size:11px;color:#e65100;">vorher: ' + _spEsc(_calDe(r.match.day) + (r.match.start_time ? ' ' + _spHm(r.match.start_time) : '')) + '</div>' : '';
+    const note = r.status === 'geaendert' && r.match ? '<div style="font-size:calc(11px*var(--fs,1));color:#e65100;">vorher: ' + _spEsc(_calDe(r.match.day) + (r.match.start_time ? ' ' + _spHm(r.match.start_time) : '')) + '</div>' : '';
     return '<tr style="border-bottom:1px solid var(--border);' + (r.on ? '' : 'opacity:.5;') + '"><td style="padding:6px 4px;"><input type="checkbox" ' + (r.on ? 'checked' : '') + ' onchange="spRows[' + i + '].on=this.checked;spPaintPrev()" style="accent-color:#2d9a5c;width:16px;height:16px;"></td>'
       + '<td style="padding:6px 4px;">' + inp(i, 'date', 'date', '130px') + '<br>' + inp(i, 'time', 'time', '90px') + note + '</td>'
-      + '<td style="padding:6px 4px;">' + inp(i, 'home', 'text', '100%') + '<br>' + inp(i, 'away', 'text', '100%') + (r.check ? '<div style="font-size:11px;color:#e5a028;">bitte prüfen</div>' : '') + '</td>'
-      + '<td style="padding:6px 4px;font-size:11px;"><span style="color:' + l[1] + ';font-weight:800;">' + l[0] + '</span><br>' + _spEsc(r.kind === 'Turnier' ? 'Turnier' : (r.comp || '')) + '</td></tr>';
+      + '<td style="padding:6px 4px;">' + inp(i, 'home', 'text', '100%') + '<br>' + inp(i, 'away', 'text', '100%') + (r.check ? '<div style="font-size:calc(11px*var(--fs,1));color:#e5a028;">bitte prüfen</div>' : '') + '</td>'
+      + '<td style="padding:6px 4px;font-size:calc(11px*var(--fs,1));"><span style="color:' + l[1] + ';font-weight:800;">' + l[0] + '</span><br>' + _spEsc(r.kind === 'Turnier' ? 'Turnier' : (r.comp || '')) + '</td></tr>';
   }).join('');
   const nApply = spRows.filter(r => r.on && r.status !== 'gleich').length;
-  const miss = missing.length ? '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-top:10px;cursor:pointer;"><input type="checkbox" ' + (spRemoveMissing ? 'checked' : '') + ' onchange="spRemoveMissing=this.checked" style="accent-color:#e53935;width:16px;height:16px;margin-top:2px;"><span>' + missing.length + ' bereits eingetragene(s) Spiel(e) fehlen in dieser Liste (' + _spEsc(missing.slice(0, 3).map(e => _calDe(e.day) + ' ' + (e.title || '')).join(', ')) + (missing.length > 3 ? ' …' : '') + '). Aus dem Kalender entfernen (z. B. abgesagt)?</span></label>' : '';
-  el.innerHTML = '<div style="margin-top:16px;font-weight:800;font-size:14px;">Vorschau (' + spRows.length + ' Termine)</div>'
+  const miss = missing.length ? '<label style="display:flex;gap:8px;align-items:flex-start;font-size:calc(12px*var(--fs,1));margin-top:10px;cursor:pointer;"><input type="checkbox" ' + (spRemoveMissing ? 'checked' : '') + ' onchange="spRemoveMissing=this.checked" style="accent-color:#e53935;width:16px;height:16px;margin-top:2px;"><span>' + missing.length + ' bereits eingetragene(s) Spiel(e) fehlen in dieser Liste (' + _spEsc(missing.slice(0, 3).map(e => _calDe(e.day) + ' ' + (e.title || '')).join(', ')) + (missing.length > 3 ? ' …' : '') + '). Aus dem Kalender entfernen (z. B. abgesagt)?</span></label>' : '';
+  el.innerHTML = '<div style="margin-top:16px;font-weight:800;font-size:calc(14px*var(--fs,1));">Vorschau (' + spRows.length + ' Termine)</div>'
     + '<table style="width:100%;border-collapse:collapse;margin-top:6px;"><tbody>' + rows + '</tbody></table>' + miss
     + '<button type="button" class="bpr" style="width:100%;margin-top:14px;" ' + (team && (nApply || spRemoveMissing) ? '' : 'disabled') + ' onclick="spApply(document.getElementById(\'spTeam\').value.trim(),spRemoveMissing?' + _spEsc(JSON.stringify(missing.map(e => e.id))) + ':[])">Im Kalender speichern (' + nApply + ')</button>'
-    + (team ? '' : '<div style="font-size:11px;color:#e53935;margin-top:6px;">Bitte oben die Mannschaft eintragen.</div>');
+    + (team ? '' : '<div style="font-size:calc(11px*var(--fs,1));color:#e53935;margin-top:6px;">Bitte oben die Mannschaft eintragen.</div>');
   window._spMissing = missing;
 }
 
 // ── Knopf im Kalender ───────────────────────────────────────────
 function spBarHtml() {
-  return '<div style="margin:0 0 14px;"><button type="button" class="bsc" style="padding:6px 12px;font-size:12px;" onclick="openSpielplanImport()">⚽ Spielplan importieren</button></div>';
+  return '<div style="margin:0 0 14px;"><button type="button" class="bsc" style="padding:6px 12px;font-size:calc(12px*var(--fs,1));" onclick="openSpielplanImport()">⚽ Spielplan importieren</button></div>';
 }
