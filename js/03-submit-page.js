@@ -803,6 +803,7 @@ async function reviewAction(action){
     material:document.getElementById('rv-mat').value.trim(),
     section:parseInt(document.getElementById('rv-sec').value),
     difficulty:document.getElementById('rv-intensity').value,
+    duration:parseInt(document.getElementById('rv-duration').value)||null, // Belastungszeit wurde beim Freigeben bisher nie gespeichert
     tags:[]
   };
   { const _t=[]; if(action!=='delete') for(const raw of document.getElementById('rv-tags').value.split(',')){ if(!raw.trim()) continue; const v=await tagGate(raw); if(v&&!_t.includes(v)) _t.push(v); } updates.tags=_t; }
@@ -818,7 +819,8 @@ async function reviewAction(action){
     const _upd={...updates,status:'approved'};
     if(window._simVariantOf){_upd.similar_to=window._simVariantOf;}
     let _r=await _supabase.from('exercises').update(_upd).eq('id',reviewingId);
-    if(_r.error&&_upd.similar_to){delete _upd.similar_to;await _supabase.from('exercises').update(_upd).eq('id',reviewingId);showToast('Freigegeben, aber Variante-Verweis fehlt: SQL für similar_to ausführen','err');}
+    if(_r.error&&_upd.similar_to){delete _upd.similar_to;_r=await _supabase.from('exercises').update(_upd).eq('id',reviewingId);if(!_r.error)showToast('Freigegeben, aber Variante-Verweis fehlt: SQL für similar_to ausführen','err');}
+    if(_r.error){console.warn('Freigabe fehlgeschlagen:',_r.error);showToast('Freigabe nicht gespeichert – bitte erneut versuchen ('+(_r.error.message||'Fehler')+')','err');return;} // Fenster bleibt offen, Änderungen gehen nicht verloren
     window._simVariantOf=null;
     const {data}=await _supabase.from('exercises').select('*').eq('id',reviewingId);
     if(data&&data[0])exercises.push(mapExercise(data[0]));
