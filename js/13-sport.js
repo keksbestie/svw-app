@@ -230,6 +230,8 @@ function _applySportSections() {
     if (/open_field/.test(o.getAttribute('data-i18n') || '')) { o.hidden = vb; o.disabled = vb; }
   });
   document.querySelectorAll('select').forEach(sel => { // steht ein ausgeblendeter Abschnitt gewählt, auf Warm Up springen
+    // NIE bei Auswahlfeldern, in denen eine bestehende Übung bearbeitet/geprüft wird: sonst würde ihr Abschnitt beim Speichern still geändert
+    if (sel.id === 'mSec' || sel.id === 'rv-sec') return;
     const o = sel.options[sel.selectedIndex];
     if (vb && o && o.disabled && /open_field/.test(o.getAttribute('data-i18n') || '')) sel.value = '1';
   });

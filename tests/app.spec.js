@@ -1455,6 +1455,28 @@ test('Schutz: Bearbeiten ändert nur das Geänderte (Belastungszeit, Intensität
   expect(errors).toEqual([]);
 });
 
+test('Schutz: Abschnitt einer Übung ändert sich beim Speichern nur, wenn die Person ihn selbst umstellt', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  const errors = await openApp(page);
+  const r = await page.evaluate(async () => {
+    IS_ADMIN = true; apiOnline = true;
+    const sent = [];
+    _supabase = { from: () => ({ update: p => { sent.push(JSON.parse(JSON.stringify(p))); return { eq: () => ({ then: cb => cb({ error: null }) }) }; } }) };
+    exercises = [{ id: 'b1', name: 'B', section: 0, status: 'approved', sport: 'fussball', tags: [], image: 'icons/i.png', duration: 10, difficulty: 'Mittel', description: 'x', players: '6' }].map(mapExercise);
+    const out = {};
+    // 1) Auswahlfeld stellt sich still auf Warm Up (kein Benutzer-Klick) -> Abschnitt wird NICHT geschrieben
+    editEx('b1'); document.getElementById('mSec').value = '1'; document.getElementById('mName').value = 'B2';
+    await saveEx(); await new Promise(x => setTimeout(x, 200)); out.still = JSON.parse(JSON.stringify(sent)); sent.length = 0;
+    // 2) Person stellt den Abschnitt selbst um (change-Ereignis) -> wird geschrieben
+    exercises[0].section = 0; editEx('b1'); const s = document.getElementById('mSec'); s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true }));
+    await saveEx(); await new Promise(x => setTimeout(x, 200)); out.selbst = JSON.parse(JSON.stringify(sent));
+    return out;
+  });
+  expect(r.still.every(p => !('section' in p))).toBe(true);
+  expect(r.selbst.some(p => p.section === 1)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('Katalog-Vorschau: normale Hochformat-Felder füllen die Karte, nur sehr hohe Bilder werden eingepasst', async ({ page }) => {
   const errors = await openApp(page);
   const r = await page.evaluate(async () => {

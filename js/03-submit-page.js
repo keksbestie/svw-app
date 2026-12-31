@@ -672,7 +672,7 @@ function openReviewMod(id){
   document.getElementById('rv-players').value = s.players||'';
   document.getElementById('rv-duration').value = s.duration||'';
   document.getElementById('rv-mat').value = s.material||'';
-  document.getElementById('rv-sec').value = s.section;
+  document.getElementById('rv-sec').value = s.section; window._rvSecUser = false;
   document.getElementById('rv-intensity').value = s.intensity||'Leicht';
   document.getElementById('rv-tags').value = (s.tags||[]).join(', ');
   renderAgePicker('rvAgePick', s.ageGroups||[], {sport:s.sport||undefined});
@@ -806,6 +806,7 @@ async function reviewAction(action){
     duration:parseInt(document.getElementById('rv-duration').value)||null, // Belastungszeit wurde beim Freigeben bisher nie gespeichert
     tags:[]
   };
+  { const _o=submissions.find(x=>x.id===reviewingId); if(_o&&!window._rvSecUser) delete updates.section; } // Abschnitt unverändert: nicht mitschreiben
   { const _t=[]; if(action!=='delete') for(const raw of document.getElementById('rv-tags').value.split(',')){ if(!raw.trim()) continue; const v=await tagGate(raw); if(v&&!_t.includes(v)) _t.push(v); } updates.tags=_t; }
   { const _ra=getAgeSel('rvAgePick'),_prev=((submissions.find(x=>x.id===reviewingId)||{}).ageGroups||[]);
     if(_ra.length||_prev.length) updates.age_groups=_ra.length?_ra:null; }
