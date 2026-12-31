@@ -1359,11 +1359,12 @@ test('Schutz: Fußball-Übungen ohne Sportart-Eintrag bleiben im Open Field, auc
   const r = await page.evaluate(() => {
     saveSport(SPORTS.find(s => s.id === 'volleyball'));
     const alt = mapExercise({ id: '1', name: 'Altbestand', section: 0, sport: null, status: 'approved', tags: [] });
+    const leer = mapExercise({ id: '4', name: 'Leer', section: 0, sport: '', status: 'approved', tags: [] });
     const vb = mapExercise({ id: '2', name: 'Volley', section: 0, sport: 'volleyball', status: 'approved', tags: [] });
     const fb = mapExercise({ id: '3', name: 'Fuss', section: 0, sport: 'fussball', status: 'approved', tags: [] });
-    return { alt: alt.section, vb: vb.section, fb: fb.section, none: _secHidden(0), nullArg: _secHidden(0, null) };
+    return { leer: leer.section, alt: alt.section, vb: vb.section, fb: fb.section, none: _secHidden(0), nullArg: _secHidden(0, null) };
   });
-  expect(r.alt).toBe(0); expect(r.fb).toBe(0); expect(r.vb).toBe(1);
+  expect(r.alt).toBe(0); expect(r.leer).toBe(0); expect(r.fb).toBe(0); expect(r.vb).toBe(1);
   expect(r.none).toBe(true); expect(r.nullArg).toBe(false);
   expect(errors).toEqual([]);
 });

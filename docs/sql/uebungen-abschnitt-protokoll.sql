@@ -9,7 +9,7 @@ order by l.changed_at desc
 limit 200;
 
 -- 2) Zusammenfassung: wie oft wurde von wo nach wo verschoben?
-select coalesce(sport, 'fussball') as sportart, old_section as von, new_section as nach, count(*) as anzahl,
+select coalesce(nullif(sport, ''), 'fussball') as sportart, old_section as von, new_section as nach, count(*) as anzahl,
        min(changed_at) as erste, max(changed_at) as letzte
 from public.exercise_section_log
 group by 1, 2, 3
